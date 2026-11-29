@@ -15,6 +15,7 @@
 	import { themeBackground, themeFontsHref, themeTokenCss } from '$lib/composer/theme-tokens.js'
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation'
 	import { browser } from '$app/environment'
+	import { carrySessionToken } from '$lib/core/utils/session-cookie'
 	import { Loader } from '@lucide/svelte'
 	import { type Snippet } from 'svelte'
 	import type { StoreData } from '$lib/core/types/index.js'
@@ -199,6 +200,9 @@
 	//  - on the next in-app navigation (hard load instead of client-side nav)
 	//  - immediately while the tab sits idle (covers webviews in the background)
 	beforeNavigate((nav) => {
+		// Before the next page's server load: a store's sign-in wall checks the session token
+		// with the engine, and right after signing in the cookie still holds the connector's marker.
+		carrySessionToken()
 		if (updated.current && nav.to?.url && !nav.willUnload) {
 			location.href = nav.to.url.href
 		}

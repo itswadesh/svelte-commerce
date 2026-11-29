@@ -6,6 +6,8 @@
 	import { setCartState, setWishlistState } from '$lib/core/stores/index.js'
 	import { keepResolvableLinks } from '$lib/components/common/cms-pages.js'
 	import type { PageProps } from './$types'
+	import { onMount } from 'svelte'
+	import { carrySessionToken } from '$lib/core/utils/session-cookie'
 
 	let { data }: PageProps = $props()
 
@@ -35,6 +37,11 @@
 				if (location.pathname === '/sign-in') goto(next, { replaceState: true, invalidateAll: true })
 			}, 300)
 		}
+	})
+	// A shopper who signed in before the cookie carried their token, sent here because the marker
+	// alone is not a session the server can check: carry it now and go on, once.
+	onMount(() => {
+		if (carrySessionToken()) goto(data.next, { replaceState: true, invalidateAll: true })
 	})
 	const open = (type: 'login' | 'signup') =>
 		goto(`/sign-in?${new URLSearchParams({ show_auth: 'true', [type]: 'true', redirect: data.next })}`, {

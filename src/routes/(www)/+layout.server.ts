@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit'
 import type { LayoutServerLoad } from './$types'
 import { isCheckoutStep, isOpenPage, signInFirst, signInScreen } from '$lib/sign-in-first'
-import { hasSession, pluginOn, shopAssistantOn, storeSwitches } from '$lib/server/store-plugins'
+import { hasSession, liveSession, pluginOn, shopAssistantOn, storeSwitches } from '$lib/server/store-plugins'
 
 // Account surfaces that live in (www) instead of (my), so they never got the
 // (my) group's session guard. Same redirect shape the core (my) layout uses.
@@ -16,20 +16,24 @@ export const load: LayoutServerLoad = async ({ cookies, setHeaders, url }) => {
 		redirect(307, `/?${searchParams.toString()}`)
 	}
 
-	// The store's switches, read only for a visitor with no session: nothing below concerns anyone
-	// signed in. Both gates sit here rather than on the pages, so SSR and client navigation both take them.
-	const switches = hasSession(cookies) ? null : await storeSwitches()
+	// The store's switches, read for every visitor: they come from the store record the closed-store
+	// gate in hooks.server.ts already read for this request, which the connector keeps, so this costs
+	// no engine call. Both gates sit here rather than on the pages, so SSR and client navigation both
+	// take them.
+	const switches = await storeSwitches()
 
 	// A shop only signed-in customers may browse (GoCommerce D341): every page but signing in and the
-	// policy, contact and content pages is the sign-in screen, which nothing should index.
-	if (switches?.signInToShop?.active === true && !isOpenPage(url.pathname)) {
+	// policy, contact and content pages is the sign-in screen, which nothing should index. Only here
+	// is the session checked with the engine, so a store without the wall pays nothing for it.
+	if (switches.signInToShop?.active === true && !isOpenPage(url.pathname) && !(await liveSession(cookies))) {
 		setHeaders({ 'X-Robots-Tag': 'noindex' })
 		redirect(303, signInScreen(url))
 	}
 
 	// A store with guest checkout off (GoCommerce D340) refuses a guest's order, so a guest is asked to
-	// sign in at the bag, before the address step, and comes back here after.
-	if (isCheckoutStep(url.pathname) && switches?.isGuestCheckout?.active === false) {
+	// sign in at the bag, before the address step, and comes back here after. The cookie is enough
+	// here: this only saves a guest a wasted address step, and the engine refuses the order anyway.
+	if (isCheckoutStep(url.pathname) && !hasSession(cookies) && switches.isGuestCheckout?.active === false) {
 		redirect(303, signInFirst(url.pathname + url.search))
 	}
 
