@@ -5,6 +5,7 @@
 	import { StorePlugins } from '$lib/core/components/index.js'
 	import ConversationalShopping from '$lib/components/chat/conversational-shopping.svelte'
 	import ShopAssistant from '$lib/components/chat/shop-assistant.svelte'
+	import SignupPopup from '$lib/components/common/signup-popup.svelte'
 	import type { LayoutProps } from './$types'
 	import { page } from '$app/state'
 	import { hasConfiguredSupportChat } from '$lib/components/common/store-capabilities.js'
@@ -75,3 +76,5 @@
 {#if page.data?.shopAssistant}
 	<ShopAssistant />
 {/if}
+<!-- Self-gates on the newsletter plugin's popup switch, and stays off checkout, cart and account pages. -->
+<SignupPopup />
