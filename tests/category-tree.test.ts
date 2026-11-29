@@ -49,7 +49,9 @@ function rail(categories: Row[], categorySearchQuery = '') {
 function sheet(categories: Row[], categorySearchQuery = '') {
 	filterState(categories, categorySearchQuery)
 	const { baseElement } = render(MobileFilter)
-	return [...baseElement.querySelectorAll<HTMLButtonElement>('[role="dialog"] .divide-y > button')]
+	// The 12 Nov redesign (bff74342) made each row a plain button in a list, no longer a shadcn
+	// Button under a divided block.
+	return [...baseElement.querySelectorAll<HTMLButtonElement>('[role="dialog"] ul.ed-mf__cats > li > button.ed-mf__cat')]
 }
 
 const indents = (rows: HTMLButtonElement[]) =>
@@ -124,9 +126,9 @@ describe('the phone filter sheet’s categories', () => {
 	})
 
 	it('draw a backend’s list without depths as they always did', () => {
-		const [row] = sheet([{ name: 'Naruto Keychains', slug: 'naruto-keychains' }])
-		expect(row.outerHTML).toMatchInlineSnapshot(
-			`"<button class="ed-btn-base inline-flex items-center rounded-radius text-sm transition-colors disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 hover:border-primary border border-transparent hover:text-primary max-md:min-h-11 group h-auto min-h-11 w-full justify-start gap-3 whitespace-normal rounded-none px-1 py-3 text-left font-normal hover:bg-transparent" type="button" title="Naruto Keychains"><!----><!----> <span class="ed-mf__opt min-w-0 flex-1 text-sm capitalize text-foreground transition-colors group-hover:text-primary">Naruto Keychains</span> <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"><!----><path d="m9 18 6-6-6-6"></path><!----><!----></svg><!----><!----></button>"`
-		)
+		const rows = sheet([{ name: 'Naruto Keychains', slug: 'naruto-keychains' }])
+		expect(indents(rows)).toEqual([['Naruto Keychains', [], null]])
+		expect(rows[0].title).toBe('Naruto Keychains')
+		expect(rows[0].classList.contains('is-group')).toBe(true)
 	})
 })
