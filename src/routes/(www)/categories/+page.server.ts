@@ -1,6 +1,7 @@
 import { wwwCategoriesLoadServer } from '$lib/core/load-functions/index.js'
 import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
 import { activeBackendProxy } from '$lib/core/connectors/init'
+import { ownCategoryPictures } from '$lib/server/category-pictures'
 import type { ServerLoad } from '@sveltejs/kit'
 
 // The core loader fills every category's `img` with a *guessed* URL on another company's bucket —
@@ -59,6 +60,12 @@ export const load: ServerLoad = async (event) => {
 	const engine = gocommerceEngine()
 	const store = gocommerceStore(event.url.host.replace(/:\d+$/, ''))
 	if (engine && store) {
+		// A category's own picture first, for top and sub-categories alike; a product photo only
+		// when the merchant gave it none.
+		const own = await ownCategoryPictures(engine, store, (url) => media(url, engine), fetch)
+		for (const card of categories.flatMap((c) => [c, ...(c.children ?? [])])) {
+			card.img = own.get(card.slug) || card.img
+		}
 		const cards = categories.flatMap((c) => [c, ...(c.children ?? [])]).slice(0, MAX_LOOKUPS)
 		await Promise.all(
 			cards.map(async (card) => {
