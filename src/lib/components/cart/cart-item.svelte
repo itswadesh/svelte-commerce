@@ -179,11 +179,14 @@
 				<LineSize line={cartProduct} />
 			</div>
 
+			<!-- 44px square at every width without moving the icon: a full row squeezed this box to 19px
+			     wide on a phone, so it no longer shrinks, and the negative margins give back what it
+			     outgrew (the gap on its left, the 36px box's footprint from md). -->
 			<Button
 				variant="ghost"
 				size="icon"
 				data-testid="remove-item"
-				class="text-muted-foreground hover:border-transparent hover:bg-destructive/10 hover:text-destructive"
+				class="-ml-3 shrink-0 md:-my-1 md:-mr-1 md:min-h-11 md:min-w-11 text-muted-foreground hover:border-transparent hover:bg-destructive/10 hover:text-destructive"
 				aria-label="Remove {cartProduct?.title} from bag"
 				disabled={isBusy}
 				onclick={remove}

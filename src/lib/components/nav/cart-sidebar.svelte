@@ -49,9 +49,15 @@
 	let wasOpen = false
 	$effect(() => {
 		const open = !!cartState?.isOpen
-		if (wasOpen && !open && opener?.isConnected) {
+		if (wasOpen && !open) {
+			// Opened from the size sheet, the opener is a size button that closed with the sheet. The
+			// product page marks the Add to bag that asked for the size; failing that, its main one.
+			const target = opener?.isConnected
+				? opener
+				: (document.querySelector<HTMLElement>('[data-bag-return]') ?? document.querySelector<HTMLElement>('[data-testid="add-to-cart-button"]'))
+			document.querySelectorAll('[data-bag-return]').forEach((el) => el.removeAttribute('data-bag-return'))
 			const active = document.activeElement
-			if (!active || active === document.body || panel?.contains(active)) opener.focus()
+			if (target && (!active || active === document.body || panel?.contains(active))) target.focus()
 		}
 		wasOpen = open
 	})
