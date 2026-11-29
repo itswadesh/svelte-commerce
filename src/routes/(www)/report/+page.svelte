@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import { env } from '$env/dynamic/public'
+	import { storeFor } from '$lib/gocommerce-store'
 	import { fade, fly } from '$lib/motion'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { Input } from '$lib/components/ui/input'
@@ -10,10 +11,10 @@
 
 	// A shopper tells the platform about a store or a listing that breaks its rules. The engine
 	// keeps it as a case for the platform's owner to review (GoCommerce D290); the store itself is
-	// not told who reported it. Sent from the browser, through the engine proxy path when this
-	// storefront has one (hooks.server.ts forwards the shopper's address) or straight to /api on this
-	// host, where a hosted engine answers. Either way the engine's per-address limit counts each
-	// shopper, not this server.
+	// not told who reported it. Sent from the browser through the engine proxy path
+	// (PUBLIC_GOCOMMERCE_PROXY_PATH, /backend; hooks.server.ts forwards the shopper's address, so the
+	// engine's per-address limit counts each shopper, not this server). The proxy names no store, so
+	// the call does, by the connector's own rule for this host.
 	const reasons = [
 		{ value: 'prohibited', label: 'Sells something not allowed' },
 		{ value: 'scam', label: 'Took money, did not deliver' },
@@ -48,7 +49,7 @@
 			const base = (env.PUBLIC_GOCOMMERCE_PROXY_PATH || '').replace(/\/+$/, '')
 			const res = await fetch(`${base}/api/store/report`, {
 				method: 'POST',
-				headers: { 'content-type': 'application/json' },
+				headers: { 'content-type': 'application/json', 'x-store': storeFor(location.hostname) },
 				body: JSON.stringify({ reason, product, details: details.trim(), email: email.trim() })
 			})
 			if (res.status === 429) throw new Error('Too many reports from here just now. Please try again in an hour.')

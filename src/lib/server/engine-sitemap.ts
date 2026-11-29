@@ -1,18 +1,7 @@
 import { env } from '$env/dynamic/public'
 import type { RequestEvent } from '@sveltejs/kit'
 import { finalLocs } from '$lib/path-aliases'
-
-// The connector's rule for which store a host sells for: acme.<base domain> is acme, and the
-// configured store has any other host. Failing both the host itself goes, which the engine reads
-// as a store's verified domain.
-function storeFor(hostname: string) {
-	const suffix = env.PUBLIC_GOCOMMERCE_BASE_DOMAIN ? `.${env.PUBLIC_GOCOMMERCE_BASE_DOMAIN}` : ''
-	if (suffix && hostname.endsWith(suffix)) {
-		const slug = hostname.slice(0, -suffix.length)
-		if (!slug.includes('.')) return slug
-	}
-	return env.PUBLIC_GOCOMMERCE_STORE || hostname
-}
+import { storeFor } from '$lib/gocommerce-store'
 
 /**
  * A sitemap file from the GoCommerce engine, or null when this storefront runs on another backend.
