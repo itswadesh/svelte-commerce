@@ -6,6 +6,7 @@
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import PriceSummary from '$lib/components/checkout/price-summary.svelte'
 	import { page } from '$app/state'
+	import { untrack } from 'svelte'
 	import OrderTrustBadges from '$lib/core/components/plugins/order-trust-badges.svelte'
 	import CouponsDrawer from '$lib/components/coupon/coupons-drawer.svelte'
 	import CartOffers from '$lib/components/cart/cart-offers.svelte'
@@ -53,11 +54,30 @@
 	// ponytail: stays refused until the step is opened again; a basket that grows meanwhile does not bring it back.
 	let partialRefused = $state(false)
 
+	// Checkout refused cash on delivery for this basket (403 cod_unavailable): the store's own limits
+	// (GoCommerce D380: a largest cash order, a PIN code, parcels sent back) or a COD risk check (D190).
+	// The refused method leaves the list and the engine's own sentence says why, until the PIN code
+	// or the total changes, when checkout may well take it again.
+	let codRefusal = $state<{ key: string; codes: string[]; message: string } | null>(null)
+	const codKey = $derived(`${cartState.cart?.shippingAddress?.zip ?? ''}|${cartState.cart?.total ?? ''}`)
+	const codRefused = $derived(codRefusal?.key === codKey ? codRefusal : null)
+	$effect(() => {
+		if (quote.errorCode !== 'cod_unavailable') return
+		const code = paymentModule.SELECTED_PG_CODE
+		const key = codKey
+		const message = quote.error
+		untrack(() => {
+			const before = codRefusal?.key === key ? codRefusal.codes : []
+			codRefusal = { key, codes: [...before, code], message }
+		})
+	})
+
 	// Cash on delivery has no delivery to wait for in a basket of downloads (GoCommerce D254); the
 	// engine refuses it, so it is not offered, and nor is part payment with cash on delivery.
 	const methods = $derived(
 		(paymentModule.listOfPaymentMethods ?? []).filter((m: any) => {
 			const code = String(m?.code).toUpperCase()
+			if (codRefused?.codes.includes(m?.code)) return false
 			if (code === PARTIAL) return cartState.cart?.needAddress !== false && !partialRefused && !!splitFor(m)
 			return cartState.cart?.needAddress !== false || code !== 'COD'
 		})
@@ -66,10 +86,12 @@
 	$effect(() => {
 		if (quote.errorCode === 'partial_cod_unavailable') partialRefused = true
 	})
-	// A chosen part payment that is no longer offered is unchosen, so nothing unofferable is reviewed.
+	// A chosen method that is no longer offered is unchosen, so nothing unofferable is reviewed.
 	$effect(() => {
 		if (part === 'aside') return
-		if (paymentModule.SELECTED_PG_CODE !== PARTIAL || methods.some((m: any) => m.code === PARTIAL)) return
+		const chosen = paymentModule.SELECTED_PG_CODE
+		if (!chosen || methods.some((m: any) => m.code === chosen)) return
+		if (chosen !== PARTIAL && !codRefused?.codes.includes(chosen)) return
 		paymentModule.SELECTED_PG_CODE = ''
 		paymentModule.checkoutDisabled = true
 	})
@@ -161,6 +183,9 @@
 			</div>
 		{/if}
 
+		{#if codRefused && !covered}
+			<p class="rounded-radius border border-border bg-muted/40 p-3 text-sm font-medium text-foreground" role="status" in:fade>{codRefused.message}</p>
+		{/if}
 		{#if partialRefused && !covered}
 			<p class="text-sm text-muted-foreground" role="status" in:fade>Part payment with cash on delivery is not available for this order.</p>
 		{/if}
@@ -392,7 +417,7 @@
 						pickup={pickupAddress !== null}
 						taxPending={figures.taxPending}
 						pending={quote.pending}
-						error={quote.error}
+						error={codRefused && quote.errorCode === 'cod_unavailable' ? '' : quote.error}
 						onretry={quote.retry}
 					/>
 
