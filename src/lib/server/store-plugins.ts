@@ -8,8 +8,7 @@ export type StoreSwitches = { isGuestCheckout?: Flag; signInToShop?: Flag }
 // that predates a switch leaves it out, and a missing switch means today's behaviour.
 export async function storeSwitches(): Promise<StoreSwitches> {
 	const stores = Reflect.get(services, 'storeService') as
-		| { getStoreByIdOrDomain?: () => Promise<{ plugins?: StoreSwitches } | null | undefined> }
-		| undefined
+		{ getStoreByIdOrDomain?: () => Promise<{ plugins?: StoreSwitches } | null | undefined> } | undefined
 	try {
 		return (await stores?.getStoreByIdOrDomain?.())?.plugins ?? {}
 	} catch {
@@ -24,11 +23,17 @@ export async function storeSwitches(): Promise<StoreSwitches> {
 export async function shopAssistantOn(): Promise<boolean> {
 	// A connector with no assistant service (Litekart's) is not asked for its plugin list at all.
 	if (!Reflect.get(services, 'shopAssistantService')) return false
+	return pluginOn('shop-assistant')
+}
+
+// Whether the engine lists a plugin as switched on. For a storefront-only switch the connector does
+// not map into the store record (the slide-out bag, GoCommerce D382): the engine's public plugin list
+// names every enabled plugin, so a key missing from it, or no list at all, reads as off.
+export async function pluginOn(key: string): Promise<boolean> {
 	const plugins = Reflect.get(services, 'pluginsService') as
-		| { list?: () => Promise<{ data?: Array<{ key?: string }> } | null | undefined> }
-		| undefined
+		{ list?: () => Promise<{ data?: Array<{ key?: string }> } | null | undefined> } | undefined
 	try {
-		return !!(await plugins?.list?.())?.data?.some((p) => p?.key === 'shop-assistant')
+		return !!(await plugins?.list?.())?.data?.some((p) => p?.key === key)
 	} catch {
 		return false
 	}
