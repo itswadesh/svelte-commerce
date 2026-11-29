@@ -41,6 +41,7 @@
 	const sizes = $derived(askSize ? sizeChoices(page.data?.product, productState.selectedVariant) : [])
 	const outOfStock = $derived(isOutOfStock(stockSourceOf(page.data?.product, productState.selectedVariant)))
 	let sizeSheetOpen = $state(false)
+	let atcButton = $state<HTMLElement | null>(null)
 	// Read with the product (+page.ts): the store emails a saved item's list when it is back.
 	const restockAlerts = $derived(page.data?.restockAlerts === true)
 
@@ -93,6 +94,9 @@
 		productState.selectedVariant = choice.variant
 		goto(`?variant_id=${choice.variant.id}`, { replaceState: true, noScroll: true, keepFocus: true })
 		sizeSheetOpen = false
+		// The bag panel opens from this size button, gone once the sheet closes, so the bag is told
+		// which Add to bag to hand focus back to.
+		atcButton?.setAttribute('data-bag-return', '')
 		addToBag()
 	}
 
@@ -272,6 +276,7 @@
 				     never a different button in its place. -->
 				<Button
 					data-testid="add-to-cart-button"
+					bind:ref={atcButton}
 					class="edp-atc flex h-full w-full items-center justify-center gap-2 text-sm font-semibold {justAdded
 						? 'bg-success text-success-foreground hover:bg-success'
 						: ''}"
