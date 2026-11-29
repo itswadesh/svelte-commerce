@@ -13,10 +13,48 @@
 	import OrderBlockNotice from '$lib/components/order/order-block-notice.svelte'
 	import { orderBlock } from '$lib/order/rules'
 	import FreeDeliveryBar from '$lib/components/cart/free-delivery-bar.svelte'
+	import CartCrossSells from '$lib/components/cart/cart-cross-sells.svelte'
 	import { taxIsPending } from '$lib/utils/price'
 
 	const cartState = getCartState()
 	const storeData = $derived(page.data?.store)
+	// The slide-out bag (GoCommerce D382), a store setting read by the (www) layout: the bag page's
+	// suggestions in the drawer, Checkout straight to the address step, and View bag beside it. Off,
+	// the drawer is exactly what it was.
+	const bagDrawer = $derived(page.data?.bagDrawer === true)
+	// The bag's products, as a key the suggestions are re-asked on: the bag page's own key.
+	const bagProducts = $derived(
+		(cartState?.cart?.lineItems || [])
+			.map((item: any) => item.productId)
+			.sort()
+			.join(',')
+	)
+	const addSuggestion = (p: { productId: string; variantId: string }) => cartState!.add({ qty: 1, productId: p.productId, variantId: p.variantId })
+	let panel = $state<HTMLElement>()
+	// A removed line's button, or a suggestion's + once it is disabled, drops focus to the page, out of
+	// the drawer, where the dialog's own Escape and Tab trap no longer hear a key. Catch the key there:
+	// Escape still closes, and any other key puts focus back in the drawer first.
+	function onStrayKey(e: KeyboardEvent) {
+		if (!cartState?.isOpen || !panel || panel.contains(document.activeElement)) return
+		if (e.key === 'Escape') closeCart()
+		else panel.focus()
+	}
+	// Focus goes back to what opened the drawer. The dialog action remembers whatever had focus as it
+	// mounts, but Add to bag disables itself while it adds, so by then focus is on the page and the
+	// shopper was left at the top of it. The last control focused outside the drawer is the opener.
+	let opener: HTMLElement | null = null
+	function onFocusIn(e: FocusEvent) {
+		if (e.target instanceof HTMLElement && !panel?.contains(e.target)) opener = e.target
+	}
+	let wasOpen = false
+	$effect(() => {
+		const open = !!cartState?.isOpen
+		if (wasOpen && !open && opener?.isConnected) {
+			const active = document.activeElement
+			if (!active || active === document.body || panel?.contains(active)) opener.focus()
+		}
+		wasOpen = open
+	})
 
 	// One busy flag for the whole panel. The old guard read `isUpdatingCart`, which the line-item
 	// update path never sets, so the checkout CTA stayed enabled and the subtotal stayed at full
@@ -123,7 +161,7 @@
 		prevShowCheckout = showCheckout
 	})
 
-	async function proceedToCart() {
+	async function proceedToCart(to = '/checkout/cart') {
 		isNavigatingFromCart = true
 		if (typeof window !== 'undefined' && history.state?.[modalHistoryKey] === true) {
 			const nextState = { ...history.state }
@@ -131,9 +169,11 @@
 			history.replaceState(nextState, '', window.location.href)
 		}
 		if (cartState) cartState.isOpen = false
-		await goto('/checkout/cart')
+		await goto(to)
 	}
 </script>
+
+<svelte:window onkeydown={onStrayKey} onfocusin={onFocusIn} />
 
 <!-- No role="navigation": a single toggle button is not a navigation landmark, and an unnamed
      one just adds noise to the screen-reader landmark list. -->
@@ -191,6 +231,7 @@
 		     rather than freezing the default palette into the drawer. -->
 		<div
 			class="fixed inset-y-0 right-0 z-modal flex w-full flex-col bg-background shadow-z-10 sm:w-[26rem]"
+			bind:this={panel}
 			in:drawer={{ edge: 'right' }}
 			out:drawer={{ edge: 'right' }}
 			role="dialog"
@@ -206,7 +247,8 @@
 						<span class="font-normal text-muted-foreground">({cartState.cart.qty})</span>
 					{/if}
 				</h2>
-				<Button variant="ghost" size="icon" class="-mr-2 rounded-full" aria-label="Close cart" onclick={closeCart}>
+				<!-- 44px at every width: the one control every shopper must be able to hit. -->
+				<Button variant="ghost" size="icon" class="-mr-2 size-11 rounded-full" aria-label="Close cart" onclick={closeCart}>
 					<X class="size-5" />
 				</Button>
 			</div>
@@ -216,6 +258,12 @@
 					{#each cartState.cart?.lineItems || [] as _, i}
 						<CartItem bind:cartProduct={cartState.cart.lineItems[i]} removeItem={onRemoveCartItem} />
 					{/each}
+					{#if bagDrawer}
+						<!-- The bag page's suggestions (D133, D134), one tap to add; nothing when there are none. -->
+						<div class="py-4 empty:hidden">
+							<CartCrossSells productIds={bagProducts} add={addSuggestion} />
+						</div>
+					{/if}
 				</div>
 
 				<div class="shrink-0 border-t border-border bg-muted/40 px-4 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))]">
@@ -252,12 +300,24 @@
 						aria-busy={isBusy}
 						onclick={(e) => {
 							e.stopPropagation()
-							proceedToCart()
+							proceedToCart(bagDrawer ? '/checkout/address' : undefined)
 						}}
 						class="mt-4 h-12 w-full text-sm font-semibold"
 					>
 						Checkout
 					</Button>
+					{#if bagDrawer}
+						<Button
+							variant="outline"
+							onclick={(e) => {
+								e.stopPropagation()
+								proceedToCart()
+							}}
+							class="mt-2 h-11 w-full text-sm font-semibold"
+						>
+							View bag
+						</Button>
+					{/if}
 					<Button
 						variant="link"
 						onclick={onContinueShopping}
