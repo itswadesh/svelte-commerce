@@ -9,9 +9,9 @@
 	let { data } = $props()
 
 	const categories = $derived((data.categories ?? []) as Category[])
-	// A top category with sub-categories gets a section of its own, its sub-categories as cards. The
-	// ones without share one grid at the top. One parent with eight children used to be a single
-	// narrow card with eight pills stacked in it.
+	// A top category with sub-categories gets a section of its own: its own picture first, as "All
+	// <name>", then its sub-categories as cards. The ones without share one grid at the top. One
+	// parent with eight children used to be a single narrow card with eight pills stacked in it.
 	const loose = $derived(categories.filter((c) => !c.children?.length))
 	const groups = $derived(categories.filter((c) => c.children?.length))
 
@@ -84,6 +84,12 @@
 				</a>
 			</div>
 			<ul class="cat-grid m-0 list-none p-0">
+				<!-- The parent's own picture opens its section. The 28 Nov redesign drew a parent only
+				     as this heading, and stores that had given each main category a picture saw them
+				     all vanish. Only when it has one, so a section never starts with a letter tile. -->
+				{#if group.img}
+					<li>{@render card({ name: `All ${group.name}`, slug: group.slug, img: group.img, count: group.count })}</li>
+				{/if}
 				{#each group.children ?? [] as c (c.slug)}
 					<li>{@render card(c)}</li>
 				{/each}
