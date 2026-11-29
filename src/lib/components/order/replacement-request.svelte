@@ -14,12 +14,16 @@
 	 * engine decides everything — the window, what can still be asked for, whether a photo is needed —
 	 * and its refusal is a sentence worth showing as it is. This replaces the Litekart-era "Exchange or
 	 * return" button, which read a field nothing sends and linked to a page that never existed.
+	 *
+	 * Where the store takes exchanges (D383, connector 0.57), the shopper can also ask for another size
+	 * or colour of the same product. The engine lists, per line, only the variants at the same price that
+	 * are in stock, so the choice here is never one that costs more or cannot be sent.
 	 */
 	type Request = {
 		id: string
-		kind: 'replacement' | 'return'
+		kind: 'replacement' | 'return' | 'exchange'
 		status: 'pending' | 'approved' | 'rejected'
-		lines: { lineId: string; qty: number; title: string }[]
+		lines: { lineId: string; qty: number; title: string; exchangeLabel?: string | null }[]
 		description: string
 		photos: string[]
 		rejectReason: string | null
@@ -35,6 +39,8 @@
 		replacementOnly: boolean
 		maxPhotos: number
 		requests: Request[]
+		/** Connector 0.57: by line id, the sizes or colours it can be exchanged for. Absent on older connectors. */
+		exchange?: Record<string, { variantId: string; label: string }[]>
 	}
 	type Line = { id: string; title: string; qty: number }
 	let { order }: { order: { orderNo: string; lineItems?: Line[]; replacement?: Offer | null } } = $props()
@@ -59,10 +65,22 @@
 		return (order?.lineItems ?? []).map((l) => ({ ...l, left: Math.max(0, l.qty - (asked[l.id] ?? 0)) }))
 	})
 	const open = $derived(canAsk && !!offer?.openUntil && left.some((l) => l.left > 0))
+	const swaps = $derived(offer?.exchange ?? {})
+	const canExchange = $derived(Object.keys(swaps).length > 0)
+	// What this store lets a shopper ask for, in words: "a replacement, a return or an exchange".
+	const asks = $derived.by(() => {
+		const all = ['a replacement', ...(offer?.replacementOnly ? [] : ['a return']), ...(canExchange ? ['an exchange'] : [])]
+		return all.length > 1 ? `${all.slice(0, -1).join(', ')} or ${all[all.length - 1]}` : all[0]
+	})
+	const heading = $derived(asks.replace(/\b(a|an) /g, '').replace(/^./, (c) => c.toUpperCase()))
 
 	let showing = $state(false)
 	let chosen = $state<Record<string, number>>({})
-	let kind = $state<'replacement' | 'return'>('replacement')
+	let kind = $state<'replacement' | 'return' | 'exchange'>('replacement')
+	// The variant chosen for each line, when the shopper asks for an exchange.
+	let swap = $state<Record<string, string>>({})
+	const exchanging = $derived(kind === 'exchange')
+	const photoNeeded = $derived(!!offer?.photoRequired && !exchanging)
 	let description = $state('')
 	let photos = $state<{ file: File; url: string }[]>([])
 	let busy = $state(false)
@@ -105,10 +123,13 @@
 	async function submit(e: SubmitEvent) {
 		e.preventDefault()
 		if (busy) return
-		const lines = Object.entries(chosen).map(([lineId, qty]) => ({ lineId, qty }))
-		if (!lines.length) return void (error = 'Choose the item that needs replacing.')
-		if (!description.trim()) return void (error = 'Describe what is wrong with the item.')
-		if (offer?.photoRequired && !photos.length) return void (error = 'Add at least one photo of the item.')
+		// An exchange leaves out a line ticked earlier that has nothing to exchange for; its box shows unticked.
+		const lines = Object.entries(chosen)
+			.filter(([lineId]) => !exchanging || swaps[lineId]?.length)
+			.map(([lineId, qty]) => ({ lineId, qty, ...(exchanging ? { variantId: swap[lineId] ?? swaps[lineId][0].variantId } : {}) }))
+		if (!lines.length) return void (error = exchanging ? 'Choose the item to exchange.' : 'Choose the item that needs replacing.')
+		if (!description.trim()) return void (error = exchanging ? 'Say why you would like to exchange it.' : 'Describe what is wrong with the item.')
+		if (photoNeeded && !photos.length) return void (error = 'Add at least one photo of the item.')
 		busy = true
 		error = ''
 		try {
@@ -117,12 +138,13 @@
 				lines,
 				description,
 				photos: photos.map((p) => p.file),
-				kind: offer?.replacementOnly ? 'replacement' : kind,
+				kind: kind === 'return' && offer?.replacementOnly ? 'replacement' : kind,
 			})
 			requests = [made, ...requests]
 			for (const p of photos) URL.revokeObjectURL(p.url)
 			photos = []
 			chosen = {}
+			swap = {}
 			description = ''
 			showing = false
 			sentNow = made.status === 'approved' ? 'Your request is approved.' : 'Your request is sent. The store will look at it soon.'
@@ -145,8 +167,9 @@
 		// The engine moves no money on a return; the refund is the store's to make (D355).
 		if (r.returned) return 'The store has your item back and will be in touch about any refund.'
 		const parts = []
-		if (r.kind === 'replacement') {
-			parts.push(r.replacementOrderNo ? `Your replacement is order ${r.replacementOrderNo}, at no cost.` : 'Your replacement order is being placed, at no cost.')
+		const what = r.kind === 'exchange' ? 'exchange' : 'replacement'
+		if (r.kind !== 'return') {
+			parts.push(r.replacementOrderNo ? `Your ${what} is order ${r.replacementOrderNo}, at no cost.` : `Your ${what} order is being placed, at no cost.`)
 		}
 		parts.push(
 			r.pickupStatus === 'booked' || r.pickupStatus === 'queued'
@@ -163,11 +186,11 @@
 			<RefreshCw class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
 			<div class="min-w-0 flex-1">
 				<h2 id="replacement-heading" class="text-base font-semibold text-foreground">
-					{offer.replacementOnly ? 'Replacement' : 'Replacement or return'}
+					{heading}
 				</h2>
 				{#if open}
 					<p class="mt-1 text-sm text-muted-foreground">
-						Item damaged or not as ordered? You can ask for a {offer.replacementOnly ? 'replacement' : 'replacement or a return'} until {date(offer.openUntil ?? '')}.
+						Item damaged{canExchange ? ', the wrong size' : ''} or not as ordered? You can ask for {asks} until {date(offer.openUntil ?? '')}.
 					</p>
 				{/if}
 			</div>
@@ -184,7 +207,7 @@
 				{#each requests as r (r.id)}
 					<li class="rounded-md border border-border p-3 text-sm" in:slide>
 						<div class="flex flex-wrap items-center justify-between gap-2">
-							<span class="font-medium text-foreground">{r.lines.map((l) => `${l.qty} × ${l.title}`).join(', ')}</span>
+							<span class="font-medium text-foreground">{r.lines.map((l) => `${l.qty} × ${l.title}` + (l.exchangeLabel ? `, exchanged for ${l.exchangeLabel}` : '')).join('; ')}</span>
 							<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 {STATUS[r.status]?.cls}">{STATUS[r.status]?.label}</span>
 						</div>
 						<p class="mt-1 break-words text-muted-foreground">{r.description}</p>
@@ -206,7 +229,7 @@
 					data-testid="replacement-open"
 				>
 					<RefreshCw class="h-4 w-4" aria-hidden="true" />
-					Ask for a {offer.replacementOnly ? 'replacement' : 'replacement or return'}
+					Ask for {asks}
 				</Button>
 			{:else}
 				<form class="mt-4 space-y-5" onsubmit={submit} transition:slide novalidate>
@@ -218,13 +241,14 @@
 									id="replace-{l.id}"
 									type="checkbox"
 									class="size-5 accent-primary"
-									disabled={l.left === 0}
-									checked={!!chosen[l.id]}
+									disabled={l.left === 0 || (exchanging && !swaps[l.id]?.length)}
+									checked={!!chosen[l.id] && !(exchanging && !swaps[l.id]?.length)}
 									onchange={(e) => toggle(l.id, e.currentTarget.checked)}
 								/>
-								<label for="replace-{l.id}" class="min-w-0 flex-1 text-sm text-foreground" class:opacity-50={l.left === 0}>
+								<label for="replace-{l.id}" class="min-w-0 flex-1 text-sm text-foreground" class:opacity-50={l.left === 0 || (exchanging && !swaps[l.id]?.length)}>
 									{l.title}
-									{#if l.left === 0}<span class="block text-xs text-muted-foreground">Already asked for</span>{/if}
+									{#if l.left === 0}<span class="block text-xs text-muted-foreground">Already asked for</span>
+									{:else if exchanging && !swaps[l.id]?.length}<span class="block text-xs text-muted-foreground">No other size or colour at this price is in stock</span>{/if}
 								</label>
 								{#if chosen[l.id] && l.left > 1}
 									<select
@@ -237,27 +261,55 @@
 									</select>
 								{/if}
 							</div>
+							{#if exchanging && chosen[l.id] && swaps[l.id]?.length}
+								<div class="ml-8 flex items-center gap-2 text-sm" transition:slide>
+									<label for="swap-{l.id}" class="text-muted-foreground">Exchange for</label>
+									<select
+										id="swap-{l.id}"
+										class="h-10 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm transition-colors duration-150 focus:border-primary motion-reduce:transition-none"
+										value={swap[l.id] ?? swaps[l.id][0].variantId}
+										onchange={(e) => (swap = { ...swap, [l.id]: e.currentTarget.value })}
+										data-testid="exchange-choice"
+									>
+										{#each swaps[l.id] as v (v.variantId)}<option value={v.variantId}>{v.label}</option>{/each}
+									</select>
+								</div>
+							{/if}
 						{/each}
 					</fieldset>
 
-					{#if !offer.replacementOnly}
+					{#if !offer.replacementOnly || canExchange}
 						<fieldset class="space-y-2">
 							<legend class="mb-1 text-sm font-medium text-foreground">What would you like?</legend>
 							<div class="flex flex-wrap gap-4 text-sm">
 								<label class="flex items-center gap-2"><input type="radio" name="kind" value="replacement" bind:group={kind} class="size-4 accent-primary" /> A replacement</label>
-								<label class="flex items-center gap-2"><input type="radio" name="kind" value="return" bind:group={kind} class="size-4 accent-primary" /> Return it</label>
+								{#if !offer.replacementOnly}
+									<label class="flex items-center gap-2"><input type="radio" name="kind" value="return" bind:group={kind} class="size-4 accent-primary" /> Return it</label>
+								{/if}
+								{#if canExchange}
+									<label class="flex items-center gap-2"><input type="radio" name="kind" value="exchange" bind:group={kind} class="size-4 accent-primary" data-testid="kind-exchange" /> Another size or colour</label>
+								{/if}
 							</div>
+							{#if exchanging}
+								<p class="text-xs text-muted-foreground" in:fade>Only sizes and colours at the same price that are in stock are shown. Nothing more to pay.</p>
+							{/if}
 						</fieldset>
 					{/if}
 
 					<div class="space-y-2">
-						<Label for="replace-description">What is wrong with it?</Label>
-						<Textarea id="replace-description" bind:value={description} rows={4} maxlength={2000} placeholder="For example: the glass arrived cracked along one side." />
+						<Label for="replace-description">{exchanging ? 'Why would you like to exchange it?' : 'What is wrong with it?'}</Label>
+						<Textarea
+							id="replace-description"
+							bind:value={description}
+							rows={4}
+							maxlength={2000}
+							placeholder={exchanging ? 'For example: it is a size too small.' : 'For example: the glass arrived cracked along one side.'}
+						/>
 					</div>
 
 					<div class="space-y-2">
 						<span class="block text-sm font-medium text-foreground">
-							Photos {offer.photoRequired ? '(at least one)' : '(optional)'}
+							Photos {photoNeeded ? '(at least one)' : '(optional)'}
 						</span>
 						{#if photos.length}
 							<div class="flex flex-wrap gap-2">
