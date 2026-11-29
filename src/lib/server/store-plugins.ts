@@ -39,6 +39,40 @@ export async function pluginOn(key: string): Promise<boolean> {
 	}
 }
 
+type Cookies = { get(name: string): string | undefined; delete(name: string, opts: { path: string }): void }
+
 // The storefront's own sign-in marker: the connector sets `connect.sid` beside the session it keeps
-// in the browser, and the server never sees the session itself.
-export const hasSession = (cookies: { get(name: string): string | undefined }) => !!cookies.get('connect.sid')
+// in the browser. Its presence proves nothing (anyone can send `connect.sid=x`), so it only steers
+// what is shown; anything a signed-out visitor may not see asks `liveSession` instead.
+export const hasSession = (cookies: Pick<Cookies, 'get'>) => !!cookies.get('connect.sid')
+
+// What the GoCommerce connector writes into `connect.sid` at sign-in. The browser swaps it for the
+// session token before the next navigation (carrySessionToken), so the engine is never asked about it.
+const MARKER = 'gocommerce'
+const CHECK_MS = 2500
+
+// Whether `connect.sid` holds a session the engine accepts for this store: the cookie carries the
+// shopper's bearer token, and the engine's `GET /x/identity/me` answers for it under the store's
+// X-Store, which the connector sets from the request's host. Fails closed: no token, no connector to
+// ask, an error or no answer within 2.5 s all read as signed out. Only the engine's own 401 clears
+// the cookie; a slow or failing engine leaves a real shopper's cookie for the next page.
+export async function liveSession(cookies: Cookies): Promise<boolean> {
+	const token = cookies.get('connect.sid')
+	if (!token || token === MARKER) return false
+	const users = Reflect.get(services, 'userService') as
+		{ engine?: (path: string, req: { headers: Record<string, string> }) => Promise<unknown> } | undefined
+	if (typeof users?.engine !== 'function') return false
+	let timer: ReturnType<typeof setTimeout> | undefined
+	try {
+		await Promise.race([
+			users.engine('/x/identity/me', { headers: { Authorization: `Bearer ${token}` } }),
+			new Promise((_, reject) => (timer = setTimeout(() => reject(new Error('session check timed out')), CHECK_MS)))
+		])
+		return true
+	} catch (err) {
+		if ((err as { status?: unknown } | null)?.status === 401) cookies.delete('connect.sid', { path: '/' })
+		return false
+	} finally {
+		clearTimeout(timer)
+	}
+}
