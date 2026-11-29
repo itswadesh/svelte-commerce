@@ -62,7 +62,7 @@
 
 {#if sizes}
 	<label
-		class="line-size relative inline-flex h-7 items-center gap-1 rounded-sm border border-border bg-background px-2 text-xs font-medium text-foreground transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring hover:bg-muted {busy
+		class="line-size relative inline-flex h-7 items-center gap-0.5 rounded-sm border border-border bg-background px-1.5 text-xs font-medium text-foreground transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring hover:bg-muted {busy
 			? 'opacity-60'
 			: ''} {className}"
 		data-testid="line-size"
