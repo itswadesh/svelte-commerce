@@ -137,7 +137,7 @@
 		     line instead of adding one. `size="icon"` is the shared 44px-on-phone / 36px-from-md box
 		     the cart page uses, and the remove button is pushed to the far end of the row. -->
 		<div class="mt-auto flex items-center justify-between gap-3 pt-1">
-			<div class="flex items-center gap-2">
+			<div class="flex flex-wrap items-center gap-2">
 				<div class="flex items-center rounded-radius border border-border bg-background">
 					<Button
 						variant="ghost"
@@ -153,7 +153,7 @@
 
 					<span
 						data-testid="item-quantity"
-						class="flex min-w-[2.25rem] items-center justify-center px-1 text-sm font-semibold tabular-nums text-foreground"
+						class="flex min-w-7 items-center md:min-w-[2.25rem] justify-center px-1 text-sm font-semibold tabular-nums text-foreground"
 						aria-live="polite"
 						aria-atomic="true"
 					>
@@ -179,14 +179,17 @@
 				<LineSize line={cartProduct} />
 			</div>
 
-			<!-- 44px square at every width without moving the icon: a full row squeezed this box to 19px
-			     wide on a phone, so it no longer shrinks, and the negative margins give back what it
-			     outgrew (the gap on its left, the 36px box's footprint from md). -->
+			<!-- 44px square at every width: a full row squeezed this box to 19px wide on a phone, so it
+			     no longer shrinks. Its hit area keeps 8px clear of the size select, since touching
+			     targets turn a mis-tap into a removed line: the left margin gives back only 4px of the
+			     gap, the right one overhangs the panel's padding, and the quantity box is narrower on a
+			     phone. A line that still does not fit (a long size name) wraps the select under the
+			     stepper. From md the 36px box's old footprint is kept. -->
 			<Button
 				variant="ghost"
 				size="icon"
 				data-testid="remove-item"
-				class="-ml-3 shrink-0 md:-my-1 md:-mr-1 md:min-h-11 md:min-w-11 text-muted-foreground hover:border-transparent hover:bg-destructive/10 hover:text-destructive"
+				class="-ml-1 -mr-2 shrink-0 md:-my-1 md:-mr-1 md:min-h-11 md:min-w-11 text-muted-foreground hover:border-transparent hover:bg-destructive/10 hover:text-destructive"
 				aria-label="Remove {cartProduct?.title} from bag"
 				disabled={isBusy}
 				onclick={remove}
