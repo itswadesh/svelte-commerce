@@ -707,7 +707,7 @@
 	<div
 		bind:this={stickyBarEl}
 		transition:fly={{ y: 24 }}
-		class="edp-mobilebar fixed inset-x-0 bottom-0 z-sticky border-t bg-background px-4 py-3 shadow-z-2 sm:hidden"
+		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 py-3 shadow-z-2 sm:hidden"
 	>
 		<ProductCartAndWishlistButtons showWishlist={false} compact />
 	</div>
