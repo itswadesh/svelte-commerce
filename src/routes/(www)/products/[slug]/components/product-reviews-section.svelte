@@ -96,7 +96,7 @@
 				})
 				uploadedImages = (uploads ?? []).map((u: any) => u?.url).filter(Boolean)
 			}
-			await productService.addReview({
+			const posted = await productService.addReview({
 				productId: page.data?.product.id,
 				variantId: productState.selectedVariant?.id,
 				rating: productState.select || 1,
@@ -107,7 +107,12 @@
 			pendingPhotos.forEach((p) => URL.revokeObjectURL(p.preview))
 			pendingPhotos = []
 			await invalidateAll()
-			toast.success('Review published! Thanks for sharing.')
+			// A store that moderates holds the review back until it is approved.
+			toast.success(
+				(posted as { status?: string } | undefined)?.status === 'pending'
+					? 'Thanks! Your review will appear once the store approves it.'
+					: 'Review published! Thanks for sharing.'
+			)
 		} catch (error: any) {
 			toast.error(error?.message || 'Could not post review. Try again?')
 		} finally {
