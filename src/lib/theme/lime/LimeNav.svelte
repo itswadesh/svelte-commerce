@@ -96,7 +96,6 @@
 		{#if !pathname.startsWith('/checkout')}
 			<CartSidebar
 				onClose={navModule.closeCartSidebar}
-				onContinueShopping={navModule.handleContinueShoppingClick}
 				onRemoveCartItem={navModule.removeCartItem}
 			/>
 		{/if}

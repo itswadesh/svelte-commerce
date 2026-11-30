@@ -81,7 +81,7 @@
 		[!freeDelivery && 'shipping', taxIsPending(storeData?.currency?.includesTax, cartState?.cart as any) && 'taxes'].filter(Boolean).join(' and ')
 	)
 
-	const { onClose, onContinueShopping, onRemoveCartItem } = $props()
+	const { onClose, onRemoveCartItem } = $props()
 	const modalHistoryKey = '__svelteCommerceCartSidebar'
 	const titleId = $props.id()
 	let ownsHistoryEntry = false
@@ -167,7 +167,10 @@
 		prevShowCheckout = showCheckout
 	})
 
-	async function proceedToCart(to = '/checkout/cart') {
+	// Leaving the bag for another page. The drawer's history entry is dropped first, so closing it
+	// does not run the history.back() above: that back cancelled the navigation it raced, and
+	// "Continue shopping" and "Start shopping" never arrived anywhere but on /products itself.
+	async function leaveTo(to: string) {
 		isNavigatingFromCart = true
 		if (typeof window !== 'undefined' && history.state?.[modalHistoryKey] === true) {
 			const nextState = { ...history.state }
@@ -306,7 +309,7 @@
 						aria-busy={isBusy}
 						onclick={(e) => {
 							e.stopPropagation()
-							proceedToCart(bagDrawer ? '/checkout/address' : undefined)
+							leaveTo(bagDrawer ? '/checkout/address' : '/checkout/cart')
 						}}
 						class="mt-4 h-12 w-full text-sm font-semibold"
 					>
@@ -317,7 +320,7 @@
 							variant="outline"
 							onclick={(e) => {
 								e.stopPropagation()
-								proceedToCart()
+								leaveTo('/checkout/cart')
 							}}
 							class="mt-2 h-11 w-full text-sm font-semibold"
 						>
@@ -326,7 +329,10 @@
 					{/if}
 					<Button
 						variant="link"
-						onclick={onContinueShopping}
+						onclick={(e) => {
+							e.stopPropagation()
+							leaveTo('/products')
+						}}
 						class="mt-1 h-11 w-full text-sm font-medium text-muted-foreground hover:text-foreground hover:no-underline"
 					>
 						Continue shopping
@@ -339,7 +345,13 @@
 					</div>
 					<p class="text-base font-semibold text-foreground">Your bag is empty</p>
 					<p class="max-w-xs text-sm leading-relaxed text-muted-foreground">Nothing here yet. Browse the store and add something you like.</p>
-					<Button onclick={onContinueShopping} class="mt-6 h-11 px-8">Start shopping</Button>
+					<Button
+						onclick={(e) => {
+							e.stopPropagation()
+							leaveTo('/products')
+						}}
+						class="mt-6 h-11 px-8">Start shopping</Button
+					>
 				</div>
 			{/if}
 		</div>
