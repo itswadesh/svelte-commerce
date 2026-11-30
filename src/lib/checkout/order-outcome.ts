@@ -7,12 +7,23 @@
  * - `part-paid`: a sale whose advance was paid online and whose rest is due in cash (GoCommerce D297).
  * - `whatsapp`: a sale settled in the shop's chat (GoCommerce D255); the shopper sends it there.
  * - `upi`: a sale paid straight to the shop's UPI ID (GoCommerce D277), still to be paid or checked.
+ * - `pay-at-shop`: a sale the shopper collects and pays for at the shop's counter.
  * - `received`: the backend reports no payment state this page knows, so it claims none.
  * - `confirming`: paid online, or not, and the backend does not know yet.
  * - `failed`: not paid, and the shopper is told so.
  * - `unknown`: no order to read.
  */
-export type OrderOutcome = 'paid' | 'part-paid' | 'pay-on-delivery' | 'whatsapp' | 'upi' | 'received' | 'confirming' | 'failed' | 'unknown'
+export type OrderOutcome =
+	| 'paid'
+	| 'part-paid'
+	| 'pay-on-delivery'
+	| 'pay-at-shop'
+	| 'whatsapp'
+	| 'upi'
+	| 'received'
+	| 'confirming'
+	| 'failed'
+	| 'unknown'
 
 type OrderState = { paymentStatus?: unknown; paymentMethod?: unknown; status?: unknown; partialCod?: { advancePaid?: boolean } | null } | null | undefined
 
@@ -35,6 +46,8 @@ export function orderOutcome(order: OrderState): OrderOutcome {
 	// Its payment status stays pending while the cash is due; the advance arriving is the success.
 	if (order.partialCod?.advancePaid) return 'part-paid'
 	if (PAY_ON_DELIVERY.has(word(order.paymentMethod))) return 'pay-on-delivery'
+	// Nothing is paid online, so there is no payment to wait for: the counter takes it.
+	if (word(order.paymentMethod) === 'pay_at_shop') return 'pay-at-shop'
 	if (word(order.paymentMethod) === 'whatsapp') return 'whatsapp'
 	// Nothing but the shop's bank sees a UPI payment arrive, so the page asks for it, not waits.
 	if (word(order.paymentMethod) === 'upi' && UNSETTLED.has(payment)) return 'upi'
@@ -43,7 +56,13 @@ export function orderOutcome(order: OrderState): OrderOutcome {
 
 /** The outcomes that are a sale: only these count as a purchase or ask for a review. */
 export const isSale = (outcome: OrderOutcome) =>
-	outcome === 'paid' || outcome === 'part-paid' || outcome === 'pay-on-delivery' || outcome === 'whatsapp' || outcome === 'upi' || outcome === 'received'
+	outcome === 'paid' ||
+	outcome === 'part-paid' ||
+	outcome === 'pay-on-delivery' ||
+	outcome === 'pay-at-shop' ||
+	outcome === 'whatsapp' ||
+	outcome === 'upi' ||
+	outcome === 'received'
 
 export const OUTCOME_COPY: Record<OrderOutcome, { title: string; heading: string; body: string }> = {
 	paid: {
@@ -60,6 +79,11 @@ export const OUTCOME_COPY: Record<OrderOutcome, { title: string; heading: string
 		title: 'Order confirmed',
 		heading: 'Thank you for your order',
 		body: "We've received your order. You pay when it's delivered, and we'll notify you as soon as it's on its way."
+	},
+	'pay-at-shop': {
+		title: 'Order confirmed',
+		heading: 'Thank you for your order',
+		body: "We've received your order. You pay at the shop when you collect it, and we'll let you know when it's ready."
 	},
 	whatsapp: {
 		title: 'Order placed',
