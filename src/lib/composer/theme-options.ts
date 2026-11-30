@@ -19,6 +19,7 @@ const CHOICES = {
 	list_columns_desktop: ['three', 'four', 'five'],
 	list_filters_desktop: ['sidebar', 'drawer'],
 	pdp_gallery: ['carousel', 'grid'],
+	categories_columns_mobile: ['one', 'two', 'three'],
 	mobile_bar_1: MOBILE_BAR_BUTTONS,
 	mobile_bar_2: MOBILE_BAR_BUTTONS,
 	mobile_bar_3: MOBILE_BAR_BUTTONS,
@@ -39,6 +40,8 @@ export type ThemeOptions = { [K in keyof typeof CHOICES]: Choice<K> } & {
 	list_mobile_bar: boolean
 	pdp_sticky_buy: boolean
 	pdp_highlights_grid: boolean
+	/** The "Cash on delivery available" line on a product page, when the store takes COD (GoCommerce D398). */
+	pdp_cod_line: boolean
 	/** A bar of buttons along the bottom on phones. Off unless the store turns it on. */
 	mobile_bottom_bar: boolean
 	pdp_delivery_check: boolean
@@ -69,6 +72,8 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
 	pdp_delivery_check: true,
 	pdp_low_stock_at: 5,
 	pdp_size_guide: '',
+	pdp_cod_line: true,
+	categories_columns_mobile: 'two',
 	mobile_bottom_bar: false,
 	mobile_bar_1: 'home',
 	mobile_bar_2: 'categories',

@@ -89,7 +89,8 @@
 	// for it; the visible line links the store's own page instead.
 	const statesReturnWindow = $derived(publishedCmsPages.includes('refund-policy'))
 	// From the payment methods the store has switched on (+page.ts).
-	const cod = $derived(data?.cod === true)
+	// The store takes COD and has not hidden the line (D398); COD stays at checkout either way.
+	const cod = $derived(data?.cod === true && options.pdp_cod_line)
 
 	// The sticky mobile purchase bar, revealed only after the in-flow Add to bag has scrolled out
 	// of view — never from first paint, which is what the rule forbids, and never on a viewport

@@ -2,6 +2,7 @@
 	import { taxonomy } from '$lib/core/connectors/taxonomy'
 	import Canonical from '$lib/components/seo/canonical.svelte'
 	import { ArrowRight } from '@lucide/svelte'
+	import { themeOptions } from '$lib/composer/theme-options'
 
 	type Card = { name: string; slug: string; img?: string; count?: number }
 	type Category = Card & { id?: string; children?: Card[] }
@@ -9,6 +10,8 @@
 	let { data } = $props()
 
 	const categories = $derived((data.categories ?? []) as Category[])
+	// Cards across a phone, as the store chose (GoCommerce D398); tablets and computers keep 3 and 5.
+	const cols = $derived(themeOptions(data?.themeSettings).categories_columns_mobile)
 	// A top category with sub-categories gets a section of its own: its own picture first, as "All
 	// <name>", then its sub-categories as cards. The ones without share one grid at the top. One
 	// parent with eight children used to be a single narrow card with eight pills stacked in it.
@@ -59,7 +62,7 @@
 	<h1 class="mb-8 text-2xl md:mb-10 md:text-3xl" style="font-family: var(--font-heading);">Shop by {taxonomy.one}</h1>
 
 	{#if loose.length}
-		<ul class="cat-grid m-0 list-none p-0" class:mb-12={groups.length}>
+		<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:mb-12={groups.length}>
 			{#each loose as c (c.id ?? c.slug)}
 				<li>{@render card(c)}</li>
 			{/each}
@@ -83,7 +86,7 @@
 					<ArrowRight class="size-4 transition-transform duration-fast ease-standard motion-safe:group-hover/all:translate-x-0.5" aria-hidden="true" />
 				</a>
 			</div>
-			<ul class="cat-grid m-0 list-none p-0">
+			<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0">
 				<!-- The parent's own picture opens its section. The 28 Nov redesign drew a parent only
 				     as this heading, and stores that had given each main category a picture saw them
 				     all vanish. Only when it has one, so a section never starts with a letter tile. -->
@@ -105,6 +108,15 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1.5rem 1rem;
+	}
+	@media (max-width: 639.98px) {
+		.cat-grid--one {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.cat-grid--three {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1rem 0.625rem;
+		}
 	}
 	@media (min-width: 640px) {
 		.cat-grid {

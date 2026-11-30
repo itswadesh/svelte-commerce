@@ -136,3 +136,16 @@ describe('the mobile bottom bar (GoCommerce D396)', () => {
 		expect(mobileBarButtons(themeOptions({ mobile_bar_1: 'offers', mobile_bar_2: 7 }))).toEqual(['home', 'categories', 'account', 'cart'])
 	})
 })
+
+describe('the COD line and category cards on phones (GoCommerce D398)', () => {
+	it('shows the COD line and two category cards across until the store says otherwise', () => {
+		const o = themeOptions({})
+		expect(o.pdp_cod_line).toBe(true)
+		expect(o.categories_columns_mobile).toBe('two')
+	})
+
+	it("takes the store's choices and ignores anything off the list", () => {
+		expect(themeOptions({ pdp_cod_line: false, categories_columns_mobile: 'three' })).toMatchObject({ pdp_cod_line: false, categories_columns_mobile: 'three' })
+		expect(themeOptions({ pdp_cod_line: 'no', categories_columns_mobile: 'four' })).toMatchObject({ pdp_cod_line: true, categories_columns_mobile: 'two' })
+	})
+})
