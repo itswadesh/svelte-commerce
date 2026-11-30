@@ -12,12 +12,24 @@ type PaymentModule = any
 
 export const UPI = 'UPI'
 export const PARTIAL = 'COD_PARTIAL'
+export const PAY_AT_SHOP = 'PAY_AT_SHOP'
 
-/** Once the connector's list is in, Order on WhatsApp (D255) and Pay by UPI (D277) join it when the store has them on. Call inside an $effect. */
+/**
+ * Once the connector's list is in, Order on WhatsApp (D255) and Pay by UPI (D277) join it when the
+ * store has them on, and Pay at the shop does while the shopper is collecting the order: the engine
+ * marks it pickup_only and refuses it for a delivery, so it leaves the list again when they switch
+ * back to delivery. Call inside an $effect.
+ */
 export function offerStoreMethods(paymentModule: PaymentModule) {
 	if (paymentModule.loadingForPaymentMethods) return
 	offerWhatsApp(paymentModule)
 	offerEngineMethod(paymentModule, 'upi', UPI, 'Pay from any UPI app with a QR code or a tap, then enter the UPI reference.', '/payment/upi.svg')
+	if (paymentModule.cartState?.cart?.pickup) {
+		offerEngineMethod(paymentModule, 'pay_at_shop', PAY_AT_SHOP, 'Pay when you collect your order from the shop. Nothing is charged now.', '/payment/cod.svg')
+	} else if (paymentModule.allPaymentMethods?.some((m: { code?: string }) => m.code === PAY_AT_SHOP)) {
+		paymentModule.allPaymentMethods = paymentModule.allPaymentMethods.filter((m: { code?: string }) => m.code !== PAY_AT_SHOP)
+		if (paymentModule.SELECTED_PG_CODE === PAY_AT_SHOP) paymentModule.SELECTED_PG_CODE = paymentModule.allPaymentMethods[0]?.code ?? ''
+	}
 }
 
 // `placeOrder` sets `paymentLoader = true` up front, but its "gateway not ready yet" branches
@@ -33,6 +45,7 @@ export async function placeOrder(paymentModule: PaymentModule, quote: LiveQuote)
 		if (coveredByGiftCard(quote.current)) return await placeCovered(paymentModule, quote)
 		if (paymentModule.SELECTED_PG_CODE === WHATSAPP) return await placeWhatsApp(paymentModule)
 		if (paymentModule.SELECTED_PG_CODE === UPI) return await placeUpi(paymentModule)
+		if (paymentModule.SELECTED_PG_CODE === PAY_AT_SHOP) return await placeAtShop(paymentModule)
 		if (paymentModule.SELECTED_PG_CODE === PARTIAL) return await placePartialCod(paymentModule)
 		await paymentModule.placeOrder()
 	} finally {
@@ -80,6 +93,19 @@ async function placeUpi(paymentModule: PaymentModule) {
 	paymentModule.paymentLoader = true
 	try {
 		const placed = await svc.checkout('upi', { cartId })
+		await success(placed.orderNo, cartId)
+	} catch (err) {
+		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
+	}
+}
+
+/** Pay at the shop: placed with nothing to pay now; the shop marks it paid at the counter. */
+async function placeAtShop(paymentModule: PaymentModule) {
+	const cartId = paymentModule.cartState.cart?.id
+	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string }) => Promise<{ orderNo: string }> }
+	paymentModule.paymentLoader = true
+	try {
+		const placed = await svc.checkout('pay_at_shop', { cartId })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')

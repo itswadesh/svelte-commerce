@@ -9,6 +9,7 @@ describe('orderOutcome', () => {
 		['Cashfree, waiting for its webhook', { paymentStatus: 'Pending', paymentMethod: 'CASHFREE' }, 'confirming'],
 		['Cashfree, attempt failed', { paymentStatus: 'Failed', paymentMethod: 'CASHFREE' }, 'failed'],
 		['cash on delivery, unpaid until the doorstep', { paymentStatus: 'Pending', paymentMethod: 'COD' }, 'pay-on-delivery'],
+		['paid at the shop on collection, unpaid until then', { paymentStatus: 'pending', paymentMethod: 'PAY_AT_SHOP', status: 'confirmed' }, 'pay-at-shop'],
 		['cash on delivery, paid', { paymentStatus: 'Paid', paymentMethod: 'COD' }, 'paid'],
 		['an order sent on WhatsApp, settled in the chat', { paymentStatus: 'Pending', paymentMethod: 'WHATSAPP' }, 'whatsapp'],
 		['an order sent on WhatsApp, marked paid', { paymentStatus: 'Paid', paymentMethod: 'WHATSAPP' }, 'paid'],
@@ -47,6 +48,7 @@ describe('what the page may claim', () => {
 	it('only a sale is counted as a purchase', () => {
 		expect(isSale('paid')).toBe(true)
 		expect(isSale('pay-on-delivery')).toBe(true)
+		expect(isSale('pay-at-shop')).toBe(true)
 		expect(isSale('whatsapp')).toBe(true)
 		expect(isSale('upi')).toBe(true)
 		expect(isSale('received')).toBe(true)
