@@ -9,13 +9,20 @@
  * The defaults are the default theme's own look (docs/decisions.md, 2026-10-29).
  */
 
+/** What a mobile bottom bar button can be (GoCommerce D396); 'none' leaves its place out. */
+export const MOBILE_BAR_BUTTONS = ['home', 'categories', 'account', 'cart', 'wishlist', 'explore', 'none'] as const
+
 const CHOICES = {
 	card_badge: ['none', 'product_badge', 'first_tag', 'first_highlight'],
 	card_title_lines: ['full', 'one', 'two'],
 	list_columns_mobile: ['one', 'two'],
 	list_columns_desktop: ['three', 'four', 'five'],
 	list_filters_desktop: ['sidebar', 'drawer'],
-	pdp_gallery: ['carousel', 'grid']
+	pdp_gallery: ['carousel', 'grid'],
+	mobile_bar_1: MOBILE_BAR_BUTTONS,
+	mobile_bar_2: MOBILE_BAR_BUTTONS,
+	mobile_bar_3: MOBILE_BAR_BUTTONS,
+	mobile_bar_4: MOBILE_BAR_BUTTONS
 } as const
 
 type Choice<K extends keyof typeof CHOICES> = (typeof CHOICES)[K][number]
@@ -32,6 +39,8 @@ export type ThemeOptions = { [K in keyof typeof CHOICES]: Choice<K> } & {
 	list_mobile_bar: boolean
 	pdp_sticky_buy: boolean
 	pdp_highlights_grid: boolean
+	/** A bar of buttons along the bottom on phones. Off unless the store turns it on. */
+	mobile_bottom_bar: boolean
 	pdp_delivery_check: boolean
 	/** Show "N left" at or below this many; 0 never shows it. */
 	pdp_low_stock_at: number
@@ -59,7 +68,12 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
 	pdp_highlights_grid: true,
 	pdp_delivery_check: true,
 	pdp_low_stock_at: 5,
-	pdp_size_guide: ''
+	pdp_size_guide: '',
+	mobile_bottom_bar: false,
+	mobile_bar_1: 'home',
+	mobile_bar_2: 'categories',
+	mobile_bar_3: 'account',
+	mobile_bar_4: 'cart'
 }
 
 /** A site path: one leading slash, no scheme or protocol-relative `//host`, nothing that ends a URL. */
@@ -81,6 +95,15 @@ export function themeOptions(settings: Record<string, unknown> | null | undefine
 	if (typeof s.pdp_size_guide === 'string') {
 		const path = s.pdp_size_guide.trim()
 		if (path === '' || SITE_PATH.test(path)) out.pdp_size_guide = path
+	}
+	return out
+}
+
+/** The mobile bottom bar's buttons, in order: 'none' leaves its place out, and a repeat is drawn once. */
+export function mobileBarButtons(o: ThemeOptions): Exclude<(typeof MOBILE_BAR_BUTTONS)[number], 'none'>[] {
+	const out: Exclude<(typeof MOBILE_BAR_BUTTONS)[number], 'none'>[] = []
+	for (const b of [o.mobile_bar_1, o.mobile_bar_2, o.mobile_bar_3, o.mobile_bar_4]) {
+		if (b !== 'none' && !out.includes(b)) out.push(b)
 	}
 	return out
 }

@@ -11,6 +11,8 @@
 	import { hasConfiguredSupportChat } from '$lib/components/common/store-capabilities.js'
 	import { onFirstInteraction } from '$lib/utils/on-first-interaction'
 	import { onMount } from 'svelte'
+	import BottomNav from '$lib/components/nav/bottom-nav.svelte'
+	import { themeOptions } from '$lib/composer/theme-options'
 
 	const { children }: LayoutProps = $props()
 
@@ -23,6 +25,15 @@
 	// presses. The code already treats checkout as special — the cart drawer is suppressed there
 	// and a dedicated step rail exists — so this makes the rest of the chrome agree.
 	const isCheckout = $derived(page.url.pathname.startsWith('/checkout'))
+
+	// The store's mobile bottom bar (D396), never at checkout, which keeps its own pay button there.
+	const options = $derived(themeOptions(page.data?.themeSettings))
+	const showBottomBar = $derived(options.mobile_bottom_bar && !isCheckout)
+	// Everything fixed to the foot of a phone screen (sticky buy and filter bars, the cookie notice,
+	// floating chat buttons) adds this to its bottom, so the bar never covers it. Set on :root because
+	// some of them, the cookie notice among them, are mounted outside this layout. A fixed string.
+	const BOTTOM_BAR_SPACE =
+		'<style>@media (max-width: 767.98px) { :root { --bottom-bar-space: calc(4rem + 1px + env(safe-area-inset-bottom, 0px)); } }</style>'
 
 	const supportChatConfigured = $derived(hasConfiguredSupportChat(page.data?.store?.plugins))
 
@@ -40,6 +51,12 @@
      /favicon.png fallback. This one had no fallback, and since browsers take the last rel=icon,
      a store with no configured favicon shipped a bare <link rel="icon"> that resolved to the
      HTML page itself — blank favicon on the storefront, correct one on /my and /blog. -->
+
+<svelte:head>
+	{#if showBottomBar}
+		{@html BOTTOM_BAR_SPACE}
+	{/if}
+</svelte:head>
 
 <div class="flex min-h-screen flex-col justify-between">
 	<!-- z-index here has to out-bid the hand-rolled overlays (cart drawer z-[10000000], share sheet
@@ -63,7 +80,15 @@
 	{#if !isCheckout}
 		<Footer />
 	{/if}
+	{#if showBottomBar}
+		<!-- Room under the footer, so its last links scroll clear of the bar. -->
+		<div class="shrink-0 md:hidden" style="height: var(--bottom-bar-space, 0px)" aria-hidden="true"></div>
+	{/if}
 </div>
+
+{#if showBottomBar}
+	<BottomNav {options} />
+{/if}
 
 {#if supportChatConfigured && interacted}
 	<StorePlugins />

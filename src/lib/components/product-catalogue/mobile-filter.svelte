@@ -94,7 +94,7 @@
 
 <div
 	class="ed-mf__bar grid h-14 w-full {showFilter ? 'grid-cols-2' : 'grid-cols-1'} {fixed
-		? 'fixed bottom-0 left-0 right-0 z-sticky border-t pb-[env(safe-area-inset-bottom,0px)] shadow-z-2'
+		? 'fixed bottom-[var(--bottom-bar-space,0px)] left-0 right-0 z-sticky border-t pb-[env(safe-area-inset-bottom,0px)] shadow-z-2'
 		: 'is-inline rounded-md border'} bg-background md:hidden"
 >
 	<!-- Sort by -->

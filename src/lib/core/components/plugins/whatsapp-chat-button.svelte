@@ -20,7 +20,7 @@
 {#if isMounted && page?.data?.store?.plugins?.whatsappChatButton?.active && page?.data?.store?.plugins?.whatsappChatButton?.phone}
 	<button
 		onclick={openWhatsApp}
-		class="fixed bottom-20 left-4 z-overlay flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-z-10 transition-all hover:shadow-z-10 sm:bottom-5"
+		class="fixed bottom-[calc(5rem+var(--bottom-bar-space,0px))] left-4 z-overlay flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-z-10 transition-all hover:shadow-z-10 sm:bottom-[calc(1.25rem+var(--bottom-bar-space,0px))]"
 		aria-label="Chat on WhatsApp"
 	>
 		<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#fff" viewBox="0 0 256 256"

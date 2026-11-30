@@ -78,7 +78,7 @@
 		role="region"
 		aria-label="Cookie consent"
 		tabindex="-1"
-		class="fixed left-4 right-4 z-toast rounded-lg border bg-card p-4 shadow-z-10 outline-none max-sm:bottom-20 sm:bottom-6 sm:right-auto sm:max-w-sm"
+		class="fixed left-4 right-4 z-toast rounded-lg border bg-card p-4 shadow-z-10 outline-none max-sm:bottom-[calc(5rem+var(--bottom-bar-space,0px))] sm:bottom-[calc(1.5rem+var(--bottom-bar-space,0px))] sm:right-auto sm:max-w-sm"
 	>
 		<p class="text-sm text-foreground">
 			We use cookies to improve your experience and analyze traffic.

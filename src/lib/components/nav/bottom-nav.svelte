@@ -1,207 +1,100 @@
 <script lang="ts">
-	import { taxonomy } from '$lib/core/connectors/taxonomy'
+	// The store's mobile bottom bar (GoCommerce D396): up to four links along the bottom of a phone,
+	// chosen under Theme settings. The layout mounts it only when the store turned it on and never at
+	// checkout; md:hidden keeps it off tablets and computers. Every other fixed thing at the foot of
+	// the screen sits above it through --bottom-bar-space, which the layout sets with it.
+	//
+	// The cart is a link to the cart page rather than the drawer the header opens: this bar used to
+	// carry its own copy of the cart, whose remove button did nothing.
 	import { page } from '$app/state'
-	import { goto } from '$app/navigation'
-	import { onDestroy, onMount } from 'svelte'
-	import { drawer } from '$lib/motion'
+	import { Compass, Heart, Home, LayoutGrid, ShoppingBag, UserRound } from '@lucide/svelte'
+	import { taxonomy } from '$lib/core/connectors/taxonomy'
 	import { getCartState } from '$lib/core/stores/index.js'
-	import { ArrowLeft, Compass, Grid, Heart, Home, ShoppingBag } from '@lucide/svelte'
-	import { Button } from '$lib/components/ui/button'
-	import { Separator } from '$lib/components/ui/separator'
-	import { cn } from '$lib/core/utils'
-	import { formatPrice } from '$lib/utils/price'
-	import CartItem from '$lib/components/cart/cart-item.svelte'
+	import { mobileBarButtons, type ThemeOptions } from '$lib/composer/theme-options'
 
-	let { class: className = '' } = $props()
+	let { options }: { options: ThemeOptions } = $props()
 
 	const cartState = getCartState()
-	let showCartModal = $state(false)
-	const modalHistoryKey = '__svelteCommerceBottomCart'
-	let ownsHistoryEntry = false
+	const cartCount = $derived(Number(cartState?.cart?.qty) || 0)
 
-	function handleBrowserBack() {
-		if (!showCartModal || !ownsHistoryEntry) return
-		ownsHistoryEntry = false
-		showCartModal = false
+	const BUTTONS = {
+		home: { label: 'Home', icon: Home, href: '/' },
+		categories: { label: taxonomy.many, icon: LayoutGrid, href: '/categories' },
+		account: { label: 'Account', icon: UserRound, href: '/my' },
+		cart: { label: 'Cart', icon: ShoppingBag, href: '/checkout/cart' },
+		wishlist: { label: 'Wishlist', icon: Heart, href: '/my/wishlist' },
+		explore: { label: 'Explore', icon: Compass, href: '/products' }
 	}
 
-	onMount(() => {
-		window.addEventListener('popstate', handleBrowserBack)
-		return () => window.removeEventListener('popstate', handleBrowserBack)
-	})
-
-	$effect(() => {
-		if (page.url.pathname) {
-			showCartModal = false
-		}
-	})
-
-	$effect(() => {
-		if (typeof window === 'undefined') return
-
-		if (showCartModal && !ownsHistoryEntry) {
-			history.pushState({ ...history.state, [modalHistoryKey]: true }, '', window.location.href)
-			ownsHistoryEntry = true
-		} else if (!showCartModal && ownsHistoryEntry) {
-			const isCurrentModalEntry = history.state?.[modalHistoryKey] === true
-			ownsHistoryEntry = false
-			if (isCurrentModalEntry) history.back()
-		}
-	})
-
-	onDestroy(() => {
-		if (typeof window !== 'undefined' && ownsHistoryEntry && history.state?.[modalHistoryKey] === true) {
-			history.back()
-		}
-	})
-
-	const navItems = $derived.by(() => {
-		const items = [
-			{
-				label: 'Home',
-				icon: Home,
-				href: '/'
-			},
-			{
-				label: 'Explore',
-				icon: Compass,
-				href: '/products'
-			},
-			{
-				label: 'Wishlist',
-				icon: Heart,
-				href: '/my/wishlist'
-			},
-			{
-				label: taxonomy.many,
-				icon: Grid,
-				href: '/categories'
-			},
-			{
-				label: 'Cart',
-				icon: ShoppingBag,
-				onClick: () => {
-					showCartModal = true
-				}
-			}
-		]
-		return items
-	})
+	const items = $derived(mobileBarButtons(options).map((key) => ({ key, ...BUTTONS[key] })))
 
 	function isActive(href: string) {
-		return page.url.pathname === href
+		const path = page.url.pathname
+		return href === '/' ? path === '/' : path === href || path.startsWith(href + '/')
 	}
 </script>
 
-<nav class={cn('pb-safe fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card font-sans md:hidden', className)}>
-	<div class="flex h-16 items-center justify-around px-3">
-		{#each navItems as item}
-			{#if item.href}
-				<a href={item.href} class="relative flex h-full flex-1 flex-col items-center justify-center transition-all duration-200">
-					<div
-						class="relative flex h-7 w-7 items-center justify-center transition-colors duration-200 {isActive(item.href)
-							? 'text-primary'
-							: 'text-muted-foreground'}"
-					>
-						<item.icon size={20} class="stroke-[1.6]" />
-					</div>
-					<span
-						class="truncate text-[9px] font-bold transition-colors duration-200 {isActive(item.href)
-							? 'font-semibold text-foreground'
-							: 'text-muted-foreground'}"
-					>
-						{item.label}
-					</span>
-					{#if isActive(item.href)}
-						<span class="absolute bottom-1.5 h-1 w-1 rounded-full bg-primary-ink"></span>
-					{/if}
-				</a>
-			{:else}
-				<button onclick={item.onClick} class="flex h-full flex-1 flex-col items-center justify-center transition-all duration-200">
-					<div class="relative flex h-7 w-7 items-center justify-center text-muted-foreground">
-						<item.icon size={20} class="stroke-[1.6]" />
-						{#if cartState?.cart?.total && cartState.cart?.lineItems?.length > 0}
-							<span
-								class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-background bg-primary text-[8px] font-bold text-primary-foreground"
-							>
-								{cartState?.cart?.qty}
-							</span>
+<nav aria-label="Shortcuts" class="bottom-bar fixed inset-x-0 bottom-0 z-sticky border-t border-border bg-card font-sans md:hidden">
+	<ul class="flex h-16 items-stretch justify-around px-2">
+		{#each items as item (item.key)}
+			{@const active = isActive(item.href)}
+			<li class="flex flex-1">
+				<a
+					href={item.href}
+					aria-current={active ? 'page' : undefined}
+					aria-label={item.key === 'cart' && cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : undefined}
+					class="bottom-bar__link flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 hover:text-foreground focus-visible:ring-ring {active
+						? 'text-foreground'
+						: 'text-muted-foreground'}"
+				>
+					<span class="relative flex h-6 w-6 items-center justify-center">
+						<item.icon size={22} strokeWidth={active ? 2.2 : 1.7} aria-hidden="true" />
+						{#if item.key === 'cart' && cartCount > 0}
+							{#key cartCount}
+								<span
+									class="bottom-bar__badge absolute -right-2 -top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground"
+									aria-hidden="true"
+								>
+									{cartCount > 99 ? '99+' : cartCount}
+								</span>
+							{/key}
 						{/if}
-					</div>
-					<span class="truncate text-[9px] font-bold text-muted-foreground">
-						{item.label}
 					</span>
-				</button>
-			{/if}
+					<span class="max-w-full truncate">{item.label}</span>
+				</a>
+			</li>
 		{/each}
-	</div>
+	</ul>
 </nav>
 
-{#if showCartModal}
-	<div class="fixed inset-0 z-[1000001] bg-card" in:drawer={{ edge: 'bottom' }} out:drawer={{ edge: 'bottom' }}>
-		<div class="flex h-full flex-col">
-			<header class="flex items-center gap-4 border-b p-4">
-				<Button variant="ghost" size="icon" class="rounded-full" onclick={() => (showCartModal = false)}>
-					<ArrowLeft size={24} />
-				</Button>
-				<h2 class="text-lg font-medium">Your cart</h2>
-			</header>
-
-			<div class="flex-1 overflow-auto p-4">
-				{#if cartState?.cart?.lineItems?.length}
-					<div class="space-y-4">
-						{#each cartState.cart.lineItems || [] as _, i}
-							<div class="rounded-lg border border-border p-2 transition-colors duration-fast hover:bg-muted">
-								<CartItem bind:cartProduct={cartState.cart.lineItems[i]} removeItem={() => {}} />
-							</div>
-						{/each}
-					</div>
-				{:else}
-					<div class="flex h-full flex-col items-center justify-center">
-						<p class="mb-4 text-muted-foreground">Your cart is empty</p>
-						<Button
-							onclick={() => {
-								showCartModal = false
-								goto('/products')
-							}}
-						>
-							Continue shopping
-						</Button>
-					</div>
-				{/if}
-			</div>
-
-			{#if cartState?.cart?.lineItems?.length}
-				<div class="border-t bg-card p-4">
-					<div class="space-y-4">
-						<div class="flex justify-between text-sm">
-							<span>Subtotal</span>
-							<span>{formatPrice(cartState.cart.subtotal, cartState.cart.currencyCode)}</span>
-						</div>
-						<div class="flex justify-between text-sm">
-							<span>Shipping</span>
-							<span>Calculated at checkout</span>
-						</div>
-						<Separator />
-						<div class="flex justify-between font-medium">
-							<span>Total</span>
-							<span>{formatPrice(cartState.cart.total, cartState.cart.currencyCode)}</span>
-						</div>
-						<Button
-							onclick={() => {
-								showCartModal = false
-								goto('/checkout/cart')
-							}}
-							size="lg"
-							class="rounded-pill w-full bg-primary px-8 py-4 text-xs font-bold text-primary-foreground transition-colors duration-fast hover:bg-primary-hover"
-						>
-							Proceed to checkout
-						</Button>
-					</div>
-				</div>
-			{/if}
-		</div>
-	</div>
-{/if}
-
-<div class="h-16 md:hidden" />
+<style>
+	.bottom-bar {
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+	.bottom-bar__link {
+		transition:
+			color 200ms ease,
+			transform 150ms ease;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.bottom-bar__link:active {
+		transform: scale(0.94);
+	}
+	.bottom-bar__badge {
+		animation: bottom-bar-pop 240ms ease-out;
+	}
+	@keyframes bottom-bar-pop {
+		from {
+			transform: scale(0.6);
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bottom-bar__link:active {
+			transform: none;
+		}
+		.bottom-bar__badge {
+			animation: none;
+		}
+	}
+</style>

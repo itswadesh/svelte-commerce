@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_THEME_OPTIONS, themeOptions } from '$lib/composer/theme-options'
+import { DEFAULT_THEME_OPTIONS, mobileBarButtons, themeOptions } from '$lib/composer/theme-options'
 import { DENSITIES, TYPE_SCALES, phoneTokenDeclarations, themeTokenCss, themeTokenDeclarations } from '$lib/composer/theme-tokens'
 
 describe('themeOptions', () => {
@@ -116,5 +116,23 @@ describe('phones', () => {
 		const css = readFileSync('src/app.css', 'utf8')
 		const phone = css.slice(css.indexOf('@media (max-width: 639px) {'))
 		for (const [name, value] of Object.entries(TYPE_SCALES.compact)) expect(phone, name).toContain(`${name}: ${value};`)
+	})
+})
+
+describe('the mobile bottom bar (GoCommerce D396)', () => {
+	it('is off, with Home, Categories, Account and Cart, until the store says otherwise', () => {
+		const o = themeOptions({})
+		expect(o.mobile_bottom_bar).toBe(false)
+		expect(mobileBarButtons(o)).toEqual(['home', 'categories', 'account', 'cart'])
+	})
+
+	it("draws the store's buttons in its order, leaves out none, and draws a repeat once", () => {
+		const o = themeOptions({ mobile_bottom_bar: true, mobile_bar_1: 'wishlist', mobile_bar_2: 'none', mobile_bar_3: 'cart', mobile_bar_4: 'wishlist' })
+		expect(o.mobile_bottom_bar).toBe(true)
+		expect(mobileBarButtons(o)).toEqual(['wishlist', 'cart'])
+	})
+
+	it('keeps its own button where the store sent one it cannot draw', () => {
+		expect(mobileBarButtons(themeOptions({ mobile_bar_1: 'offers', mobile_bar_2: 7 }))).toEqual(['home', 'categories', 'account', 'cart'])
 	})
 })
