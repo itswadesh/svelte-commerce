@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getUserState } from '@misiki/kitcommerce-core/stores'
 
-	import { X, UserCircle, ShoppingBag, MapPin, Heart, ArrowRightCircleIcon } from '@lucide/svelte'
+	import { X, UserCircle, ShoppingBag, MapPin, Heart, ArrowRightCircleIcon, Link2 } from '@lucide/svelte'
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -9,6 +9,34 @@
 	const userState = getUserState()
 	const { onSignOut } = $props()
   const wishlistPlugin = $derived(page.data?.store?.plugins?.isWishlist)
+
+	// The store's own links under the built-in ones (D397): the menu it picked under Themes › Header ›
+	// Account menu, read once per handle. Reflect.get for the reason the home page's load gives:
+	// another connector has no menuService. A menu that cannot be read adds nothing.
+	const handle = $derived(accountMenuHandle(page.data?.chrome))
+	let extra = $state<AccountLink[]>([])
+	$effect(() => {
+		const h = handle
+		if (!h) return void (extra = [])
+		let menu = accountMenus.get(h)
+		if (!menu) {
+			const menus = Reflect.get(services as object, 'menuService') as { getMenu?: (h: string) => Promise<ChromeMenu> } | undefined
+			menu = menus?.getMenu ? menus.getMenu(h).catch(() => null) : Promise.resolve(null)
+			accountMenus.set(h, menu)
+		}
+		menu.then((m) => {
+			if (h === handle) extra = accountLinks(m)
+		})
+	})
+</script>
+
+<script module lang="ts">
+	import { services } from 'kitcommerce.config'
+	import { accountLinks, accountMenuHandle, type AccountLink } from '$lib/composer/account-menu'
+	import type { ChromeMenu } from '$lib/composer/site-chrome'
+
+	/** One read per menu for the page's life: the dropdown mounts once per header. */
+	const accountMenus = new Map<string, Promise<ChromeMenu | null>>()
 </script>
 
 <!-- Editorial account dropdown for the default theme only (scoped via [data-theme='default']).
@@ -132,6 +160,18 @@
 			 	</DropdownMenu.Item>
 			  </a>
       {/if}
+			{#each extra as l (l.link + l.name)}
+				<a href={l.link} class="block w-full">
+					<DropdownMenu.Item
+						class="ed-pd-item flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-muted hover:text-primary"
+					>
+						<div class="ed-pd-ico flex h-8 w-8 items-center justify-center bg-muted">
+							<Link2 class="h-4 w-4" />
+						</div>
+						{l.name}
+					</DropdownMenu.Item>
+				</a>
+			{/each}
 		</DropdownMenu.Group>
 
 		<div class="ed-pd-sep my-2 h-px bg-muted"></div>
