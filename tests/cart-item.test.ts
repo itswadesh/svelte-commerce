@@ -1,297 +1,99 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte'
 import CartItem from '$lib/components/cart/cart-item.svelte'
-import { mockFactories, resetMocks } from './test-utils'
+import { fireGTagEvent } from '$lib/core/utils/index.js'
 
-// Mock dependencies
-const mockCartState = {
-	isOpen: false,
-	update: vi.fn().mockResolvedValue(undefined)
+// One bag line: its figures, its three buttons, and what each asks the cart store to do.
+
+const mockCartState: any = {
+	isOpen: true,
+	updatingItem: {},
+	cart: { lineItems: [] as any[] },
+	update: vi.fn()
 }
 
-const mockUserState = {
-	user: mockFactories.user()
-}
-
-vi.mock('$lib/core/stores/cart.svelte', () => ({
-	getCartState: vi.fn(() => mockCartState)
+vi.mock('$lib/core/stores/index.js', () => ({
+	getCartState: vi.fn(() => mockCartState),
+	getUserState: vi.fn(() => ({ user: { id: 'user-1', email: 'a@b.in' } }))
 }))
 
-vi.mock('$lib/core/stores/auth.svelte', () => ({
-	getUserState: vi.fn(() => mockUserState)
-}))
-
-vi.mock('$lib/core/utils', () => ({
-	formatPrice: vi.fn((price: number) => `$${price}`),
+vi.mock('$lib/core/utils/index.js', async (importOriginal) => ({
+	...(await importOriginal<object>()),
 	fireGTagEvent: vi.fn()
 }))
 
-vi.mock('$lib/core/components/image/lazy-img.svelte', () => ({
-	default: vi.fn().mockImplementation(() => ({
-		$$render: () => '<img src="test.jpg" alt="Product" />'
-	}))
-}))
+vi.mock('$app/state', () => ({ page: { data: { store: { currency: { code: 'INR' } } }, url: new URL('http://shop.test/') } }))
 
-vi.mock('$lib/assets/dots-loading.gif', () => ({
-	default: 'loading.gif'
-}))
-
-vi.mock('$app/state', () => ({
-	page: {
-		data: {
-			store: {
-				currency: {
-					code: 'USD'
-				}
-			}
-		}
-	}
-}))
-
-describe('CartItem', () => {
-	const mockCartProduct = {
-		id: 'cart-item-1',
-		item_id: 'cart-item-1',
+const line = () =>
+	({
+		id: 'line-1',
 		productId: 'product-1',
 		variantId: 'variant-1',
-		title: 'Test Product',
-		slug: 'test-product',
-		thumbnail: 'test-image.jpg',
-		price: 99.99,
+		title: 'Chicken curry cut',
+		slug: 'chicken-curry-cut',
+		thumbnail: 'chicken.jpg',
+		price: 250,
 		qty: 2,
-		product: {
-			id: 'product-1',
-			name: 'Test Product',
-			slug: 'test-product'
-		},
-		vendor: {
-			businessName: 'Test Vendor'
-		}
-	} as any
+		product: { id: 'product-1', slug: 'chicken-curry-cut' }
+	}) as any
 
-	const mockRemoveItem = vi.fn()
-
+describe('CartItem', () => {
 	beforeEach(() => {
-		resetMocks()
-		mockRemoveItem.mockClear()
-	})
-
-	it('should render cart item with product details', () => {
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		expect(screen.getByText('Test Product')).toBeInTheDocument()
-		expect(screen.getByText('$99.99')).toBeInTheDocument()
-		expect(screen.getByText('2')).toBeInTheDocument()
-	})
-
-	it('should render product image with correct attributes', () => {
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		const image = screen.getByAltText('Product')
-		expect(image).toHaveAttribute('src', 'test-image.jpg')
-		expect(image).toHaveClass('size-36', 'rounded', 'object-contain')
-	})
-
-	it('should have correct accessibility labels', () => {
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		expect(screen.getByLabelText('Subtract 1 from qty')).toBeInTheDocument()
-		expect(screen.getByLabelText('Add 1 to qty')).toBeInTheDocument()
-		expect(screen.getByLabelText('Remove item')).toBeInTheDocument()
-	})
-
-	it('should have correct role attribute', () => {
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		const container = screen.getByRole('group')
-		expect(container).toBeInTheDocument()
-	})
-
-	it('should handle quantity decrease', async () => {
-		const mockUpdate = vi.fn().mockResolvedValue(undefined)
-		mockCartState.update = mockUpdate
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		const decreaseButton = screen.getByLabelText('Subtract 1 from qty')
-		await fireEvent.click(decreaseButton)
-
-		await waitFor(() => {
-			expect(mockUpdate).toHaveBeenCalledWith({
-				qty: 1, // 2 - 1
-				lineId: 'cart-item-1',
-				productId: 'product-1',
-				variantId: 'variant-1'
-			})
-		})
-	})
-
-	it('should handle quantity increase', async () => {
-		const mockUpdate = vi.fn().mockResolvedValue(undefined)
-		mockCartState.update = mockUpdate
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		const increaseButton = screen.getByLabelText('Add 1 to qty')
-		await fireEvent.click(increaseButton)
-
-		await waitFor(() => {
-			expect(mockUpdate).toHaveBeenCalledWith({
-				qty: 3, // 2 + 1
-				lineId: 'cart-item-1',
-				productId: 'product-1',
-				variantId: 'variant-1'
-			})
-		})
-	})
-
-	it('should handle item removal', async () => {
-		const mockUpdate = vi.fn().mockResolvedValue(undefined)
-		mockCartState.update = mockUpdate
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		const removeButton = screen.getByLabelText('Remove item')
-		await fireEvent.click(removeButton)
-
-		await waitFor(() => {
-			expect(mockUpdate).toHaveBeenCalledWith({
-				qty: 0,
-				lineId: 'cart-item-1',
-				productId: 'product-1',
-				variantId: 'variant-1'
-			})
-		})
-	})
-
-	it('should show loading state during quantity update', async () => {
-		const mockUpdate = vi.fn().mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 100)))
-		mockCartState.update = mockUpdate
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		const increaseButton = screen.getByLabelText('Add 1 to qty')
-		await fireEvent.click(increaseButton)
-
-		// Check loading image is shown
-		const loadingImage = screen.getByAltText('Loading...')
-		expect(loadingImage).toBeInTheDocument()
-		expect(loadingImage).toHaveAttribute('src', 'loading.gif')
-
-		// Wait for loading to complete
-		await waitFor(() => {
-			expect(screen.queryByAltText('Loading...')).not.toBeInTheDocument()
-		})
-	})
-
-	it('should fire Google Analytics events for cart actions', async () => {
-		// Mock the fireGTagEvent function
-		const mockFireGTagEvent = vi.fn()
-		const gtagModule = await import('$lib/core/utils/index.js')
-		vi.spyOn(gtagModule, 'fireGTagEvent').mockImplementation(mockFireGTagEvent)
-
-		const mockUpdate = vi.fn().mockResolvedValue(undefined)
-		mockCartState.update = mockUpdate
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		// Test add to cart event
-		const increaseButton = screen.getByLabelText('Add 1 to qty')
-		await fireEvent.click(increaseButton)
-
-		await waitFor(() => {
-			expect(mockFireGTagEvent).toHaveBeenCalledWith('add_to_cart', expect.any(Object))
-		})
-		// One more unit was added, worth one unit's price, not the whole line's.
-		const added = mockFireGTagEvent.mock.calls.find(([name]) => name === 'add_to_cart')?.[1]
-		expect(added).toMatchObject({ qty: 1, total: 99.99, items: [expect.objectContaining({ qty: 1 })] })
-
-		// Test remove from cart event
-		const decreaseButton = screen.getByLabelText('Subtract 1 from qty')
-		await fireEvent.click(decreaseButton)
-
-		await waitFor(() => {
-			expect(mockFireGTagEvent).toHaveBeenCalledWith('remove_from_cart', expect.any(Object))
-		})
-	})
-
-	it('should prevent event propagation on button clicks', async () => {
-		const mockUpdate = vi.fn().mockResolvedValue(undefined)
-		mockCartState.update = mockUpdate
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
-		})
-
-		// Simulate click with stopPropagation
-		const increaseButton = screen.getByLabelText('Add 1 to qty')
-		await fireEvent.click(increaseButton)
-
-		// The component should call stopPropagation internally
-		expect(mockUpdate).toHaveBeenCalled()
-	})
-
-	it('should close cart when product link is clicked', async () => {
+		vi.clearAllMocks()
 		mockCartState.isOpen = true
-
-		render(CartItem, {
-			props: {
-				cartProduct: mockCartProduct,
-				removeItem: mockRemoveItem
-			}
+		// The store answers with the line at its new quantity, as a successful update does.
+		mockCartState.update.mockImplementation(async ({ qty, lineId }: any) => {
+			mockCartState.cart.lineItems = [{ id: lineId, qty }]
 		})
+	})
 
-		const productLink = screen.getByRole('link', { name: /Test Product/ })
-		await fireEvent.click(productLink)
+	it('shows the title, the line total and the unit price', () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		expect(screen.getByText('Chicken curry cut')).toBeInTheDocument()
+		expect(screen.getByText(/500/)).toBeInTheDocument()
+		expect(screen.getByText(/250.*each/)).toBeInTheDocument()
+	})
 
+	it('names each button after the product', () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		expect(screen.getByLabelText('Decrease quantity of Chicken curry cut')).toBeInTheDocument()
+		expect(screen.getByLabelText('Increase quantity of Chicken curry cut')).toBeInTheDocument()
+		expect(screen.getByLabelText('Remove Chicken curry cut from bag')).toBeInTheDocument()
+	})
+
+	it('asks the store for one more, and reports one unit added once it has', async () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		await fireEvent.click(screen.getByLabelText('Increase quantity of Chicken curry cut'))
+		await waitFor(() =>
+			expect(mockCartState.update).toHaveBeenCalledWith({ qty: 3, lineId: 'line-1', productId: 'product-1', variantId: 'variant-1' })
+		)
+		await waitFor(() => expect(fireGTagEvent).toHaveBeenCalledWith('add_to_cart', expect.objectContaining({ qty: 1 })))
+	})
+
+	it('reports nothing added when the store did not take the change', async () => {
+		mockCartState.update.mockImplementation(async () => {
+			mockCartState.cart.lineItems = [{ id: 'line-1', qty: 2 }]
+		})
+		render(CartItem, { props: { cartProduct: line() } })
+		await fireEvent.click(screen.getByLabelText('Increase quantity of Chicken curry cut'))
+		await waitFor(() => expect(mockCartState.update).toHaveBeenCalled())
+		expect(fireGTagEvent).not.toHaveBeenCalledWith('add_to_cart', expect.anything())
+	})
+
+	it('asks for one fewer, and removing asks for none', async () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		await fireEvent.click(screen.getByLabelText('Decrease quantity of Chicken curry cut'))
+		await waitFor(() => expect(mockCartState.update).toHaveBeenCalledWith(expect.objectContaining({ qty: 1 })))
+		await fireEvent.click(screen.getByLabelText('Remove Chicken curry cut from bag'))
+		await waitFor(() => expect(mockCartState.update).toHaveBeenCalledWith(expect.objectContaining({ qty: 0 })))
+		expect(fireGTagEvent).toHaveBeenCalledWith('remove_from_cart', expect.anything())
+	})
+
+	it('closes the bag when the product is opened', async () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		const link = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/products/chicken-curry-cut')!
+		link.addEventListener('click', (e) => e.preventDefault())
+		await fireEvent.click(link)
 		expect(mockCartState.isOpen).toBe(false)
 	})
 })

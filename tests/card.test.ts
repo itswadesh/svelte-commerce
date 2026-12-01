@@ -57,7 +57,9 @@ describe('Card Component', () => {
 			}
 		})
 		expect(container.firstChild).toBeInTheDocument()
-		expect((container.firstChild as HTMLElement)?.tagName).toBe('H3')
+		// A heading by role and level, on a div (shadcn-svelte's current card title).
+		const title = container.querySelector('[role="heading"]')
+		expect(title?.getAttribute('aria-level')).toBe('3')
 	})
 
 	it('should render CardDescription component', async () => {
