@@ -33,6 +33,7 @@
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
 	import StoreCheck from './store-check.svelte'
+	import OrderTrustBadges from '$lib/core/components/plugins/order-trust-badges.svelte'
 	import ProductOffers from './product-offers.svelte'
 	import { page } from '$app/state'
 	import { invalidate } from '$app/navigation'
@@ -609,11 +610,8 @@
 				<!-- The store's coupon codes, each with Copy, beside the delivery check. -->
 				<ProductOffers />
 
-				{#if productState.trustBadgesPlugin?.active}
-					<div class="border-t pt-3">
-						{@html productState.trustBadgesPlugin?.html}
-					</div>
-				{/if}
+				<!-- The store's own trust badges (Content > Themes), where it wrote any. -->
+				<OrderTrustBadges storeOnly />
 
 				{#if productState.returnPlugin?.active && productState.returnPlugin?.html}
 					<div>
