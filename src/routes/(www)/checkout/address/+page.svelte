@@ -5,6 +5,7 @@
 	import { formatPrice, taxIsPending, totalLabel } from '$lib/utils/price'
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import AddressListModal from '$lib/components/address/address-list-modal.svelte'
+	import { loadSkippedAddressBook } from '$lib/saved-addresses'
 	import AddressFormModal from '$lib/components/address/address-form-modal.svelte'
 	import { page } from '$app/state'
 	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte'
@@ -215,6 +216,9 @@
 	// address so it can be edited in place.
 	onMount(async () => {
 		await cartState.hasLoaded
+		// A shopper signed in by phone: the core skips their address book (see saved-addresses.ts).
+		await userState.hasLoaded
+		await loadSkippedAddressBook(addressModule, userState.user).catch(() => {})
 		cartLoaded = true
 		// The address step is where checkout begins; the basket before it is still shopping.
 		trackBeginCheckout(cartState.cart, page.data?.store?.currency?.code)
