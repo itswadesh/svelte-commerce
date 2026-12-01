@@ -34,6 +34,16 @@ export function offerStoreMethods(paymentModule: PaymentModule) {
 	holdDeliveryOnly(paymentModule, !!paymentModule.cartState?.cart?.pickup)
 }
 
+/**
+ * What a cash-on-delivery refusal holds for: the PIN code, the total, and whether the order is
+ * collected. A refusal for a pickup (GoCommerce D402: cash on delivery is for delivered orders while
+ * the store takes payment at the shop) says nothing about a delivery to the same PIN for the same
+ * total, so switching to home delivery must bring cash on delivery back.
+ */
+export function codRefusalKey(cart: { pickup?: boolean; total?: unknown; shippingAddress?: { zip?: unknown } | null } | null | undefined) {
+	return `${cart?.shippingAddress?.zip ?? ''}|${cart?.total ?? ''}|${cart?.pickup ? 'pickup' : 'delivery'}`
+}
+
 // The connector's codes for the engine's cash-on-delivery methods.
 const DELIVERY_ONLY: Record<string, string> = { cod: 'COD', cod_partial: PARTIAL }
 

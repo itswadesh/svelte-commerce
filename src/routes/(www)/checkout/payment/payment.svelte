@@ -3,6 +3,7 @@
 	import { ChevronDown, LoaderCircle, LockKeyhole, X } from '@lucide/svelte'
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
 	import { checkoutFigures, coveredByGiftCard, formatPrice, partialCodSplit, paymentFee, totalLabel } from '$lib/utils/price'
+	import { codRefusalKey } from '$lib/checkout/place-order'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import PriceSummary from '$lib/components/checkout/price-summary.svelte'
 	import { page } from '$app/state'
@@ -59,7 +60,7 @@
 	// The refused method leaves the list and the engine's own sentence says why, until the PIN code
 	// or the total changes, when checkout may well take it again.
 	let codRefusal = $state<{ key: string; codes: string[]; message: string } | null>(null)
-	const codKey = $derived(`${cartState.cart?.shippingAddress?.zip ?? ''}|${cartState.cart?.total ?? ''}`)
+	const codKey = $derived(codRefusalKey(cartState.cart))
 	const codRefused = $derived(codRefusal?.key === codKey ? codRefusal : null)
 	$effect(() => {
 		if (quote.errorCode !== 'cod_unavailable') return
