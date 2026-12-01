@@ -37,6 +37,8 @@ export default defineConfig({
 			'$app/environment': resolve('./tests/stubs/app-environment.ts'),
 			'$app/navigation': resolve('./tests/stubs/app-navigation.ts'),
 			$app: resolve('./src/app'),
+			// Before $env, which would otherwise send it to a folder that does not exist.
+			'$env/dynamic/public': resolve('./tests/stubs/env-dynamic-public.ts'),
 			$env: resolve('./src/env'),
 			// The connector namespace (svelte.config.js aliases the real one for the app).
 			'kitcommerce.config': resolve('./tests/stubs/kitcommerce-config.ts')
