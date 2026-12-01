@@ -9,7 +9,8 @@ export default defineConfig({
 	test: {
 		environment: 'jsdom',
 		setupFiles: ['./tests/test-setup.ts'],
-		include: ['tests/**/*.{test,spec}.{js,ts}'],
+		// *.spec.ts are Playwright's (bun run test:e2e).
+		include: ['tests/**/*.test.{js,ts}'],
 		exclude: ['node_modules', '.svelte-kit', 'src'],
 		coverage: {
 			provider: 'v8',

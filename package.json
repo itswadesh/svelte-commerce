@@ -76,9 +76,9 @@
 		"db:migrate": "drizzle-kit push --config drizzle.config.ts && cross-env DB_SEEDING=true tsx src/server/db/seed.ts",
 		"design:extract": "node ./tools/varni-reskin/bin/design-contract.js extract",
 		"design:verify": "node ./tools/varni-reskin/bin/design-contract.js verify",
-		"test:wrapper": "./test-wrapper.js",
-		"test": "bun test:wrapper",
-		"test:ui": "bun test:wrapper --ui",
+		"test": "vitest run",
+		"test:e2e": "playwright test",
+		"test:ui": "playwright test --ui",
 		"test:unit": "vitest",
 		"test:coverage": "vitest --coverage",
 		"test:watch": "vitest --watch"

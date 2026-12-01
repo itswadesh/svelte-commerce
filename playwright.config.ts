@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
 	testDir: './tests',
+	// *.test.ts are vitest's (bun run test).
+	testMatch: '**/*.spec.ts',
 	timeout: 30 * 1000,
 	expect: {
 		timeout: 5000
