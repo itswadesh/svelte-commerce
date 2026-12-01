@@ -18,7 +18,8 @@ export const PAY_AT_SHOP = 'PAY_AT_SHOP'
  * Once the connector's list is in, Order on WhatsApp (D255) and Pay by UPI (D277) join it when the
  * store has them on, and Pay at the shop does while the shopper is collecting the order: the engine
  * marks it pickup_only and refuses it for a delivery, so it leaves the list again when they switch
- * back to delivery. Call inside an $effect.
+ * back to delivery. Cash on delivery does the reverse while the store has Pay at the shop (D402).
+ * Call inside an $effect.
  */
 export function offerStoreMethods(paymentModule: PaymentModule) {
 	if (paymentModule.loadingForPaymentMethods) return
@@ -30,6 +31,37 @@ export function offerStoreMethods(paymentModule: PaymentModule) {
 		paymentModule.allPaymentMethods = paymentModule.allPaymentMethods.filter((m: { code?: string }) => m.code !== PAY_AT_SHOP)
 		if (paymentModule.SELECTED_PG_CODE === PAY_AT_SHOP) paymentModule.SELECTED_PG_CODE = paymentModule.allPaymentMethods[0]?.code ?? ''
 	}
+	holdDeliveryOnly(paymentModule, !!paymentModule.cartState?.cart?.pickup)
+}
+
+// The connector's codes for the engine's cash-on-delivery methods.
+const DELIVERY_ONLY: Record<string, string> = { cod: 'COD', cod_partial: PARTIAL }
+
+/**
+ * While the store takes payment at the shop, the engine marks cash on delivery delivery_only
+ * (GoCommerce D402) and refuses it for a pickup: a shopper collecting the order pays at the counter
+ * with no charge. Those methods are set aside for a pickup and put back for a delivery. The
+ * connector lists them once per page, so they are parked on the payment step, not dropped.
+ */
+async function holdDeliveryOnly(pm: PaymentModule, pickup: boolean) {
+	const parked: { code?: string }[] = pm.parkedForDelivery ?? []
+	if (!pickup) {
+		if (!parked.length) return
+		pm.parkedForDelivery = []
+		pm.allPaymentMethods = [...parked, ...(pm.allPaymentMethods ?? []).filter((m: { code?: string }) => !parked.some((p) => p.code === m.code))]
+		return
+	}
+	const svc = checkoutService as unknown as { listMethods?: () => Promise<{ methods: { code: string; delivery_only?: boolean }[] }> }
+	if (!svc.listMethods) return
+	const engine = await svc.listMethods().catch(() => null)
+	const codes = (engine?.methods ?? []).filter((m) => m.delivery_only).map((m) => DELIVERY_ONLY[m.code]).filter(Boolean)
+	// The shopper may have switched back to delivery while the list was being read.
+	if (!codes.length || !pm.cartState?.cart?.pickup) return
+	const leaving = (pm.allPaymentMethods ?? []).filter((m: { code?: string }) => codes.includes(m.code ?? ''))
+	if (!leaving.length) return
+	pm.parkedForDelivery = [...parked, ...leaving]
+	pm.allPaymentMethods = pm.allPaymentMethods.filter((m: { code?: string }) => !codes.includes(m.code ?? ''))
+	if (codes.includes(pm.SELECTED_PG_CODE)) pm.SELECTED_PG_CODE = pm.allPaymentMethods[0]?.code ?? ''
 }
 
 // `placeOrder` sets `paymentLoader = true` up front, but its "gateway not ready yet" branches
