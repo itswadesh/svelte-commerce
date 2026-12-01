@@ -67,3 +67,40 @@ describe('Pay at the shop', () => {
 		expect(pm.paymentLoader).toBe(false)
 	})
 })
+
+describe('Cash on delivery while the store takes payment at the shop (D402)', () => {
+	const marked = () =>
+		vi.spyOn(engine.checkoutService, 'listMethods').mockResolvedValue({
+			methods: [
+				{ code: 'cod', name: 'Cash on delivery', delivery_only: true },
+				{ code: 'pay_at_shop', name: 'Pay at the shop' }
+			]
+		} as never)
+
+	it('leaves the list for a pickup and comes back for a delivery', async () => {
+		marked()
+		const pm = step(true)
+		offerStoreMethods(pm)
+		await settle()
+		await settle()
+		expect(codes(pm)).not.toContain('COD')
+		expect(codes(pm)).toContain(PAY_AT_SHOP)
+		expect(pm.SELECTED_PG_CODE).not.toBe('COD')
+
+		pm.cartState.cart.pickup = false
+		offerStoreMethods(pm)
+		await settle()
+		expect(codes(pm)).toContain('COD')
+		expect(codes(pm)).not.toContain(PAY_AT_SHOP)
+		expect(codes(pm).filter((c) => c === 'COD')).toHaveLength(1)
+		vi.restoreAllMocks()
+	})
+
+	it('stays for a pickup when the engine does not mark it', async () => {
+		const pm = step(true)
+		offerStoreMethods(pm)
+		await settle()
+		await settle()
+		expect(codes(pm)).toContain('COD')
+	})
+})
