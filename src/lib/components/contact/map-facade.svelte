@@ -3,11 +3,12 @@
 	import { tick } from 'svelte'
 
 	/**
-	 * A map that costs nothing until it is asked for.
+	 * A map that costs nothing until it is in view.
 	 *
 	 * Google's embed is a megabyte of script and sets third-party cookies, so the page draws a
-	 * still picture of a map in CSS with a "Show map" button, and the frame is only put in the
-	 * page when a shopper taps it. The box keeps one height before, during and after, so nothing
+	 * still picture of a map in CSS, and the frame is only put in the page when the box comes near
+	 * the screen (owner, 2 Dec 2026: "Map: A, show map", D409), or when a shopper taps "Show map"
+	 * first. The box keeps one height before, during and after, so nothing
 	 * moves (CLS 0). "Open in Google Maps" beside it is a plain link that works without loading
 	 * anything, and is all there is when the store gave a share link and no address to frame.
 	 */
@@ -16,6 +17,24 @@
 	let shown = $state(false)
 	let loaded = $state(false)
 	let frame = $state<HTMLIFrameElement | null>(null)
+	let box = $state<HTMLDivElement | null>(null)
+
+	// Shown on its own once the box is near the screen: a contact page read on the way to the
+	// address gets its map, and one closed before scrolling there loads nothing from Google.
+	$effect(() => {
+		if (!box || shown || typeof IntersectionObserver === 'undefined') return
+		const seen = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					shown = true
+					seen.disconnect()
+				}
+			},
+			{ rootMargin: '200px' }
+		)
+		seen.observe(box)
+		return () => seen.disconnect()
+	})
 
 	async function show() {
 		shown = true
@@ -26,7 +45,7 @@
 </script>
 
 {#if embed}
-	<div class="map-box relative overflow-hidden rounded-lg border bg-muted">
+	<div bind:this={box} class="map-box relative overflow-hidden rounded-lg border bg-muted">
 		<!-- The still picture: blocks, roads and a river drawn in the theme's own greys. -->
 		<svg class="absolute inset-0 h-full w-full text-muted-foreground" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 240">
 			<g fill="currentColor" opacity="0.07">
