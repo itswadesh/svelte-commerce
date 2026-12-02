@@ -12,6 +12,8 @@
 
 	// Only what the store record carries; anything it lacks is simply not shown. The address, map
 	// location, hours and country are there only when the store published them (GoCommerce D156).
+	// The map is back on a store's own contact page (owner, 2 Dec 2026: "Map: A, show map", D409),
+	// reversing the 14 Nov removal there; ShopNx's own pages stay without one.
 	const india = $derived(inIndia(store?.businessCountry || store?.address?.country))
 	const email = $derived(String(store?.contact?.email || store?.businessEmail || '').trim())
 	const phone = $derived(phoneLink(store?.contact?.phone || store?.businessPhone, india))

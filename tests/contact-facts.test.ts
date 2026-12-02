@@ -166,3 +166,19 @@ describe('contactPageSchema', () => {
 		expect(schema.about).toEqual({ '@type': 'Organization', '@id': 'https://shop.example/#organization', url: 'https://shop.example' })
 	})
 })
+
+describe('the map on a store contact page (D409)', () => {
+	it('pins the coordinates a store typed with a space after the comma', () => {
+		const map = mapFor('24.653856, 77.317637', 'Main road, Lalitpur')
+		expect(map?.embed).toBe('https://www.google.com/maps?q=24.653856%2C77.317637&output=embed')
+		expect(map?.open).toBe('https://www.google.com/maps/search/?api=1&query=24.653856%2C77.317637')
+	})
+
+	it('loads Google only once the map box is near the screen', async () => {
+		const { readFileSync } = await import('node:fs')
+		const facade = readFileSync('src/lib/components/contact/map-facade.svelte', 'utf8')
+		expect(facade).toMatch(/new IntersectionObserver\(/)
+		expect(facade).toMatch(/rootMargin: '200px'/)
+		expect(facade).toMatch(/\{#if shown\}\s*<!--[^>]*-->\s*<iframe/)
+	})
+})
