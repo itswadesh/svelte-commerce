@@ -9,6 +9,7 @@
 	import * as Select from '$lib/components/ui/select/index.js'
 	import { Label } from '$lib/components/ui/label/index.js'
 	import PinAutofill from '$lib/components/address/pin-autofill.svelte'
+	import UseMyLocation from '$lib/components/address/use-my-location.svelte'
 	import { tidyPhone } from '$lib/utils/phone'
 
 	let {
@@ -279,6 +280,10 @@
 				/>
 			</div>
 			{#if !short}
+				{#if !pickup}
+					<!-- D410: the phone's location fills the address and goes with the order. -->
+					<UseMyLocation bind:address countries={countries.map((c: any) => c.code)} />
+				{/if}
 				<Textbox
 					name="address_1"
 					error={fieldErrors.address_1}

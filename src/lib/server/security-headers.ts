@@ -12,13 +12,14 @@
  * nothing about. Browsers ignore the header on plain HTTP, so local development is unaffected.
  *
  * The Permissions-Policy turns off only what no page uses. Embedded videos and payment frames need
- * the rest, so it does not list them.
+ * the rest, so it does not list them. Geolocation is the store's own pages' only, for checkout's
+ * "Use my current location" (GoCommerce D410); no embedded frame may ask for it.
  */
 const FIXED: Record<string, string> = {
 	'strict-transport-security': 'max-age=31536000',
 	'x-content-type-options': 'nosniff',
 	'referrer-policy': 'strict-origin-when-cross-origin',
-	'permissions-policy': 'camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()'
+	'permissions-policy': 'camera=(), microphone=(), geolocation=(self), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()'
 }
 
 /** `'self'` plus the engine's origin when there is one. */
