@@ -86,3 +86,15 @@ describe('the page may ask for a location (D410)', () => {
 		expect(headers).not.toMatch(/geolocation=\(\)/)
 	})
 })
+
+describe('every delivery address form offers it (D410)', () => {
+	it('sits on each form that asks for an address line, the signed-in "Add new address" included', async () => {
+		const { readFileSync, readdirSync, statSync } = await import('node:fs')
+		const { join } = await import('node:path')
+		const walk = (d: string): string[] =>
+			readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : n.endsWith('.svelte') ? [join(d, n)] : []))
+		const forms = walk('src').filter((f) => /name="address_1"/.test(readFileSync(f, 'utf8')))
+		expect(forms.length).toBeGreaterThanOrEqual(2)
+		for (const f of forms) expect(readFileSync(f, 'utf8'), f).toMatch(/<UseMyLocation\b/)
+	})
+})
