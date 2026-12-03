@@ -6,6 +6,7 @@
 	import { setUserState } from '$lib/core/stores/index.js'
 	import KlaviyoPlugin from '$lib/core/components/plugins/klaviyo-plugin.svelte'
 	import AdTags from '$lib/components/common/ad-tags.svelte'
+	import BotPenguinChat from '$lib/components/common/botpenguin-chat.svelte'
 	import { PRIVATE_QUERY, siteAnalytics } from '$lib/ad-tags'
 	import Attribution from '$lib/components/common/attribution.svelte'
 	import ConsentBanner from '$lib/components/common/consent-banner.svelte'
@@ -340,6 +341,7 @@
 <!-- Google Analytics, Ads and Tag Manager too: core's GoogleAnalytics loaded them in the head of
      every page, before any cookie choice. -->
 <AdTags plugins={data?.store?.plugins} />
+<BotPenguinChat />
 <!-- Where the shopper came from, for the store's own ads report (GoCommerce D168). -->
 <Attribution plugins={data?.store?.plugins} />
 
