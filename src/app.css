@@ -1018,3 +1018,11 @@ html [data-vaul-overlay] {
 		scroll-behavior: auto;
 	}
 }
+
+/* BotPenguin's chat (GoCommerce D411) stays off checkout, payment and order pages: the script is
+   never loaded there, and a widget loaded on an earlier page is hidden when the shopper moves in. */
+html.no-shop-chat iframe[src*='botpenguin.com'],
+html.no-shop-chat [id^='BotPenguin']:not(script),
+html.no-shop-chat [class*='botpenguin' i] {
+	display: none !important;
+}
