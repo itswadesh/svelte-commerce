@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setCartState, setProductState, setWishlistState } from '$lib/core/stores/index.js'
 	import Nav from '$lib/components/nav/nav.svelte'
+	import LocationBar from '$lib/components/address/location-bar.svelte'
 	import Footer from '$lib/components/common/footer.svelte'
 	import { StorePlugins } from '$lib/core/components/index.js'
 	import ConversationalShopping from '$lib/components/chat/conversational-shopping.svelte'
@@ -70,6 +71,10 @@
 		Skip to main content
 	</a>
 	{#if !isCheckout}
+		<!-- D413: above every theme's header, on the home page only, when the store switched it on. -->
+		{#if page.route?.id === '/(www)' && page.data?.store?.plugins?.locationBar?.active}
+			<LocationBar />
+		{/if}
 		<Nav />
 	{/if}
 	<!-- Checkout draws its own <main id="main"> between its header and footer, so here it is a plain

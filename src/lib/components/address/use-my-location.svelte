@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { LocateFixed, X } from '@lucide/svelte'
 	import { page } from '$app/state'
+	import { onMount } from 'svelte'
+	import { fillFromSpot, loadSpot, saveSpot } from '$lib/delivery-location.svelte'
 	import { locatedFields } from './locate'
 	import MapPinPicker from './map-pin-picker.svelte'
 
@@ -23,6 +25,16 @@
 
 	let picking = $state(false)
 
+	// An empty form starts from the spot the shopper chose on the home page's bar (D413), only for a
+	// store that has the bar on: elsewhere checkout behaves as it did.
+	const withBar = () => !!page.data?.store?.plugins?.locationBar?.active
+	onMount(() => {
+		if (withBar() && fillFromSpot(address, loadSpot())) {
+			located = true
+			message = 'Filled in from your delivery location. Check it and add your flat or house number.'
+		}
+	})
+
 	function confirmed(picked: { lat: number; lng: number; found: (Record<string, string> & { attribution?: string }) | null }) {
 		picking = false
 		address.lat = picked.lat
@@ -35,6 +47,8 @@
 		} else {
 			message = 'Your location is saved with the address. Type the street and city below.'
 		}
+		// The same spot is the home page bar's from now on (D413).
+		if (withBar()) saveSpot(address)
 	}
 
 	function forget() {
