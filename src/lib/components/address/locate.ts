@@ -3,17 +3,17 @@
  * what a refused or failed location says, and what a found address fills in.
  */
 
-/** What to say for each way the browser can fail to give a location. */
+/** What to say for each way the browser can fail to give a location. The map still works without one (D412). */
 export function locationProblem(code: number | 'unsupported'): string {
 	switch (code) {
 		case 'unsupported':
-			return 'This browser cannot share its location here. Type the address instead.'
+			return 'This browser cannot share its location here. Move the map to your place.'
 		case 1:
-			return 'Location permission was turned down. Allow it for this site in your browser settings, or type the address.'
+			return 'Location permission was turned down. Move the map to your place, or allow it for this site in your browser settings.'
 		case 3:
-			return 'Finding your location took too long. Try again outside or near a window, or type the address.'
+			return 'Finding your location took too long. Move the map to your place, or tap Find me near a window.'
 		default:
-			return 'Your location could not be found. Type the address instead.'
+			return 'Your location could not be found. Move the map to your place.'
 	}
 }
 

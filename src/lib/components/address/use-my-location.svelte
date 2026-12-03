@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { LocateFixed, LoaderCircle, X } from '@lucide/svelte'
-	import { addressService } from '$lib/core/services'
-	import { locatedFields, locationProblem, roundCoord } from './locate'
+	import { LocateFixed, X } from '@lucide/svelte'
+	import { page } from '$app/state'
+	import { locatedFields } from './locate'
+	import MapPinPicker from './map-pin-picker.svelte'
 
 	/**
 	 * "Use my current location" (GoCommerce D410): the phone's location fills the address, and the
@@ -9,50 +10,31 @@
 	 *
 	 * Never in checkout's way: every field stays editable, typing the address always works, and a
 	 * lookup that fails still keeps the location. The address data is OpenStreetMap's, credited here.
+	 *
+	 * The button opens a map (D412) with a fixed pin the shopper moves the map under, so a phone
+	 * whose location is off or wrong still gets the right door. Suyaki asked for it, 3 Dec 2026.
 	 */
 	let { address = $bindable(), countries = [] }: { address: any; countries?: string[] } = $props()
 
-	let busy = $state(false)
 	let message = $state('')
 	let credit = $state('')
 	// Its own state rather than read off the address: the form may hand over a plain object.
 	let located = $state(Number.isFinite(address?.lat) && Number.isFinite(address?.lng))
 
-	function locate() {
-		message = ''
-		if (typeof navigator === 'undefined' || !navigator.geolocation || !window.isSecureContext) {
-			message = locationProblem('unsupported')
-			return
+	let picking = $state(false)
+
+	function confirmed(picked: { lat: number; lng: number; found: (Record<string, string> & { attribution?: string }) | null }) {
+		picking = false
+		address.lat = picked.lat
+		address.lng = picked.lng
+		located = true
+		if (picked.found) {
+			Object.assign(address, locatedFields(picked.found, countries))
+			credit = picked.found.attribution || ''
+			message = 'Filled in from the map. Check it and add your flat or house number.'
+		} else {
+			message = 'Your location is saved with the address. Type the street and city below.'
 		}
-		busy = true
-		navigator.geolocation.getCurrentPosition(
-			async (pos) => {
-				const lat = roundCoord(pos.coords.latitude)
-				const lng = roundCoord(pos.coords.longitude)
-				address.lat = lat
-				address.lng = lng
-				located = true
-				const svc = addressService as unknown as {
-					fromLocation?: (lat: number, lng: number) => Promise<Record<string, string> & { attribution?: string }>
-				}
-				try {
-					if (typeof svc.fromLocation !== 'function') throw new Error('no lookup')
-					const found = await svc.fromLocation(lat, lng)
-					Object.assign(address, locatedFields(found, countries))
-					credit = found.attribution || ''
-					message = 'Filled in from your location. Check it and add your flat or house number.'
-				} catch {
-					message = 'Your location is saved with the address. Type the street and city below.'
-				} finally {
-					busy = false
-				}
-			},
-			(err) => {
-				busy = false
-				message = locationProblem(err.code)
-			},
-			{ enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-		)
 	}
 
 	function forget() {
@@ -69,18 +51,15 @@
 	<button
 		type="button"
 		class="locate-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border bg-background px-4 text-sm font-medium text-foreground"
-		disabled={busy}
-		aria-busy={busy}
-		onclick={locate}
+		aria-haspopup="dialog"
+		onclick={() => (picking = true)}
 	>
-		{#if busy}
-			<LoaderCircle class="h-4 w-4 animate-spin" aria-hidden="true" />
-			Finding your location…
-		{:else}
-			<LocateFixed class="h-4 w-4" aria-hidden="true" />
-			{located ? 'Use my current location again' : 'Use my current location'}
-		{/if}
+		<LocateFixed class="h-4 w-4" aria-hidden="true" />
+		{located ? 'Change the location on the map' : 'Use my current location'}
 	</button>
+	{#if picking}
+		<MapPinPicker mapLocation={page.data?.store?.mapLocation} onconfirm={confirmed} onclose={() => (picking = false)} />
+	{/if}
 	{#if message}
 		<p class="appear text-xs text-muted-foreground" role="status" aria-live="polite">{message}</p>
 	{/if}
