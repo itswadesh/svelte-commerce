@@ -71,11 +71,12 @@
 		Skip to main content
 	</a>
 	{#if !isCheckout}
-		<!-- D413: above every theme's header, on the home page only, when the store switched it on. -->
+		<Nav />
+		<!-- D413: under every theme's header, on the home page only, when the store switched it on. The
+		     header stays sticky; the bar scrolls away under it, like the page below. -->
 		{#if page.route?.id === '/(www)' && page.data?.store?.plugins?.locationBar?.active}
 			<LocationBar />
 		{/if}
-		<Nav />
 	{/if}
 	<!-- Checkout draws its own <main id="main"> between its header and footer, so here it is a plain
 	     box: nesting the two put two main landmarks and two #main ids on every checkout page. -->

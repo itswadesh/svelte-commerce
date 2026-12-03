@@ -122,3 +122,15 @@ describe('checkout starts from it', () => {
 		expect(lib.asSpot({ lat: 1, lng: 2, city: ' ', zip: '751001', extra: '<b>' })).toEqual({ lat: 1, lng: 2, zip: '751001' })
 	})
 })
+
+describe('where it sits', () => {
+	it('comes right after the header, so the order is header, bar, then the home page (category row first)', async () => {
+		const { readFileSync } = await import('node:fs')
+		const layout = readFileSync('src/routes/(www)/+layout.svelte', 'utf8')
+		const nav = layout.indexOf('<Nav />')
+		const bar = layout.indexOf('<LocationBar />')
+		expect(nav).toBeGreaterThan(0)
+		expect(bar).toBeGreaterThan(nav)
+		expect(bar).toBeLessThan(layout.indexOf('{@render children()}'))
+	})
+})
