@@ -12,6 +12,7 @@
 	import AddressFormRenderer from './address-form-renderer.svelte'
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import PinAutofill from './pin-autofill.svelte'
+	import UseMyLocation from './use-my-location.svelte'
 	import AddressLabelChips from './address-label-chips.svelte'
 
 	let {
@@ -84,6 +85,9 @@
 							schema={AddressSchema.phone}
 							label="Phone"
 						/>
+						<!-- D410: on every delivery address form, the signed-in shopper's "Add new address"
+							 included (Suyaki, 3 Dec 2026: it was only on the guest form). -->
+						<UseMyLocation bind:address countries={(page?.data?.store?.countries || []).map((c: any) => c.code)} />
 						<Textbox
 							name="address_1"
 							bind:value={address.address_1}
