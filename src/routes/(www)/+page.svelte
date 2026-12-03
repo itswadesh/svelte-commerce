@@ -17,6 +17,7 @@
 	import ThemeSections from '$lib/theme/ThemeSections.svelte'
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
 	import HomeComposer from '$lib/composer/HomeComposer.svelte'
+	import CategoryRow from '$lib/components/home/category-row.svelte'
 
 	let { data } = $props()
 
@@ -198,6 +199,12 @@
 		<meta name="robots" content="noindex, nofollow" />
 	{/if}
 </svelte:head>
+
+<!-- D414: first on the home page, above every theme's sections, when the store switched it on. The
+     server's list, so the row is there on first paint. -->
+{#if data?.store?.plugins?.categoryRow?.active}
+	<CategoryRow categories={data?.featuredCategories} />
+{/if}
 
 {#if composedLayout?.sections?.length || composedLayout?.preview}
 	<HomeComposer layout={composedLayout} {brandName} aspectRatio="{aspectWidth} / {aspectHeight}" editorOrigin={data?.editorOrigin ?? null} />
