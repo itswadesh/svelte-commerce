@@ -3,6 +3,7 @@
 	import { Dialog, DialogContent, DialogHeader, DialogTitle } from '$lib/components/ui/dialog'
 	import { AddressListModule } from '$lib/core/composables/index.js'
 	import { LoaderCircle, PencilIcon as PencilSimple, Plus, Trash2 } from '@lucide/svelte'
+	import { uniqueById } from '$lib/saved-addresses'
 
 	let {
 		show = $bindable(),
@@ -34,7 +35,7 @@
 				<Plus class="mr-2 h-4 w-4" />
 				Add new address
 			</Button>
-			{#each addresses as address (address.id)}
+			{#each uniqueById(addresses) as address (address.id)}
 				<div class="group flex items-center justify-between rounded-lg border p-4">
 					<div class="flex-1">
 						<p class="font-medium">{address.firstName} {address.lastName}</p>

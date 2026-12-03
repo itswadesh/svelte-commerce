@@ -24,3 +24,18 @@ export async function loadSkippedAddressBook(book: AddressBook, user: User): Pro
 	await book.paginateAddress(1)
 	return true
 }
+
+/**
+ * An address book with each entry once. Saving an address already in the book answers with that
+ * entry (GoCommerce #662), and kitcommerce-core appends the answer to its list, so the list held
+ * the same id twice and its keyed list crashed, leaving the address dialog stuck open.
+ */
+export function uniqueById<T extends { id?: unknown }>(list: T[] | null | undefined): T[] {
+	const seen = new Set<unknown>()
+	return (list ?? []).filter((a) => {
+		if (a?.id == null) return true
+		if (seen.has(a.id)) return false
+		seen.add(a.id)
+		return true
+	})
+}

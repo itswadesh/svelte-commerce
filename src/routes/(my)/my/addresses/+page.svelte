@@ -6,6 +6,7 @@
 	import Pagination from '$lib/components/common/pagination.svelte'
 	import { MyAddressesModule, MyOrdersRenderer } from '$lib/core/composables/index.js'
 	import { fade, fly } from '$lib/motion'
+	import { uniqueById } from '$lib/saved-addresses'
 
 	const addressesModule = new MyAddressesModule()
 
@@ -61,7 +62,7 @@
 					<p class="mt-2 max-w-xs text-muted-foreground">Add an address to speed up your checkout process.</p>
 				</div>
 			{:else}
-				{#each addressesModule.addresses?.data as address, i (address.id)}
+				{#each uniqueById(addressesModule.addresses?.data) as address, i (address.id)}
 					<div
 						in:fly={{ y: 12, delay: Math.min(i, 5) * 40 }}
 						class="group relative flex flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-fast"

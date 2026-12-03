@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { LocateFixed, LoaderCircle, X } from '@lucide/svelte'
 	import { addressService } from '$lib/core/services'
-	import { fade } from '$lib/motion'
 	import { locatedFields, locationProblem, roundCoord } from './locate'
 
 	/**
@@ -83,10 +82,10 @@
 		{/if}
 	</button>
 	{#if message}
-		<p class="text-xs text-muted-foreground" role="status" aria-live="polite" transition:fade>{message}</p>
+		<p class="appear text-xs text-muted-foreground" role="status" aria-live="polite">{message}</p>
 	{/if}
 	{#if located}
-		<p class="flex items-center gap-2 text-xs text-muted-foreground" transition:fade>
+		<p class="appear flex items-center gap-2 text-xs text-muted-foreground">
 			<span>Your exact location goes with this address, for the delivery.</span>
 			<button type="button" class="forget inline-flex min-h-8 items-center gap-1 underline underline-offset-2" onclick={forget}>
 				<X class="h-3 w-3" aria-hidden="true" />Remove it
@@ -112,7 +111,20 @@
 	.locate-btn:active:not(:disabled) {
 		transform: scale(0.98);
 	}
+	/* A CSS fade rather than a Svelte transition: inside the address dialog, an outro held the
+	   dialog open after Save and Close. */
+	.appear {
+		animation: locate-appear 200ms ease-out;
+	}
+	@keyframes locate-appear {
+		from {
+			opacity: 0;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
+		.appear {
+			animation: none;
+		}
 		.locate-btn {
 			transition: border-color 150ms ease;
 		}

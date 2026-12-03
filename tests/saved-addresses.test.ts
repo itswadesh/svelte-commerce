@@ -31,3 +31,11 @@ describe('a signed-in shopper’s saved addresses at checkout', () => {
 		expect(guest.pages.concat(loaded.pages)).toEqual([])
 	})
 })
+
+describe('an address book list never shows an entry twice', () => {
+	it('keeps the first of each id, and entries with no id yet', async () => {
+		const { uniqueById } = await import('../src/lib/saved-addresses')
+		expect(uniqueById([{ id: 2, a: 1 }, { id: 3 }, { id: 2, a: 2 }, { a: 'new' } as any]).map((x: any) => x.id ?? 'new')).toEqual([2, 3, 'new'])
+		expect(uniqueById(null)).toEqual([])
+	})
+})
