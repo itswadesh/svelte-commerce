@@ -346,7 +346,12 @@
 						{:else if firstOrder?.paymentMethod}
 							<div class="flex items-center justify-between pt-1 text-muted-foreground">
 								<span>{outcome === 'paid' ? 'Paid with' : 'Payment method'}</span>
-								<span class="capitalize">{outcome === 'whatsapp' ? 'WhatsApp' : String(firstOrder.paymentMethod).replace(/[-_]/g, ' ')}</span>
+								<!-- The store's own name for the method when it set one (GoCommerce D415), as typed. -->
+								{#if firstOrder.paymentMethodName}
+									<span data-testid="payment-name">{firstOrder.paymentMethodName}</span>
+								{:else}
+									<span class="capitalize">{outcome === 'whatsapp' ? 'WhatsApp' : String(firstOrder.paymentMethod).replace(/[-_]/g, ' ')}</span>
+								{/if}
 							</div>
 						{/if}
 					</div>
