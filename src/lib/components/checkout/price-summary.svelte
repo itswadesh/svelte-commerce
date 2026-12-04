@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state'
 	import { cn } from '$lib/core/utils'
 	import { formatPrice, totalLabel, type PaymentFee, type QuotedCoupon, type QuotedGiftCard } from '$lib/utils/price'
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
@@ -91,6 +92,9 @@
 	const hasMrpSaving = $derived(Number(mrpSaving) > 0)
 	const hasTax = $derived(Number(tax) > 0)
 	const isFreeShipping = $derived(shippingResolved && !Number(shipping))
+	// GoCommerce D418: a store may keep quiet about free delivery at checkout. The row goes only
+	// when it would have said Free; a delivery charge always shows.
+	const quietFree = $derived(!!page.data?.store?.plugins?.hideFreeDelivery?.active && (isFreeShipping || (!shippingResolved && freeDelivery)))
 	const label = $derived(totalLabel(shippingResolved, taxPending))
 </script>
 
@@ -157,7 +161,7 @@
 				</div>
 			{/if}
 
-			{#if !pickup}
+			{#if !pickup && !quietFree}
 				<div class="flex items-center justify-between gap-4 text-sm">
 					<dt class="font-medium text-muted-foreground">Shipping</dt>
 					<dd class={['font-bold text-foreground', figure]}>

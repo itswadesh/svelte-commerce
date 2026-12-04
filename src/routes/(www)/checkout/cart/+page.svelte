@@ -310,6 +310,7 @@
 							subtotal={cartState.cart?.subtotal}
 							country={(cartState.cart as any)?.shippingAddress?.country ?? ''}
 							bind:qualifies={freeDelivery}
+							quiet={!!page.data?.store?.plugins?.hideFreeDelivery?.active}
 						/>
 
 						<div

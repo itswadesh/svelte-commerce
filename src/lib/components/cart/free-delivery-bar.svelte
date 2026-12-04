@@ -26,7 +26,9 @@
 	 * Re-asked whenever the subtotal moves.
 	 */
 	// `qualifies` tells the page the bag has reached free delivery, so its price summary can say so too.
-	let { subtotal = 0, country = '', qualifies = $bindable(false) }: { subtotal?: number | null; country?: string; qualifies?: boolean } = $props()
+	// `quiet` (GoCommerce D418): the store hides free-delivery messages at checkout, so the bar still
+	// tells the page whether the bag qualifies but draws nothing.
+	let { subtotal = 0, country = '', qualifies = $bindable(false), quiet = false }: { subtotal?: number | null; country?: string; qualifies?: boolean; quiet?: boolean } = $props()
 
 	let answer = $state<FreeDelivery>(null)
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
@@ -47,7 +49,7 @@
 	})
 </script>
 
-{#if bar}
+{#if bar && !quiet}
 	<div class="fdb mb-2 rounded-radius border border-border bg-background px-3 py-2 sm:mb-4 sm:px-4 sm:py-3" in:fade data-testid="free-delivery-bar" role="status">
 		<p class="flex items-center gap-2 text-sm text-foreground">
 			<Truck class="size-4 shrink-0 {bar.qualifies ? 'text-success' : 'text-muted-foreground'}" aria-hidden="true" />
