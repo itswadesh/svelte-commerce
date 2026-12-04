@@ -1,5 +1,6 @@
 import { browser } from '$app/environment'
-import { wwwCollectionsSlugLoad } from '$lib/core/load-functions/index.js'
+import { error } from '@sveltejs/kit'
+import { CollectionService } from '$lib/core/services/index.js'
 import { services } from 'kitcommerce.config'
 import { allowEditorFrame, fetchTemplate, previewParams } from '$lib/composer/page-layout.js'
 import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
@@ -12,7 +13,14 @@ export const load = async (event: any) => {
 	event.depends(LAYOUT_DEPENDENCY)
 	// A preview tab keeps its key from one collection to the next (previewParams).
 	const { preview, editor } = previewParams('collection', event.url, browser)
-	const [data, layout] = await Promise.all([wwwCollectionsSlugLoad(event), fetchTemplate(services as object, 'collection', preview)])
+	// ?page=N is the Nth window of the collection's products (48 each, the connector's default):
+	// the shared core loader never passed it, so a collection past 48 hid the rest from shoppers
+	// and crawlers alike. The page's "Load more" links here too.
+	const pageNo = Math.max(1, Math.floor(Number(event.url.searchParams.get('page'))) || 1)
+	const [collection, layout] = await Promise.all([
+		new CollectionService(event.fetch).getOne(event.params.slug, { page: pageNo }).catch(() => error(404, 'Collection not found')),
+		fetchTemplate(services as object, 'collection', preview)
+	])
 	const editorOrigin = allowEditorFrame(event, layout, editor)
-	return { ...data, layout, editorOrigin, previewKey: layout?.preview ? preview : null }
+	return { collection, layout, editorOrigin, previewKey: layout?.preview ? preview : null }
 }
