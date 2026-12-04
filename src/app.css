@@ -1023,6 +1023,7 @@ html [data-vaul-overlay] {
    never loaded there, and a widget loaded on an earlier page is hidden when the shopper moves in. */
 html.no-shop-chat iframe[src*='botpenguin.com'],
 html.no-shop-chat [id^='BotPenguin']:not(script),
-html.no-shop-chat [class*='botpenguin' i] {
+html.no-shop-chat [class*='botpenguin' i],
+html.no-shop-chat .max-root {
 	display: none !important;
 }
