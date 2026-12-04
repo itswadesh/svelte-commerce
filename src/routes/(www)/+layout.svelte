@@ -13,6 +13,7 @@
 	import { onFirstInteraction } from '$lib/utils/on-first-interaction'
 	import { onMount } from 'svelte'
 	import BottomNav from '$lib/components/nav/bottom-nav.svelte'
+	import MaxChat from '$lib/components/common/max-chat.svelte'
 	import { themeOptions } from '$lib/composer/theme-options'
 
 	const { children }: LayoutProps = $props()
@@ -109,3 +110,6 @@
 {/if}
 <!-- Self-gates on the newsletter plugin's popup switch, and stays off checkout, cart and account pages. -->
 <SignupPopup />
+
+<!-- Max, the store's chat helper (GoCommerce D419), here where the bag is. -->
+<MaxChat />
