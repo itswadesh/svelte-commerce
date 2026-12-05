@@ -2,6 +2,7 @@
 	import { browser } from '$app/environment'
 	import { page } from '$app/state'
 	import { getCartState } from '$lib/core/stores/index.js'
+	import { activeBackendProxy } from '$lib/core/connectors/init'
 	import { chatAllowedOn } from './botpenguin'
 	import { loadMax, maxChatSettings } from './max-chat'
 
@@ -16,9 +17,8 @@
 	const settings = $derived(
 		maxChatSettings(page.data?.store?.plugins?.maxChat, async (variantId, product) => {
 			if (!cartState) throw new Error('no bag here') // the widget then opens the product instead
-			if (!cartState) throw new Error('no bag here') // the widget then opens the product instead
 			await cartState.add({ productId: String(product?.id ?? ''), variantId: String(variantId), qty: 1 })
-		})
+		}, activeBackendProxy()?.path)
 	)
 	const allowed = $derived(chatAllowedOn(page.url.pathname))
 	let started = false

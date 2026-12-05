@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { isEngineOnlyPath, isTradePortalRequest, tradeOffer, tradePortalRequest } from '$lib/server/trade-portal'
+import { isEngineOnlyPath, isTradePortalRequest, tradeOffer, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
 
 describe('what a store host forwards to the engine', () => {
 	it('forwards what the portal calls', () => {
@@ -98,6 +98,22 @@ describe('tradePortalRequest', () => {
 	it('carries the body of a write', async () => {
 		const request = new Request('https://acme.example.com/x/b2b/leads', { method: 'POST', body: '{"name":"A"}', headers: { 'content-type': 'application/json' } })
 		expect(await tradePortalRequest(request, 'acme').text()).toBe('{"name":"A"}')
+	})
+})
+
+describe('withDefaultStore', () => {
+	it("names the host's store for a /backend call that names none, such as Max's widget", async () => {
+		const bare = new Request('https://demo.example.com/backend/api/x/contact/messages', { method: 'POST', body: '{"name":"A"}' })
+		const sent = withDefaultStore(bare, 'demo')
+		expect(sent.headers.get('x-store')).toBe('demo')
+		expect(await sent.text()).toBe('{"name":"A"}')
+	})
+
+	it('leaves a call that names its store, or a host with no store, as it is', () => {
+		const named = new Request('https://demo.example.com/backend/api/products', { headers: { 'x-store': 'demo' } })
+		expect(withDefaultStore(named, 'other')).toBe(named)
+		const bare = new Request('https://demo.example.com/backend/api/products')
+		expect(withDefaultStore(bare, undefined)).toBe(bare)
 	})
 })
 

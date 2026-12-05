@@ -15,13 +15,17 @@ export type MaxChatSettings = {
 	whatsapp?: string
 	phone?: string
 	email?: string
+	/** Where the widget reaches the store's engine on this origin: the connector's /backend pass-through. */
+	base?: string
 	addToBag: (variantId: string | number, product: { id?: string | number }) => Promise<void>
 }
 
 /** What the widget is told: only what the store set, and the storefront's own bag. */
-export function maxChatSettings(plugin: MaxChatPlugin | undefined, addToBag: MaxChatSettings['addToBag']): MaxChatSettings | null {
+export function maxChatSettings(plugin: MaxChatPlugin | undefined, addToBag: MaxChatSettings['addToBag'], base?: string): MaxChatSettings | null {
 	if (!plugin?.active) return null
 	const out: MaxChatSettings = { platform: 'shopnx', addToBag }
+	// The storefront answers its own /api/* with pages, so without the pass-through every call 404s.
+	if (base) out.base = base
 	for (const k of ['welcome', 'whatsapp', 'phone', 'email'] as const) if (plugin[k]) out[k] = plugin[k]
 	return out
 }

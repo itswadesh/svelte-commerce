@@ -63,6 +63,17 @@ export function tradePortalRequest(request: Request, store: string | undefined):
 	return new Request(request, { headers })
 }
 
+/**
+ * A /backend call that names no store, bound to the store of the host it came to. The connector
+ * names its store itself; Max's widget, loaded from its own origin, does not know it.
+ */
+export function withDefaultStore(request: Request, store: string | undefined): Request {
+	if (!store || request.headers.has('x-store') || request.headers.has('x-litekart-store')) return request
+	const headers = new Headers(request.headers)
+	headers.set('x-store', store)
+	return new Request(request, { headers })
+}
+
 export type TradeOffer = { companies: boolean; dealers: boolean }
 
 const NOTHING: TradeOffer = { companies: false, dealers: false }
