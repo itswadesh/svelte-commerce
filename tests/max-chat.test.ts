@@ -18,6 +18,11 @@ describe('Max chat', () => {
 		})
 	})
 
+	it("is pointed at the engine pass-through, since this origin's own /api/* answers with pages", () => {
+		expect(maxChatSettings({ active: true }, add, '/backend')?.base).toBe('/backend')
+		expect(maxChatSettings({ active: true }, add)).not.toHaveProperty('base')
+	})
+
 	it('loads its script once, with its settings in place first', () => {
 		const settings = maxChatSettings({ active: true }, add)!
 		expect(loadMax(settings)).toBe(true)
