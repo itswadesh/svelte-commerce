@@ -2,8 +2,10 @@
 	const { items } = $props()
 </script>
 
-<div class="flex-1">
-	<div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+<!-- As many columns as fit at 9rem each, never fixed thirds: beside the newsletter at about
+     1024px the menu gets ~150px, and three fixed columns of ~29px broke "About us" a word a line. -->
+<div class="min-w-36 flex-1">
+	<div class="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-8">
 		{#each items as item}
 			<div class="flex flex-col gap-3">
 				<!-- Backend menu groups can have no name; an empty heading is an axe empty-heading violation.
