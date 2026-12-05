@@ -3,8 +3,8 @@
  * page hands it. The widget reads window.MaxChat as it starts.
  */
 
-// Max is served at oxaaa.com (Max decision M7).
-export const MAX_WIDGET_SRC = 'https://oxaaa.com/widget.js'
+// ShopNx Chat is served at chat.shopnx.in (Max decisions M7, M14).
+export const MAX_WIDGET_SRC = 'https://chat.shopnx.in/widget.js'
 const SCRIPT_ID = 'max-chat-widget'
 
 export type MaxChatPlugin = { active?: boolean; welcome?: string; whatsapp?: string; phone?: string; email?: string }
