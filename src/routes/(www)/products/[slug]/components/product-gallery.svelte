@@ -285,7 +285,10 @@
 		</Carousel.Root>
 	</div>
 
-	<div class="flex-1">
+	<!-- min-w-0: without it the flex item's floor is the carousel track's min-content width, which
+	     Safari resolves to its 33,554,432px layout limit, so the picture vanishes and the page
+	     scrolls sideways for miles. -->
+	<div class="min-w-0 flex-1">
 		<!-- Main Preview Image -->
 		<Carousel.Root
 			opts={{ loop: true }}
