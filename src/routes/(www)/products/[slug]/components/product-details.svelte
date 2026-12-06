@@ -4,7 +4,7 @@
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
 	import SeoHeader from '$lib/components/seo/seo-header.svelte'
 	import StructuredData from '$lib/components/seo/structured-data.svelte'
-	import { breadcrumbList, mediaUrl, productGroupId, stockAvailabilityUrl, variantName, weightValue } from '$lib/components/seo/schema.js'
+	import { breadcrumbList, mediaUrl, productGroupId, schemaName, stockAvailabilityUrl, variantName, weightValue } from '$lib/components/seo/schema.js'
 	import { RETURN_WINDOW_DAYS } from '$lib/config/policy'
 	import PincodeCheck from '$lib/components/product-catalogue/pincode-check.svelte'
 	import DeliveryCheck from '$lib/components/product-catalogue/delivery-check.svelte'
@@ -371,7 +371,7 @@
 				)
 				return {
 					'@type': 'Product',
-					name: variantName(p.title, v.title),
+					name: schemaName(variantName(p.title, v.title)),
 					...(v.sku ? { sku: String(v.sku) } : {}),
 					...(v.barcode ? { gtin13: String(v.barcode) } : {}),
 					image: image || productImages,
@@ -393,7 +393,8 @@
 		const ratingValue =
 			Number(p.rating) || (scored.length ? Math.round((scored.reduce((a: number, r: any) => a + Number(r.rating), 0) / scored.length) * 10) / 10 : 0)
 
-		const description = cleanHtmlText(p.description)
+		// Google wants a description on every product; the meta description, then the title, stand in.
+		const description = cleanHtmlText(p.description) || cleanHtmlText(p.metaDescription) || cleanHtmlText(p.title)
 		const brandName = p.brandName || storeName
 		const category = p.category?.name || (typeof p.category === 'string' ? p.category : '')
 		const weight = weightValue(p.weight, data?.store?.weight_unit)
@@ -402,7 +403,7 @@
 			'@context': 'https://schema.org/',
 			'@type': productGroup ? 'ProductGroup' : 'Product',
 			'@id': `${productUrl}#product`,
-			name: p.title,
+			name: schemaName(p.title),
 			image: productImages,
 			url: productUrl,
 			...(description ? { description } : {}),
