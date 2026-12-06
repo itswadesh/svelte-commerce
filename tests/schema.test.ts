@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { absoluteUrl, availabilityUrl, breadcrumbList, cleanSchemaText, compactSchema, mediaUrl, productGroupId, variantName, weightValue } from '../src/lib/components/seo/schema'
+import { absoluteUrl, availabilityUrl, breadcrumbList, cleanSchemaText, compactSchema, mediaUrl, productGroupId, schemaName, variantName, weightValue } from '../src/lib/components/seo/schema'
 
 // The escaping applied by src/lib/components/seo/structured-data.svelte before it interpolates
 // serialized JSON into a script tag. Kept in sync with that one-liner.
@@ -135,5 +135,21 @@ describe('compactSchema', () => {
 
 	it('is undefined when nothing is left', () => {
 		expect(compactSchema({ '@context': 'https://schema.org', '@type': 'Thing', name: ' ' })).toBeUndefined()
+	})
+})
+
+describe('schemaName', () => {
+	it("keeps a name within Google's 150 characters, cut at a word", () => {
+		const title = 'Brit Accent Perfume Combo Pack of 2 (50ml Each) – Premium Long-Lasting Fragrance for Men and Women, Ideal Gift for Every Occasion, Travel Friendly Bottles'
+		const name = schemaName(title)
+		expect(title.length).toBeGreaterThan(150)
+		expect(name.length).toBeLessThanOrEqual(150)
+		expect(name.endsWith('…')).toBe(true)
+		expect(title.startsWith(name.slice(0, -1))).toBe(true)
+		expect(title[name.length - 1]).toMatch(/[\s,]/)
+	})
+
+	it('leaves a short name alone', () => {
+		expect(schemaName('Gold hoops')).toBe('Gold hoops')
 	})
 })

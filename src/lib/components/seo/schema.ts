@@ -109,6 +109,15 @@ export const variantName = (product: unknown, variant: unknown): string => {
 	return `${name} – ${label}`
 }
 
+/** A name Google accepts: at most 150 characters, cut at a word boundary. The visible title stays whole. */
+export const schemaName = (value: unknown, max = 150): string => {
+	const name = cleanSchemaText(value)
+	if (name.length <= max) return name
+	const cut = name.slice(0, max - 1)
+	const space = cut.lastIndexOf(' ')
+	return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, '')}…`
+}
+
 /** schema.org ItemAvailability is an enumeration of URIs, not bare names. */
 export const availabilityUrl = (stock: unknown): string =>
 	Number(stock) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
