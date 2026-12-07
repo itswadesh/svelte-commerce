@@ -7,7 +7,7 @@
 	// The cart is a link to the cart page rather than the drawer the header opens: this bar used to
 	// carry its own copy of the cart, whose remove button did nothing.
 	import { page } from '$app/state'
-	import { Compass, Heart, Home, LayoutGrid, ShoppingBag, UserRound } from '@lucide/svelte'
+	import { Compass, Heart, Home, LayoutGrid, Package, ShoppingBag, UserRound } from '@lucide/svelte'
 	import { taxonomy } from '$lib/core/connectors/taxonomy'
 	import { getCartState } from '$lib/core/stores/index.js'
 	import { mobileBarButtons, type ThemeOptions } from '$lib/composer/theme-options'
@@ -23,6 +23,7 @@
 		account: { label: 'Account', icon: UserRound, href: '/my' },
 		cart: { label: 'Cart', icon: ShoppingBag, href: '/checkout/cart' },
 		wishlist: { label: 'Wishlist', icon: Heart, href: '/my/wishlist' },
+		orders: { label: 'My orders', icon: Package, href: '/my/orders' },
 		explore: { label: 'Explore', icon: Compass, href: '/products' }
 	}
 
