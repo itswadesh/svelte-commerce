@@ -7,6 +7,7 @@
 	import { Button } from '$lib/components/ui/button'
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
+	import { lineFloor } from '$lib/utils/qty'
 
 	let { row }: { row: MenuRow } = $props()
 
@@ -14,6 +15,8 @@
 	const name = $derived(row.label ? `${row.title}, ${row.label}` : row.title)
 	const line = $derived(cartState?.cart?.lineItems?.find((l: any) => String(l?.variantId) === row.variantId))
 	const qty = $derived(Number(line?.qty) || 0)
+	// A product sold in a minimum (D436): − at the floor takes the line out rather than going under it.
+	const floor = $derived(line ? lineFloor(line, cartState?.cart?.lineItems ?? []) : 1)
 
 	let working = $state(false)
 	const busy = $derived(working || !!(line && cartState?.updatingItem?.[line.id]))
@@ -54,7 +57,7 @@
 	</Button>
 {:else}
 	<div class="flex min-w-[7.5rem] items-center justify-between rounded-radius border border-primary bg-background">
-		<Button variant="ghost" size="icon" class="rounded-r-none border-0" aria-label="One fewer {name}" disabled={busy} onclick={() => change(qty - 1)}>
+		<Button variant="ghost" size="icon" class="rounded-r-none border-0" aria-label="One fewer {name}" disabled={busy} onclick={() => change(qty <= floor ? 0 : qty - 1)}>
 			<Minus class="size-4" />
 		</Button>
 		<span

@@ -33,7 +33,7 @@
 	import LineGiftWrap from '$lib/components/cart/line-gift-wrap.svelte'
 	import { giftWrapEstimate } from '$lib/utils/gift-wrap'
 	import { lineSizes } from '$lib/product/size-choice.svelte'
-	import { MAX_QTY, parseQty } from '$lib/utils/qty'
+	import { MAX_QTY, lineFloor, minQtyOf, parseQty } from '$lib/utils/qty'
 
 	const cartModule = new CartModule()
 	const cartState = cartModule.cartState
@@ -130,11 +130,20 @@
 	// The Qty chip sets the number outright. A lower one is reported as the stepper's minus was.
 	function setQty(item: any, qty: number) {
 		if (!qty || qty === item.qty) return
+		// A product sold in a minimum (D436) goes no lower than the rest of the bag allows.
+		if (qty < lineFloor(item, cartState.cart?.lineItems || [])) {
+			toast.error(`Minimum order: ${minQtyOf(item)}`)
+			return
+		}
 		if (qty < item.qty) fireGTagEvent('remove_from_cart', { items: [{ ...item, qty: item.qty - qty }], price: item.price })
 		cartState.update({ qty, lineId: item.id, productId: item.productId, variantId: item.variantId })
 	}
-	// 1 to 10, or up to the line's own quantity when it is already more.
-	const qtyOptions = (item: any) => Array.from({ length: Math.max(10, item.qty) }, (_, i) => i + 1)
+	// Ten choices from the lowest the line can go (1, or a minimum's floor), or up to the line's own
+	// quantity when it is already more.
+	function qtyOptions(item: any) {
+		const floor = lineFloor(item, cartState.cart?.lineItems || [])
+		return Array.from({ length: Math.max(floor + 9, item.qty) - floor + 1 }, (_, i) => floor + i)
+	}
 	// The line whose chip "More…" turned into a box to type any quantity into.
 	let typingLine = $state<string | null>(null)
 	function typedQty(item: any, el: HTMLInputElement) {
@@ -443,6 +452,7 @@
 													<h3 class="line-clamp-2 text-sm font-medium text-foreground sm:text-base">{item.title}</h3>
 												</a>
 												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+												{#if minQtyOf(item) > 1}<p class="mt-0.5 text-xs text-muted-foreground">Minimum order: {minQtyOf(item)}</p>{/if}
 
 												{#if item.variant?.options?.length}
 													<div class="mt-1 flex flex-wrap gap-1 sm:mt-1.5 sm:gap-1.5">
