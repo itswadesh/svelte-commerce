@@ -26,6 +26,7 @@
 	import CartOffers from '$lib/components/cart/cart-offers.svelte'
 	import CartCrossSells from '$lib/components/cart/cart-cross-sells.svelte'
 	import { trackViewCart } from '$lib/analytics'
+	import LineOrderFile from '$lib/components/order-files/line-order-file.svelte'
 	import LineSize, { lineProduct } from '$lib/components/cart/line-size.svelte'
 	import LineGiftWrap from '$lib/components/cart/line-gift-wrap.svelte'
 	import { giftWrapEstimate } from '$lib/utils/gift-wrap'
@@ -494,6 +495,7 @@
 											{@render removeButton(item)}
 										</div>
 										<LineGiftWrap line={item} />
+										<LineOrderFile line={item} />
 									</div>
 								</div>
 							{/each}

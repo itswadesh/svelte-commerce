@@ -29,6 +29,7 @@
 	import ProductVariation from './product-variation.svelte'
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
+	import ProductOrderFile from '$lib/components/order-files/product-order-file.svelte'
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
@@ -544,6 +545,9 @@
 				     only as the IntersectionObserver target, so it sets no spacing of its own. -->
 				<!-- The order bump sits right above the button that buys it (GoCommerce D133). -->
 				<CompleteTheSet />
+
+				<!-- A file the product asks for, such as a prescription (GoCommerce D442). -->
+				<ProductOrderFile />
 
 				<div bind:this={inFlowCta}>
 					<ProductCartAndWishlistButtons />
