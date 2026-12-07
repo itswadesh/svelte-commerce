@@ -60,10 +60,13 @@ const config = {
 		csrf: {
 			trustedOrigins: ['*']
 		},
+		// Registered by +layout.svelte instead, which leaves it out inside the store's Android app.
+		serviceWorker: { register: false },
 		version: {
 			name: appVersion,
-			// Poll _app/version.json every 60s so a new deploy is detected quickly.
-			pollInterval: 60_000
+			// No polling: the owner's rule is to look for a new deploy only when the store comes back
+			// to the foreground (+layout.svelte), never while it is on screen.
+			pollInterval: 0
 		}
 	}
 }

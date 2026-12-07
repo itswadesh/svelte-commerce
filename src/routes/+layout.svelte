@@ -13,9 +13,11 @@
 	import GoogleStoreWidget from '$lib/components/google/google-store-widget.svelte'
 	import { navigating } from '$app/stores'
 	import { page, updated } from '$app/state'
-	import { themeBackground, themeFontsHref, themeTokenCss } from '$lib/composer/theme-tokens.js'
+	import { themeFontsHref, themeTokenCss } from '$lib/composer/theme-tokens.js'
+	import { storeThemeColor } from '$lib/pwa/manifest'
+	import { toast } from 'svelte-sonner'
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation'
-	import { browser } from '$app/environment'
+	import { browser, dev } from '$app/environment'
 	import { carrySessionToken } from '$lib/core/utils/session-cookie'
 	import { Loader } from '@lucide/svelte'
 	import { type Snippet } from 'svelte'
@@ -182,24 +184,40 @@
 	// a colour, so there was a visible seam above a header that is itself `bg-background`. Take the
 	// merchant override when there is one so a custom palette moves the chrome with it, and fall back
 	// to the theme value. Only the default theme is in scope; the others own their own backgrounds.
-	const themeColor = $derived.by(() => {
-		const tokenBackground = themeBackground(publishedTokens)
-		if (tokenBackground) return tokenBackground
-		if ((data?.theme?.name || 'default') !== 'default') return ''
-		// Read through entries rather than by key: `cssVariables` is typed `{}` upstream, so indexing it
-		// needs a cast. This is what paletteStyleTag above already does with the same object.
-		const override = Object.entries(data?.store?.cssVariables ?? {}).find(([key]) => key === '--background')?.[1]
-		const triplet =
-			typeof override === 'string' && override.trim() ? override.replaceAll(',', '').replace('hsl(', '').replace(')', '').trim() : '0 0% 100%'
-		return `hsl(${triplet})`
+	// The same colour the installed app's manifest names (manifest.webmanifest).
+	const themeColor = $derived(storeThemeColor(data?.theme?.name, publishedTokens, data?.store?.cssVariables))
+
+	// Installable from the browser: the worker gives an offline page instead of the browser's error
+	// (src/service-worker.ts). Not inside the store's Android app, which is already installed and
+	// handles being offline itself, and not under `vite dev`, where there is no built worker.
+	$effect(() => {
+		if (dev || !('serviceWorker' in navigator) || /ShopNxApp/.test(navigator.userAgent)) return
+		navigator.serviceWorker.register('/service-worker.js').catch(() => {})
 	})
 
-	// Stale-client protection. SvelteKit's `updated` store flips to true once the
-	// deployed build (via _app/version.json polling) no longer matches the running
-	// client. We then load fresh code so mobile/PWA users never keep running an
-	// old bundle:
-	//  - on the next in-app navigation (hard load instead of client-side nav)
-	//  - immediately while the tab sits idle (covers webviews in the background)
+	// Stale-client protection, by the owner's rule (standards/pwa.md): look for a new deploy only
+	// when the store comes back to the foreground — a tab shown again, a page restored from the
+	// back/forward cache, the Android app resumed (its MainActivity fires `app-resume`) — and on
+	// navigation. Never on a timer while it is on screen. When one is found:
+	//  - the next in-app navigation is a full load instead of a client-side one
+	//  - otherwise the page reloads, unless the shopper is typing; that waits for the next return
+	$effect(() => {
+		const check = () => {
+			if (document.visibilityState !== 'visible') return
+			// Already known from an earlier return the shopper was typing through: try again now.
+			if (updated.current) return reloadForUpdate()
+			updated.check().catch(() => {})
+		}
+		const restored = (e: PageTransitionEvent) => e.persisted && check()
+		document.addEventListener('visibilitychange', check)
+		document.addEventListener('app-resume', check)
+		window.addEventListener('pageshow', restored)
+		return () => {
+			document.removeEventListener('visibilitychange', check)
+			document.removeEventListener('app-resume', check)
+			window.removeEventListener('pageshow', restored)
+		}
+	})
 	beforeNavigate((nav) => {
 		// Before the next page's server load: a store's sign-in wall checks the session token
 		// with the engine, and right after signing in the cookie still holds the connector's marker.
@@ -209,13 +227,18 @@
 		}
 	})
 
-	// Auto-update as soon as a new deployment is detected, even while the tab
-	// sits idle (e.g. inside a mobile webview) — don't wait for a navigation.
 	$effect(() => {
-		if (browser && updated.current) {
-			location.reload()
-		}
+		if (updated.current) reloadForUpdate()
 	})
+
+	let reloading = false
+	function reloadForUpdate() {
+		const field = document.activeElement
+		if (reloading || (field instanceof HTMLElement && (field.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName)))) return
+		reloading = true
+		toast('Updating to the latest version')
+		setTimeout(() => location.reload(), 600)
+	}
 
 	// The last path this session settled on, so a change of page can be detected without trusting
 	// the navigation's own `from`.
@@ -282,6 +305,8 @@
 	<!-- The store's own icon when it has one (D148), for the tab and a phone's home screen. -->
 	<link rel="icon" href={data?.store?.favicon || '/favicon.png'} />
 	<link rel="apple-touch-icon" href={data?.store?.favicon || '/favicon.png'} />
+	<!-- Per store and per host (routes/manifest.webmanifest): what installing the store puts on a home screen. -->
+	<link rel="manifest" href="/manifest.webmanifest" />
 	{#if themeColor}
 		<meta name="theme-color" content={themeColor} />
 	{/if}
