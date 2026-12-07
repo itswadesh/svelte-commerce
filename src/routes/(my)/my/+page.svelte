@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Package, ListTree, Tag, User, ArrowRight, Settings, Mail, Phone, Pencil } from '@lucide/svelte'
+	import { Package, ListTree, Tag, ShieldCheck, User, ArrowRight, Settings, Mail, Phone, Pencil } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { page } from '$app/state'
 
+	let { data } = $props()
 	const userState = getUserState()
 
 	const importOptions = [
@@ -30,7 +31,8 @@
 			description: 'List of addresses',
 			icon: Tag,
 			href: '/my/addresses'
-		}
+		},
+		...(data?.warranty ? [{ title: 'Warranties', description: 'Registered products and when they run out', icon: ShieldCheck, href: '/my/warranty' }] : [])
 	]
 </script>
 
