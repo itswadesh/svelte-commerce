@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { page } from '$app/state'
 
-// GoCommerce D441: a store's robot check on its contact form. Cloudflare's script loads only while
+// GoCommerce D445: a store's robot check on its contact form. Cloudflare's script loads only while
 // the check is on, and the form's token goes to the engine, which is the one that checks it.
 
 const svc = vi.hoisted(() => ({ contactService: { submitContactUsForm: vi.fn(async () => ({ status: 'new' })) } }))

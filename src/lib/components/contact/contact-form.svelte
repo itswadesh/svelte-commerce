@@ -34,7 +34,7 @@
 	let message = $state('')
 	// The honeypot: a field no person sees or reaches. A bot that fills it is told "sent" by the engine.
 	let website = $state('')
-	// The store's robot check (GoCommerce D441), drawn only while it is on.
+	// The store's robot check (GoCommerce D445), drawn only while it is on.
 	const robotCheck = $derived(page.data?.store?.plugins?.turnstile as { active?: boolean; siteKey?: string } | undefined)
 	let turnstileToken = $state('')
 	let turnstile = $state<Turnstile | null>(null)
