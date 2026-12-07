@@ -17,6 +17,7 @@
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
+	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
 	import StatusCell from '$lib/components/common/status-cell.svelte'
 	import { orderService } from '$lib/core/services/index.js'
 	import { CheckCircle } from '@lucide/svelte'
@@ -101,6 +102,9 @@
 				</div>
 				<!-- Cancel before it ships (GoCommerce D366); renders nothing where the store does not take it. -->
 				<OrderCancel {order} class="border-b px-5 py-4" onchange={(o) => (order = o)} />
+				{#if order?.deliveryProof}
+					<DeliveryProof proof={order.deliveryProof} class="border-x p-3 sm:p-5" />
+				{/if}
 				{#if order?.upi}
 					<div class="border-x p-3 sm:p-5">
 						<UpiPay {order} />
