@@ -34,8 +34,13 @@
 	// Everything fixed to the foot of a phone screen (sticky buy and filter bars, the cookie notice,
 	// floating chat buttons) adds this to its bottom, so the bar never covers it. Set on :root because
 	// some of them, the cookie notice among them, are mounted outside this layout. A fixed string.
+	// Only a store with the bar on draws edge to edge (viewport-fit=cover; the later viewport tag
+	// wins), so the bar clears the phone's home indicator; the side insets keep a landscape notch
+	// off the page. A store with the bar off renders exactly as before.
 	const BOTTOM_BAR_SPACE =
-		'<style>@media (max-width: 767.98px) { :root { --bottom-bar-space: calc(4rem + 1px + env(safe-area-inset-bottom, 0px)); } }</style>'
+		'<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />' +
+		'<style>@media (max-width: 767.98px) { :root { --bottom-bar-space: calc(4rem + 1px + env(safe-area-inset-bottom, 0px)); } }' +
+		' body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }</style>'
 
 	const supportChatConfigured = $derived(hasConfiguredSupportChat(page.data?.store?.plugins))
 

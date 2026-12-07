@@ -22,6 +22,7 @@
 	import { dialog } from '$lib/actions/dialog.js'
 	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
 	import { headerView } from '$lib/composer/site-chrome.js'
+	import { accountInBottomBar, themeOptions } from '$lib/composer/theme-options'
 	import { ArrowLeft } from '@lucide/svelte'
 	import { onNavigate } from '$app/navigation'
 	import ProductBack from './product-back.svelte'
@@ -106,6 +107,8 @@
 	})
 
 	const activeThemeName = $derived(page.data?.theme?.name ?? 'default')
+	// The store's bottom bar (D396) carries Account on phones, so the header's account icon steps aside there.
+	const accountOnBar = $derived(accountInBottomBar(themeOptions(page.data?.themeSettings)))
 	const storeData = $derived(page?.data?.store ?? {})
 	// Admin-editable announcement bar (theme content). Fills the hello-bar slot unless the
 	// hello-bar plugin is active AND actually has content (an active-but-empty plugin should
@@ -189,9 +192,9 @@
 <svelte:window bind:scrollY={navModule.scrollY} />
 
 {#if activeThemeName === 'lime'}
-	<LimeNav {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
+	<LimeNav {accountOnBar} {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
 {:else if activeThemeName === 'noor'}
-	<NoorNav {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
+	<NoorNav {accountOnBar} {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
 {:else}
 	<header
 		class:ed={activeThemeName === 'default'}
@@ -361,7 +364,7 @@
 					</div>
 				{/if}
 
-				<div class="web-head flex h-full items-center font-sans">
+				<div class="web-head flex h-full items-center font-sans {accountOnBar ? 'max-md:hidden' : ''}" data-testid="header-account">
 					{#if userState?.user?.role}
 						<ProfileDropdown onSignOut={navModule.handleSignOut} />
 					{:else}

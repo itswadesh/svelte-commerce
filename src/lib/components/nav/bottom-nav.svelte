@@ -68,17 +68,28 @@
 </nav>
 
 <style>
+	/* app.html's viewport-fit=cover gives the inset a value on phones with a home indicator, the
+	   store's Android app among them. */
 	.bottom-bar {
 		padding-bottom: env(safe-area-inset-bottom, 0px);
+		animation: bottom-bar-in 260ms ease-out;
+	}
+	@keyframes bottom-bar-in {
+		from {
+			transform: translateY(100%);
+			opacity: 0;
+		}
 	}
 	.bottom-bar__link {
 		transition:
 			color 200ms ease,
+			opacity 150ms ease,
 			transform 150ms ease;
 		-webkit-tap-highlight-color: transparent;
 	}
 	.bottom-bar__link:active {
 		transform: scale(0.94);
+		opacity: 0.7;
 	}
 	.bottom-bar__badge {
 		animation: bottom-bar-pop 240ms ease-out;
@@ -89,10 +100,12 @@
 			opacity: 0;
 		}
 	}
+	/* No movement; a press still answers by dimming. */
 	@media (prefers-reduced-motion: reduce) {
 		.bottom-bar__link:active {
 			transform: none;
 		}
+		.bottom-bar,
 		.bottom-bar__badge {
 			animation: none;
 		}
