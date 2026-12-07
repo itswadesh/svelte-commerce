@@ -1,5 +1,5 @@
 <script lang="ts">
-	// One file the store asks for (GoCommerce D442): what to upload, whether it is required, and the
+	// One file the store asks for (GoCommerce D444): what to upload, whether it is required, and the
 	// file once chosen, with Replace and Remove. It only draws and reports: the caller decides whether
 	// a choice is sent at once (a bag line, checkout) or kept until the product is added (a product
 	// page). Files may be medical, so nothing is previewed here, only the name.

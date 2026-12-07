@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The file checkout asks for with the whole order (GoCommerce D442), and a word about any file a
+	// The file checkout asks for with the whole order (GoCommerce D444), and a word about any file a
 	// bag line still needs. The engine refuses an order missing a required file with a sentence that
 	// names it; this says so before the shopper presses Place order.
 	import { getCartState } from '$lib/core/stores/index.js'

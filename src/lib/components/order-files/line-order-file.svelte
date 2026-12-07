@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The file a bag line's product asks for (GoCommerce D442), under the line like gift wrapping.
+	// The file a bag line's product asks for (GoCommerce D444), under the line like gift wrapping.
 	// Sent the moment it is chosen and kept with the line, so it survives a reload and the step to
 	// checkout; taking the line out of the bag takes its file with it.
 	import { getCartState } from '$lib/core/stores/index.js'

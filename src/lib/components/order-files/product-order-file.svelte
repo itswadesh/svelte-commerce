@@ -1,5 +1,5 @@
 <script lang="ts">
-	// A product that asks for a file (GoCommerce D442), above the add button. The file is chosen here
+	// A product that asks for a file (GoCommerce D444), above the add button. The file is chosen here
 	// and sent once the add button has put the product in the bag (sendPicked), so it goes with that
 	// bag line. A shopper who skips it can still add it from the bag or at checkout.
 	import { page } from '$app/state'

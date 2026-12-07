@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The files the shopper sent with their order (GoCommerce D442), on their own order pages. Each
+	// The files the shopper sent with their order (GoCommerce D444), on their own order pages. Each
 	// link holds the order's key, as the invoice link does, so it opens only for this shopper.
 	import { FileText, Image as ImageIcon, Download } from '@lucide/svelte'
 	import { fileSize, type OrderFile } from '$lib/order-files.svelte'
