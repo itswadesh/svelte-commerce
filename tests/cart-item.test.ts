@@ -89,6 +89,25 @@ describe('CartItem', () => {
 		expect(fireGTagEvent).toHaveBeenCalledWith('remove_from_cart', expect.anything())
 	})
 
+	it('sets a typed quantity, and reports the units added', async () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		const box = screen.getByLabelText('Quantity of Chicken curry cut') as HTMLInputElement
+		expect(box).toHaveAttribute('inputmode', 'numeric')
+		await fireEvent.change(box, { target: { value: '15' } })
+		await waitFor(() => expect(mockCartState.update).toHaveBeenCalledWith(expect.objectContaining({ qty: 15, lineId: 'line-1' })))
+		await waitFor(() => expect(fireGTagEvent).toHaveBeenCalledWith('add_to_cart', expect.objectContaining({ qty: 13 })))
+	})
+
+	it('refuses a typed zero, decimal or word and keeps the quantity', async () => {
+		render(CartItem, { props: { cartProduct: line() } })
+		const box = screen.getByLabelText('Quantity of Chicken curry cut') as HTMLInputElement
+		for (const value of ['0', '1.5', 'ten']) {
+			await fireEvent.change(box, { target: { value } })
+			expect(box.value).toBe('2')
+		}
+		expect(mockCartState.update).not.toHaveBeenCalled()
+	})
+
 	it('closes the bag when the product is opened', async () => {
 		render(CartItem, { props: { cartProduct: line() } })
 		const link = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/products/chicken-curry-cut')!

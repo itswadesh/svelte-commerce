@@ -28,6 +28,7 @@
 	import { trackViewCart } from '$lib/analytics'
 	import LineSize, { lineProduct } from '$lib/components/cart/line-size.svelte'
 	import { lineSizes } from '$lib/product/size-choice.svelte'
+	import { MAX_QTY, parseQty } from '$lib/utils/qty'
 
 	const cartModule = new CartModule()
 	const cartState = cartModule.cartState
@@ -129,6 +130,21 @@
 	}
 	// 1 to 10, or up to the line's own quantity when it is already more.
 	const qtyOptions = (item: any) => Array.from({ length: Math.max(10, item.qty) }, (_, i) => i + 1)
+	// The line whose chip "More…" turned into a box to type any quantity into.
+	let typingLine = $state<string | null>(null)
+	function typedQty(item: any, el: HTMLInputElement) {
+		typingLine = null
+		const qty = parseQty(el.value)
+		if (qty === null) {
+			if (el.value.trim()) toast.error(`Enter a whole number from 1 to ${MAX_QTY}`)
+			return
+		}
+		setQty(item, qty)
+	}
+	function focusAndSelect(el: HTMLInputElement) {
+		el.focus()
+		el.select()
+	}
 
 	// What the lines save on their MRP, apart from a code's discount, for the price breakup.
 	const mrpSaving = $derived(
@@ -189,38 +205,74 @@
      section minimal"). A real select lies invisible over it, 44px tall, so a tap opens the phone's
      own picker and the tap target stays 44px. -->
 {#snippet quantitySelector(item: any)}
-	<label
-		class="relative inline-flex h-7 items-center gap-1 rounded-sm border border-border bg-background px-2 text-xs font-medium text-foreground transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring hover:bg-muted {isUpdating(
-			item
-		)
-			? 'opacity-60'
-			: ''}"
-	>
-		<span aria-hidden="true">Qty:</span>
-		{#if isUpdating(item)}
-			<Spinner size={3} label="Updating quantity" />
-		{:else}
-			<span class="font-semibold tabular-nums" aria-hidden="true">{item.qty}</span>
-		{/if}
-		<ChevronDown class="size-3.5 text-muted-foreground" aria-hidden="true" />
-		<select
-			class="absolute inset-x-0 top-1/2 h-11 w-full -translate-y-1/2 cursor-pointer opacity-0 disabled:cursor-default"
-			aria-label="Quantity of {item.title}"
-			value={item.qty}
-			disabled={isUpdating(item)}
-			onchange={(e) => {
-				const qty = Number(e.currentTarget.value)
-				// Back to the bag's figure until the bag itself moves, so a refused change does not leave
-				// the picker showing a quantity the bag does not have.
-				e.currentTarget.value = String(item.qty)
-				setQty(item, qty)
-			}}
+	{#if typingLine === item.id}
+		<!-- inputmode opens the phone's number pad; leaving the box or pressing Enter sets it. -->
+		<label
+			class="inline-flex h-7 items-center gap-1 rounded-sm border border-border bg-background pl-2 text-xs font-medium text-foreground focus-within:ring-2 focus-within:ring-ring"
 		>
-			{#each qtyOptions(item) as n (n)}
-				<option value={n}>{n}</option>
-			{/each}
-		</select>
-	</label>
+			<span aria-hidden="true">Qty:</span>
+			<input
+				type="text"
+				inputmode="numeric"
+				pattern="[0-9]*"
+				maxlength="3"
+				autocomplete="off"
+				enterkeyhint="done"
+				value={item.qty}
+				aria-label="Quantity of {item.title}"
+				use:focusAndSelect
+				onkeydown={(e) => {
+					if (e.key === 'Enter') e.currentTarget.blur()
+					if (e.key === 'Escape') {
+						// Back to the bag's figure first, in case removing the box fires its blur.
+						e.currentTarget.value = String(item.qty)
+						typingLine = null
+					}
+				}}
+				onblur={(e) => typedQty(item, e.currentTarget)}
+				class="h-full w-10 bg-transparent text-center font-semibold tabular-nums focus:outline-none"
+			/>
+		</label>
+	{:else}
+		<label
+			class="relative inline-flex h-7 items-center gap-1 rounded-sm border border-border bg-background px-2 text-xs font-medium text-foreground transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring hover:bg-muted {isUpdating(
+				item
+			)
+				? 'opacity-60'
+				: ''}"
+		>
+			<span aria-hidden="true">Qty:</span>
+			{#if isUpdating(item)}
+				<Spinner size={3} label="Updating quantity" />
+			{:else}
+				<span class="font-semibold tabular-nums" aria-hidden="true">{item.qty}</span>
+			{/if}
+			<ChevronDown class="size-3.5 text-muted-foreground" aria-hidden="true" />
+			<select
+				class="absolute inset-x-0 top-1/2 h-11 w-full -translate-y-1/2 cursor-pointer opacity-0 disabled:cursor-default"
+				aria-label="Quantity of {item.title}"
+				value={item.qty}
+				disabled={isUpdating(item)}
+				onchange={(e) => {
+					if (e.currentTarget.value === 'more') {
+						e.currentTarget.value = String(item.qty)
+						typingLine = item.id
+						return
+					}
+					const qty = Number(e.currentTarget.value)
+					// Back to the bag's figure until the bag itself moves, so a refused change does not leave
+					// the picker showing a quantity the bag does not have.
+					e.currentTarget.value = String(item.qty)
+					setQty(item, qty)
+				}}
+			>
+				{#each qtyOptions(item) as n (n)}
+					<option value={n}>{n}</option>
+				{/each}
+				<option value="more">More…</option>
+			</select>
+		</label>
+	{/if}
 {/snippet}
 
 {#snippet removeButton(item: any)}
@@ -380,7 +432,9 @@
 														{#each item.variant.options as option}
 															<!-- Some connectors send the value without its option name ("Black", not "Colour: Black"); the value alone still tells the shopper which size and colour they chose. -->
 															{#if option?.value && option.value !== size}
-																<span class="inline-flex items-center rounded-sm border border-border px-1.5 text-xs text-muted-foreground sm:px-2 sm:py-0.5">
+																<span
+																	class="inline-flex items-center rounded-sm border border-border px-1.5 text-xs text-muted-foreground sm:px-2 sm:py-0.5"
+																>
 																	{option.option?.title ? `${option.option.title}: ` : ''}{option.value}
 																</span>
 															{/if}
@@ -411,7 +465,8 @@
 										{#if (item as any).addOnId}
 											<!-- Bought from Complete the set (D133): the engine keeps this price while the product it came with is in the bag. -->
 											<p class="text-xs text-muted-foreground">
-												Offer price with {(cartState.cart?.lineItems || []).find((l: any) => l.productId === (item as any).addOnFor && !l.addOnId)?.title ?? 'its product'}
+												Offer price with {(cartState.cart?.lineItems || []).find((l: any) => l.productId === (item as any).addOnFor && !l.addOnId)
+													?.title ?? 'its product'}
 											</p>
 										{/if}
 										<!-- Phones leave the line's saving to its struck-out MRP and the bag's saving
