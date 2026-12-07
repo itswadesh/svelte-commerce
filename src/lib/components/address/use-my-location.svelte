@@ -30,12 +30,12 @@
 	const withBar = () => !!page.data?.store?.plugins?.locationBar?.active
 	onMount(() => {
 		if (withBar() && fillFromSpot(address, loadSpot())) {
-			located = true
+			located = Number.isFinite(address.lat)
 			message = 'Filled in from your delivery location. Check it and add your flat or house number.'
 		}
 	})
 
-	function confirmed(picked: { lat: number; lng: number; found: (Record<string, string> & { attribution?: string }) | null }) {
+	function confirmed(picked: { lat?: number; lng?: number; found: (Record<string, string> & { attribution?: string }) | null }) {
 		picking = false
 		address.lat = picked.lat
 		address.lng = picked.lng
@@ -72,7 +72,7 @@
 		{located ? 'Change the location on the map' : 'Use my current location'}
 	</button>
 	{#if picking}
-		<MapPinPicker mapLocation={page.data?.store?.mapLocation} onconfirm={confirmed} onclose={() => (picking = false)} />
+		<MapPinPicker mapLocation={page.data?.store?.mapLocation} onconfirm={confirmed} onclose={() => (picking = false)} ontype={() => (picking = false)} />
 	{/if}
 	{#if message}
 		<p class="appear text-xs text-muted-foreground" role="status" aria-live="polite">{message}</p>
