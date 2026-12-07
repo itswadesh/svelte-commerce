@@ -62,3 +62,17 @@ describe('the delivery slot picker', () => {
 		expect(slotBlocker(null)).toBe('')
 	})
 })
+
+// The WhatsApp /order page (D255) builds the bag and hands it to the same checkout, so its orders
+// meet the same picker before Order on WhatsApp places them: nothing reaches the engine without
+// the chance to choose a slot.
+describe('the /order page', () => {
+	it('goes on to the checkout whose payment step offers the slots, in both layouts', async () => {
+		const { readFileSync } = await import('node:fs')
+		const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8')
+		expect(read('../src/routes/(www)/order/+page.svelte')).toContain("goto('/checkout/address')")
+		const pay = read('../src/routes/(www)/checkout/payment/payment.svelte')
+		expect(pay.match(/<DeliverySlotChoice \/>/g)?.length).toBe(2)
+		expect(pay).toContain('slotBlocker(')
+	})
+})
