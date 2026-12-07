@@ -50,6 +50,20 @@
 	function shownIfCached(img: HTMLImageElement) {
 		if (img.complete && img.naturalWidth) img.setAttribute('data-shown', '')
 	}
+
+	// A picture that failed to arrive (a dropped connection on mobile data) is asked for once more,
+	// at the same address so a signed link still works, before it is left as failed.
+	function retryOnce(e: Event) {
+		const img = e.currentTarget as HTMLImageElement
+		if (img.hasAttribute('data-retried')) return
+		img.setAttribute('data-retried', '')
+		setTimeout(() => {
+			const src = img.getAttribute('src')
+			if (!src || !img.isConnected) return
+			img.removeAttribute('data-shown')
+			img.setAttribute('src', src)
+		}, 1500)
+	}
 </script>
 
 <script lang="ts">
@@ -158,6 +172,10 @@
 >
 	{#if page?.data?.store?.plugins?.imageCdn?.active && !usingFallback}
 		<div class={klass}>
+			<!-- `data-shown` is null, not undefined, for a picture that is not one of the early ones:
+			     app.html sets it on load, and each time Svelte applied these attributes again (the bag
+			     or checkout refreshing, a page's data reloading) it took off an attribute it held as
+			     undefined, leaving the picture clear with no load to come. Null is left alone. -->
 			<!-- srcset/sizes are declared BEFORE src on purpose. When the client creates this <img>
 			     (a page navigated to, a slide added), Svelte applies attributes in source order, and
 			     setting src first starts a load for the full-width candidate before srcset is ever
@@ -173,7 +191,7 @@
 					decoding="async"
 					style="aspect-ratio: {aspectWidth}/{aspectHeight}; {height !== 'auto' ? `height: ${height}px;` : ''} {width !== 'auto' ? `width: ${width}px;` : ''}"
 					data-nimg="1"
-					data-shown={early ? '' : undefined}
+					data-shown={early ? '' : null}
 					use:shownIfCached
 					loading={resolvedLoading}
 					srcset={cdnSrcset}
@@ -197,6 +215,7 @@
 		>
 			{#if priority || eager || near}
 				<img
+					onerror={retryOnce}
 					{alt}
 					{src}
 					draggable="false"
@@ -204,7 +223,7 @@
 					fetchpriority={resolvedFetchPriority}
 					decoding="async"
 					data-nimg="1"
-					data-shown={early ? '' : undefined}
+					data-shown={early ? '' : null}
 					use:shownIfCached
 					style="aspect-ratio: {aspectWidth}/{aspectHeight}; {height !== 'auto' ? `height: ${height}px;` : ''} {width !== 'auto' ? `width: ${width}px;` : ''}"
 					height={attrH}
