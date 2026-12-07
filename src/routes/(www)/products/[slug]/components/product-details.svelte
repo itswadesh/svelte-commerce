@@ -29,6 +29,7 @@
 	import ProductVariation from './product-variation.svelte'
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
+	import OtherColours from './other-colours.svelte'
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
@@ -534,6 +535,9 @@
 				<ProductAvailability />
 
 				<ProductAggregation />
+
+				<!-- Other colours sold as products of their own (GoCommerce D473), above this one's options. -->
+				<OtherColours />
 
 				<div bind:this={variationEl} class="contents">
 					<ProductVariation />
