@@ -32,6 +32,8 @@
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import ReplacementRequest from '$lib/components/order/replacement-request.svelte'
+	import OrderMessages from '$lib/components/order/order-messages.svelte'
+	import RateSellers from '$lib/components/order/rate-sellers.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
 
 	let { class: klass = '', data, ...rest } = $props()
@@ -430,6 +432,10 @@
 							<!-- Replacement requests (GoCommerce D335): shown only in a store that takes them, on a
 							     delivered order still inside its window, or once one has been asked for. -->
 							<ReplacementRequest order={order as any} />
+
+							<!-- Each renders nothing in a store without the feature (GoCommerce D452, D448). -->
+							<RateSellers orderNo={orderNumberOf(order)} delivered={((order as any)?.engineStatus ?? order?.status)?.toLowerCase?.() === 'delivered'} />
+							<OrderMessages orderNo={orderNumberOf(order)} />
 						</div>
 					</div>
 
