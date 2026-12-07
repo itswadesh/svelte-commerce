@@ -29,6 +29,7 @@
 	import { MyOrdersIdRenderer } from '$lib/core/composables/index.js'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import ReplacementRequest from '$lib/components/order/replacement-request.svelte'
@@ -319,6 +320,8 @@
 							{/if}
 
 							<OrderDownloads downloads={(order as any)?.downloads} orderNo={orderNumberOf(order)} />
+
+							<OrderFiles files={(order as any)?.files} lines={(order as any)?.lineItems} />
 
 							<BoughtGiftCards cards={order?.giftCards} currencyCode={order?.currencyCode || page?.data?.store?.currency?.code} />
 

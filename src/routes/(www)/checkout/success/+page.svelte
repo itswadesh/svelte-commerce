@@ -17,6 +17,7 @@
 	import GoogleSurvey from '$lib/components/google/google-survey.svelte'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import { giftWrapLabel } from '$lib/utils/gift-wrap'
@@ -370,6 +371,11 @@
 					<div class="mt-6">
 						<OrderDownloads downloads={firstOrder?.downloads} orderNo={firstOrder?.orderNo} />
 					</div>
+					{#if (firstOrder as any)?.files?.length}
+						<div class="mt-6">
+							<OrderFiles files={(firstOrder as any).files} lines={(firstOrder as any).lineItems} />
+						</div>
+					{/if}
 					<div class="mt-6">
 						<BoughtGiftCards cards={firstOrder?.giftCards} {currencyCode} />
 					</div>

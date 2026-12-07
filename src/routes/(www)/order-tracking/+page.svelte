@@ -14,6 +14,7 @@
 	import OrderListSkeleton from '../../(my)/my/orders/_OrderListSkeleton.svelte'
 	import OrderTimeline from '$lib/components/order/order-timeline.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
@@ -109,6 +110,11 @@
 				{#if order?.downloads?.length}
 					<div class="border-x p-3 sm:p-5">
 						<OrderDownloads downloads={order.downloads} orderNo={order.orderNo} />
+					</div>
+				{/if}
+				{#if (order as any)?.files?.length}
+					<div class="border-x p-3 sm:p-5">
+						<OrderFiles files={(order as any).files} lines={(order as any).lineItems} />
 					</div>
 				{/if}
 
