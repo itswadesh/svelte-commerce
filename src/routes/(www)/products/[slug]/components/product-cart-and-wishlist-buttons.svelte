@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext, tick } from 'svelte'
+	import { getContext, tick, untrack } from 'svelte'
 	import { page } from '$app/state'
 	import { EDITOR, openEditor, type EditorHandle } from '$lib/customizer/handle'
 	import { madeToDesign } from '$lib/product/designable'
@@ -18,6 +18,8 @@
 	import { goto } from '$app/navigation'
 	import * as Drawer from '$lib/components/ui/drawer/index.js'
 	import { needsSize, sizeChoice, sizeChoices, sizeOptionOf, stockSourceOf } from '$lib/product/size-choice.svelte'
+	import { minQtyOf } from '$lib/utils/qty'
+	import MinQuantity from './min-quantity.svelte'
 
 	/**
 	 * `compact` is the sticky mobile bar: CTA only, no secondary link, no wishlist.
@@ -70,7 +72,18 @@
 	const productId = $derived(String(page.data?.product?.id ?? ''))
 	const picked = $derived(addOnPicks.productId === productId ? addOnPicks.items : [])
 	const unitPrice = $derived(Number(productState.selectedVariant?.price || page.data?.product?.price) || 0)
-	const buttonPrice = $derived(unitPrice > 0 ? formatPrice(bumpTotal(unitPrice, picked), page.data?.store?.currency?.code) : '')
+	const buttonPrice = $derived(
+		unitPrice > 0 ? formatPrice(bumpTotal(unitPrice * (productState.qty || 1), picked), page.data?.store?.currency?.code) : ''
+	)
+
+	// A product sold in a minimum (D436) goes in the bag at that many. The product state outlives a
+	// move from one product page to the next, so each product sets its own starting quantity.
+	const minQty = $derived(minQtyOf(page.data?.product))
+	$effect(() => {
+		const start = minQty
+		void productId
+		untrack(() => (productState.qty = start))
+	})
 
 	const thumbnail = $derived(productState.selectedVariant?.img || productState.selectedVariant?.image || page.data?.product?.thumbnail || '')
 
@@ -234,6 +247,9 @@
 {/if}
 
 <div class="flex flex-col gap-2">
+	{#if minQty > 1 && !compact && !enquiryPlugin?.active && !designable}
+		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
+	{/if}
 	<div class="flex h-11 items-center gap-2 md:h-10">
 		<div class="h-full flex-1">
 			{#if enquiryPlugin?.active}
