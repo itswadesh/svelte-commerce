@@ -34,7 +34,8 @@
 		}
 	})
 
-	function confirmed(picked: { lat: number; lng: number; found: Record<string, string> | null }) {
+	// A typed address comes without lat and lng, and is kept by its PIN code.
+	function confirmed(picked: { lat?: number; lng?: number; found: Record<string, string> | null }) {
 		picking = false
 		const countries = (page.data?.store?.countries || []).map((c: any) => c.code)
 		saveSpot({ lat: picked.lat, lng: picked.lng, ...(picked.found ? locatedFields(picked.found, countries) : {}) })

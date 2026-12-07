@@ -3,10 +3,22 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte'
 
 // The home page's delivery location bar (GoCommerce D413).
 
+// jsdom has no Web Animations; the PIN note fades in, so give Svelte's transition an animation that ends.
+Element.prototype.animate ??= function () {
+	const a = { onfinish: null as null | (() => void), cancel() {}, currentTime: 0, effect: null }
+	queueMicrotask(() => a.onfinish?.())
+	return a as unknown as Animation
+}
+
 const list = vi.fn()
 const fromLocation = vi.fn()
+const lookupPostcode = vi.fn()
 vi.mock('$lib/core/services', () => ({
-	addressService: { list: (...a: unknown[]) => list(...a), fromLocation: (...a: unknown[]) => fromLocation(...a) }
+	addressService: {
+		list: (...a: unknown[]) => list(...a),
+		fromLocation: (...a: unknown[]) => fromLocation(...a),
+		lookupPostcode: (...a: unknown[]) => lookupPostcode(...a)
+	}
 }))
 let user: any = null
 vi.mock('$lib/core/stores/index.js', () => ({ getUserState: () => ({ hasLoaded: Promise.resolve(), get user() { return user } }) }))
@@ -50,6 +62,7 @@ beforeEach(() => {
 	lib.deliverySpot.loaded = false
 	list.mockReset()
 	fromLocation.mockReset()
+	lookupPostcode.mockReset()
 	user = null
 	store.plugins.locationBar = { active: true }
 	Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: vi.fn() }, configurable: true })
@@ -67,6 +80,53 @@ describe('the bar', () => {
 		await waitFor(() => expect(screen.getByText('Rose Garden Colony')).toBeInTheDocument())
 		expect(screen.getByText('Plot 21, Sample Street, Bhubaneswar, 751001')).toBeInTheDocument()
 		expect(JSON.parse(localStorage.getItem('delivery-location')!)).toMatchObject({ lat: 20.296061, lng: 85.824505, zip: '751001' })
+	})
+
+	it('"Type the address instead" opens a form in the sheet rather than closing it, and keeps the typed address', async () => {
+		lookupPostcode.mockResolvedValue({ city: 'Bhubaneswar', state: 'Odisha' })
+		render(LocationBar)
+		await fireEvent.click(screen.getByRole('button', { name: 'Set delivery location' }))
+		await fireEvent.click(await screen.findByRole('button', { name: 'Type the address instead' }))
+		expect(screen.getByTestId('map-pin-picker')).toBeInTheDocument()
+		const form = screen.getByTestId('typed-address')
+		expect(screen.getByLabelText('PIN code')).toHaveAttribute('inputmode', 'numeric')
+
+		await fireEvent.input(screen.getByLabelText('House, flat or street'), { target: { value: '4 Home Lane' } })
+		await fireEvent.input(screen.getByLabelText('PIN code'), { target: { value: '7510' } })
+		await fireEvent.submit(form)
+		expect(screen.getByText(/Enter a 6-digit PIN code/)).toBeInTheDocument()
+		expect(localStorage.getItem('delivery-location')).toBeNull()
+
+		await fireEvent.input(screen.getByLabelText('PIN code'), { target: { value: '751001' } })
+		await waitFor(() => expect(screen.getByLabelText('City')).toHaveValue('Bhubaneswar'))
+		await fireEvent.submit(form)
+		await waitFor(() => expect(screen.getByText('4 Home Lane')).toBeInTheDocument())
+		expect(JSON.parse(localStorage.getItem('delivery-location')!)).toEqual({ address_1: '4 Home Lane', city: 'Bhubaneswar', state: 'Odisha', zip: '751001', countryCode: 'IN' })
+	})
+
+	it('lets the shopper change the PIN found under the pin, and keeps theirs', async () => {
+		fromLocation.mockResolvedValue({ address_1: 'Plot 21, Sample Street', city: 'Bhubaneswar', zip: '751001', countryCode: 'IN' })
+		lookupPostcode.mockResolvedValue({ city: 'Cuttack', state: 'Odisha' })
+		render(LocationBar)
+		await fireEvent.click(screen.getByRole('button', { name: 'Set delivery location' }))
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm location' })).toBeEnabled())
+		fakeMap.center = { lat: 20.2960612, lng: 85.8245049 }
+		fakeMap.handlers.moveend()
+		await fireEvent.click(await screen.findByRole('button', { name: 'Change PIN code 751001' }))
+		const box = screen.getByRole('textbox', { name: 'PIN code' })
+		expect(box).toHaveAttribute('inputmode', 'numeric')
+
+		await fireEvent.input(box, { target: { value: 'abc' } })
+		await fireEvent.submit(box.closest('form')!)
+		expect(screen.getByText(/Enter a 6-digit PIN code/)).toBeInTheDocument()
+
+		await fireEvent.input(box, { target: { value: '753001' } })
+		await fireEvent.submit(box.closest('form')!)
+		await waitFor(() => expect(screen.getByTestId('pin-shown')).toHaveTextContent('753001'))
+		expect(lookupPostcode).toHaveBeenCalledWith({ country: 'IN', postcode: '753001' })
+		await fireEvent.click(screen.getByRole('button', { name: 'Confirm location' }))
+		await waitFor(() => expect(localStorage.getItem('delivery-location')).not.toBeNull())
+		expect(JSON.parse(localStorage.getItem('delivery-location')!)).toMatchObject({ lat: 20.296061, zip: '753001', city: 'Cuttack' })
 	})
 
 	it('says nothing about delivery time', async () => {
@@ -120,6 +180,15 @@ describe('checkout starts from it', () => {
 		expect(lib.asSpot({ lat: 'x', lng: 1 })).toBeNull()
 		expect(lib.asSpot({ lat: 95, lng: 1 })).toBeNull()
 		expect(lib.asSpot({ lat: 1, lng: 2, city: ' ', zip: '751001', extra: '<b>' })).toEqual({ lat: 1, lng: 2, zip: '751001' })
+		// A typed address has no pin, and is a spot only with its PIN code.
+		expect(lib.asSpot({ address_1: '4 Home Lane' })).toBeNull()
+		expect(lib.asSpot({ address_1: '4 Home Lane', zip: '751001' })).toEqual({ address_1: '4 Home Lane', zip: '751001' })
+	})
+
+	it('fills a form from a typed address without inventing a pin', () => {
+		const address: Record<string, unknown> = { address_1: '' }
+		expect(lib.fillFromSpot(address, { address_1: '4 Home Lane', zip: '751001' })).toBe(true)
+		expect(address).toEqual({ address_1: '4 Home Lane', zip: '751001' })
 	})
 })
 

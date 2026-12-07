@@ -4,6 +4,8 @@
 	import { addressService } from '$lib/core/services'
 	import { locationProblem, roundCoord } from './locate'
 	import { MAP_STYLE, metresBetween, startPoint, worthLookingUp, type Point } from './map-pin'
+	import { cleanPin } from '$lib/delivery-location.svelte'
+	import PinAutofill from './pin-autofill.svelte'
 
 	/**
 	 * Set the delivery spot on a map (GoCommerce D412), as food-delivery apps do: the pin stays in
@@ -12,17 +14,33 @@
 	 *
 	 * The map (MapLibre with OpenFreeMap's tiles, no key) loads only when this opens. The address
 	 * under the pin is looked up through the engine as the map settles, sparingly, and again on
-	 * Confirm. Typing the address instead is always one tap away.
+	 * Confirm. Typing the address instead is always one tap away: back to the caller's own form when
+	 * it has one (`ontype`, checkout), else a short form in this sheet (the home page's bar, whose
+	 * Close left the shopper where they started). The PIN found under the pin can be changed by hand.
 	 */
 	let {
 		mapLocation,
 		onconfirm,
-		onclose
+		onclose,
+		ontype
 	}: {
 		mapLocation?: unknown
-		onconfirm: (picked: { lat: number; lng: number; found: Record<string, string> | null }) => void
+		/** lat and lng are missing when the address was typed rather than set on the map. */
+		onconfirm: (picked: { lat?: number; lng?: number; found: Record<string, string> | null }) => void
 		onclose: () => void
+		ontype?: () => void
 	} = $props()
+
+	const PIN_PROBLEM = 'Enter a 6-digit PIN code, like 751001.'
+	let typing = $state(false)
+	let typed = $state({ address_1: '', address_2: '', city: '', state: '', zip: '' })
+	let typedError = $state('')
+	// A PIN the shopper set by hand outranks the one found under the pin, with its own city and state.
+	let pinOwn: { zip: string; city?: string; state?: string } | null = null
+	let pinEditing = $state(false)
+	let pinDraft = $state('')
+	let pinError = $state('')
+	let pinShown = $state('')
 
 	let box = $state<HTMLDivElement | null>(null)
 	let dialog = $state<HTMLDivElement | null>(null)
@@ -39,6 +57,13 @@
 
 	const svc = addressService as unknown as {
 		fromLocation?: (lat: number, lng: number) => Promise<Record<string, string>>
+		lookupPostcode?: (q: { country: string; postcode: string }) => Promise<{ city: string; state: string } | null>
+	}
+
+	function show() {
+		if (pinOwn) found = { ...(found ?? {}), ...pinOwn }
+		preview = [found?.address_1, found?.address_2, found?.city, found?.zip].filter(Boolean).join(', ')
+		pinShown = found?.zip ?? ''
 	}
 
 	async function lookup(p: Point) {
@@ -47,13 +72,62 @@
 		looking = true
 		try {
 			found = await svc.fromLocation(roundCoord(p.lat), roundCoord(p.lng))
-			preview = [found?.address_1, found?.address_2, found?.city, found?.zip].filter(Boolean).join(', ')
 		} catch {
 			found = null
-			preview = ''
 		} finally {
+			show()
 			looking = false
 		}
+	}
+
+	async function applyPin(e: SubmitEvent) {
+		e.preventDefault()
+		const zip = cleanPin(pinDraft)
+		if (!zip) {
+			pinError = PIN_PROBLEM
+			return
+		}
+		pinError = ''
+		pinEditing = false
+		pinOwn = { zip }
+		show()
+		// The city and state that go with it, from the PIN directory; without one the PIN alone changes.
+		try {
+			const place = await svc.lookupPostcode?.({ country: 'IN', postcode: zip })
+			if (place && pinOwn?.zip === zip) {
+				pinOwn = { zip, city: place.city, state: place.state }
+				show()
+			}
+		} catch {
+			// The PIN is kept as typed.
+		}
+	}
+
+	async function typeInstead() {
+		if (ontype) return ontype()
+		typing = true
+		// Start from what the map found, if anything; every line stays the shopper's to change.
+		if (!typed.zip && found) for (const k of Object.keys(typed) as (keyof typeof typed)[]) typed[k] = found[k] ?? ''
+		await tick()
+		dialog?.querySelector<HTMLInputElement>('#typed-address-1')?.focus()
+	}
+
+	async function backToMap() {
+		typing = false
+		await tick()
+		map?.resize()
+	}
+
+	function saveTyped(e: SubmitEvent) {
+		e.preventDefault()
+		const zip = cleanPin(typed.zip)
+		if (!zip) {
+			typedError = PIN_PROBLEM
+			return
+		}
+		typedError = ''
+		// ponytail: Indian PIN codes only, as the bar's wording is; another country's postcode needs its own rule.
+		onconfirm({ found: { ...typed, zip, countryCode: 'IN' } })
 	}
 
 	function locate() {
@@ -116,6 +190,11 @@
 		onconfirm({ ...p, found })
 	}
 
+	function focusOnMount(el: HTMLInputElement) {
+		el.focus()
+		el.select()
+	}
+
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') onclose()
 	}
@@ -138,7 +217,46 @@
 		</button>
 	</header>
 
-	<div class="relative min-h-0 flex-1">
+	{#if typing}
+		<form class="typed flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-5 pt-4" onsubmit={saveTyped} novalidate data-testid="typed-address">
+			<label class="flex flex-col gap-1 text-sm font-medium text-foreground">
+				House, flat or street
+				<input id="typed-address-1" class="field" bind:value={typed.address_1} autocomplete="address-line1" />
+			</label>
+			<label class="flex flex-col gap-1 text-sm font-medium text-foreground">
+				Area or locality
+				<input class="field" bind:value={typed.address_2} autocomplete="address-line2" />
+			</label>
+			<label class="flex flex-col gap-1 text-sm font-medium text-foreground">
+				PIN code
+				<input
+					class="field"
+					bind:value={typed.zip}
+					inputmode="numeric"
+					pattern="[0-9]*"
+					maxlength="6"
+					autocomplete="postal-code"
+					aria-invalid={!!typedError}
+					aria-describedby="typed-pin-problem"
+				/>
+			</label>
+			<p id="typed-pin-problem" class="min-h-4 text-xs text-destructive" role="alert">{typedError}</p>
+			<PinAutofill bind:address={typed} country="IN" />
+			<label class="flex flex-col gap-1 text-sm font-medium text-foreground">
+				City
+				<input class="field" bind:value={typed.city} autocomplete="address-level2" />
+			</label>
+			<button type="submit" class="press mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground">
+				Save address
+			</button>
+			<button type="button" class="press min-h-10 text-sm font-medium text-foreground underline underline-offset-4" onclick={backToMap}>
+				Use the map instead
+			</button>
+		</form>
+	{/if}
+
+	<!-- Hidden rather than removed while typing, so the map is still there on the way back. -->
+	<div class="relative min-h-0 flex-1 {typing ? 'hidden' : ''}">
 		<!-- Inline: MapLibre's sheet makes its container position: relative, which would fold it to nothing. -->
 		<div bind:this={box} style="position: absolute; inset: 0" data-testid="map-box"></div>
 		{#if !failed}
@@ -166,11 +284,53 @@
 		{/if}
 	</div>
 
-	<div class="sheet flex flex-col gap-3 border-t px-4 pb-5 pt-4">
+	<div class="sheet flex-col gap-3 border-t px-4 pb-5 pt-4 {typing ? 'hidden' : 'flex'}">
 		<p class="text-xs text-muted-foreground" role="status" aria-live="polite">{note}</p>
 		<p class="min-h-10 text-sm font-medium text-foreground" aria-live="polite">
 			{#if looking}<span class="text-muted-foreground">Finding the address…</span>{:else}{preview || 'The address under the pin shows here.'}{/if}
 		</p>
+		{#if pinEditing}
+			<form class="pin-edit flex flex-col gap-1" onsubmit={applyPin} novalidate>
+				<div class="flex gap-2">
+					<input
+						class="field min-w-0 flex-1"
+						bind:value={pinDraft}
+						inputmode="numeric"
+						pattern="[0-9]*"
+						maxlength="6"
+						autocomplete="postal-code"
+						enterkeyhint="done"
+						aria-label="PIN code"
+						aria-invalid={!!pinError}
+						aria-describedby="pin-problem"
+						use:focusOnMount
+						onkeydown={(e) => {
+							if (e.key !== 'Escape') return
+							e.stopPropagation()
+							pinEditing = false
+						}}
+					/>
+					<button type="submit" class="press inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-semibold">Apply</button>
+				</div>
+				<p id="pin-problem" class="text-xs text-destructive" role="alert">{pinError}</p>
+			</form>
+		{:else if !looking && !failed && !loading}
+			<p class="flex items-center gap-2 text-sm text-muted-foreground">
+				<span>PIN code: <span class="font-semibold text-foreground" data-testid="pin-shown">{pinShown || 'not found'}</span></span>
+				<button
+					type="button"
+					class="press min-h-10 px-1 font-medium text-primary underline underline-offset-4"
+					aria-label={pinShown ? `Change PIN code ${pinShown}` : 'Add PIN code'}
+					onclick={() => {
+						pinDraft = pinShown
+						pinError = ''
+						pinEditing = true
+					}}
+				>
+					{pinShown ? 'Change' : 'Add'}
+				</button>
+			</p>
+		{/if}
 		<button
 			type="button"
 			class="press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
@@ -180,7 +340,7 @@
 			{#if confirming}<LoaderCircle class="h-4 w-4 animate-spin" aria-hidden="true" />{/if}
 			Confirm location
 		</button>
-		<button type="button" class="press min-h-10 text-sm font-medium text-foreground underline underline-offset-4" onclick={onclose}>
+		<button type="button" class="press min-h-10 text-sm font-medium text-foreground underline underline-offset-4" onclick={typeInstead}>
 			Type the address instead
 		</button>
 	</div>
@@ -196,6 +356,33 @@
 			transform: translateY(12px);
 		}
 	}
+	.typed,
+	.pin-edit {
+		animation: swap-in 200ms ease-out;
+	}
+	@keyframes swap-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+	.field {
+		min-height: 2.75rem;
+		border-radius: 0.375rem;
+		border: 1px solid hsl(var(--border));
+		background: hsl(var(--background));
+		padding: 0 0.75rem;
+		font-size: 1rem;
+		font-weight: 400;
+		transition: border-color 150ms ease;
+	}
+	.field:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 1px;
+	}
+	.field[aria-invalid='true'] {
+		border-color: hsl(var(--destructive));
+	}
 	.press {
 		transition: transform 150ms ease;
 	}
@@ -203,8 +390,13 @@
 		transform: scale(0.97);
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.picker {
+		.picker,
+		.typed,
+		.pin-edit {
 			animation: none;
+		}
+		.field {
+			transition: none;
 		}
 		.press {
 			transition: none;
