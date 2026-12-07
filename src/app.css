@@ -1019,11 +1019,14 @@ html [data-vaul-overlay] {
 	}
 }
 
-/* BotPenguin's chat (GoCommerce D411) stays off checkout, payment and order pages: the script is
-   never loaded there, and a widget loaded on an earlier page is hidden when the shopper moves in. */
+/* BotPenguin's, Freshchat's and JivoChat's chat (GoCommerce D411, D458) stay off checkout, payment and
+   order pages: the script is never loaded there, and a widget loaded on an earlier page is hidden when
+   the shopper moves in. Freshchat draws into #fc_frame, JivoChat into its own <jdiv> elements. */
 html.no-shop-chat iframe[src*='botpenguin.com'],
 html.no-shop-chat [id^='BotPenguin']:not(script),
 html.no-shop-chat [class*='botpenguin' i],
+html.no-shop-chat #fc_frame,
+html.no-shop-chat jdiv,
 html.no-shop-chat .max-root {
 	display: none !important;
 }
