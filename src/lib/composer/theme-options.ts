@@ -112,6 +112,11 @@ export function themeOptions(settings: Record<string, unknown> | null | undefine
 	return out
 }
 
+/** Whether the store's bottom bar carries Account, which then takes the header's account icon's place on phones. */
+export function accountInBottomBar(o: ThemeOptions): boolean {
+	return o.mobile_bottom_bar && mobileBarButtons(o).includes('account')
+}
+
 /** The mobile bottom bar's buttons, in order: 'none' leaves its place out, and a repeat is drawn once. */
 export function mobileBarButtons(o: ThemeOptions): Exclude<(typeof MOBILE_BAR_BUTTONS)[number], 'none'>[] {
 	const out: Exclude<(typeof MOBILE_BAR_BUTTONS)[number], 'none'>[] = []

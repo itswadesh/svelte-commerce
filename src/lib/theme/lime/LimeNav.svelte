@@ -12,7 +12,8 @@
 		userState,
 		storeData,
 		themeContent,
-		pathname = ''
+		pathname = '',
+		accountOnBar = false
 	}: {
 		navModule: any
 		wishlistPlugin?: any
@@ -21,6 +22,8 @@
 		storeData?: any
 		themeContent?: any
 		pathname?: string
+		/** The store's phone bottom bar carries Account (D396), so this header hides its own below md. */
+		accountOnBar?: boolean
 	} = $props()
 
 	// Header chrome is store-editable theme content; the literals below are only the
@@ -81,7 +84,7 @@
 			</div>
 		{/if}
 
-		<div class="lime-account flex items-center">
+		<div class="lime-account flex items-center {accountOnBar ? 'max-md:hidden' : ''}">
 			{#if userState?.user?.role}
 				<ProfileDropdown onSignOut={navModule.handleSignOut} />
 			{:else}
