@@ -7,9 +7,21 @@
 	import * as InputOTP from '$lib/components/ui/input-otp/index.js'
 	import { MyProfileModule } from '$lib/core/composables/index.js'
 	import { profileService } from '$lib/core/services/index.js'
+	import { getUserState } from '$lib/core/stores/index.js'
 	import { fly, fade } from '$lib/motion'
 
 	const profileModule = new MyProfileModule()
+	const userState = getUserState()
+
+	// The account's greeting reads the user store, which takes the `me` cookie only when the app
+	// starts. The save rewrites that cookie, so it is read again here, or "Hi, User!" stayed until a
+	// reload.
+	async function save(e?: Event) {
+		e?.preventDefault()
+		await profileModule.saveProfile()
+		const { me } = userState.retrieveUserId()
+		if (me?.userId) userState.user = me
+	}
 
 	// A phone proved with a code signs in to this account too (D118), when the
 	// store signs customers in by phone. The phone typed on the profile is only
@@ -94,7 +106,7 @@
 			</div> -->
 
 			<div class="">
-				<form onsubmit={profileModule.saveProfile} class="space-y-8" oninput={profileModule.handleDetailsChange}>
+				<form onsubmit={save} class="space-y-8" oninput={profileModule.handleDetailsChange}>
 					<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
 						<div class="space-y-2">
 							<Input label="First name" placeholder="Enter first name" bind:value={profileModule.profile.firstName} class="h-12" />
@@ -208,7 +220,7 @@
 				<span class="text-sm font-semibold text-foreground">Unsaved changes</span>
 			</div>
 
-			<Button onclick={profileModule.saveProfile} class="h-10 px-6">
+			<Button onclick={save} class="h-10 px-6">
 				{#if profileModule.isLoading}
 					<Loader class="mr-2 h-4 w-4 animate-spin" />
 					Saving...
