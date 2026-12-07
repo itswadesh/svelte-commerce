@@ -19,6 +19,7 @@
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
+	import { giftWrapLabel } from '$lib/utils/gift-wrap'
 
 	const userState = getUserState()
 	const cartState = getCartState()
@@ -313,6 +314,9 @@
 										{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
 										{#if item.variantTitle}
 											<p class="mt-1 text-xs text-muted-foreground">{item.variantTitle}</p>
+										{/if}
+										{#if giftWrapLabel(item)}
+											<p class="mt-1 text-xs font-medium text-foreground">{giftWrapLabel(item)}</p>
 										{/if}
 									</div>
 								</div>

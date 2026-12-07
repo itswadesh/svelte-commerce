@@ -27,6 +27,8 @@
 	import CartCrossSells from '$lib/components/cart/cart-cross-sells.svelte'
 	import { trackViewCart } from '$lib/analytics'
 	import LineSize, { lineProduct } from '$lib/components/cart/line-size.svelte'
+	import LineGiftWrap from '$lib/components/cart/line-gift-wrap.svelte'
+	import { giftWrapEstimate } from '$lib/utils/gift-wrap'
 	import { lineSizes } from '$lib/product/size-choice.svelte'
 	import { MAX_QTY, parseQty } from '$lib/utils/qty'
 
@@ -163,7 +165,10 @@
 	// Shown twice — the summary row and the pinned mobile bar — and `total` is absent from the
 	// resolved CartExtended type here, the same drift as the line-item fields above, so it is read
 	// through an `any` view once.
-	const cartTotal = $derived(formatPrice((cartState.cart as any)?.total, page?.data?.store?.currency?.code))
+	// Items wrapped by item (D433) add to the estimate here; checkout shows the engine's own figure.
+	const giftWrap = $derived(giftWrapEstimate(cartState.cart, page?.data?.store?.plugins?.giftWrap))
+	const estimatedTotal = $derived((Number((cartState.cart as any)?.total) || 0) + (giftWrap ?? 0))
+	const cartTotal = $derived(formatPrice(estimatedTotal, page?.data?.store?.currency?.code))
 
 	const animatedSavings = tweened(0, {
 		duration: 1000,
@@ -488,6 +493,7 @@
 											</div>
 											{@render removeButton(item)}
 										</div>
+										<LineGiftWrap line={item} />
 									</div>
 								</div>
 							{/each}
@@ -542,7 +548,8 @@
 								discountLabel={cartState.cart?.couponCode ? `Discount (${cartState.cart.couponCode})` : 'Discount'}
 								shipping={cartState.cart?.shippingCharges}
 								tax={(cartState.cart as any)?.tax}
-								total={(cartState.cart as any)?.total}
+								{giftWrap}
+								total={estimatedTotal}
 								{currencyCode}
 								{shippingResolved}
 								{taxPending}

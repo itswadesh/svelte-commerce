@@ -2,6 +2,7 @@
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
+	import { giftWrapLabel } from '$lib/utils/gift-wrap'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import OrderListSkeleton from '../_OrderListSkeleton.svelte'
 	import BackButton from '$lib/components/common/back-button.svelte'
@@ -166,6 +167,11 @@
 																		<Calendar class="h-3.5 w-3.5" aria-hidden="true" />
 																		{shipsFromLabel(item)}
 																	</span>
+																{/if}
+																<!-- Wrapped by item (D433). -->
+																{#if giftWrapLabel(item)}
+																	<span class="h-1 w-1 self-center rounded-full bg-muted"></span>
+																	<span class="text-foreground">{giftWrapLabel(item)}</span>
 																{/if}
 															</div>
 														</div>
