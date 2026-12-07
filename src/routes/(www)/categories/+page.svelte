@@ -12,6 +12,8 @@
 	const categories = $derived((data.categories ?? []) as Category[])
 	// Cards across a phone, as the store chose (GoCommerce D398); tablets and computers keep 3 and 5.
 	const cols = $derived(themeOptions(data?.themeSettings).categories_columns_mobile)
+	// Or, as the store chose, each grid as one row of small pictures the shopper swipes on a phone.
+	const row = $derived(themeOptions(data?.themeSettings).categories_layout_mobile === 'row')
 	// A top category with sub-categories gets a section of its own: its own picture first, as "All
 	// <name>", then its sub-categories as cards. The ones without share one grid at the top. One
 	// parent with eight children used to be a single narrow card with eight pills stacked in it.
@@ -62,7 +64,7 @@
 	<h1 class="mb-8 text-2xl md:mb-10 md:text-3xl" style="font-family: var(--font-heading);">Shop by {taxonomy.one}</h1>
 
 	{#if loose.length}
-		<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:mb-12={groups.length}>
+		<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:cat-grid--row={row} class:mb-12={groups.length}>
 			{#each loose as c (c.id ?? c.slug)}
 				<li>{@render card(c)}</li>
 			{/each}
@@ -86,7 +88,7 @@
 					<ArrowRight class="size-4 transition-transform duration-fast ease-standard motion-safe:group-hover/all:translate-x-0.5" aria-hidden="true" />
 				</a>
 			</div>
-			<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0">
+			<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:cat-grid--row={row}>
 				<!-- The parent's own picture opens its section. The 28 Nov redesign drew a parent only
 				     as this heading, and stores that had given each main category a picture saw them
 				     all vanish. Only when it has one, so a section never starts with a letter tile. -->
@@ -116,6 +118,46 @@
 		.cat-grid--three {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 1rem 0.625rem;
+		}
+	}
+	/* Theme setting categories_layout_mobile: the home page's category row, a 64px picture with its
+	   name under it, in one line with native scroll snap. Phones only, like the setting. */
+	@media (max-width: 639.98px) {
+		.cat-grid--row {
+			display: flex;
+			gap: 0.75rem;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+			padding-block: 0.25rem;
+		}
+		.cat-grid--row::-webkit-scrollbar {
+			display: none;
+		}
+		.cat-grid--row > li {
+			flex: 0 0 72px;
+			scroll-snap-align: start;
+		}
+		.cat-grid--row .cat-card {
+			align-items: center;
+			gap: 0.375rem;
+			text-align: center;
+		}
+		.cat-grid--row .cat-media {
+			width: 64px;
+			height: 64px;
+			aspect-ratio: 1;
+			border-radius: 1rem;
+		}
+		.cat-grid--row .cat-media span {
+			font-size: 1.25rem;
+		}
+		.cat-grid--row .cat-card :global(.text-sm) {
+			font-size: 0.75rem;
+			line-height: 1.25;
+		}
+		.cat-grid--row .cat-card :global(.text-xs) {
+			display: none;
 		}
 	}
 	@media (min-width: 640px) {

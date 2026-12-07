@@ -15,11 +15,13 @@ export const MOBILE_BAR_BUTTONS = ['home', 'categories', 'account', 'cart', 'wis
 const CHOICES = {
 	card_badge: ['none', 'product_badge', 'first_tag', 'first_highlight'],
 	card_title_lines: ['full', 'one', 'two'],
+	card_add_style: ['outlined', 'filled'],
 	list_columns_mobile: ['one', 'two'],
 	list_columns_desktop: ['three', 'four', 'five'],
 	list_filters_desktop: ['sidebar', 'drawer'],
 	pdp_gallery: ['carousel', 'grid'],
 	categories_columns_mobile: ['one', 'two', 'three'],
+	categories_layout_mobile: ['grid', 'row'],
 	mobile_bar_1: MOBILE_BAR_BUTTONS,
 	mobile_bar_2: MOBILE_BAR_BUTTONS,
 	mobile_bar_3: MOBILE_BAR_BUTTONS,
@@ -35,6 +37,8 @@ export type ThemeOptions = { [K in keyof typeof CHOICES]: Choice<K> } & {
 	card_wishlist: boolean
 	card_add_to_cart: boolean
 	card_second_image: boolean
+	/** A #rrggbb surface each card is drawn on, or '' for none (the cards sit on the page). */
+	card_background: string
 	list_subcategories: boolean
 	list_quick_filters: boolean
 	list_mobile_bar: boolean
@@ -59,7 +63,9 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
 	card_discount: true,
 	card_wishlist: true,
 	card_add_to_cart: false,
+	card_add_style: 'outlined',
 	card_second_image: true,
+	card_background: '',
 	list_columns_mobile: 'two',
 	list_columns_desktop: 'five',
 	list_subcategories: true,
@@ -74,6 +80,7 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
 	pdp_size_guide: '',
 	pdp_cod_line: true,
 	categories_columns_mobile: 'two',
+	categories_layout_mobile: 'grid',
 	mobile_bottom_bar: false,
 	mobile_bar_1: 'home',
 	mobile_bar_2: 'categories',
@@ -101,6 +108,7 @@ export function themeOptions(settings: Record<string, unknown> | null | undefine
 		const path = s.pdp_size_guide.trim()
 		if (path === '' || SITE_PATH.test(path)) out.pdp_size_guide = path
 	}
+	if (typeof s.card_background === 'string' && /^#[0-9a-f]{6}$/i.test(s.card_background)) out.card_background = s.card_background.toLowerCase()
 	return out
 }
 
