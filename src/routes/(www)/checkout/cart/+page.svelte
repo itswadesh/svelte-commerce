@@ -230,7 +230,7 @@
 					}
 				}}
 				onblur={(e) => typedQty(item, e.currentTarget)}
-				class="h-full w-10 bg-transparent text-center font-semibold tabular-nums focus:outline-none"
+				class="h-full w-10 bg-transparent text-center font-semibold tabular-nums focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
 			/>
 		</label>
 	{:else}
