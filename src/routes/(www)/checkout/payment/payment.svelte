@@ -15,6 +15,8 @@
 	import CheckoutButton from '$lib/components/buttons/checkout-button.svelte'
 	import GiftCardBox from '$lib/components/checkout/gift-card-box.svelte'
 	import GiftWrapChoice from '$lib/components/checkout/gift-wrap-choice.svelte'
+	import DeliverySlotChoice from '$lib/components/checkout/delivery-slot-choice.svelte'
+	import { slotBlocker } from '$lib/checkout/delivery-slots.svelte'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
 	import { fade } from '$lib/motion'
 	import OrderItems from '$lib/components/checkout/order-items.svelte'
@@ -142,7 +144,7 @@
 			? 'We do not ship to the selected country yet. Change the delivery address to continue.'
 			: paymentModule.checkoutDisabled && !covered
 				? 'Choose a payment method to continue.'
-				: ''
+				: slotBlocker((cartState.cart as any)?.deliverySlot, !!cartState.cart?.pickup || cartState.cart?.needAddress === false)
 	)
 
 	$effect(() => {
@@ -505,6 +507,7 @@
 			{@render (part === 'main' ? skeletonMain : skeletonAside)()}
 		{:else if part === 'main'}
 			{@render rates()}
+			<DeliverySlotChoice />
 			{@render methodList()}
 		{:else}
 			{@render aside()}
@@ -531,6 +534,7 @@
 					<div class="flex min-w-0 flex-col gap-3 sm:gap-6">
 						{@render methodList()}
 						{@render rates()}
+						<DeliverySlotChoice />
 					</div>
 
 					<!-- Right Column - Order Summary -->

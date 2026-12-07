@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button'
 	import { addedTax, formatPrice } from '$lib/utils/price'
-	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle } from '@lucide/svelte'
+	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle, CalendarClock } from '@lucide/svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
 	import { getUserState, getCartState } from '$lib/core/stores/index.js'
@@ -435,6 +435,15 @@
 					{/if}
 				</div>
 
+				{#if firstOrder?.deliverySlot?.label}
+					<!-- When the order is to arrive (GoCommerce D435). -->
+					<div class="border-b border-muted/30 p-4 md:p-6">
+						<div class="flex items-center gap-2 text-base font-bold text-foreground">
+							<CalendarClock class="h-5 w-5 text-primary" aria-hidden="true" />
+							<h3>Delivery slot: <span class="font-semibold">{firstOrder.deliverySlot.label}</span></h3>
+						</div>
+					</div>
+				{/if}
 				{#if firstOrder?.note}
 					<!-- The shopper's own note for the order (GoCommerce D345), printed as text. -->
 					<div class="border-b border-muted/30 p-4 md:p-6">

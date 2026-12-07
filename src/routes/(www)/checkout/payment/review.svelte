@@ -129,6 +129,10 @@
 							{#if cartState.cart.shippingAddress?.phone}
 								<p class="mt-1">{cartState.cart.shippingAddress?.phone}</p>
 							{/if}
+							{#if (cartState.cart as any)?.deliverySlot?.label}
+								<!-- The delivery slot chosen on the payment step (GoCommerce D435). -->
+								<p class="mt-2 font-semibold text-foreground">Delivery slot: {(cartState.cart as any).deliverySlot.label}</p>
+							{/if}
 						</div>
 					</div>
 				{/if}
