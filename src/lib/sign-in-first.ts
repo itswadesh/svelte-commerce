@@ -8,7 +8,7 @@ export function signInFirst(to: string, page = '/checkout/cart'): string {
 // signing in and up, and the contact and content pages the shop's policies live on. The (legal)
 // group — privacy, refunds, shipping, terms, about, FAQs, blog — sits outside (www) and is never
 // gated; /order-tracking opens an existing order from its email link.
-const OPEN_PAGES = /^\/(auth|contact|pages|order-tracking)(\/|$)/
+const OPEN_PAGES = /^\/(auth|contact|pages|order-tracking|creator)(\/|$)/
 
 export const isOpenPage = (pathname: string) => OPEN_PAGES.test(pathname)
 

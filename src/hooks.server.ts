@@ -8,6 +8,7 @@ import { clientAddress, isApiPath, proxyApiRequest } from '$lib/server/api-proxy
 import { compressResponse } from '$lib/server/compress'
 import { frameAncestors, withSecurityHeaders } from '$lib/server/security-headers'
 import { guardClosedStore } from '$lib/server/store-lock'
+import { captureRef } from '$lib/server/affiliate'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
 import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
 import { getRequestEvent } from '$app/server'
@@ -158,6 +159,8 @@ const app: Handle = async ({ event, resolve }) => {
 			return stamped
 		}
 	}
+	// A creator's link, ?ref=<slug> on any page (GoCommerce D431).
+	if (event.request.method === 'GET' && url.searchParams.has('ref')) await captureRef(event)
 	return guardClosedStore(event, () => resolve(event, options))
 }
 
