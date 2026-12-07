@@ -29,6 +29,8 @@
 	import ProductVariation from './product-variation.svelte'
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
+	import BookingPicker from '$lib/components/product/booking-picker.svelte'
+	import { isBookable } from '$lib/product/booking-pick.svelte'
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
@@ -544,6 +546,11 @@
 				     only as the IntersectionObserver target, so it sets no spacing of its own. -->
 				<!-- The order bump sits right above the button that buys it (GoCommerce D133). -->
 				<CompleteTheSet />
+
+				<!-- A product booked by time asks for its slot before the bag (GoCommerce D463). -->
+				{#if isBookable(data?.product)}
+					<BookingPicker />
+				{/if}
 
 				<div bind:this={inFlowCta}>
 					<ProductCartAndWishlistButtons />
