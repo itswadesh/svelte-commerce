@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<!-- No icon file: it could not load offline, and the browser's /favicon.ico guess is a 404. -->
+		<link rel="icon" href="data:," />
+		<title>You're offline</title>
+		<style>
+			:root {
+				--bg: #ffffff;
+				--ink: #1a1a1a;
+				--muted: #5c5c5c;
+				--button: #1a1a1a;
+				--button-ink: #ffffff;
+				color-scheme: light dark;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--bg: #121212;
+					--ink: #f2f2f2;
+					--muted: #b3b3b3;
+					--button: #f2f2f2;
+					--button-ink: #121212;
+				}
+			}
+			body {
+				margin: 0;
+				min-height: 100vh;
+				display: grid;
+				place-items: center;
+				padding: 0 16px;
+				box-sizing: border-box;
+				background: var(--bg);
+				color: var(--ink);
+				font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+				text-align: center;
+			}
+			main {
+				max-width: 24rem;
+				animation: rise 240ms ease-out both;
+			}
+			h1 {
+				font-size: 1.375rem;
+				margin: 0 0 0.5rem;
+			}
+			p {
+				margin: 0 0 1.5rem;
+				color: var(--muted);
+			}
+			button {
+				min-height: 48px;
+				padding: 0 1.75rem;
+				border: 0;
+				border-radius: 999px;
+				background: var(--button);
+				color: var(--button-ink);
+				font: inherit;
+				font-weight: 600;
+				cursor: pointer;
+				transition:
+					transform 150ms ease-out,
+					opacity 150ms ease-out;
+			}
+			button:hover {
+				opacity: 0.85;
+			}
+			button:active {
+				transform: scale(0.96);
+			}
+			button:focus-visible {
+				outline: 2px solid var(--ink);
+				outline-offset: 3px;
+			}
+			button[aria-busy='true'] {
+				opacity: 0.6;
+			}
+			@keyframes rise {
+				from {
+					opacity: 0;
+					transform: translateY(8px);
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				main {
+					animation: none;
+				}
+				button {
+					transition: opacity 150ms ease-out;
+				}
+				button:active {
+					transform: none;
+					opacity: 0.7;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>You're offline</h1>
+			<p>This page needs an internet connection. It will load by itself as soon as you're back online.</p>
+			<button type="button" id="retry">Try again</button>
+		</main>
+		<script>
+			var button = document.getElementById('retry')
+			function retry() {
+				button.setAttribute('aria-busy', 'true')
+				button.textContent = 'Trying…'
+				location.reload()
+			}
+			button.addEventListener('click', retry)
+			window.addEventListener('online', retry)
+		</script>
+	</body>
+</html>
