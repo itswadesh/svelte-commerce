@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-// GoCommerce D447: a members-only shop that shows its products sends a guest every price as null.
+// GoCommerce D449: a members-only shop that shows its products sends a guest every price as null.
 vi.mock('$lib/core/utils', () => ({ formatPrice: (n: number) => `₹${n.toFixed(2)}` }))
 const { formatPrice, SIGN_IN_FOR_PRICES } = await import('$lib/utils/price')
 

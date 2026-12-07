@@ -28,7 +28,7 @@
 
 	const productState = useProductState()
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
-	// GoCommerce D447: the engine sends a guest of a members-only shop no price, and takes no add to
+	// GoCommerce D449: the engine sends a guest of a members-only shop no price, and takes no add to
 	// bag from them, so the button asks them to sign in instead.
 	const pricesHidden = $derived(page.data?.product?.price === null)
 
