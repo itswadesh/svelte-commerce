@@ -47,7 +47,7 @@
 						{userState.user.firstName?.charAt(0) || 'U'}
 					</div>
 					<div>
-						<h2 class="page-heading">Hi, {userState.user.firstName || 'User'}!</h2>
+						<h2 class="page-heading">Hi, {[userState.user.firstName, userState.user.lastName].filter(Boolean).join(' ') || 'User'}!</h2>
 						<div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
 							{#if userState.user.email}
 								<div class="flex items-center gap-1.5">
