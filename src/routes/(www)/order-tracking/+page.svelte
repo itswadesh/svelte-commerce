@@ -20,6 +20,7 @@
 	import StatusCell from '$lib/components/common/status-cell.svelte'
 	import { orderService } from '$lib/core/services/index.js'
 	import { CheckCircle } from '@lucide/svelte'
+	import { giftWrapLabel } from '$lib/utils/gift-wrap'
 
 	// A guest opens their order with its number and the email or phone on it.
 	// The link in the order emails carries the order's key as well, and opens
@@ -130,6 +131,9 @@
 														<p>
 															{item.name}
 														</p>
+														{#if giftWrapLabel(item)}
+															<p class="text-xs font-medium text-foreground">{giftWrapLabel(item)}</p>
+														{/if}
 													</a>
 
 													{#if page.data.store?.isFnb && item.foodType}

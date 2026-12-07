@@ -5,6 +5,7 @@
 	import { appendOneTimeCartId } from '$lib/core/utils/index.js'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
+	import { giftWrapLabel } from '$lib/utils/gift-wrap'
 
 	// The items being bought, as the review step and the one-page checkout (GoCommerce D328) list them.
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -41,6 +42,9 @@
 							<p class="text-xs text-muted-foreground">{item.variantTitle}</p>
 						{/if}
 						<p class="text-xs text-muted-foreground">Qty: {item.qty}</p>
+						{#if giftWrapLabel(item)}
+							<p class="text-xs font-medium text-foreground" data-testid="line-gift-wrap-label">{giftWrapLabel(item)}</p>
+						{/if}
 					</div>
 					<p class="font-bold text-foreground">
 						{formatPrice(item.price * item.qty, currencyCode)}

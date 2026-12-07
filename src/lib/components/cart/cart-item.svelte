@@ -11,6 +11,7 @@
 	import { shipsFromLabel } from '$lib/utils/ships-from'
 	import { page } from '$app/state'
 	import LineSize from './line-size.svelte'
+	import LineGiftWrap from './line-gift-wrap.svelte'
 	import { toast } from 'svelte-sonner'
 	import { MAX_QTY, parseQty } from '$lib/utils/qty'
 
@@ -243,5 +244,6 @@
 				<Trash2 class="size-4" />
 			</Button>
 		</div>
+		<LineGiftWrap line={cartProduct} />
 	</div>
 </div>

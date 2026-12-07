@@ -33,7 +33,9 @@
 	}
 </script>
 
-{#if offer?.active}
+<!-- Only where the store wraps whole orders (D433): a store that wraps by item asks under each bag
+     line instead. A connector from before D433 sends no byOrder, which is a whole-order store. -->
+{#if offer?.active && offer?.byOrder !== false}
 	<label
 		class="motion-press flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border bg-background p-3 transition-colors duration-fast ease-standard focus-within:ring-2 focus-within:ring-ring hover:border-primary sm:p-4 {checked
 			? 'border-primary bg-primary/5'
