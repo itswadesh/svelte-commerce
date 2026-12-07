@@ -132,6 +132,13 @@ describe('the mobile bottom bar (GoCommerce D396)', () => {
 		expect(mobileBarButtons(o)).toEqual(['wishlist', 'cart'])
 	})
 
+	it("can hold My orders, which opens the shopper's orders", async () => {
+		const o = themeOptions({ mobile_bottom_bar: true, mobile_bar_1: 'home', mobile_bar_2: 'orders', mobile_bar_3: 'none', mobile_bar_4: 'none' })
+		expect(mobileBarButtons(o)).toEqual(['home', 'orders'])
+		const { readFileSync } = await import('node:fs')
+		expect(readFileSync('src/lib/components/nav/bottom-nav.svelte', 'utf8')).toMatch(/orders: \{ label: 'My orders', icon: Package, href: '\/my\/orders' \}/)
+	})
+
 	it('keeps its own button where the store sent one it cannot draw', () => {
 		expect(mobileBarButtons(themeOptions({ mobile_bar_1: 'offers', mobile_bar_2: 7 }))).toEqual(['home', 'categories', 'account', 'cart'])
 	})

@@ -10,7 +10,7 @@
  */
 
 /** What a mobile bottom bar button can be (GoCommerce D396); 'none' leaves its place out. */
-export const MOBILE_BAR_BUTTONS = ['home', 'categories', 'account', 'cart', 'wishlist', 'explore', 'none'] as const
+export const MOBILE_BAR_BUTTONS = ['home', 'categories', 'account', 'cart', 'wishlist', 'orders', 'explore', 'none'] as const
 
 const CHOICES = {
 	card_badge: ['none', 'product_badge', 'first_tag', 'first_highlight'],
