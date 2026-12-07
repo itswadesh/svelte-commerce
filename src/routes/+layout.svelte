@@ -7,6 +7,7 @@
 	import KlaviyoPlugin from '$lib/core/components/plugins/klaviyo-plugin.svelte'
 	import AdTags from '$lib/components/common/ad-tags.svelte'
 	import BotPenguinChat from '$lib/components/common/botpenguin-chat.svelte'
+	import ChatWidgets from '$lib/components/common/chat-widgets.svelte'
 	import { PRIVATE_QUERY, siteAnalytics } from '$lib/ad-tags'
 	import Attribution from '$lib/components/common/attribution.svelte'
 	import ConsentBanner from '$lib/components/common/consent-banner.svelte'
@@ -342,6 +343,7 @@
      every page, before any cookie choice. -->
 <AdTags plugins={data?.store?.plugins} />
 <BotPenguinChat />
+<ChatWidgets />
 <!-- Where the shopper came from, for the store's own ads report (GoCommerce D168). -->
 <Attribution plugins={data?.store?.plugins} />
 
