@@ -1,7 +1,7 @@
 import { services } from 'kitcommerce.config'
 
 type Flag = { active?: unknown } | undefined
-export type StoreSwitches = { isGuestCheckout?: Flag; signInToShop?: Flag }
+export type StoreSwitches = { isGuestCheckout?: Flag; signInToShop?: Flag; pricesForMembers?: Flag }
 
 // The store's own switches, from the record the connector already keeps for every request (the
 // closed-store gate reads the same one). Read structurally, as store-lock.ts does: a connector
