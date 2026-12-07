@@ -37,6 +37,7 @@
 	import RateSellers from '$lib/components/order/rate-sellers.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
 	import OrderAgain from '$lib/components/order/order-again.svelte'
+	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
 
 	let { class: klass = '', data, ...rest } = $props()
 	let fresh = $state<any>(null)
@@ -333,6 +334,7 @@
 							{#if (order as any)?.upi}
 								<UpiPay order={order as any} />
 							{/if}
+							<DeliveryProof proof={(order as any)?.deliveryProof} class="mt-4" />
 
 							<OrderDownloads downloads={(order as any)?.downloads} orderNo={orderNumberOf(order)} />
 
