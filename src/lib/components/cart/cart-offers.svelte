@@ -17,17 +17,19 @@
 		subtotal = 0,
 		applied = '',
 		quoted,
-		apply
+		apply,
+		offers = $bindable([])
 	}: {
 		subtotal?: number | null
 		applied?: string | null
 		/** The automatic code a checkout quote applied, null for none; absent without a quote. */
 		quoted?: string | null
 		apply: (code: string) => Promise<unknown>
+		/** The offers as last read, for a page that marks the bag lines a buy-X-get-Y offer gives. */
+		offers?: BagOffer[]
 	} = $props()
 
 	const SHOWN = 3
-	let offers = $state<BagOffer[]>([])
 	let expanded = $state(false)
 	let applying = $state('')
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
