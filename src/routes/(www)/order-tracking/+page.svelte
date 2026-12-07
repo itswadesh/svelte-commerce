@@ -391,6 +391,18 @@
 								</p>
 							{/if}
 
+							{#if typeof order?.giftWrap === 'number'}
+								<p class="flex items-center">
+									<span class="mr-2 w-32 sm:w-48">Gift wrapping</span>
+
+									<span>
+										: &nbsp;
+
+										{order.giftWrap > 0 ? formatPrice(order.giftWrap, page?.data?.store?.currency?.code) : 'Free'}
+									</span>
+								</p>
+							{/if}
+
 							{#if addedTax(order) > 0}
 								<p class="flex items-center">
 									<span class="mr-2 w-32 sm:w-48">Tax</span>

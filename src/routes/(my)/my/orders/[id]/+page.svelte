@@ -360,6 +360,13 @@
 											</div>
 										{/if}
 
+										{#if typeof order?.giftWrap === 'number'}
+											<div class="flex justify-between text-sm">
+												<span class="text-muted-foreground">Gift wrapping</span>
+												<span class="font-medium text-foreground">{order.giftWrap > 0 ? formatPrice(order.giftWrap, page?.data?.store?.currency?.code) : 'Free'}</span>
+											</div>
+										{/if}
+
 										{#if addedTax(order) > 0}
 											<div class="flex justify-between text-sm">
 												<span class="text-muted-foreground">Tax</span>

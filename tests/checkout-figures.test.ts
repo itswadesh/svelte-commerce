@@ -17,6 +17,11 @@ const auto10: CheckoutQuote = {
 }
 
 describe('checkoutFigures', () => {
+	it("carries the quote's gift wrapping charge, free included (GoCommerce D429)", () => {
+		expect(checkoutFigures(cart, cod, false, { ...auto10, giftWrap: 30, total: 1181 })).toMatchObject({ giftWrap: 30, total: 1181 })
+		expect(checkoutFigures(cart, cod, false, { ...auto10, giftWrap: 0 }).giftWrap).toBe(0)
+	})
+
 	it('is the sums from the cart when there is no quote', () => {
 		expect(checkoutFigures(cart, cod, false, null)).toEqual({
 			subtotal: 1000,
@@ -26,6 +31,7 @@ describe('checkoutFigures', () => {
 			fee: { label: 'Cash on delivery charge', amount: 40 },
 			tax: 0,
 			total: 1089,
+			giftWrap: null,
 			giftCard: null,
 			taxPending: true
 		})
@@ -40,6 +46,7 @@ describe('checkoutFigures', () => {
 			fee: { label: 'Cash on delivery charge', amount: 40 },
 			tax: 162,
 			total: 1151,
+			giftWrap: null,
 			giftCard: null,
 			taxPending: false
 		})

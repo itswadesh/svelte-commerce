@@ -207,6 +207,7 @@
 							giftCard={figures.giftCard}
 							shipping={figures.shipping}
 							fee={figures.fee}
+							giftWrap={figures.giftWrap}
 							tax={figures.tax}
 							total={figures.total}
 							{currencyCode}

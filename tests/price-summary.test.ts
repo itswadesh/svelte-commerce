@@ -28,6 +28,15 @@ const onPayment = { currencyCode: 'INR', shippingResolved: true }
 const BEFORE = `<div class="space-y-4" aria-busy="false"><dl class="space-y-2 border-b border-border pb-3 sm:space-y-3 sm:pb-6"> <div class="flex items-center justify-between gap-4 text-sm"><dt class="font-medium text-muted-foreground">Subtotal</dt> <dd class="font-bold text-foreground">₹1,000</dd></div>  <div class="flex items-center justify-between gap-4 text-sm"><dt class="font-medium text-muted-foreground">Shipping</dt> <dd class="font-bold text-foreground">₹49</dd></div> <div class="flex items-center justify-between gap-4 text-sm"><dt class="font-medium text-muted-foreground">Cash on delivery charge</dt> <dd class="font-bold text-foreground">₹40</dd></div> </dl> <dl class="pt-2"><div class="flex items-start justify-between gap-4"><dt class="flex flex-col gap-1"><span class="text-sm font-bold text-foreground">Total before tax</span>  <span class="text-xs font-normal text-muted-foreground">Any tax is added when you place your order.</span></dt> <dd class="shrink-0 text-lg font-bold text-foreground sm:text-xl">₹1,089</dd></div></dl></div>`
 
 describe('the price summary on payment', () => {
+	it('shows gift wrapping as its own line, and Free when the store wraps free (GoCommerce D429)', () => {
+		const { unmount } = render(PriceSummary, { ...checkoutFigures(cart, cod, false, { ...auto10, giftWrap: 30, total: 1181 }), ...onPayment })
+		expect(screen.getByText('Gift wrapping')).toBeInTheDocument()
+		expect(screen.getByText('Gift wrapping').nextElementSibling?.textContent).toBe('₹30')
+		unmount()
+		render(PriceSummary, { ...checkoutFigures(cart, cod, false, { ...auto10, giftWrap: 0 }), ...onPayment })
+		expect(screen.getByText('Gift wrapping').nextElementSibling?.textContent).toBe('Free')
+	})
+
 	it('renders the markup it always did for a backend that cannot quote', () => {
 		const { container } = render(PriceSummary, { ...checkoutFigures(cart, cod, false, null), ...onPayment, coupon: null, pending: false, error: '' })
 		expect(container.innerHTML.replace(/<!--[^]*?-->/g, '')).toBe(BEFORE)

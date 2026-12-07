@@ -14,6 +14,7 @@
 	import CheckoutHeader from '$lib/components/checkout/checkout-header.svelte'
 	import CheckoutButton from '$lib/components/buttons/checkout-button.svelte'
 	import GiftCardBox from '$lib/components/checkout/gift-card-box.svelte'
+	import GiftWrapChoice from '$lib/components/checkout/gift-wrap-choice.svelte'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
 	import { fade } from '$lib/motion'
 	import OrderItems from '$lib/components/checkout/order-items.svelte'
@@ -393,6 +394,7 @@
 	{/if}
 
 	<GiftCardBox {cartState} />
+	<GiftWrapChoice />
 
 	<div class="space-y-3 sm:space-y-4">
 		<div class="space-y-3 rounded-lg border border-border bg-background p-3 sm:space-y-4 sm:p-6">
@@ -411,6 +413,7 @@
 						giftCard={figures.giftCard}
 						shipping={figures.shipping}
 						fee={figures.fee}
+						giftWrap={figures.giftWrap}
 						tax={figures.tax}
 						{total}
 						currencyCode={page?.data?.store?.currency?.code}
