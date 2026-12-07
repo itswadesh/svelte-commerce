@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colourPaint, filterPaint, isColourOption, productColours, swatchPaint } from '$lib/product/colour'
+import { colourPaint, colourSwatches, filterPaint, isColourOption, productColours, swatchPaint } from '$lib/product/colour'
 
 describe('colourPaint', () => {
 	it('knows garment names, whatever their case and spacing', () => {
@@ -68,5 +68,25 @@ describe('filterPaint', () => {
 		expect(filterPaint('options.Colour', 'Sunset glow')).toBeNull()
 		expect(filterPaint('options.Size', 'Navy')).toBeNull()
 		expect(filterPaint('color', '#ff0000')).toBe('#ff0000')
+	})
+})
+
+describe('colourSwatches', () => {
+	it('paints the store hex, else the colour the name says, else shows the picture', () => {
+		const got = colourSwatches([
+			{ productId: '1', slug: 'kurta-navy', title: 'Kurta, navy', name: 'Navy', hex: '#1f3a5f' },
+			{ productId: '2', slug: 'kurta-black', title: 'Kurta, black', name: 'Black', hex: '' },
+			{ productId: '3', slug: 'kurta-print', title: 'Kurta, printed', name: '', hex: '', thumbnail: '/m/p.jpg' }
+		])
+		expect(got.map((s) => [s.slug, s.label, s.paint, s.picture])).toEqual([
+			['kurta-navy', 'Navy', '#1f3a5f', null],
+			['kurta-black', 'Black', '#1a1a1a', null],
+			['kurta-print', 'Kurta, printed', null, '/m/p.jpg']
+		])
+	})
+
+	it('draws nothing for a product on its own', () => {
+		expect(colourSwatches([{ productId: '1', slug: 'a', title: 'A', name: 'Red', hex: '' }])).toEqual([])
+		expect(colourSwatches(null)).toEqual([])
 	})
 })
