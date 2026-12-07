@@ -175,7 +175,7 @@ export const handle: Handle = async (input) =>
 // the edge, with no extra CDN round-trip. Browser fetches are unaffected (they don't go through this).
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	// A signed-in shopper's server-side reads from the engine carry their session, as the browser's do:
-	// a members-only shop's engine answers a read with no session without prices (GoCommerce D447).
+	// a members-only shop's engine answers a read with no session without prices (GoCommerce D449).
 	// connect.sid holds the bearer (store-plugins.ts); its sign-in marker is no session.
 	const engines = [gocommerceEngine(), gocommerceEngineInside()].filter(Boolean).map((e) => new URL(e as string).origin + '/')
 	const token = event.cookies.get('connect.sid')

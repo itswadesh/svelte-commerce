@@ -1,12 +1,12 @@
 import { formatPrice as coreFormatPrice } from '$lib/core/utils'
 import { shopperPrice } from './price-text'
 
-/** What a guest of a members-only shop reads where a price would be (GoCommerce D447). */
+/** What a guest of a members-only shop reads where a price would be (GoCommerce D449). */
 export const SIGN_IN_FOR_PRICES = 'Sign in to see prices'
 
 /**
  * Every price a shopper reads: core's symbol and layout, with the amount as `shopperPrice` writes it.
- * Null is a price the engine kept from a guest of a members-only shop (GoCommerce D447); no store
+ * Null is a price the engine kept from a guest of a members-only shop (GoCommerce D449); no store
  * otherwise has one, so only that guest reads the sign-in line.
  */
 export function formatPrice(price: number | null, currencyCode: string): string {

@@ -43,7 +43,7 @@
 	onMount(() => {
 		if (carrySessionToken()) goto(data.next, { replaceState: true, invalidateAll: true })
 	})
-	// GoCommerce D447: the store adds its customers itself, so nobody is offered an account here.
+	// GoCommerce D449: the store adds its customers itself, so nobody is offered an account here.
 	const closedSignups = $derived(page.data?.store?.plugins?.closedSignups?.active === true)
 	const open = (type: 'login' | 'signup') =>
 		goto(`/sign-in?${new URLSearchParams({ show_auth: 'true', [type]: 'true', redirect: data.next })}`, {
