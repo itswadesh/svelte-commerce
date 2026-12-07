@@ -252,10 +252,11 @@ describe('quoteKey', () => {
 			quoteKey('COD', { ...bag(), email: 'other@example.test' }),
 			quoteKey('COD', { ...bag(), shippingAddress: { countryCode: 'IN', state: 'Kerala' } }),
 			quoteKey('COD', { ...bag(), lineItems: [{ id: 'l1', qty: 2, price: 1000 }] }),
-			quoteKey('COD', { ...bag(), lineItems: [{ id: 'l1', qty: 1, price: 1100 }] })
+			quoteKey('COD', { ...bag(), lineItems: [{ id: 'l1', qty: 1, price: 1100 }] }),
+			quoteKey('COD', { ...bag(), giftWrap: true })
 		]
 		expect(moved.filter((key) => key === base)).toEqual([])
-		expect(new Set(moved).size).toBe(7)
+		expect(new Set(moved).size).toBe(8)
 	})
 })
 

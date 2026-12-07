@@ -26,6 +26,7 @@
 		discountLabel = 'Discount',
 		shipping = 0,
 		fee = null,
+		giftWrap = null,
 		tax = 0,
 		total = 0,
 		currencyCode = '',
@@ -53,6 +54,8 @@
 		discountLabel?: string
 		shipping?: number | null
 		fee?: PaymentFee | null
+		/** What gift wrapping adds (GoCommerce D429): null when not asked for, 0 when the store wraps free. */
+		giftWrap?: number | null
 		tax?: number | null
 		total?: number | null
 		currencyCode?: string
@@ -180,6 +183,11 @@
 				<div class="flex items-center justify-between gap-4 text-sm" transition:slide>
 					<dt class="font-medium text-muted-foreground">{fee.label}</dt>
 					<dd class={['font-bold text-foreground', figure]}>{money(fee.amount)}</dd>
+				</div>
+			{/if}{#if giftWrap != null}
+				<div class="flex items-center justify-between gap-4 text-sm" transition:slide>
+					<dt class="font-medium text-muted-foreground">Gift wrapping</dt>
+					<dd class={['font-bold text-foreground', figure]}>{giftWrap > 0 ? money(giftWrap) : 'Free'}</dd>
 				</div>
 			{/if}
 

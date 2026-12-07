@@ -41,6 +41,8 @@ export type CheckoutQuote = {
 	tax: number
 	taxIncluded: boolean
 	codCharges: number
+	/** What gift wrapping adds (GoCommerce D429); null or absent when not asked for, 0 when free. */
+	giftWrap?: number | null
 	/** What a gift card on the cart pays (GoCommerce D250); `total` is what is left for the payment method. */
 	giftCard?: QuotedGiftCard | null
 	total: number
@@ -99,6 +101,7 @@ export function checkoutFigures(
 	shipping?: number | null
 	fee: PaymentFee | null
 	tax?: number | null
+	giftWrap: number | null
 	giftCard: QuotedGiftCard | null
 	total: number
 	taxPending: boolean
@@ -112,6 +115,7 @@ export function checkoutFigures(
 			shipping: cart?.shippingCharges,
 			fee,
 			tax: cart?.tax,
+			giftWrap: null,
 			giftCard: null,
 			total: totalWithFee(cart?.total, fee),
 			taxPending: taxIsPending(includesTax, cart)
@@ -124,6 +128,7 @@ export function checkoutFigures(
 		shipping: quote.shippingCharges,
 		fee: paymentFee({ name: method?.name, fee: quote.codCharges }),
 		tax: addedTax(quote),
+		giftWrap: quote.giftWrap ?? null,
 		giftCard: quote.giftCard ?? null,
 		total: quote.total,
 		taxPending: false

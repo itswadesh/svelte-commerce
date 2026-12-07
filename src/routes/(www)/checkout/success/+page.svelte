@@ -68,11 +68,13 @@
 			{ label: 'Subtotal', value: firstOrder?.subtotal },
 			{ label: 'Shipping', value: firstOrder?.shippingCharges },
 			{ label: 'Cash on delivery charge', value: firstOrder?.codCharges },
+			// Kept when free (GoCommerce D429): the shopper sees the wrap was taken.
+			{ label: 'Gift wrapping', value: firstOrder?.giftWrap, free: firstOrder?.giftWrap === 0 },
 			{ label: 'Discount', value: firstOrder?.discount ? -Math.abs(firstOrder.discount) : 0 },
 			{ label: 'Tax', value: addedTax(firstOrder) },
 			// The card pays after tax (D250), so Total below it is what the payment method took.
 			{ label: 'Paid by gift card', value: firstOrder?.giftCardAmount ? -Math.abs(firstOrder.giftCardAmount) : 0 }
-		].filter((row) => typeof row.value === 'number' && row.value !== 0)
+		].filter((row) => typeof row.value === 'number' && (row.value !== 0 || ('free' in row && row.free)))
 	)
 
 	// Only the order's own estimate. A guessed week was shown here whenever the order had none, a
@@ -324,7 +326,13 @@
 						{#each orderTotals as row}
 							<div class="flex items-center justify-between text-muted-foreground">
 								<span>{row.label}</span>
-								<span>{row.value < 0 ? `−${formatPrice(-row.value, currencyCode)}` : formatPrice(row.value, currencyCode)}</span>
+								<span
+									>{'free' in row && row.free
+										? 'Free'
+										: row.value < 0
+											? `−${formatPrice(-row.value, currencyCode)}`
+											: formatPrice(row.value, currencyCode)}</span
+								>
 							</div>
 						{/each}
 						{#if typeof firstOrder?.total === 'number'}

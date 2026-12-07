@@ -20,6 +20,8 @@ type Bag = {
 	shippingRateId?: string | null
 	/** Collected from the shop (GoCommerce D271), which the quote prices with no delivery. */
 	pickup?: boolean
+	/** Gift wrapping asked for (GoCommerce D429), which the quote prices. */
+	giftWrap?: boolean
 	shippingAddress?: { country?: string; countryCode?: string; state?: string } | null
 	lineItems?: { id?: string; qty?: number; price?: number }[]
 }
@@ -43,6 +45,7 @@ export function quoteKey(method: string, cart: Bag): string {
 		cart.giftCard?.last4,
 		cart.shippingRateId,
 		cart.pickup,
+		cart.giftWrap,
 		to?.countryCode || to?.country,
 		to?.state,
 		cart.lineItems?.map((l) => [l.id, l.qty, l.price])
