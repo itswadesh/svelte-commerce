@@ -51,6 +51,7 @@
 	import { text, type ComposerLayout, type ComposerSection } from '$lib/composer/helpers.js'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { sizeChoice, sizeOf, sizeOptionOf, withoutSize } from '$lib/product/size-choice.svelte'
+	import { CONDITION_SCHEMA, conditionOf } from '$lib/product/condition'
 
 	const productState = useProductState()
 	forgetAbandonedWishlistTap(() => productState.showLoginModal)
@@ -331,7 +332,7 @@
 			price: item.price,
 			availability: item.availability,
 			priceValidUntil,
-			itemCondition: 'https://schema.org/NewCondition',
+			itemCondition: CONDITION_SCHEMA[conditionOf(p)],
 			...(shipping ? { shippingDetails: shipping } : {}),
 			...(returns ? { hasMerchantReturnPolicy: returns } : {})
 		}
