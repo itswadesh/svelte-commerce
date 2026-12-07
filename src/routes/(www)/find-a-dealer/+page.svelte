@@ -7,6 +7,7 @@
 	import { Label } from '$lib/components/ui/label'
 	import { Textarea } from '$lib/components/ui/textarea'
 	import ErrorSummary from '$lib/components/form/error-summary.svelte'
+	import Turnstile from '$lib/components/form/turnstile.svelte'
 	import SeoHeader from '$lib/components/seo/seo-header.svelte'
 	import { trackGenerateLead } from '$lib/analytics'
 	import { fade, fly, scale } from '$lib/motion'
@@ -33,6 +34,10 @@
 	let postalCode = $state('')
 	let message = $state('')
 	let website = $state('')
+	// The store's robot check (GoCommerce D441), drawn only while it is on.
+	const robotCheck = $derived(page.data?.store?.plugins?.turnstile as { active?: boolean; siteKey?: string } | undefined)
+	let turnstileToken = $state('')
+	let turnstile = $state<Turnstile | null>(null)
 
 	let touched = $state({ name: false, reach: false, postalCode: false })
 	let submitted = $state(false)
@@ -55,7 +60,7 @@
 
 	function explain(status: number, text: string): string {
 		if (status === 429) return 'Too many enquiries from here just now. Wait a minute, then send it again. What you wrote is still here.'
-		if (status === 400 && text) return text.charAt(0).toUpperCase() + text.slice(1) + '.'
+		if ((status === 400 || status === 503) && text) return text.charAt(0).toUpperCase() + text.slice(1) + '.'
 		return 'Your enquiry did not send. Check your connection and press Send again. What you wrote is still here.'
 	}
 
@@ -65,6 +70,12 @@
 		submitted = true
 		serverError = ''
 		if (errors.name || errors.reach || errors.postalCode) {
+			await tick()
+			summary?.focus()
+			return
+		}
+		if (robotCheck?.active && !turnstileToken) {
+			serverError = 'Finish the check that you are not a robot, above the button, then press Send again.'
 			await tick()
 			summary?.focus()
 			return
@@ -83,12 +94,15 @@
 					message: message.trim(),
 					source: 'find-a-dealer',
 					website,
+					...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
 					...(country ? { country } : {})
 				})
 			})
 			if (!res.ok) {
 				const body = await res.json().catch(() => null)
 				serverError = explain(res.status, body?.error?.message ?? '')
+				// A token is good once, and the engine has spent this one.
+				turnstile?.reset()
 				await tick()
 				summary?.focus()
 				return
@@ -222,6 +236,10 @@
 					<label for="dealer-website">Leave this empty</label>
 					<input id="dealer-website" type="text" tabindex="-1" autocomplete="off" bind:value={website} />
 				</div>
+
+				{#if robotCheck?.active && robotCheck.siteKey}
+					<Turnstile bind:this={turnstile} siteKey={robotCheck.siteKey} bind:token={turnstileToken} />
+				{/if}
 
 				<Button type="submit" size="lg" class="w-full gap-2 px-6 sm:w-auto sm:min-w-44" disabled={loading} aria-busy={loading}>
 					{#if loading}

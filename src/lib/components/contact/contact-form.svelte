@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { tick } from 'svelte'
+	import { page } from '$app/state'
 	import { Check, Send } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { Input } from '$lib/components/ui/input'
 	import { Label } from '$lib/components/ui/label'
 	import { Textarea } from '$lib/components/ui/textarea'
 	import ErrorSummary from '$lib/components/form/error-summary.svelte'
+	import Turnstile from '$lib/components/form/turnstile.svelte'
 	import PolicyLink from '$lib/components/common/policy-link.svelte'
 	import { contactService } from '$lib/core/services'
 	import { trackGenerateLead } from '$lib/analytics'
@@ -32,6 +34,10 @@
 	let message = $state('')
 	// The honeypot: a field no person sees or reaches. A bot that fills it is told "sent" by the engine.
 	let website = $state('')
+	// The store's robot check (GoCommerce D441), drawn only while it is on.
+	const robotCheck = $derived(page.data?.store?.plugins?.turnstile as { active?: boolean; siteKey?: string } | undefined)
+	let turnstileToken = $state('')
+	let turnstile = $state<Turnstile | null>(null)
 
 	let touched = $state({ name: false, email: false, message: false })
 	let submitted = $state(false)
@@ -67,7 +73,7 @@
 		const e = err as { status?: number; message?: string; name?: string } | null
 		if (e?.status === 429) return 'Too many messages from here just now. Wait a minute, then send it again. What you wrote is still here.'
 		if (e?.status === 404 || e?.name === 'NotSupportedError') return 'This shop is not taking messages through this form right now. Use the email or phone number on this page instead.'
-		if (e?.status === 400 && e.message) return e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'
+		if ((e?.status === 400 || e?.status === 503) && e.message) return e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'
 		return 'Your message did not send. Check your connection and press Send again. What you wrote is still here.'
 	}
 
@@ -90,6 +96,12 @@
 			summary?.focus()
 			return
 		}
+		if (robotCheck?.active && !turnstileToken) {
+			serverError = 'Finish the check that you are not a robot, under the message, then press Send again.'
+			await tick()
+			summary?.focus()
+			return
+		}
 		loading = true
 		try {
 			await contactService.submitContactUsForm({
@@ -97,7 +109,8 @@
 				email: email.trim(),
 				subject,
 				message: message.trim(),
-				website
+				website,
+				turnstileToken
 			} as Parameters<typeof contactService.submitContactUsForm>[0])
 			sent = true
 			trackGenerateLead('contact')
@@ -106,6 +119,8 @@
 		} catch (err) {
 			serverError = explain(err)
 			serverField = fieldOf(err)
+			// A token is good once, and the engine has spent this one.
+			turnstile?.reset()
 			await tick()
 			summary?.focus()
 		} finally {
@@ -235,6 +250,10 @@
 				<label for="contact-website">Leave this empty</label>
 				<input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" bind:value={website} />
 			</div>
+
+			{#if robotCheck?.active && robotCheck.siteKey}
+				<Turnstile bind:this={turnstile} siteKey={robotCheck.siteKey} bind:token={turnstileToken} />
+			{/if}
 
 			<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
 				<!-- Keeps its width while sending, so the row does not jump. -->
