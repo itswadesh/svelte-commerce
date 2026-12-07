@@ -1,5 +1,5 @@
 /**
- * Files a store asks shoppers to send with an order (GoCommerce D442, ext/order-files): a
+ * Files a store asks shoppers to send with an order (GoCommerce D444, ext/order-files): a
  * product's, kept with its bag line, and one for the whole order at checkout.
  *
  * Everything here is an extra on a bag and a checkout that must work without it: an older

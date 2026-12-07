@@ -546,7 +546,7 @@
 				<!-- The order bump sits right above the button that buys it (GoCommerce D133). -->
 				<CompleteTheSet />
 
-				<!-- A file the product asks for, such as a prescription (GoCommerce D442). -->
+				<!-- A file the product asks for, such as a prescription (GoCommerce D444). -->
 				<ProductOrderFile />
 
 				<div bind:this={inFlowCta}>

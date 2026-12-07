@@ -396,7 +396,7 @@
 		<CouponsDrawer marked={quotedAuto} />
 	{/if}
 
-	<!-- A file the store asks for with the order (GoCommerce D442). -->
+	<!-- A file the store asks for with the order (GoCommerce D444). -->
 	<CheckoutOrderFile />
 
 	<GiftCardBox {cartState} />
