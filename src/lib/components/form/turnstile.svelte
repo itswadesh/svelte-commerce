@@ -32,7 +32,7 @@
 	import { fly } from '$lib/motion'
 
 	/**
-	 * The store's robot check on a public form: Cloudflare Turnstile (GoCommerce D441). A form draws it
+	 * The store's robot check on a public form: Cloudflare Turnstile (GoCommerce D445). A form draws it
 	 * only while the store has the check on, so the script loads on those pages alone. This only gets a
 	 * token; the engine asks Cloudflare whether it is good before it takes the form. A token works once,
 	 * so a form calls reset() after the engine has refused what it sent.

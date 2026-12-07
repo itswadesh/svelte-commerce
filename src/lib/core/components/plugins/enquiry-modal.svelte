@@ -18,7 +18,7 @@
 	let { isOpen = false, productId = '', productTitle = '', onClose = () => {} } = $props()
 
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
-	// The store's robot check (GoCommerce D441): drawn, and its script loaded, only once the dialog opens.
+	// The store's robot check (GoCommerce D445): drawn, and its script loaded, only once the dialog opens.
 	const robotCheck = $derived(page.data?.store?.plugins?.turnstile as { active?: boolean; siteKey?: string } | undefined)
 	let turnstileToken = $state('')
 	let turnstile = $state<Turnstile | null>(null)
