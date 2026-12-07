@@ -68,6 +68,8 @@
 <svelte:head>
 	<title>{name ? `Sign in to ${name}` : 'Sign in'}</title>
 	<meta name="robots" content="noindex" />
+	<!-- The store's own name, for anything that reads the page as the store (the Android APK build takes its app name from here). -->
+	{#if name}<meta property="og:site_name" content={name} />{/if}
 </svelte:head>
 
 <main class="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10">
