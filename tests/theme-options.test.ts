@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_THEME_OPTIONS, mobileBarButtons, themeOptions } from '$lib/composer/theme-options'
-import { DENSITIES, TYPE_SCALES, phoneTokenDeclarations, themeTokenCss, themeTokenDeclarations } from '$lib/composer/theme-tokens'
+import { DENSITIES, TYPE_SCALES, cardSurfaceDeclarations, contrast, hexToTriplet, phoneTokenDeclarations, themeTokenCss, themeTokenDeclarations } from '$lib/composer/theme-tokens'
 
 describe('themeOptions', () => {
 	it("takes the storefront's own choices when the store set nothing", () => {
@@ -147,5 +147,35 @@ describe('the COD line and category cards on phones (GoCommerce D398)', () => {
 	it("takes the store's choices and ignores anything off the list", () => {
 		expect(themeOptions({ pdp_cod_line: false, categories_columns_mobile: 'three' })).toMatchObject({ pdp_cod_line: false, categories_columns_mobile: 'three' })
 		expect(themeOptions({ pdp_cod_line: 'no', categories_columns_mobile: 'four' })).toMatchObject({ pdp_cod_line: true, categories_columns_mobile: 'two' })
+	})
+})
+
+describe('card surface and quick add style', () => {
+	it("keeps today's cards unless the store picks a surface or a filled button", () => {
+		expect(themeOptions({})).toMatchObject({ card_background: '', card_add_style: 'outlined' })
+		expect(cardSurfaceDeclarations('', {})).toEqual({})
+		expect(themeOptions({ card_background: 'red', card_add_style: 'solid' })).toMatchObject({ card_background: '', card_add_style: 'outlined' })
+		expect(themeOptions({ card_background: '#FFFFFF', card_add_style: 'filled' })).toMatchObject({ card_background: '#ffffff', card_add_style: 'filled' })
+	})
+
+	it('gives a white card on a dark page dark text that reads', () => {
+		const d = cardSurfaceDeclarations('#ffffff', { background: '#212121', text: '#f5f5f5', accent: '#ede9fe', sale: '#4ade80' })
+		expect(d['--ed-surface']).toBe('#ffffff')
+		expect(contrast(d['--ed-ink'], '#ffffff')).toBeGreaterThanOrEqual(4.5)
+		expect(d['--primary-ink']).toBe(hexToTriplet(d['--ed-ink']))
+		expect(d['--sale']).toBeTruthy()
+	})
+
+	it("keeps the store's own text colour when it reads on the card", () => {
+		expect(cardSurfaceDeclarations('#ffffff', { text: '#222244' })['--ed-ink']).toBe('#222244')
+		expect(cardSurfaceDeclarations('#111111', {})['--ed-ink']).toBe('#ffffff')
+	})
+})
+
+describe('categories page layout on a phone', () => {
+	it('stays a grid unless the store picks the compact row', () => {
+		expect(themeOptions({}).categories_layout_mobile).toBe('grid')
+		expect(themeOptions({ categories_layout_mobile: 'carousel' }).categories_layout_mobile).toBe('grid')
+		expect(themeOptions({ categories_layout_mobile: 'row' }).categories_layout_mobile).toBe('row')
 	})
 })

@@ -9,6 +9,7 @@
 	import { ProductCardRenderer } from '$lib/core/composables/index.js'
 	import { toCssRatio } from '$lib/theme/aspect-ratio.js'
 	import { themeOptions } from '$lib/composer/theme-options.js'
+	import { cardSurfaceDeclarations } from '$lib/composer/theme-tokens.js'
 	import { productBadge } from '$lib/product/badge.js'
 	import { productColours } from '$lib/product/colour.js'
 	import { madeToDesign } from '$lib/product/designable'
@@ -51,6 +52,12 @@
 	const discount = $derived(discounted ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0)
 	const showWishlist = $derived(options.card_wishlist && page?.data?.store?.plugins?.isWishlist?.active)
 	const showCart = $derived(options.card_add_to_cart || !hideCartControls)
+	// Theme setting card_background: the card's own surface, and an ink that reads on it.
+	const surfaceStyle = $derived(
+		Object.entries(cardSurfaceDeclarations(options.card_background, page?.data?.themeSettings))
+			.map(([key, value]) => `${key}: ${value};`)
+			.join(' ')
+	)
 
 	const badge = $derived(productBadge(product, options.card_badge))
 
@@ -114,7 +121,7 @@
 
 <ProductCardRenderer {product} {aspectRatio}>
 	{#snippet content({ toggleWishlist, isWishlisted, changeQuantity, addToCart })}
-		<section data-testid="product-card-{product.id}" data-productid="product-card-{product.id}" class="dpc group">
+		<section data-testid="product-card-{product.id}" data-productid="product-card-{product.id}" class="dpc group" class:dpc--surface={!!surfaceStyle} style={surfaceStyle || undefined}>
 			<!-- Same URL as the title link below. This used to append `?variant_id=`, often empty, so
 			     one product had two crawlable URLs and the image and title on a single card pointed
 			     at different ones. -->
@@ -276,6 +283,7 @@
 							<button
 								type="button"
 								class="dpc__add"
+								class:is-filled={options.card_add_style === 'filled'}
 								aria-label="Add {displayName} to bag"
 								disabled={!!cartState?.isUpdatingCart}
 								onclick={() => addToCart(product)}
@@ -312,6 +320,18 @@
 		width: 100%;
 		font-family: var(--ed-body);
 		color: var(--ed-ink);
+	}
+
+	/* Theme setting card_background: the card on its own surface, with room inside, rounded as the
+	   store's corner rounding says; the picture's corners sit just inside the card's. */
+	.dpc--surface {
+		padding: clamp(8px, 1vw, 12px);
+		border-radius: var(--radius);
+		background: var(--ed-surface);
+	}
+
+	.dpc--surface .dpc__media {
+		border-radius: max(0px, calc(var(--radius) - 6px));
 	}
 
 	.dpc__media-link {
@@ -652,6 +672,18 @@
 		border-color: hsl(var(--primary));
 		background: hsl(var(--primary));
 		color: hsl(var(--primary-foreground));
+	}
+
+	/* Theme setting card_add_style: filled is the accent with its label colour from the start. */
+	.dpc__add.is-filled {
+		border-color: hsl(var(--primary));
+		background: hsl(var(--primary));
+		color: hsl(var(--primary-foreground));
+	}
+
+	.dpc__add.is-filled:hover:not(:disabled) {
+		border-color: hsl(var(--primary-hover, var(--primary)));
+		background: hsl(var(--primary-hover, var(--primary)));
 	}
 
 	.dpc__add:disabled {

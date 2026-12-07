@@ -375,3 +375,32 @@ export function themeFontsHref(settings: ThemeSettings | null | undefined): stri
 export function themeBackground(settings: ThemeSettings | null | undefined): string {
 	return colour(settings?.background)
 }
+
+/**
+ * The custom properties a product card drawn on its own surface sets on itself (theme setting
+ * card_background). Its ink is the store's text colour where that reads on the card (4.5:1), else
+ * the default ink or white, whichever reads better, so a white card on a dark page gets dark text.
+ * The --ed-* names are set here rather than --foreground, because they were already resolved on
+ * the shell and a child would inherit the page's values.
+ */
+export function cardSurfaceDeclarations(card: string, settings: ThemeSettings | null | undefined): Record<string, string> {
+	const surface = colour(card)
+	if (!surface) return {}
+	const text = colour(settings?.text)
+	const ink =
+		text && contrast(text, surface) >= 4.5 ? text : contrast('#1a1a1a', surface) >= contrast('#ffffff', surface) ? '#1a1a1a' : '#ffffff'
+	const sale = colour(settings?.sale)
+	const accent = colour(settings?.accent)
+	return {
+		...(sale ? { '--sale': hexToTriplet(readableOn(sale, surface)) } : {}),
+		...(accent ? { '--primary-ink': hexToTriplet(contrast(accent, surface) >= 4.5 ? accent : ink) } : {}),
+		'--card': hexToTriplet(surface),
+		'--ed-surface': surface,
+		'--ed-ink': ink,
+		'--ed-soft': mix(ink, surface, 0.3),
+		'--ed-line': mix(ink, surface, 0.8),
+		'--ed-line-strong': mix(ink, surface, 0.6),
+		'--muted-foreground': hexToTriplet(mix(ink, surface, 0.3)),
+		'--border': hexToTriplet(mix(ink, surface, 0.8))
+	}
+}
