@@ -24,6 +24,8 @@
 	import { onDestroy, onMount } from 'svelte'
 	import FreeDeliveryBar from '$lib/components/cart/free-delivery-bar.svelte'
 	import CartOffers from '$lib/components/cart/cart-offers.svelte'
+	import { autoMarked, lineSavingNote, lineSavings, type BagOffer } from '$lib/product/upsells'
+	import { fade } from '$lib/motion'
 	import CartCrossSells from '$lib/components/cart/cart-cross-sells.svelte'
 	import { trackViewCart } from '$lib/analytics'
 	import LineSize, { lineProduct } from '$lib/components/cart/line-size.svelte'
@@ -201,6 +203,15 @@
 	const taxPending = $derived(taxIsPending(page?.data?.store?.currency?.includesTax, cartState.cart as any))
 
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
+
+	// Buy X get Y (GoCommerce D466): the lines the typed code, or the automatic offer checkout
+	// will take, gives free or at a percentage off, marked on the line itself.
+	let bagOffers = $state<BagOffer[]>([])
+	const savingCode = $derived(cartState.cart?.couponCode || autoMarked(bagOffers, cartState.cart?.couponCode))
+	const savings = $derived(lineSavings((cartState.cart as any)?.discountLines, bagOffers, savingCode))
+	const savingPercent = $derived(
+		bagOffers.find((o) => o.code.toUpperCase() === String(savingCode ?? '').toUpperCase())?.value ?? null
+	)
 	// A pause on orders or a minimum the bag is under (GoCommerce D271) holds checkout here.
 	const block = $derived(orderBlock(page?.data?.store?.plugins, (cartState.cart as any)?.subtotal))
 	const cartSubtotal = $derived(formatPrice(cartState.cart?.subtotal, currencyCode))
@@ -474,6 +485,12 @@
 													?.title ?? 'its product'}
 											</p>
 										{/if}
+										{#if savings.get(String(item.id))}
+											{@const s = savings.get(String(item.id))!}
+											<p class="text-xs font-semibold text-success" data-testid="line-offer" in:fade>
+												{lineSavingNote(s, savingPercent)} with {savingCode}, you save {formatPrice(s.amount, currencyCode)}
+											</p>
+										{/if}
 										<!-- Phones leave the line's saving to its struck-out MRP and the bag's saving
 										     under the price summary; a third green line per item cost a row each. -->
 										{#if item.mrp > item.price}
@@ -531,7 +548,12 @@
 						     discount engine sets `isDiscountCoupons.active` false and simply shows no box.
 						     `undefined` keeps the box, for stores that predate the toggle. -->
 						{#if discountCouponsPlugin?.active !== false}
-							<CartOffers subtotal={cartState.cart?.subtotal} applied={cartState.cart?.couponCode} apply={(code) => cartState.applyCoupon(code)} />
+							<CartOffers
+								subtotal={cartState.cart?.subtotal}
+								applied={cartState.cart?.couponCode}
+								apply={(code) => cartState.applyCoupon(code)}
+								bind:offers={bagOffers}
+							/>
 							<CouponsDrawer />
 						{/if}
 
