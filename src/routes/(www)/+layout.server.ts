@@ -38,10 +38,10 @@ export const load: LayoutServerLoad = async ({ cookies, setHeaders, url }) => {
 	}
 
 	// /order-tracking opens an order from `?order=&key=` (the order emails' link), and /cart/<token> a
-	// reminder's basket; the first prints the customer's
+	// reminder's basket, and /creator/<token> a creator's private figures (D432); the first prints the customer's
 	// address and phone. Until that becomes a cookie/POST exchange, at least keep
 	// the credential-bearing URL out of search indexes and outbound Referer headers.
-	if (url.pathname === '/order-tracking' || url.pathname.startsWith('/cart/')) {
+	if (url.pathname === '/order-tracking' || url.pathname.startsWith('/cart/') || url.pathname.startsWith('/creator/')) {
 		setHeaders({
 			'X-Robots-Tag': 'noindex, nofollow',
 			'Referrer-Policy': 'no-referrer'

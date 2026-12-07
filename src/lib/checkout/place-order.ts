@@ -1,6 +1,7 @@
 import { goto } from '$app/navigation'
 import { toast } from 'svelte-sonner'
 import { checkoutService } from '$lib/core/services'
+import { REF_COOKIE } from '$lib/affiliate'
 import { coveredByGiftCard } from '$lib/utils/price'
 import { offerEngineMethod, offerWhatsApp, placeWhatsAppOrder, WHATSAPP } from '$lib/checkout/whatsapp'
 import type { LiveQuote } from '$lib/checkout/quote.svelte'
@@ -83,6 +84,7 @@ async function holdDeliveryOnly(pm: PaymentModule, pickup: boolean) {
 // gateway's own modal, which is the active UI at that point.
 export async function placeOrder(paymentModule: PaymentModule, quote: LiveQuote) {
 	quote.expectShownTotal(paymentModule.cartState.cart?.id)
+	await attachCreator(paymentModule.cartState.cart?.id)
 	try {
 		if (coveredByGiftCard(quote.current)) return await placeCovered(paymentModule, quote)
 		if (paymentModule.SELECTED_PG_CODE === WHATSAPP) return await placeWhatsApp(paymentModule)
@@ -210,4 +212,23 @@ function loadScript(src: string) {
 		script.onload = script.onerror = () => resolve()
 		document.head.appendChild(script)
 	})
+}
+
+/**
+ * Names the creator whose link brought the shopper against the cart, before any payment path
+ * places the order from it (GoCommerce D432). Only when this site kept such a link; a failure here
+ * never stops the order.
+ */
+export async function attachCreator(
+	cartId: string | undefined,
+	doc: Pick<Document, 'cookie'> | undefined = globalThis.document,
+	fetchFn: typeof fetch = fetch
+) {
+	if (!cartId || !doc?.cookie.split(/;\s*/).some((c) => c.startsWith(`${REF_COOKIE}=`))) return
+	await fetchFn('/x/affiliates/cart', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ cart: cartId }),
+		signal: AbortSignal.timeout(5000)
+	}).catch(() => undefined)
 }
