@@ -508,7 +508,7 @@
 
 				<!-- One tail block, so the bottom-pinning on a phone survives whichever lines render. -->
 				<div class="space-y-3 max-sm:!mt-auto max-sm:pt-6">
-					{#if loginModule.showSignupButton && page.data.store?.loginType !== 'PHONE'}
+					{#if loginModule.showSignupButton && page.data.store?.loginType !== 'PHONE' && page.data.store?.plugins?.closedSignups?.active !== true}
 						<p class="text-center text-sm text-muted-foreground">
 							New to {page?.data?.store?.name}?
 							<AuthButton
