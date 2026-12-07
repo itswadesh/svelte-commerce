@@ -40,7 +40,12 @@ describe('the bottom bar', () => {
 	})
 
 	it('clears the phone’s home indicator, with a reduced-motion path', () => {
-		expect(readFileSync('src/app.html', 'utf8')).toMatch(/viewport-fit=cover/)
+		// Edge to edge only with the bar on: app.html stays as it was for every other store.
+		expect(readFileSync('src/app.html', 'utf8')).not.toMatch(/viewport-fit/)
+		const layout = readFileSync('src/routes/(www)/+layout.svelte', 'utf8')
+		expect(layout).toMatch(/\{#if showBottomBar\}\s*\{@html BOTTOM_BAR_SPACE\}/)
+		expect(layout).toMatch(/BOTTOM_BAR_SPACE =\s*'<meta name="viewport" content="[^"]*viewport-fit=cover/)
+		expect(layout).toMatch(/safe-area-inset-left/)
 		const src = readFileSync('src/lib/components/nav/bottom-nav.svelte', 'utf8')
 		expect(src).toMatch(/md:hidden/)
 		expect(src).toMatch(/env\(safe-area-inset-bottom/)
