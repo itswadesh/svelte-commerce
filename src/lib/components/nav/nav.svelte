@@ -103,6 +103,7 @@
 		// Only a signed-in shopper has a password to change; the other links ask a guest to sign in.
 		if (userState?.user?.userId) items.push({ title: 'Change password', url: '/auth/change-password' })
 		if (wishlistPlugin?.active) items.push({ title: 'Wishlist', url: '/my/wishlist' })
+		if (page?.data?.store?.plugins?.referrals?.active) items.push({ title: 'Refer a friend', url: '/my/referrals' })
 		return items
 	})
 

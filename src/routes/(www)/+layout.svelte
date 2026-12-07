@@ -7,6 +7,7 @@
 	import ConversationalShopping from '$lib/components/chat/conversational-shopping.svelte'
 	import ShopAssistant from '$lib/components/chat/shop-assistant.svelte'
 	import SignupPopup from '$lib/components/common/signup-popup.svelte'
+	import ReferralCapture from '$lib/components/common/referral-capture.svelte'
 	import type { LayoutProps } from './$types'
 	import { page } from '$app/state'
 	import { hasConfiguredSupportChat } from '$lib/components/common/store-capabilities.js'
@@ -115,6 +116,7 @@
 {/if}
 <!-- Self-gates on the newsletter plugin's popup switch, and stays off checkout, cart and account pages. -->
 <SignupPopup />
+<ReferralCapture />
 
 <!-- Max, the store's chat helper (GoCommerce D419), here where the bag is. -->
 <MaxChat />

@@ -3,7 +3,7 @@
 	import { page } from '$app/state'
 	import Footer from '$lib/components/common/footer.svelte'
 	import Nav from '$lib/components/nav/nav.svelte'
-	import { Home, Package, Users, Menu, MapPinHouse, X, Heart } from '@lucide/svelte'
+	import { Home, Package, Users, Menu, MapPinHouse, X, Heart, Gift } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import type { Snippet } from 'svelte'
 	import Breadcrumb from '$lib/components/ui/breadcrumb-route.svelte'
@@ -45,6 +45,8 @@
 			{ href: '/my/addresses', icon: MapPinHouse, label: 'Addresses' }
 		]
 		if (wishlistPlugin?.active) items.push({ href: '/my/wishlist', icon: Heart, label: 'Wishlist' })
+		// Refer a friend (GoCommerce D468), while the store has it on.
+		if (page.data?.store?.plugins?.referrals?.active) items.push({ href: '/my/referrals', icon: Gift, label: 'Refer a friend' })
 		return items
 	})
 
