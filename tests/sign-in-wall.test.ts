@@ -149,3 +149,14 @@ describe('carrySessionToken', () => {
 		expect(carrySessionToken()).toBe(false)
 	})
 })
+
+describe('the sign-in wall names the store', () => {
+	// A store with the wall on serves this page at its home address, and the Android APK
+	// build takes the app's name from og:site_name there; without it the app installed as
+	// "Sign in to <store>".
+	it('carries og:site_name with the store name, not the page title', async () => {
+		const { readFileSync } = await import('node:fs')
+		const src = readFileSync('src/routes/sign-in/+page.svelte', 'utf8')
+		expect(src).toMatch(/<meta property="og:site_name" content=\{name\} \/>/)
+	})
+})
