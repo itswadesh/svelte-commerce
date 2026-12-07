@@ -216,7 +216,7 @@ function loadScript(src: string) {
 
 /**
  * Names the creator whose link brought the shopper against the cart, before any payment path
- * places the order from it (GoCommerce D431). Only when this site kept such a link; a failure here
+ * places the order from it (GoCommerce D432). Only when this site kept such a link; a failure here
  * never stops the order.
  */
 export async function attachCreator(

@@ -1,4 +1,4 @@
-// A store's creator links (GoCommerce D431). A creator's link is any page of the shop with
+// A store's creator links (GoCommerce D432). A creator's link is any page of the shop with
 // ?ref=<slug>. While the store's Affiliates programme is on, the latest such arrival is kept in a
 // first-party cookie for the store's window, and at checkout it names the creator against the
 // shopper's cart, so the order placed from it earns that creator their commission. Only the slug and

@@ -4,7 +4,7 @@ import { engineFor } from '$lib/server/affiliate'
 
 type Money = { amount_minor: number; currency: string }
 
-// A creator's private figures (GoCommerce D431): the engine answers only for a link the shop issued
+// A creator's private figures (GoCommerce D432): the engine answers only for a link the shop issued
 // and has not replaced, while its Affiliates programme is on. The (www) layout keeps it noindex.
 export const load: PageServerLoad = async ({ params, url, fetch }) => {
 	const engine = engineFor(url.hostname, fetch)

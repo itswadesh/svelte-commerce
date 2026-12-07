@@ -159,7 +159,7 @@ const app: Handle = async ({ event, resolve }) => {
 			return stamped
 		}
 	}
-	// A creator's link, ?ref=<slug> on any page (GoCommerce D431).
+	// A creator's link, ?ref=<slug> on any page (GoCommerce D432).
 	if (event.request.method === 'GET' && url.searchParams.has('ref')) await captureRef(event)
 	return guardClosedStore(event, () => resolve(event, options))
 }
