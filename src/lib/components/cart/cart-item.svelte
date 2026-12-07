@@ -11,6 +11,8 @@
 	import { shipsFromLabel } from '$lib/utils/ships-from'
 	import { page } from '$app/state'
 	import LineSize from './line-size.svelte'
+	import { toast } from 'svelte-sonner'
+	import { MAX_QTY, parseQty } from '$lib/utils/qty'
 
 	const cartState = getCartState()
 	const userState = getUserState()
@@ -82,6 +84,33 @@
 		if (line?.qty === next) fireGTagEvent('add_to_cart', payload)
 	}
 
+	// A typed quantity, set when the box loses focus or Enter is pressed. The box goes back to the
+	// bag's figure first, so a refused change (stock, an offer's limit) never shows a number the bag
+	// does not have; the bag moving redraws it.
+	async function typed(el: HTMLInputElement) {
+		const next = parseQty(el.value)
+		const before = cartProduct.qty
+		el.value = String(before)
+		if (next === null) {
+			toast.error(`Enter a whole number from 1 to ${MAX_QTY}`)
+			return
+		}
+		if (next === before) return
+		const lineId = cartProduct.id
+		const item = { ...analyticsProduct(), qty: Math.abs(next - before) }
+		if (next < before) fireGTagEvent('remove_from_cart', { items: [item], price: cartProduct.price })
+		await setQty(next)
+		const line = cartState?.cart?.lineItems?.find((l: any) => l?.id === lineId)
+		if (next > before && line?.qty === next)
+			fireGTagEvent('add_to_cart', {
+				items: [item],
+				total: (cartProduct?.price || 0) * item.qty,
+				qty: item.qty,
+				vendorBusinessName: cartProduct?.vendor?.businessName,
+				user: { id: userState?.user?._id || userState?.user?.id }
+			})
+	}
+
 	async function remove(e: Event) {
 		e?.preventDefault()
 		e?.stopPropagation()
@@ -151,16 +180,33 @@
 						<Minus class="size-4" />
 					</Button>
 
-					<span
-						data-testid="item-quantity"
-						class="flex min-w-7 items-center md:min-w-[2.25rem] justify-center px-1 text-sm font-semibold tabular-nums text-foreground"
-						aria-live="polite"
-						aria-atomic="true"
-					>
+					<!-- Typed as well as stepped: a shopper buying 15 or 50 should not tap + that often.
+					     inputmode opens the phone's number pad; text, not type=number, so a wheel or an arrow
+					     key cannot change the bag by accident. -->
+					<span class="relative flex items-center justify-center">
+						<input
+							data-testid="item-quantity"
+							type="text"
+							inputmode="numeric"
+							pattern="[0-9]*"
+							maxlength="3"
+							autocomplete="off"
+							enterkeyhint="done"
+							value={cartProduct.qty}
+							disabled={isBusy}
+							aria-label="Quantity of {cartProduct?.title}"
+							onclick={(e) => e.stopPropagation()}
+							onfocus={(e) => e.currentTarget.select()}
+							onkeydown={(e) => {
+								if (e.key === 'Enter') e.currentTarget.blur()
+							}}
+							onchange={(e) => typed(e.currentTarget)}
+							class="h-9 w-10 rounded-sm bg-transparent text-center text-sm font-semibold tabular-nums text-foreground transition-[background-color,opacity] duration-150 focus:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0 md:w-11"
+						/>
 						{#if isBusy}
-							<Spinner size={4} label="Updating quantity" />
-						{:else}
-							{cartProduct.qty}
+							<span class="absolute inset-0 flex items-center justify-center" aria-live="polite">
+								<Spinner size={4} label="Updating quantity" />
+							</span>
 						{/if}
 					</span>
 
@@ -189,7 +235,7 @@
 				variant="ghost"
 				size="icon"
 				data-testid="remove-item"
-				class="-ml-1 -mr-2 shrink-0 md:-my-1 md:-mr-1 md:min-h-11 md:min-w-11 text-muted-foreground hover:border-transparent hover:bg-destructive/10 hover:text-destructive"
+				class="-ml-1 -mr-2 shrink-0 text-muted-foreground hover:border-transparent hover:bg-destructive/10 hover:text-destructive md:-my-1 md:-mr-1 md:min-h-11 md:min-w-11"
 				aria-label="Remove {cartProduct?.title} from bag"
 				disabled={isBusy}
 				onclick={remove}
