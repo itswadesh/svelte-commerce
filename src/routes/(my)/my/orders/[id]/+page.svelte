@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
@@ -154,6 +155,7 @@
 																</h4>
 															</a>
 															{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+															<LinePack line={item} class="mt-1" />
 															<div class="mt-2 flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
 																<span class="flex items-center gap-1.5">
 																	<Tag class="h-3.5 w-3.5" />

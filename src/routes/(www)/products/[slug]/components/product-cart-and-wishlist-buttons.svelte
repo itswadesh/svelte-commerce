@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext, tick } from 'svelte'
+	import { getContext, tick, untrack } from 'svelte'
 	import { page } from '$app/state'
 	import { EDITOR, openEditor, type EditorHandle } from '$lib/customizer/handle'
 	import { madeToDesign } from '$lib/product/designable'
@@ -21,6 +21,11 @@
 	import { goto } from '$app/navigation'
 	import * as Drawer from '$lib/components/ui/drawer/index.js'
 	import { needsSize, sizeChoice, sizeChoices, sizeOptionOf, stockSourceOf } from '$lib/product/size-choice.svelte'
+	import { chosenPack, packsOf } from '$lib/product/packs.svelte'
+	import { cartService } from '$lib/core/services'
+	import { fireGTagEvent } from '$lib/core/utils/index.js'
+	import { minQtyOf } from '$lib/utils/qty'
+	import MinQuantity from './min-quantity.svelte'
 
 	/**
 	 * `compact` is the sticky mobile bar: CTA only, no secondary link, no wishlist.
@@ -45,7 +50,10 @@
 	// when every size is. The stock record is the badge's too (stockSourceOf).
 	const askSize = $derived(needsSize(page.data?.product, productState.selectedVariant))
 	const sizes = $derived(askSize ? sizeChoices(page.data?.product, productState.selectedVariant) : [])
-	const outOfStock = $derived(isOutOfStock(stockSourceOf(page.data?.product, productState.selectedVariant)))
+	// The box or carton chosen in the pack picker (GoCommerce D485), or null for single units.
+	const pack = $derived(chosenPack(String(page.data?.product?.id ?? ''), productState.selectedVariant))
+	const sellsPacks = $derived(!askSize && packsOf(productState.selectedVariant).length > 0)
+	const outOfStock = $derived(pack ? !pack.inStock : isOutOfStock(stockSourceOf(page.data?.product, productState.selectedVariant)))
 	let sizeSheetOpen = $state(false)
 	let atcButton = $state<HTMLElement | null>(null)
 	// Read with the product (+page.ts): the store emails a saved item's list when it is back.
@@ -75,8 +83,19 @@
 	// set" (D133), so the sticky bar on a phone says what the tap will cost.
 	const productId = $derived(String(page.data?.product?.id ?? ''))
 	const picked = $derived(addOnPicks.productId === productId ? addOnPicks.items : [])
-	const unitPrice = $derived(Number(productState.selectedVariant?.price || page.data?.product?.price) || 0)
-	const buttonPrice = $derived(unitPrice > 0 ? formatPrice(bumpTotal(unitPrice, picked), page.data?.store?.currency?.code) : '')
+	const unitPrice = $derived(Number(pack?.price || productState.selectedVariant?.price || page.data?.product?.price) || 0)
+	const buttonPrice = $derived(
+		unitPrice > 0 ? formatPrice(bumpTotal(unitPrice * (productState.qty || 1), picked), page.data?.store?.currency?.code) : ''
+	)
+
+	// A product sold in a minimum (D436) goes in the bag at that many. The product state outlives a
+	// move from one product page to the next, so each product sets its own starting quantity.
+	const minQty = $derived(minQtyOf(page.data?.product))
+	$effect(() => {
+		const start = minQty
+		void productId
+		untrack(() => (productState.qty = start))
+	})
 
 	const thumbnail = $derived(productState.selectedVariant?.img || productState.selectedVariant?.image || page.data?.product?.thumbnail || '')
 
@@ -106,6 +125,46 @@
 		addToBag()
 	}
 
+	/**
+	 * Adds a variant that is also sold in packs (GoCommerce D485), as the chosen pack or singly. Core's
+	 * cart store finds the line to add to by product and variant alone, so it would count a single
+	 * onto a box line of the same variant; this posts a new add and lets the engine key the line by
+	 * its pack. It stands in for handleAddToCart: the same flags, the same add_to_cart event.
+	 */
+	async function addPackOrSingle(): Promise<boolean> {
+		const cartState = productState.cartState
+		const qty = Number(productState.qty) || 1
+		productState.isAdding = true
+		try {
+			const cart = await (cartService as unknown as { addToCart: (q: Record<string, unknown>) => Promise<any> }).addToCart({
+				cartId: cartState?.cart?.id || cartState?.retrieveCartId?.() || null,
+				productId,
+				variantId: String(productState.selectedVariant?.id ?? ''),
+				qty,
+				packId: pack?.id ?? null
+			})
+			if (cartState) cartState.cart = cart
+		} catch (e) {
+			toast.error(e instanceof Error ? e.message : 'Could not add this to your bag. Please try again.')
+			return false
+		} finally {
+			productState.isAdding = false
+		}
+		if (cartState) {
+			cartState.showCheckout = true
+			setTimeout(() => (cartState.showCheckout = false), 5000)
+		}
+		productState.showAddToCartMessage = true
+		setTimeout(() => (productState.showAddToCartMessage = false), 5000)
+		fireGTagEvent('add_to_cart', {
+			items: [{ ...page.data?.product, qty }],
+			total: unitPrice * qty,
+			qty,
+			user: { id: productState.userState?.user?.id }
+		})
+		return true
+	}
+
 	async function addToBag() {
 		if (askSize) {
 			sizeSheetOpen = true
@@ -124,7 +183,7 @@
 		// success from an earlier add, still inside its five-second window, cannot vouch for this one.
 		const cartState = productState.cartState
 		if (cartState) cartState.showCheckout = false
-		const added = await productState.handleAddToCart()
+		const added = sellsPacks ? await addPackOrSingle() : await productState.handleAddToCart()
 		if (!added || !cartState?.showCheckout) {
 			// handleAddToCart raises its desktop "Added to bag" card whenever it resolves true.
 			productState.showAddToCartMessage = false
@@ -206,7 +265,7 @@
 				<p class="text-sm font-semibold text-foreground">Added to bag</p>
 				<p class="line-clamp-1 text-xs text-muted-foreground">{page.data?.product?.title}</p>
 				<p class="text-xs font-bold text-foreground">
-					{formatPrice(productState.selectedVariant?.price || page.data?.product?.price, page.data?.store?.currency?.code)}
+					{formatPrice(unitPrice, page.data?.store?.currency?.code)}
 				</p>
 			</div>
 			<Button
@@ -252,6 +311,9 @@
 {/if}
 
 <div class="flex flex-col gap-2">
+	{#if minQty > 1 && !compact && !enquiryPlugin?.active && !designable}
+		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
+	{/if}
 	<div class="flex h-11 items-center gap-2 md:h-10">
 		<div class="h-full flex-1">
 			{#if pricesHidden}
