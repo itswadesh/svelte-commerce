@@ -5,8 +5,8 @@
  *   `window.fcWidget.init({ token, host })`. The host defaults to https://wchat.freshchat.com.
  * - JivoChat, https://www.jivochat.com/help/installation/find-code.html : `//code.jivosite.com/widget/<widget ID>`.
  *
- * One third-party chat bubble at a time, all in the same corner: BotPenguin first (the first one
- * added, D411), then Freshchat, then JivoChat. ShopNx Chat and the WhatsApp button are not part of it.
+ * One third-party chat bubble at a time, all in the same corner, among these and Intercom, Zoho
+ * SalesIQ and Zendesk below: see pickChatWidget. ShopNx Chat and the WhatsApp button are not part of it.
  */
 import { validBotId } from './botpenguin'
 
@@ -61,14 +61,23 @@ type ChatPlugins = {
 	botpenguin?: { active?: boolean; botId?: string }
 	freshchat?: { active?: boolean; token?: string; host?: string }
 	jivochat?: { active?: boolean; widgetId?: string }
+	tidio?: { active?: boolean; publicKey?: string }
+	tawkTo?: { active?: boolean; propertyId?: string; widgetId?: string }
+	[plugin: string]: unknown
 }
 
 export type ChatWidget =
 	| { kind: 'botpenguin'; botId: string }
 	| { kind: 'freshchat'; token: string; host: string }
 	| { kind: 'jivochat'; widgetId: string }
+	| { kind: ChatVendor | LateVendor; id: string }
 
-/** The one third-party chat to show, by the order above, or null. */
+/**
+ * The one third-party chat to show, or null. Chats show in a fixed order: BotPenguin, Freshchat,
+ * JivoChat, Intercom, Zoho SalesIQ, Zendesk, Tidio, tawk.to; the first one switched on in that
+ * order shows and the rest stay hidden. The panel's Plugins screen names the same one (gocommerce
+ * admin/src/lib/chat-bubble.js), so the two orders must match.
+ */
 export function pickChatWidget(plugins: ChatPlugins | null | undefined): ChatWidget | null {
 	const botId = plugins?.botpenguin?.active ? validBotId(plugins.botpenguin.botId) : null
 	if (botId) return { kind: 'botpenguin', botId }
@@ -76,7 +85,32 @@ export function pickChatWidget(plugins: ChatPlugins | null | undefined): ChatWid
 	if (fc) return { kind: 'freshchat', ...fc }
 	const widgetId = plugins?.jivochat?.active ? validJivoId(plugins.jivochat.widgetId) : null
 	if (widgetId) return { kind: 'jivochat', widgetId }
-	return null
+	const [first] = Object.entries(enabledChats(plugins)) as [ChatVendor, string][]
+	if (first) return { kind: first[0], id: first[1] }
+	const tidio = plugins?.tidio?.active ? validTidioKey(plugins.tidio.publicKey) : null
+	if (tidio) return { kind: 'tidio', id: tidio }
+	const tawk = plugins?.tawkTo?.active ? validTawkTo(plugins.tawkTo.propertyId, plugins.tawkTo.widgetId) : null
+	return tawk ? { kind: 'tawkto', id: tawk } : null
+}
+
+/**
+ * Tidio and tawk.to, last in the order. Tidio's code is `//code.tidio.co/<public key>.js`
+ * (https://help.tidio.com/hc/en-us/articles/5381574523292); tawk.to's is
+ * `https://embed.tawk.to/<property ID>/<widget ID>` (https://help.tawk.to/article/adding-a-widget-to-your-website).
+ * Each ID goes into a script address, so only letters and numbers pass.
+ */
+export type LateVendor = 'tidio' | 'tawkto'
+
+export function validTidioKey(key: unknown): string | null {
+	const k = String(key ?? '').replace(/\s+/g, '')
+	return /^[a-z0-9]{20,40}$/i.test(k) ? k : null
+}
+
+/** "<property ID>/<widget ID>", the widget defaulting to tawk.to's own "default", or null. */
+export function validTawkTo(propertyId: unknown, widgetId: unknown): string | null {
+	const p = String(propertyId ?? '').replace(/\s+/g, '')
+	const w = String(widgetId ?? '').replace(/\s+/g, '') || 'default'
+	return /^[0-9a-f]{24}$/i.test(p) && /^[a-z0-9]{1,32}$/i.test(w) ? p + '/' + w : null
 }
 
 /**
@@ -119,8 +153,8 @@ function addScript(doc: Document, id: string, src: string) {
 	doc.body.appendChild(s)
 }
 
-/** Runs one vendor's install code with the store's ID. Call only with an ID from enabledChats. */
-export function loadChat(vendor: ChatVendor, id: string, doc: Document = document): void {
+/** Runs one vendor's install code with the store's ID. Call only with an ID from pickChatWidget. */
+export function loadChat(vendor: ChatVendor | LateVendor, id: string, doc: Document = document): void {
 	const w = doc.defaultView as any
 	if (vendor === 'intercom') {
 		// https://developers.intercom.com/installing-intercom/web/installation — the queue Intercom's
@@ -140,6 +174,10 @@ export function loadChat(vendor: ChatVendor, id: string, doc: Document = documen
 		w.$zoho = w.$zoho || {}
 		w.$zoho.salesiq = w.$zoho.salesiq || { ready() {} }
 		addScript(doc, 'zsiqscript', ZOHO_URL.test(id) ? id : 'https://salesiq.zohopublic.com/widget?wc=' + id)
+	} else if (vendor === 'tidio') {
+		addScript(doc, 'tidio-chat-code', 'https://code.tidio.co/' + id + '.js')
+	} else if (vendor === 'tawkto') {
+		addScript(doc, 'tawkto-embed', 'https://embed.tawk.to/' + id)
 	} else {
 		// Zendesk Admin › Channels › Messaging (or Web Widget): the snippet, with its own id.
 		addScript(doc, 'ze-snippet', 'https://static.zdassets.com/ekr/snippet.js?key=' + id)
