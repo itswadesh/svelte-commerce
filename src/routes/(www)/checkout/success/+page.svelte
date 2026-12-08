@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { addedTax, formatPrice } from '$lib/utils/price'
 	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle, CalendarClock } from '@lucide/svelte'
@@ -315,6 +316,7 @@
 										{#if item.variantTitle}
 											<p class="mt-1 text-xs text-muted-foreground">{item.variantTitle}</p>
 										{/if}
+										<LinePack line={item} class="mt-1" />
 										{#if giftWrapLabel(item)}
 											<p class="mt-1 text-xs font-medium text-foreground">{giftWrapLabel(item)}</p>
 										{/if}

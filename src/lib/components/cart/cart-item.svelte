@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import type { CartProduct } from '$lib/core/types/index.js'
 	import { getCartState, getUserState } from '$lib/core/stores/index.js'
 	import { Minus, Plus, Trash2 } from '@lucide/svelte'
@@ -142,6 +143,7 @@
 				{#if cartProduct?.variantTitle}
 					<p class="mt-0.5 truncate text-xs text-muted-foreground">{cartProduct.variantTitle}</p>
 				{/if}
+				<LinePack line={cartProduct} class="mt-0.5" />
 				{#if picture.designed}
 					<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>
 				{/if}

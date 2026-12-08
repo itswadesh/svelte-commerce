@@ -27,6 +27,7 @@
 	import ProductTags from './product-tags.svelte'
 	import ProductTitleSection from './product-title-section.svelte'
 	import ProductVariation from './product-variation.svelte'
+	import PackPicker from './pack-picker.svelte'
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
 	import CrossSells from './cross-sells.svelte'
@@ -538,6 +539,9 @@
 				<div bind:this={variationEl} class="contents">
 					<ProductVariation />
 				</div>
+
+				<!-- Single, or a box or carton of the chosen variant (GoCommerce D485); absent when it has none. -->
+				<PackPicker />
 
 				<!-- In flow on every viewport. The mobile CTA used to exist only inside the sticky
 				     bar, which is why that bar had to be pinned from first paint. The wrapper exists
