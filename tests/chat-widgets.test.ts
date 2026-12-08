@@ -132,7 +132,24 @@ describe('one chat bubble across all eight, in a fixed order', () => {
 		loadChat('tidio', TIDIO)
 		loadChat('tawkto', TAWK + '/1abc2def')
 		expect((document.getElementById('tidio-chat-code') as HTMLScriptElement).src).toBe('https://code.tidio.co/' + TIDIO + '.js')
-		expect((document.getElementById('tawkto-embed') as HTMLScriptElement).src).toBe('https://embed.tawk.to/' + TAWK + '/1abc2def')
+		const tawk = document.getElementById('tawkto-embed') as HTMLScriptElement
+		expect(tawk.src).toBe('https://embed.tawk.to/' + TAWK + '/1abc2def')
+		expect(tawk.charset).toBe('UTF-8')
+		expect(tawk.getAttribute('crossorigin')).toBe('*')
+		expect((window as any).Tawk_API).toEqual({})
+		expect((window as any).Tawk_LoadStart).toBeInstanceOf(Date)
+	})
+
+	it('takes the store record exactly as connector 0.93.0 writes it', () => {
+		// gocommerce-connector's tidio() and tawkTo(): { active, publicKey } and { active, propertyId, widgetId }.
+		expect(pickChatWidget({ tidio: { active: true, publicKey: TIDIO } })).toEqual({ kind: 'tidio', id: TIDIO })
+		expect(pickChatWidget({ tawkTo: { active: true, propertyId: TAWK, widgetId: 'default' } })).toEqual({ kind: 'tawkto', id: TAWK + '/default' })
+		expect(pickChatWidget({ tidio: { active: false }, tawkTo: { active: false } })).toBeNull()
+	})
+
+	it('a tawk.to widget ID as long as tawk.to allows, and no longer', () => {
+		expect(pickChatWidget({ tawkTo: { active: true, propertyId: TAWK, widgetId: 'a'.repeat(50) } })?.kind).toBe('tawkto')
+		expect(pickChatWidget({ tawkTo: { active: true, propertyId: TAWK, widgetId: 'a'.repeat(51) } })).toBeNull()
 	})
 
 	it('the first switched off, the next in order shows', () => {
