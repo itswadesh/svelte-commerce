@@ -25,8 +25,8 @@
 		id: string
 		kind: 'replacement' | 'return' | 'exchange'
 		status: 'pending' | 'approved' | 'rejected'
-		/** Connector with GoCommerce D501: the reason chosen from the store's list. */
-		reason?: string | null
+		/** Connector 0.93 with GoCommerce D501: the reason chosen from the store's list. */
+		policyReason?: string | null
 		lines: { lineId: string; qty: number; title: string; exchangeLabel?: string | null }[]
 		description: string
 		photos: string[]
@@ -50,7 +50,7 @@
 		requests: Request[]
 		/** Connector 0.57: by line id, the sizes or colours it can be exchanged for. Absent on older connectors. */
 		exchange?: Record<string, { variantId: string; label: string }[]>
-		/** Connector with GoCommerce D501: the store's reasons, one of which a request must name. Absent on older connectors. */
+		/** Connector 0.93 with GoCommerce D501: the store's reasons, one of which a request must name. Absent on older connectors. */
 		reasons?: string[]
 	}
 	type Line = { id: string; title: string; qty: number }
@@ -151,7 +151,7 @@
 				orderNo: order.orderNo,
 				lines,
 				description,
-				...(reason ? { reason } : {}),
+				...(reason ? { policyReason: reason } : {}),
 				photos: photos.map((p) => p.file),
 				kind: kind === 'return' && offer?.replacementOnly ? 'replacement' : kind,
 			})
@@ -230,7 +230,7 @@
 							<span class="font-medium text-foreground">{r.lines.map((l) => `${l.qty} × ${l.title}` + (l.exchangeLabel ? `, exchanged for ${l.exchangeLabel}` : '')).join('; ')}</span>
 							<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 {STATUS[r.status]?.cls}">{STATUS[r.status]?.label}</span>
 						</div>
-						{#if r.reason}<p class="mt-1 text-foreground">{r.reason}</p>{/if}
+						{#if r.policyReason}<p class="mt-1 text-foreground">{r.policyReason}</p>{/if}
 						<p class="mt-1 break-words text-muted-foreground">{r.description}</p>
 						{#if outcome(r)}<p class="mt-2 text-foreground">{outcome(r)}</p>{/if}
 						{#if r.status !== 'rejected'}<ExchangeDifference orderNo={order.orderNo} request={r} currencyCode={order.currencyCode} />{/if}

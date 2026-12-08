@@ -6,7 +6,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/svelte'
 
 const { requestReplacement } = vi.hoisted(() => ({ requestReplacement: vi.fn() }))
 vi.mock('$lib/motion', () => ({ fade: () => ({ duration: 0 }), slide: () => ({ duration: 0 }) }))
-vi.mock('$lib/core/services/index.js', () => ({ orderService: { requestReplacement } }))
+vi.mock('$lib/core/services/index.js', () => ({ orderService: { requestReplacement }, checkoutService: {} }))
 
 import ReplacementRequest from '$lib/components/order/replacement-request.svelte'
 
@@ -24,7 +24,7 @@ describe('replacement request reasons', () => {
 			id: '9',
 			kind: 'replacement',
 			status: 'pending',
-			reason: 'Damaged',
+			policyReason: 'Damaged',
 			lines: [{ lineId: '31', qty: 1, title: 'Lamp' }],
 			description: 'Cracked',
 			photos: [],
@@ -44,7 +44,7 @@ describe('replacement request reasons', () => {
 		await fireEvent.change(screen.getByTestId('replacement-reason'), { target: { value: 'Damaged' } })
 		await fireEvent.submit(screen.getByTestId('replacement-reason').closest('form')!)
 		await waitFor(() => expect(requestReplacement).toHaveBeenCalledOnce())
-		expect(requestReplacement.mock.calls[0][0].reason).toBe('Damaged')
+		expect(requestReplacement.mock.calls[0][0].policyReason).toBe('Damaged')
 		expect(await screen.findByText('Damaged')).toBeTruthy()
 	})
 
@@ -56,6 +56,6 @@ describe('replacement request reasons', () => {
 		await fireEvent.input(screen.getByLabelText('What is wrong with it?'), { target: { value: 'Cracked' } })
 		await fireEvent.submit(screen.getByLabelText('What is wrong with it?').closest('form')!)
 		await waitFor(() => expect(requestReplacement).toHaveBeenCalledOnce())
-		expect(requestReplacement.mock.calls[0][0].reason).toBeUndefined()
+		expect(requestReplacement.mock.calls[0][0].policyReason).toBeUndefined()
 	})
 })
