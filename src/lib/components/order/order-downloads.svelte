@@ -16,6 +16,8 @@
 		filename: string
 		size: number
 		downloads: number
+		/** Connector 0.82: the same count, named for "X of N used" (D453). Absent on older connectors. */
+		used?: number
 		limit: number | null
 		expiresAt: string | null
 		status: 'ready' | 'expired' | 'used_up' | 'revoked'
@@ -29,7 +31,7 @@
 
 	const CLOSED: Record<string, string> = {
 		expired: 'The time to download this file has run out. Contact the store for another chance.',
-		used_up: 'This file has been downloaded as many times as the store allows. Contact the store for another chance.',
+		used_up: 'This file has been downloaded as many times as the store allows. Contact the store for more.',
 		revoked: 'This file is no longer available for this order. Contact the store if you think that is wrong.'
 	}
 	const CODES: Record<string, OrderFile['status']> = {
@@ -44,9 +46,12 @@
 		return `${bytes} bytes`
 	}
 
+	const used = (d: OrderFile) => d.used ?? d.downloads
+
+	// "1 of 3 downloads used" (D453), shown on a used-up file too, so the count explains the message.
 	function left(d: OrderFile) {
 		const parts = []
-		if (d.limit) parts.push(`${Math.max(0, d.limit - d.downloads)} of ${d.limit} downloads left`)
+		if (d.limit) parts.push(`${Math.min(used(d), d.limit)} of ${d.limit} downloads used`)
 		if (d.expiresAt) parts.push(`until ${new Date(d.expiresAt).toLocaleDateString()}`)
 		return parts.join(', ')
 	}
@@ -83,7 +88,7 @@
 						<div class="min-w-0">
 							<p class="break-all font-medium text-foreground">{d.filename}</p>
 							<p class="text-sm text-muted-foreground">
-								{d.title} · {size(d.size)}{#if status === 'ready' && left(d)}<span> · {left(d)}</span>{/if}
+								{d.title} · {size(d.size)}{#if (status === 'ready' || status === 'used_up') && left(d)}<span data-testid="download-count">{' · '}{left(d)}</span>{/if}
 							</p>
 						</div>
 					</div>
@@ -103,7 +108,7 @@
 						</Button>
 					{/if}
 					{#if status !== 'ready'}
-						<p class="w-full text-sm text-destructive" role="alert" in:fade>{CLOSED[status]}</p>
+						<p class="w-full text-sm text-destructive" role="alert" in:fade>{status === 'used_up' && d.limit ? `You've used all ${d.limit} downloads of this file. Contact the store for more.` : CLOSED[status]}</p>
 					{:else if errors[d.id]}
 						<p class="w-full text-sm text-destructive" role="alert" in:fade>{errors[d.id]}</p>
 					{/if}

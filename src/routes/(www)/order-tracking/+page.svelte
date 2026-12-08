@@ -14,6 +14,8 @@
 	import OrderListSkeleton from '../../(my)/my/orders/_OrderListSkeleton.svelte'
 	import OrderTimeline from '$lib/components/order/order-timeline.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderMessages from '$lib/components/order/order-messages.svelte'
+	import RateSellers from '$lib/components/order/rate-sellers.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
@@ -111,6 +113,16 @@
 						<OrderDownloads downloads={order.downloads} orderNo={order.orderNo} />
 					</div>
 				{/if}
+				<!-- Each renders nothing in a store without the feature (GoCommerce D452, D448); keyed so
+				     another order opened here asks again. -->
+				{#key order.orderNo}
+					<div class="border-x p-3 empty:hidden sm:p-5">
+						<RateSellers orderNo={order.orderNo} delivered={(order.engineStatus ?? order.status)?.toLowerCase?.() === 'delivered'} />
+					</div>
+					<div class="border-x p-3 empty:hidden sm:p-5">
+						<OrderMessages orderNo={order.orderNo} />
+					</div>
+				{/key}
 
 				<!-- Order detail  -->
 				<div class="flex flex-col lg:grid lg:grid-cols-2 lg:divide-x">
