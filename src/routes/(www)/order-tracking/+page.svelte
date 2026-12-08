@@ -395,6 +395,15 @@
 								</p>
 							{/if}
 
+							{#if (order as any)?.deliverySlot?.label}
+								<!-- When the order is to arrive (GoCommerce D435). -->
+								<p class="flex items-center">
+									<span class="mr-2 w-32 sm:w-48">Delivery slot</span>
+
+									<span>: &nbsp; {(order as any).deliverySlot.label}</span>
+								</p>
+							{/if}
+
 							{#if typeof order?.giftWrap === 'number'}
 								<p class="flex items-center">
 									<span class="mr-2 w-32 sm:w-48">Gift wrapping</span>
