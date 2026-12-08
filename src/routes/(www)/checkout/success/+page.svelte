@@ -76,7 +76,9 @@
 			{ label: 'Discount', value: firstOrder?.discount ? -Math.abs(firstOrder.discount) : 0 },
 			{ label: 'Tax', value: addedTax(firstOrder) },
 			// The card pays after tax (D250), so Total below it is what the payment method took.
-			{ label: 'Paid by gift card', value: firstOrder?.giftCardAmount ? -Math.abs(firstOrder.giftCardAmount) : 0 }
+			{ label: 'Paid by gift card', value: firstOrder?.giftCardAmount ? -Math.abs(firstOrder.giftCardAmount) : 0 },
+			// Store credit pays beside the gift card (GoCommerce D488).
+			{ label: 'Paid by store credit', value: firstOrder?.storeCreditAmount ? -Math.abs(firstOrder.storeCreditAmount) : 0 }
 		].filter((row) => typeof row.value === 'number' && (row.value !== 0 || ('free' in row && row.free)))
 	)
 

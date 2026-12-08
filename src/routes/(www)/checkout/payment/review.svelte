@@ -184,7 +184,9 @@
 							</div>
 						{/if}
 						<span class="text-sm font-bold tracking-tight text-foreground">
-							{covered ? `Gift card …${figures.giftCard?.last4}` : selectedPaymentMethod?.name || 'No payment method selected'}
+							{covered
+								? [figures.giftCard ? `Gift card …${figures.giftCard.last4}` : '', figures.storeCredit ? 'Store credit' : ''].filter(Boolean).join(' and ')
+								: selectedPaymentMethod?.name || 'No payment method selected'}
 						</span>
 					</div>
 					{#if split}
@@ -209,6 +211,7 @@
 							discountLabel={cartState.cart.couponCode ? `Discount (${cartState.cart.couponCode})` : 'Discount'}
 							coupon={figures.coupon}
 							giftCard={figures.giftCard}
+							storeCredit={figures.storeCredit}
 							shipping={figures.shipping}
 							fee={figures.fee}
 							giftWrap={figures.giftWrap}

@@ -33,6 +33,7 @@ describe('checkoutFigures', () => {
 			total: 1089,
 			giftWrap: null,
 			giftCard: null,
+			storeCredit: null,
 			taxPending: true
 		})
 	})
@@ -48,6 +49,7 @@ describe('checkoutFigures', () => {
 			total: 1151,
 			giftWrap: null,
 			giftCard: null,
+			storeCredit: null,
 			taxPending: false
 		})
 	})
