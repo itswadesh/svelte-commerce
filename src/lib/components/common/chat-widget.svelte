@@ -6,8 +6,9 @@
 
 	/**
 	 * The store's third-party chat: BotPenguin (GoCommerce D411), Freshchat or JivoChat (D458), or
-	 * Intercom, Zoho SalesIQ or Zendesk (D461), from the IDs it pasted in the panel. Only one, by the
-	 * order in chat-widgets.ts, so a store with two switched on never shows two bubbles.
+	 * Intercom, Zoho SalesIQ or Zendesk (D461), Tidio or tawk.to, from the IDs it pasted in the panel.
+	 * Only one chat shows at a time, in the fixed order in chat-widgets.ts, so a store with two
+	 * switched on never shows two bubbles.
 	 *
 	 * Loaded only once the page has finished and the browser is idle, so it never costs a shopper
 	 * the first screen, and never on checkout, payment or order pages. A shopper who opened a

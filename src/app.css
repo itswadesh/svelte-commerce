@@ -1038,6 +1038,8 @@ html.no-shop-chat [id^='zsiq']:not(script),
 html.no-shop-chat [class*='zsiq' i],
 html.no-shop-chat iframe#launcher,
 html.no-shop-chat iframe#webWidget,
-html.no-shop-chat iframe[title*='messaging' i] {
+html.no-shop-chat iframe[title*='messaging' i],
+html.no-shop-chat #tidio-chat,
+html.no-shop-chat iframe[title*='chat widget' i] {
 	display: none !important;
 }

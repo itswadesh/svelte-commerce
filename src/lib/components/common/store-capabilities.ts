@@ -52,21 +52,3 @@ export const canSubmitContactForm = (plugins: Array<{ key?: string }> = []): boo
 export const canSubscribeToNewsletter = (svc: object = services as object): boolean =>
 	servesStorefrontRestApi() || typeof (Reflect.get(svc, 'newsletterService') as { subscribe?: unknown } | undefined)?.subscribe === 'function'
 
-type SupportChatPlugins = {
-	tawkTo?: { active?: boolean; account?: string }
-	tidio?: { active?: boolean; publicKey?: string }
-}
-
-/**
- * Whether a support-chat widget is both switched on and fully configured.
- *
- * The core `StorePlugins` component substitutes a demo account id and slug when the merchant has
- * not supplied one, so an active-but-unconfigured plugin puts a live chat bubble on every page that
- * delivers shoppers into another business's support inbox. Mount the component only when there is a
- * real account to reach.
- */
-export function hasConfiguredSupportChat(plugins: SupportChatPlugins | undefined | null): boolean {
-	const tawkTo = plugins?.tawkTo
-	const tidio = plugins?.tidio
-	return !!(tawkTo?.active && tawkTo?.account) || !!(tidio?.active && tidio?.publicKey)
-}

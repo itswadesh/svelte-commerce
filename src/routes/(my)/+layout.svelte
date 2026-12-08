@@ -7,8 +7,6 @@
 	import { Button } from '$lib/components/ui/button'
 	import type { Snippet } from 'svelte'
 	import Breadcrumb from '$lib/components/ui/breadcrumb-route.svelte'
-	import { StorePlugins } from '$lib/core/components/index.js'
-	import { hasConfiguredSupportChat } from '$lib/components/common/store-capabilities.js'
 	import { dialog } from '$lib/actions/dialog.js'
 	import { drawer, fade } from '$lib/motion'
 
@@ -19,11 +17,6 @@
 	setWishlistState()
 	setCartState()
 	setUserState()
-
-	// StorePlugins mounts the support-chat widget, and the core component substitutes a demo account
-	// id when the merchant has not filled one in, so an active-but-unconfigured plugin sends
-	// shoppers into another business's support inbox. Mount it only when there is a real account.
-	const supportChatConfigured = $derived(hasConfiguredSupportChat(page.data?.store?.plugins))
 
 	// Background scroll lock while the account drawer is open: without it the page behind still
 	// scrolls under a touch drag, so closing the menu returns the shopper somewhere they never
@@ -84,10 +77,6 @@
 <svelte:head>
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
-
-{#if supportChatConfigured}
-	<StorePlugins />
-{/if}
 
 <Nav />
 

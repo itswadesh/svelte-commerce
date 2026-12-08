@@ -69,6 +69,8 @@ describe('the scripts', () => {
 
 const ZOHO = 'siq0123456789abcdef0123456789abcdef'
 const ZENDESK = '1a2b3c4d-0000-4111-8222-123456789abc'
+const TIDIO = 'abcdefghijklmnopqrstuvwxyz012345'
+const TAWK = '5f1a2b3c4d5e6f7a8b9c0d1e'
 
 describe('which chats load', () => {
 	it('none for a store with each off or unset', () => {
@@ -88,7 +90,7 @@ describe('which chats load', () => {
 	})
 })
 
-describe('one chat bubble across all six', () => {
+describe('one chat bubble across all eight, in a fixed order', () => {
 	const all = {
 		botpenguin: { active: true, botId: bot },
 		freshchat: { active: true, token },
@@ -96,6 +98,8 @@ describe('one chat bubble across all six', () => {
 		intercom: { active: true, id: 'abc12def' },
 		zohoSalesiq: { active: true, id: ZOHO },
 		zendeskChat: { active: true, id: ZENDESK },
+		tidio: { active: true, publicKey: TIDIO },
+		tawkTo: { active: true, propertyId: TAWK },
 	}
 
 	it('two on, one from each group: only the first shows', () => {
@@ -112,10 +116,29 @@ describe('one chat bubble across all six', () => {
 		expect(pickChatWidget({ intercom: all.intercom, zohoSalesiq: all.zohoSalesiq, zendeskChat: all.zendeskChat })).toEqual({ kind: 'intercom', id: 'abc12def' })
 	})
 
+	it('Tidio or tawk.to on beside an earlier chat: the earlier one shows', () => {
+		expect(pickChatWidget({ tidio: all.tidio, freshchat: all.freshchat })?.kind).toBe('freshchat')
+		expect(pickChatWidget({ tawkTo: all.tawkTo, zendeskChat: all.zendeskChat })?.kind).toBe('zendesk')
+		expect(pickChatWidget({ tawkTo: all.tawkTo, tidio: all.tidio })).toEqual({ kind: 'tidio', id: TIDIO })
+		expect(pickChatWidget({ tawkTo: all.tawkTo })).toEqual({ kind: 'tawkto', id: TAWK + '/default' })
+	})
+
+	it('Tidio and tawk.to stay off without a well-formed ID', () => {
+		expect(pickChatWidget({ tidio: { active: true, publicKey: 'x"><script>' }, tawkTo: { active: true, propertyId: TAWK, widgetId: '../x' } })).toBeNull()
+		expect(pickChatWidget({ tidio: { active: false, publicKey: TIDIO } })).toBeNull()
+	})
+
+	it('loads Tidio’s and tawk.to’s own addresses', () => {
+		loadChat('tidio', TIDIO)
+		loadChat('tawkto', TAWK + '/1abc2def')
+		expect((document.getElementById('tidio-chat-code') as HTMLScriptElement).src).toBe('https://code.tidio.co/' + TIDIO + '.js')
+		expect((document.getElementById('tawkto-embed') as HTMLScriptElement).src).toBe('https://embed.tawk.to/' + TAWK + '/1abc2def')
+	})
+
 	it('the first switched off, the next in order shows', () => {
-		const order = ['botpenguin', 'freshchat', 'jivochat', 'intercom', 'zoho', 'zendesk']
+		const order = ['botpenguin', 'freshchat', 'jivochat', 'intercom', 'zoho', 'zendesk', 'tidio', 'tawkto']
 		const plugins: Record<string, { active: boolean }> = { ...all }
-		for (const [i, key] of ['botpenguin', 'freshchat', 'jivochat', 'intercom', 'zohoSalesiq', 'zendeskChat'].entries()) {
+		for (const [i, key] of ['botpenguin', 'freshchat', 'jivochat', 'intercom', 'zohoSalesiq', 'zendeskChat', 'tidio', 'tawkTo'].entries()) {
 			expect(pickChatWidget(plugins)?.kind).toBe(order[i])
 			plugins[key] = { ...plugins[key], active: false }
 		}
