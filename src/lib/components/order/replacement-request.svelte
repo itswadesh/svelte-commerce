@@ -23,6 +23,8 @@
 		id: string
 		kind: 'replacement' | 'return' | 'exchange'
 		status: 'pending' | 'approved' | 'rejected'
+		/** Connector with GoCommerce D501: the reason chosen from the store's list. */
+		reason?: string | null
 		lines: { lineId: string; qty: number; title: string; exchangeLabel?: string | null }[]
 		description: string
 		photos: string[]
@@ -41,6 +43,8 @@
 		requests: Request[]
 		/** Connector 0.57: by line id, the sizes or colours it can be exchanged for. Absent on older connectors. */
 		exchange?: Record<string, { variantId: string; label: string }[]>
+		/** Connector with GoCommerce D501: the store's reasons, one of which a request must name. Absent on older connectors. */
+		reasons?: string[]
 	}
 	type Line = { id: string; title: string; qty: number }
 	let { order }: { order: { orderNo: string; lineItems?: Line[]; replacement?: Offer | null } } = $props()
@@ -82,6 +86,8 @@
 	const exchanging = $derived(kind === 'exchange')
 	const photoNeeded = $derived(!!offer?.photoRequired && !exchanging)
 	let description = $state('')
+	let reason = $state('')
+	const reasons = $derived(offer?.reasons ?? [])
 	let photos = $state<{ file: File; url: string }[]>([])
 	let busy = $state(false)
 	let error = $state('')
@@ -128,6 +134,7 @@
 			.filter(([lineId]) => !exchanging || swaps[lineId]?.length)
 			.map(([lineId, qty]) => ({ lineId, qty, ...(exchanging ? { variantId: swap[lineId] ?? swaps[lineId][0].variantId } : {}) }))
 		if (!lines.length) return void (error = exchanging ? 'Choose the item to exchange.' : 'Choose the item that needs replacing.')
+		if (reasons.length && !reason) return void (error = 'Choose a reason.')
 		if (!description.trim()) return void (error = exchanging ? 'Say why you would like to exchange it.' : 'Describe what is wrong with the item.')
 		if (photoNeeded && !photos.length) return void (error = 'Add at least one photo of the item.')
 		busy = true
@@ -137,6 +144,7 @@
 				orderNo: order.orderNo,
 				lines,
 				description,
+				...(reason ? { reason } : {}),
 				photos: photos.map((p) => p.file),
 				kind: kind === 'return' && offer?.replacementOnly ? 'replacement' : kind,
 			})
@@ -146,6 +154,7 @@
 			chosen = {}
 			swap = {}
 			description = ''
+			reason = ''
 			showing = false
 			sentNow = made.status === 'approved' ? 'Your request is approved.' : 'Your request is sent. The store will look at it soon.'
 		} catch (err) {
@@ -210,6 +219,7 @@
 							<span class="font-medium text-foreground">{r.lines.map((l) => `${l.qty} × ${l.title}` + (l.exchangeLabel ? `, exchanged for ${l.exchangeLabel}` : '')).join('; ')}</span>
 							<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 {STATUS[r.status]?.cls}">{STATUS[r.status]?.label}</span>
 						</div>
+						{#if r.reason}<p class="mt-1 text-foreground">{r.reason}</p>{/if}
 						<p class="mt-1 break-words text-muted-foreground">{r.description}</p>
 						{#if outcome(r)}<p class="mt-2 text-foreground">{outcome(r)}</p>{/if}
 					</li>
@@ -294,6 +304,22 @@
 								<p class="text-xs text-muted-foreground" in:fade>Only sizes and colours at the same price that are in stock are shown. Nothing more to pay.</p>
 							{/if}
 						</fieldset>
+					{/if}
+
+					{#if reasons.length}
+						<div class="space-y-2" in:fade>
+							<Label for="replace-reason">Reason</Label>
+							<select
+								id="replace-reason"
+								class="h-12 w-full rounded-md border border-border bg-background px-3 text-sm transition-colors duration-150 focus:border-primary motion-reduce:transition-none"
+								bind:value={reason}
+								required
+								data-testid="replacement-reason"
+							>
+								<option value="" disabled>Choose a reason</option>
+								{#each reasons as r (r)}<option value={r}>{r}</option>{/each}
+							</select>
+						</div>
 					{/if}
 
 					<div class="space-y-2">
