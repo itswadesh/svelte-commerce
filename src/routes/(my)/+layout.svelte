@@ -3,7 +3,7 @@
 	import { page } from '$app/state'
 	import Footer from '$lib/components/common/footer.svelte'
 	import Nav from '$lib/components/nav/nav.svelte'
-	import { Home, Package, Users, Menu, MapPinHouse, X, Heart } from '@lucide/svelte'
+	import { Home, Package, Users, Menu, MapPinHouse, X, Heart, ListPlus } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import type { Snippet } from 'svelte'
 	import Breadcrumb from '$lib/components/ui/breadcrumb-route.svelte'
@@ -45,6 +45,8 @@
 			{ href: '/my/addresses', icon: MapPinHouse, label: 'Addresses' }
 		]
 		if (wishlistPlugin?.active) items.push({ href: '/my/wishlist', icon: Heart, label: 'Wishlist' })
+		// GoCommerce D484: the quick-order page, while the store has it on.
+		if (page.data?.store?.plugins?.quickOrder?.active) items.push({ href: '/quick-order', icon: ListPlus, label: 'Quick order' })
 		return items
 	})
 
