@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
@@ -29,10 +30,15 @@
 	import { MyOrdersIdRenderer } from '$lib/core/composables/index.js'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import ReplacementRequest from '$lib/components/order/replacement-request.svelte'
+	import OrderMessages from '$lib/components/order/order-messages.svelte'
+	import RateSellers from '$lib/components/order/rate-sellers.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
+	import OrderAgain from '$lib/components/order/order-again.svelte'
+	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
 
 	let { class: klass = '', data, ...rest } = $props()
 	let fresh = $state<any>(null)
@@ -122,6 +128,8 @@
 								</div>
 								<!-- Cancel before it ships (GoCommerce D366); renders nothing where the store does not take it. -->
 								<OrderCancel order={order as any} account class="mt-6 border-t border-border pt-6" onchange={(o) => (fresh = o)} />
+								<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
+								<OrderAgain order={order as any} class="mt-6 border-t border-border pt-6" />
 							</div>
 
 							<!-- Items List -->
@@ -147,6 +155,7 @@
 																</h4>
 															</a>
 															{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+															<LinePack line={item} class="mt-1" />
 															<div class="mt-2 flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
 																<span class="flex items-center gap-1.5">
 																	<Tag class="h-3.5 w-3.5" />
@@ -304,6 +313,16 @@
 								</div>
 							</div>
 
+							{#if (order as any)?.deliverySlot?.label}
+								<!-- When the order is to arrive (GoCommerce D435). -->
+								<div class="overflow-hidden rounded-md border border-muted/20 bg-background">
+									<div class="bg-muted/20 px-6 py-3">
+										<h3 class="font-semibold text-foreground">Delivery slot</h3>
+									</div>
+									<p class="p-3 text-sm text-foreground sm:p-6">{(order as any).deliverySlot.label}</p>
+								</div>
+							{/if}
+
 							{#if (order as any)?.note}
 								<!-- The shopper's own note for the order (GoCommerce D345), printed as text. -->
 								<div class="overflow-hidden rounded-md border border-muted/20 bg-background">
@@ -317,8 +336,11 @@
 							{#if (order as any)?.upi}
 								<UpiPay order={order as any} />
 							{/if}
+							<DeliveryProof proof={(order as any)?.deliveryProof} class="mt-4" />
 
 							<OrderDownloads downloads={(order as any)?.downloads} orderNo={orderNumberOf(order)} />
+
+							<OrderFiles files={(order as any)?.files} lines={(order as any)?.lineItems} />
 
 							<BoughtGiftCards cards={order?.giftCards} currencyCode={order?.currencyCode || page?.data?.store?.currency?.code} />
 
@@ -430,6 +452,10 @@
 							<!-- Replacement requests (GoCommerce D335): shown only in a store that takes them, on a
 							     delivered order still inside its window, or once one has been asked for. -->
 							<ReplacementRequest order={order as any} />
+
+							<!-- Each renders nothing in a store without the feature (GoCommerce D452, D448). -->
+							<RateSellers orderNo={orderNumberOf(order)} delivered={((order as any)?.engineStatus ?? order?.status)?.toLowerCase?.() === 'delivered'} />
+							<OrderMessages orderNo={orderNumberOf(order)} />
 						</div>
 					</div>
 

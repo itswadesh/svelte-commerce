@@ -8,11 +8,11 @@
 	const asked = new Set<string>()
 
 	/** The product behind a bag line, once it has arrived; null until then, or when it cannot. */
-	export function lineProduct(line: { slug?: string; variantTitle?: string; addOnId?: unknown; designId?: unknown }): any {
+	export function lineProduct(line: { slug?: string; variantTitle?: string; addOnId?: unknown; designId?: unknown; packId?: unknown }): any {
 		const slug = line?.slug
-		// A line with no options has no size, and an add-on or a made-to-design line is priced or
-		// drawn for the variant it is on.
-		if (!slug || !line.variantTitle || line.addOnId || line.designId) return null
+		// A line with no options has no size, and an add-on, a made-to-design line or a box (D485) is
+		// priced, drawn or packed for the variant it is on.
+		if (!slug || !line.variantTitle || line.addOnId || line.designId || line.packId) return null
 		if (!asked.has(slug)) {
 			asked.add(slug)
 			Promise.resolve(productService.getOne(slug))

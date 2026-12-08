@@ -4,6 +4,7 @@
 	import { Textarea } from '$lib/components/ui/textarea'
 	import { Label } from '$lib/components/ui/label'
 	import ErrorSummary from '$lib/components/form/error-summary.svelte'
+	import Turnstile from '$lib/components/form/turnstile.svelte'
 	import { trackGenerateLead } from '$lib/analytics'
 	import { LoaderCircle, X } from '@lucide/svelte'
 	import { enquiryService, EnquiryService } from '$lib/core/services'
@@ -17,6 +18,10 @@
 	let { isOpen = false, productId = '', productTitle = '', onClose = () => {} } = $props()
 
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
+	// The store's robot check (GoCommerce D445): drawn, and its script loaded, only once the dialog opens.
+	const robotCheck = $derived(page.data?.store?.plugins?.turnstile as { active?: boolean; siteKey?: string } | undefined)
+	let turnstileToken = $state('')
+	let turnstile = $state<Turnstile | null>(null)
 
 	let name = $state('')
 	let email = $state('')
@@ -72,10 +77,16 @@
 	}
 
 	async function handleSubmit() {
+		if (robotCheck?.active && !turnstileToken) {
+			submitError = 'Finish the check that you are not a robot, above the button, then submit again.'
+			await tick()
+			summary?.focus()
+			return
+		}
 		try {
 			loading = true
 			submitError = ''
-			await enquiryService.create({ name, email, phone, message, productId })
+			await enquiryService.create({ name, email, phone, message, productId, turnstileToken } as Parameters<typeof enquiryService.create>[0])
 			// Sent once the server has accepted the enquiry; product context only, nothing typed.
 			trackGenerateLead('product_enquiry', { item_id: productId, item_name: productTitle })
 			toast.success('Enquiry submitted successfully')
@@ -87,6 +98,8 @@
 		} catch (e: any) {
 			// Shown inside the dialog, where focus is trapped, and focused so the failure is announced.
 			submitError = e?.message || 'Failed to submit enquiry'
+			// A token is good once, and the engine has spent this one.
+			turnstile?.reset()
 			await tick()
 			summary?.focus()
 		} finally {
@@ -147,6 +160,10 @@
 					<Label for="enquiry-message" class="block text-sm font-medium">Your Message</Label>
 					<Textarea id="enquiry-message" bind:value={message} required rows={4} />
 				</div>
+
+				{#if robotCheck?.active && robotCheck.siteKey}
+					<Turnstile bind:this={turnstile} siteKey={robotCheck.siteKey} bind:token={turnstileToken} />
+				{/if}
 
 				<Button type="submit" class="w-full" disabled={loading}>
 					{#if loading}

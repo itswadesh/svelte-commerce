@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { page } from '$app/state'
 	import { onMount } from 'svelte'
 	import { fade } from 'svelte/transition'
@@ -14,9 +15,14 @@
 	import OrderListSkeleton from '../../(my)/my/orders/_OrderListSkeleton.svelte'
 	import OrderTimeline from '$lib/components/order/order-timeline.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderMessages from '$lib/components/order/order-messages.svelte'
+	import RateSellers from '$lib/components/order/rate-sellers.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
+	import OrderAgain from '$lib/components/order/order-again.svelte'
+	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
 	import StatusCell from '$lib/components/common/status-cell.svelte'
 	import { orderService } from '$lib/core/services/index.js'
 	import { CheckCircle } from '@lucide/svelte'
@@ -101,6 +107,11 @@
 				</div>
 				<!-- Cancel before it ships (GoCommerce D366); renders nothing where the store does not take it. -->
 				<OrderCancel {order} class="border-b px-5 py-4" onchange={(o) => (order = o)} />
+				<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
+				<OrderAgain {order} class="border-b px-5 py-4" />
+				{#if order?.deliveryProof}
+					<DeliveryProof proof={order.deliveryProof} class="border-x p-3 sm:p-5" />
+				{/if}
 				{#if order?.upi}
 					<div class="border-x p-3 sm:p-5">
 						<UpiPay {order} />
@@ -109,6 +120,21 @@
 				{#if order?.downloads?.length}
 					<div class="border-x p-3 sm:p-5">
 						<OrderDownloads downloads={order.downloads} orderNo={order.orderNo} />
+					</div>
+				{/if}
+				<!-- Each renders nothing in a store without the feature (GoCommerce D452, D448); keyed so
+				     another order opened here asks again. -->
+				{#key order.orderNo}
+					<div class="border-x p-3 empty:hidden sm:p-5">
+						<RateSellers orderNo={order.orderNo} delivered={(order.engineStatus ?? order.status)?.toLowerCase?.() === 'delivered'} />
+					</div>
+					<div class="border-x p-3 empty:hidden sm:p-5">
+						<OrderMessages orderNo={order.orderNo} />
+					</div>
+				{/key}
+				{#if (order as any)?.files?.length}
+					<div class="border-x p-3 sm:p-5">
+						<OrderFiles files={(order as any).files} lines={(order as any).lineItems} />
 					</div>
 				{/if}
 
@@ -148,6 +174,7 @@
 												</div>
 
 												{#if picture.designed}<p class="font-medium text-foreground">Your design</p>{/if}
+												<LinePack line={item} />
 
 												{#if item.qty}
 													<span>
@@ -392,6 +419,15 @@
 
 										{formatPrice(order?.codCharges, page?.data?.store?.currency?.code)}
 									</span>
+								</p>
+							{/if}
+
+							{#if (order as any)?.deliverySlot?.label}
+								<!-- When the order is to arrive (GoCommerce D435). -->
+								<p class="flex items-center">
+									<span class="mr-2 w-32 sm:w-48">Delivery slot</span>
+
+									<span>: &nbsp; {(order as any).deliverySlot.label}</span>
 								</p>
 							{/if}
 

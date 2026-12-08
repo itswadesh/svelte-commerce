@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import type { CartProduct } from '$lib/core/types/index.js'
 	import { getCartState, getUserState } from '$lib/core/stores/index.js'
 	import { Minus, Plus, Trash2 } from '@lucide/svelte'
@@ -9,11 +10,12 @@
 	import { formatPrice } from '$lib/utils/price'
 	import { linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
+	import LineOrderFile from '$lib/components/order-files/line-order-file.svelte'
 	import { page } from '$app/state'
 	import LineSize from './line-size.svelte'
 	import LineGiftWrap from './line-gift-wrap.svelte'
 	import { toast } from 'svelte-sonner'
-	import { MAX_QTY, parseQty } from '$lib/utils/qty'
+	import { MAX_QTY, lineFloor, minQtyOf, parseQty } from '$lib/utils/qty'
 
 	const cartState = getCartState()
 	const userState = getUserState()
@@ -30,6 +32,9 @@
 	let totalPrice = $derived((cartProduct?.price || 0) * (cartProduct?.qty || 0))
 	const picture = $derived(linePicture(cartProduct))
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
+	// A product sold in a minimum (D436) steps down only as far as the rest of the bag allows.
+	const minQty = $derived(minQtyOf(cartProduct))
+	const floor = $derived(lineFloor(cartProduct, cartState?.cart?.lineItems ?? []))
 
 	// The store flips `updatingItem[lineId]` around every mutation, so a change started from the
 	// cart page while the drawer is open is reflected here too, not only the one this row started.
@@ -97,6 +102,10 @@
 			return
 		}
 		if (next === before) return
+		if (next < floor) {
+			toast.error(`Minimum order: ${minQty}`)
+			return
+		}
 		const lineId = cartProduct.id
 		const item = { ...analyticsProduct(), qty: Math.abs(next - before) }
 		if (next < before) fireGTagEvent('remove_from_cart', { items: [item], price: cartProduct.price })
@@ -142,11 +151,15 @@
 				{#if cartProduct?.variantTitle}
 					<p class="mt-0.5 truncate text-xs text-muted-foreground">{cartProduct.variantTitle}</p>
 				{/if}
+				<LinePack line={cartProduct} class="mt-0.5" />
 				{#if picture.designed}
 					<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>
 				{/if}
 				{#if shipsFromLabel(cartProduct)}
 					<p class="mt-0.5 text-xs font-medium text-foreground">{shipsFromLabel(cartProduct)}</p>
+				{/if}
+				{#if minQty > 1}
+					<p class="mt-0.5 text-xs text-muted-foreground" data-testid="line-min-qty">Minimum order: {minQty}</p>
 				{/if}
 			</div>
 
@@ -176,7 +189,7 @@
 						onclick={decrease}
 						class="rounded-r-none border-0"
 						aria-label="Decrease quantity of {cartProduct?.title}"
-						disabled={isBusy || cartProduct.qty <= 1}
+						disabled={isBusy || cartProduct.qty <= floor}
 					>
 						<Minus class="size-4" />
 					</Button>
@@ -245,5 +258,6 @@
 			</Button>
 		</div>
 		<LineGiftWrap line={cartProduct} />
+		<LineOrderFile line={cartProduct} />
 	</div>
 </div>

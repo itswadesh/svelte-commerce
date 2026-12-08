@@ -15,9 +15,12 @@
 	import CheckoutButton from '$lib/components/buttons/checkout-button.svelte'
 	import GiftCardBox from '$lib/components/checkout/gift-card-box.svelte'
 	import GiftWrapChoice from '$lib/components/checkout/gift-wrap-choice.svelte'
+	import DeliverySlotChoice from '$lib/components/checkout/delivery-slot-choice.svelte'
+	import { slotBlocker } from '$lib/checkout/delivery-slots.svelte'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
 	import { fade } from '$lib/motion'
 	import OrderItems from '$lib/components/checkout/order-items.svelte'
+	import CheckoutOrderFile from '$lib/components/order-files/checkout-order-file.svelte'
 
 	// `part` (GoCommerce D328): the one-page checkout draws this step's two halves in its own columns,
 	// 'main' (delivery and payment method) and 'aside' (items, coupons, summary and Place order),
@@ -142,7 +145,7 @@
 			? 'We do not ship to the selected country yet. Change the delivery address to continue.'
 			: paymentModule.checkoutDisabled && !covered
 				? 'Choose a payment method to continue.'
-				: ''
+				: slotBlocker((cartState.cart as any)?.deliverySlot, !!cartState.cart?.pickup || cartState.cart?.needAddress === false)
 	)
 
 	$effect(() => {
@@ -393,6 +396,9 @@
 		<CouponsDrawer marked={quotedAuto} />
 	{/if}
 
+	<!-- A file the store asks for with the order (GoCommerce D444). -->
+	<CheckoutOrderFile />
+
 	<GiftCardBox {cartState} />
 	<GiftWrapChoice />
 
@@ -505,6 +511,7 @@
 			{@render (part === 'main' ? skeletonMain : skeletonAside)()}
 		{:else if part === 'main'}
 			{@render rates()}
+			<DeliverySlotChoice />
 			{@render methodList()}
 		{:else}
 			{@render aside()}
@@ -531,6 +538,7 @@
 					<div class="flex min-w-0 flex-col gap-3 sm:gap-6">
 						{@render methodList()}
 						{@render rates()}
+						<DeliverySlotChoice />
 					</div>
 
 					<!-- Right Column - Order Summary -->

@@ -7,6 +7,7 @@
 	import { toast } from '@misiki/kitcommerce-core'
 	import { goto } from '$app/navigation'
 	import Pagination from '$lib/components/common/pagination.svelte'
+	import SellerRatings from '$lib/components/vendor/seller-ratings.svelte'
 	import type { Feedback, PaginatedResponse } from '$lib/core/types'
 
 	let productsCount = $state(0)
@@ -138,6 +139,9 @@
 				Initiate chat
 			</button> -->
 		</div>
+
+		<!-- Buyers' ratings of this seller (GoCommerce D452); nothing where the store has them off. -->
+		<SellerRatings slug={data?.vendor?.slug || page.params.slug} />
 
 		<!-- Rating and Reviews Section -->
 		<!-- <div class="mb-8 rounded-lg bg-muted p-6">

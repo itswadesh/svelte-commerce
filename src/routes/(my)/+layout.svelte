@@ -3,12 +3,10 @@
 	import { page } from '$app/state'
 	import Footer from '$lib/components/common/footer.svelte'
 	import Nav from '$lib/components/nav/nav.svelte'
-	import { Home, Package, Users, Menu, MapPinHouse, X, Heart, Gift } from '@lucide/svelte'
+	import { Home, Package, Users, Menu, MapPinHouse, X, Heart, Gift, ListPlus } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import type { Snippet } from 'svelte'
 	import Breadcrumb from '$lib/components/ui/breadcrumb-route.svelte'
-	import { StorePlugins } from '$lib/core/components/index.js'
-	import { hasConfiguredSupportChat } from '$lib/components/common/store-capabilities.js'
 	import { dialog } from '$lib/actions/dialog.js'
 	import { drawer, fade } from '$lib/motion'
 
@@ -19,11 +17,6 @@
 	setWishlistState()
 	setCartState()
 	setUserState()
-
-	// StorePlugins mounts the support-chat widget, and the core component substitutes a demo account
-	// id when the merchant has not filled one in, so an active-but-unconfigured plugin sends
-	// shoppers into another business's support inbox. Mount it only when there is a real account.
-	const supportChatConfigured = $derived(hasConfiguredSupportChat(page.data?.store?.plugins))
 
 	// Background scroll lock while the account drawer is open: without it the page behind still
 	// scrolls under a touch drag, so closing the menu returns the shopper somewhere they never
@@ -47,6 +40,8 @@
 		if (wishlistPlugin?.active) items.push({ href: '/my/wishlist', icon: Heart, label: 'Wishlist' })
 		// Refer a friend (GoCommerce D468), while the store has it on.
 		if (page.data?.store?.plugins?.referrals?.active) items.push({ href: '/my/referrals', icon: Gift, label: 'Refer a friend' })
+		// GoCommerce D484: the quick-order page, while the store has it on.
+		if (page.data?.store?.plugins?.quickOrder?.active) items.push({ href: '/quick-order', icon: ListPlus, label: 'Quick order' })
 		return items
 	})
 
@@ -84,10 +79,6 @@
 <svelte:head>
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
-
-{#if supportChatConfigured}
-	<StorePlugins />
-{/if}
 
 <Nav />
 

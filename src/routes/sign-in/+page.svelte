@@ -43,6 +43,8 @@
 	onMount(() => {
 		if (carrySessionToken()) goto(data.next, { replaceState: true, invalidateAll: true })
 	})
+	// GoCommerce D449: the store adds its customers itself, so nobody is offered an account here.
+	const closedSignups = $derived(page.data?.store?.plugins?.closedSignups?.active === true)
 	const open = (type: 'login' | 'signup') =>
 		goto(`/sign-in?${new URLSearchParams({ show_auth: 'true', [type]: 'true', redirect: data.next })}`, {
 			replaceState: true,
@@ -83,11 +85,15 @@
 		</h1>
 		<div class="grid gap-2">
 			<p class="text-lg font-semibold">Welcome{name ? ` to ${name}` : ''}</p>
-			<p class="text-sm text-muted-foreground">Sign in or create an account to see our products and shop.</p>
+			<p class="text-sm text-muted-foreground">
+				{closedSignups ? 'Sign in to see our products and shop.' : 'Sign in or create an account to see our products and shop.'}
+			</p>
 		</div>
 		<div class="grid gap-3">
 			<Button class="h-11 w-full" onclick={() => open('login')}>Sign in</Button>
-			<Button variant="outline" class="h-11 w-full" onclick={() => open('signup')}>Create account</Button>
+			{#if !closedSignups}
+				<Button variant="outline" class="h-11 w-full" onclick={() => open('signup')}>Create account</Button>
+			{/if}
 		</div>
 	</div>
 	{#if links.length}

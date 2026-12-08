@@ -1,7 +1,8 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { addedTax, formatPrice } from '$lib/utils/price'
-	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle } from '@lucide/svelte'
+	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle, CalendarClock } from '@lucide/svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
 	import { getUserState, getCartState } from '$lib/core/stores/index.js'
@@ -17,6 +18,7 @@
 	import GoogleSurvey from '$lib/components/google/google-survey.svelte'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import { giftWrapLabel } from '$lib/utils/gift-wrap'
@@ -315,6 +317,7 @@
 										{#if item.variantTitle}
 											<p class="mt-1 text-xs text-muted-foreground">{item.variantTitle}</p>
 										{/if}
+										<LinePack line={item} class="mt-1" />
 										{#if giftWrapLabel(item)}
 											<p class="mt-1 text-xs font-medium text-foreground">{giftWrapLabel(item)}</p>
 										{/if}
@@ -370,6 +373,11 @@
 					<div class="mt-6">
 						<OrderDownloads downloads={firstOrder?.downloads} orderNo={firstOrder?.orderNo} />
 					</div>
+					{#if (firstOrder as any)?.files?.length}
+						<div class="mt-6">
+							<OrderFiles files={(firstOrder as any).files} lines={(firstOrder as any).lineItems} />
+						</div>
+					{/if}
 					<div class="mt-6">
 						<BoughtGiftCards cards={firstOrder?.giftCards} {currencyCode} />
 					</div>
@@ -435,6 +443,15 @@
 					{/if}
 				</div>
 
+				{#if firstOrder?.deliverySlot?.label}
+					<!-- When the order is to arrive (GoCommerce D435). -->
+					<div class="border-b border-muted/30 p-4 md:p-6">
+						<div class="flex items-center gap-2 text-base font-bold text-foreground">
+							<CalendarClock class="h-5 w-5 text-primary" aria-hidden="true" />
+							<h3>Delivery slot: <span class="font-semibold">{firstOrder.deliverySlot.label}</span></h3>
+						</div>
+					</div>
+				{/if}
 				{#if firstOrder?.note}
 					<!-- The shopper's own note for the order (GoCommerce D345), printed as text. -->
 					<div class="border-b border-muted/30 p-4 md:p-6">
