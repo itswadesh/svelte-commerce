@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bumpTotal, freeDeliveryState, offerNote, offerValue, sortOffers, type BagOffer } from '../src/lib/product/upsells'
+import { bumpTotal, freeDeliveryState, lineSavingNote, lineSavings, offerNote, offerValue, sortOffers, type BagOffer } from '../src/lib/product/upsells'
 
 const rupees = (n: number) => `₹${n}`
 const offer = (over: Partial<BagOffer> = {}): BagOffer => ({
@@ -55,5 +55,26 @@ describe('the bag’s offers', () => {
 			offer({ code: 'NEAR', remaining: 171 })
 		])
 		expect(sorted.map((o) => o.code)).toEqual(['NOW', 'NEAR', 'FAR'])
+	})
+})
+
+describe('buy X get Y on the bag (GoCommerce D466)', () => {
+	const bxgy = offer({ code: 'B2G1', isPercent: false, value: 100, buyQty: 2, getQty: 1, applies: true, autoApply: true, lines: [{ lineId: '7', qty: 1, amount: 300 }] })
+
+	it('names the offer by what it gives', () => {
+		expect(offerValue(bxgy, rupees)).toBe('Buy 2, get 1 free')
+		expect(offerValue({ ...bxgy, value: 50 }, rupees)).toBe('Buy 2, get 1 at 50% off')
+	})
+
+	it('marks the lines of a typed code, else those of the automatic offer checkout takes', () => {
+		expect(lineSavings([{ lineId: '9', qty: 2, amount: 50 }], [bxgy], 'B2G1').get('9')?.qty).toBe(2)
+		expect(lineSavings(undefined, [bxgy], 'B2G1').get('7')?.amount).toBe(300)
+		expect(lineSavings(undefined, [bxgy], null).size).toBe(0)
+	})
+
+	it('says how many are free or discounted', () => {
+		expect(lineSavingNote({ lineId: '7', qty: 1, amount: 300 }, 100)).toBe('1 free')
+		expect(lineSavingNote({ lineId: '7', qty: 2, amount: 300 }, 50)).toBe('2 at 50% off')
+		expect(lineSavingNote({ lineId: '7', qty: 1, amount: 300 }, null)).toBe('1 discounted')
 	})
 })

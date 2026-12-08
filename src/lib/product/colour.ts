@@ -137,3 +137,36 @@ export function productColours(product: { options?: unknown } | null | undefined
 		.filter((c) => c.name)
 	return colours.length > 1 ? colours : []
 }
+
+/**
+ * A swatch for one of a product's other colours (GoCommerce D473): separate products the store
+ * linked as colours of one design, each its own page. `paint` is the store's hex, or the colour
+ * its name says; without either, the sibling's picture stands in, and without that its name.
+ */
+export type ColourLink = { productId: string; slug: string; title: string; name: string; hex: string; thumbnail?: string | null }
+export type ColourSwatch = { id: string; slug: string; label: string; paint: string | null; picture: string | null }
+
+export function colourSwatches(links: readonly ColourLink[] | null | undefined): ColourSwatch[] {
+	const out = (links ?? [])
+		.filter((l) => l?.slug)
+		.map((l) => ({
+			id: String(l.productId),
+			slug: l.slug,
+			label: (l.name || l.title || '').trim(),
+			paint: /^#[0-9a-f]{6}$/i.test(l.hex ?? '') ? l.hex : colourPaint(l.name),
+			picture: l.thumbnail || null
+		}))
+	// One swatch is no choice.
+	return out.length > 1 ? out : []
+}
+
+/** The product's other colours for the page, or none: an older connector or engine has none. */
+export async function otherColours(services: object, slug: string): Promise<ColourSwatch[]> {
+	try {
+		const svc = (services as any)?.productService
+		if (!slug || typeof svc?.listColourLinks !== 'function') return []
+		return colourSwatches(await svc.listColourLinks({ product: slug }))
+	} catch {
+		return []
+	}
+}

@@ -108,6 +108,17 @@ describe('CartItem', () => {
 		expect(mockCartState.update).not.toHaveBeenCalled()
 	})
 
+	it('stops at a minimum order quantity and says what it is (D436)', async () => {
+		mockCartState.cart.lineItems = []
+		render(CartItem, { props: { cartProduct: { ...line(), qty: 5, minQuantity: 5 } } })
+		expect(screen.getByText('Minimum order: 5')).toBeInTheDocument()
+		expect(screen.getByLabelText('Decrease quantity of Chicken curry cut')).toBeDisabled()
+		const box = screen.getByLabelText('Quantity of Chicken curry cut') as HTMLInputElement
+		await fireEvent.change(box, { target: { value: '3' } })
+		expect(box.value).toBe('5')
+		expect(mockCartState.update).not.toHaveBeenCalled()
+	})
+
 	it('closes the bag when the product is opened', async () => {
 		render(CartItem, { props: { cartProduct: line() } })
 		const link = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/products/chicken-curry-cut')!

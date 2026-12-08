@@ -25,13 +25,16 @@
 	import { onDestroy, onMount } from 'svelte'
 	import FreeDeliveryBar from '$lib/components/cart/free-delivery-bar.svelte'
 	import CartOffers from '$lib/components/cart/cart-offers.svelte'
+	import { autoMarked, lineSavingNote, lineSavings, type BagOffer } from '$lib/product/upsells'
+	import { fade } from '$lib/motion'
 	import CartCrossSells from '$lib/components/cart/cart-cross-sells.svelte'
 	import { trackViewCart } from '$lib/analytics'
+	import LineOrderFile from '$lib/components/order-files/line-order-file.svelte'
 	import LineSize, { lineProduct } from '$lib/components/cart/line-size.svelte'
 	import LineGiftWrap from '$lib/components/cart/line-gift-wrap.svelte'
 	import { giftWrapEstimate } from '$lib/utils/gift-wrap'
 	import { lineSizes } from '$lib/product/size-choice.svelte'
-	import { MAX_QTY, parseQty } from '$lib/utils/qty'
+	import { MAX_QTY, lineFloor, minQtyOf, parseQty } from '$lib/utils/qty'
 
 	const cartModule = new CartModule()
 	const cartState = cartModule.cartState
@@ -128,11 +131,20 @@
 	// The Qty chip sets the number outright. A lower one is reported as the stepper's minus was.
 	function setQty(item: any, qty: number) {
 		if (!qty || qty === item.qty) return
+		// A product sold in a minimum (D436) goes no lower than the rest of the bag allows.
+		if (qty < lineFloor(item, cartState.cart?.lineItems || [])) {
+			toast.error(`Minimum order: ${minQtyOf(item)}`)
+			return
+		}
 		if (qty < item.qty) fireGTagEvent('remove_from_cart', { items: [{ ...item, qty: item.qty - qty }], price: item.price })
 		cartState.update({ qty, lineId: item.id, productId: item.productId, variantId: item.variantId })
 	}
-	// 1 to 10, or up to the line's own quantity when it is already more.
-	const qtyOptions = (item: any) => Array.from({ length: Math.max(10, item.qty) }, (_, i) => i + 1)
+	// Ten choices from the lowest the line can go (1, or a minimum's floor), or up to the line's own
+	// quantity when it is already more.
+	function qtyOptions(item: any) {
+		const floor = lineFloor(item, cartState.cart?.lineItems || [])
+		return Array.from({ length: Math.max(floor + 9, item.qty) - floor + 1 }, (_, i) => floor + i)
+	}
 	// The line whose chip "More…" turned into a box to type any quantity into.
 	let typingLine = $state<string | null>(null)
 	function typedQty(item: any, el: HTMLInputElement) {
@@ -202,6 +214,15 @@
 	const taxPending = $derived(taxIsPending(page?.data?.store?.currency?.includesTax, cartState.cart as any))
 
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
+
+	// Buy X get Y (GoCommerce D466): the lines the typed code, or the automatic offer checkout
+	// will take, gives free or at a percentage off, marked on the line itself.
+	let bagOffers = $state<BagOffer[]>([])
+	const savingCode = $derived(cartState.cart?.couponCode || autoMarked(bagOffers, cartState.cart?.couponCode))
+	const savings = $derived(lineSavings((cartState.cart as any)?.discountLines, bagOffers, savingCode))
+	const savingPercent = $derived(
+		bagOffers.find((o) => o.code.toUpperCase() === String(savingCode ?? '').toUpperCase())?.value ?? null
+	)
 	// A pause on orders or a minimum the bag is under (GoCommerce D271) holds checkout here.
 	const block = $derived(orderBlock(page?.data?.store?.plugins, (cartState.cart as any)?.subtotal))
 	const cartSubtotal = $derived(formatPrice(cartState.cart?.subtotal, currencyCode))
@@ -433,6 +454,7 @@
 												</a>
 												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
 												<LinePack line={item} class="mt-0.5" />
+												{#if minQtyOf(item) > 1}<p class="mt-0.5 text-xs text-muted-foreground">Minimum order: {minQtyOf(item)}</p>{/if}
 
 												{#if item.variant?.options?.length}
 													<div class="mt-1 flex flex-wrap gap-1 sm:mt-1.5 sm:gap-1.5">
@@ -476,6 +498,12 @@
 													?.title ?? 'its product'}
 											</p>
 										{/if}
+										{#if savings.get(String(item.id))}
+											{@const s = savings.get(String(item.id))!}
+											<p class="text-xs font-semibold text-success" data-testid="line-offer" in:fade>
+												{lineSavingNote(s, savingPercent)} with {savingCode}, you save {formatPrice(s.amount, currencyCode)}
+											</p>
+										{/if}
 										<!-- Phones leave the line's saving to its struck-out MRP and the bag's saving
 										     under the price summary; a third green line per item cost a row each. -->
 										{#if item.mrp > item.price}
@@ -496,6 +524,7 @@
 											{@render removeButton(item)}
 										</div>
 										<LineGiftWrap line={item} />
+										<LineOrderFile line={item} />
 									</div>
 								</div>
 							{/each}
@@ -533,7 +562,12 @@
 						     discount engine sets `isDiscountCoupons.active` false and simply shows no box.
 						     `undefined` keeps the box, for stores that predate the toggle. -->
 						{#if discountCouponsPlugin?.active !== false}
-							<CartOffers subtotal={cartState.cart?.subtotal} applied={cartState.cart?.couponCode} apply={(code) => cartState.applyCoupon(code)} />
+							<CartOffers
+								subtotal={cartState.cart?.subtotal}
+								applied={cartState.cart?.couponCode}
+								apply={(code) => cartState.applyCoupon(code)}
+								bind:offers={bagOffers}
+							/>
 							<CouponsDrawer />
 						{/if}
 

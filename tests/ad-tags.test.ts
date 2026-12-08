@@ -660,3 +660,27 @@ describe('startAdTags', () => {
 		expect(w.snaptr.queue.map((a: IArguments) => [...a]).filter((a: unknown[]) => a[1] === 'PAGE_VIEW')).toHaveLength(2)
 	})
 })
+
+// GoCommerce D461: Microsoft Advertising's UET and Mixpanel.
+describe('UET and Mixpanel', () => {
+	it('each is on only with an ID shaped like its vendor’s', () => {
+		expect(enabledTags({ microsoftAds: { active: true, id: '187654321' }, mixpanel: { active: true, id: '0123456789abcdef0123456789abcdef' } })).toEqual({
+			uet: '187654321',
+			mixpanel: '0123456789abcdef0123456789abcdef'
+		})
+		expect(enabledTags({ microsoftAds: { active: false, id: '187654321' }, mixpanel: { active: true } })).toEqual({})
+		expect(enabledTags({ microsoftAds: { active: true, id: "1'+alert(1)+'" }, mixpanel: { active: true, id: 'abc"><script>' } })).toEqual({})
+	})
+
+	it('UET hears a purchase with its revenue and currency, the way Google’s does', () => {
+		const calls = vendorCalls('purchase', { currency: 'INR', value: 998, transaction_id: 'ORD-1', items: [{ item_id: 'TEE-M', price: 499, quantity: 2 }] }, ['uet'])
+		expect(calls).toEqual([['uet', 'event', 'purchase', { revenue_value: 998, currency: 'INR' }]])
+		expect(vendorCalls('add_to_cart', { currency: 'INR', value: 499 }, ['uet'])).toEqual([])
+	})
+
+	it('Mixpanel hears every GA4 event with GA4’s parameters only, never an email or phone', () => {
+		const p = { currency: 'INR', value: 998, transaction_id: 'ORD-1', email: 'a@example.com', phone: '+919876543210', user_data: { em: 'x' } } as any
+		expect(vendorCalls('purchase', p, ['mixpanel'])).toEqual([['mixpanel', 'track', 'purchase', { currency: 'INR', value: 998, transaction_id: 'ORD-1' }]])
+		expect(vendorCalls('begin_checkout', { value: 5, email: 'a@example.com' } as any, ['mixpanel'])).toEqual([['mixpanel', 'track', 'begin_checkout', { value: 5 }]])
+	})
+})

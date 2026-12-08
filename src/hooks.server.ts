@@ -11,6 +11,7 @@ import { guardClosedStore } from '$lib/server/store-lock'
 import { captureRef } from '$lib/server/affiliate'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
 import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
+import { storeSwitches } from '$lib/server/store-plugins'
 import { getRequestEvent } from '$app/server'
 import { services } from 'kitcommerce.config'
 
@@ -174,6 +175,24 @@ export const handle: Handle = async (input) =>
 // traffic), breaking store resolution. Rewriting to the direct backend keeps SSR working regardless of
 // the edge, with no extra CDN round-trip. Browser fetches are unaffected (they don't go through this).
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
+	// A signed-in shopper's server-side reads from the engine carry their session, as the browser's do,
+	// only in a store whose engine answers a read with no session without prices (GoCommerce D449):
+	// every other store's reads go out as before. connect.sid holds the bearer (store-plugins.ts); its
+	// sign-in marker is no session. The switch comes from the store record already kept for this
+	// request, so asking costs no engine call.
+	const engines = [gocommerceEngine(), gocommerceEngineInside()].filter(Boolean).map((e) => new URL(e as string).origin + '/')
+	const token = event.cookies.get('connect.sid')
+	if (
+		request.method === 'GET' &&
+		token &&
+		token !== 'gocommerce' &&
+		!request.headers.has('authorization') &&
+		engines.some((e) => request.url.startsWith(e)) &&
+		(await storeSwitches()).pricesForMembers?.active === true
+	) {
+		request = new Request(request, { headers: new Headers(request.headers) })
+		request.headers.set('authorization', `Bearer ${token}`)
+	}
 	const apiBase = env.PUBLIC_LITEKART_API_URL
 	if (apiBase) {
 		const reqUrl = new URL(request.url)

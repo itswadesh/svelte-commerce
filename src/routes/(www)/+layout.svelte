@@ -3,24 +3,18 @@
 	import Nav from '$lib/components/nav/nav.svelte'
 	import LocationBar from '$lib/components/address/location-bar.svelte'
 	import Footer from '$lib/components/common/footer.svelte'
-	import { StorePlugins } from '$lib/core/components/index.js'
 	import ConversationalShopping from '$lib/components/chat/conversational-shopping.svelte'
 	import ShopAssistant from '$lib/components/chat/shop-assistant.svelte'
 	import SignupPopup from '$lib/components/common/signup-popup.svelte'
+	import WelcomeCode from '$lib/components/common/welcome-code.svelte'
 	import type { LayoutProps } from './$types'
 	import { page } from '$app/state'
-	import { hasConfiguredSupportChat } from '$lib/components/common/store-capabilities.js'
-	import { onFirstInteraction } from '$lib/utils/on-first-interaction'
-	import { onMount } from 'svelte'
 	import BottomNav from '$lib/components/nav/bottom-nav.svelte'
 	import MaxChat from '$lib/components/common/max-chat.svelte'
 	import { themeOptions } from '$lib/composer/theme-options'
 
 	const { children }: LayoutProps = $props()
 
-	// StorePlugins mounts the support-chat widget, and the core component falls back to a demo
-	// account id when the merchant switches the plugin on without filling one in — which puts another
-	// business's inbox on the storefront. Mount it only once an account is actually configured.
 	// Checkout gets its own reduced chrome. Carrying the full category nav, search, wishlist,
 	// account and the entire footer link list through every step is the distraction the rulebook
 	// warns about: tabbing forward from the last address field reached the footer links in three
@@ -41,13 +35,6 @@
 		'<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />' +
 		'<style>@media (max-width: 767.98px) { :root { --bottom-bar-space: calc(4rem + 1px + env(safe-area-inset-bottom, 0px)); } }' +
 		' body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }</style>'
-
-	const supportChatConfigured = $derived(hasConfiguredSupportChat(page.data?.store?.plugins))
-
-	// The chat widget's scripts load on the visitor's first interaction rather than with the page,
-	// so they never compete with first paint. StorePlugins injects them as soon as it mounts.
-	let interacted = $state(false)
-	onMount(() => onFirstInteraction(() => (interacted = true)))
 
 	setCartState()
 	setProductState()
@@ -102,10 +89,6 @@
 	<BottomNav {options} />
 {/if}
 
-{#if supportChatConfigured && interacted}
-	<StorePlugins />
-{/if}
-
 <!-- Self-gates on the store's admin toggle via /api/commerce-assistant/config -->
 <ConversationalShopping />
 <!-- Mounted only where the store has the shop-assistant plugin, so an engine without the module is
@@ -115,6 +98,7 @@
 {/if}
 <!-- Self-gates on the newsletter plugin's popup switch, and stays off checkout, cart and account pages. -->
 <SignupPopup />
+<WelcomeCode />
 
 <!-- Max, the store's chat helper (GoCommerce D419), here where the bag is. -->
 <MaxChat />

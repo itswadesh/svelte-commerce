@@ -17,10 +17,12 @@
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
 	import OrderMessages from '$lib/components/order/order-messages.svelte'
 	import RateSellers from '$lib/components/order/rate-sellers.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
 	import OrderAgain from '$lib/components/order/order-again.svelte'
+	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
 	import StatusCell from '$lib/components/common/status-cell.svelte'
 	import { orderService } from '$lib/core/services/index.js'
 	import { CheckCircle } from '@lucide/svelte'
@@ -107,6 +109,9 @@
 				<OrderCancel {order} class="border-b px-5 py-4" onchange={(o) => (order = o)} />
 				<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
 				<OrderAgain {order} class="border-b px-5 py-4" />
+				{#if order?.deliveryProof}
+					<DeliveryProof proof={order.deliveryProof} class="border-x p-3 sm:p-5" />
+				{/if}
 				{#if order?.upi}
 					<div class="border-x p-3 sm:p-5">
 						<UpiPay {order} />
@@ -127,6 +132,11 @@
 						<OrderMessages orderNo={order.orderNo} />
 					</div>
 				{/key}
+				{#if (order as any)?.files?.length}
+					<div class="border-x p-3 sm:p-5">
+						<OrderFiles files={(order as any).files} lines={(order as any).lineItems} />
+					</div>
+				{/if}
 
 				<!-- Order detail  -->
 				<div class="flex flex-col lg:grid lg:grid-cols-2 lg:divide-x">

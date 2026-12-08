@@ -1,19 +1,22 @@
 <script lang="ts">
-	import { getContext, tick } from 'svelte'
+	import { getContext, tick, untrack } from 'svelte'
 	import { page } from '$app/state'
 	import { EDITOR, openEditor, type EditorHandle } from '$lib/customizer/handle'
 	import { madeToDesign } from '$lib/product/designable'
 	import { Button } from '$lib/components/ui/button'
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import { useProductState } from '$lib/core/composables/index.js'
-	import { formatPrice } from '$lib/utils/price'
+	import { formatPrice, SIGN_IN_FOR_PRICES } from '$lib/utils/price'
+	import { signInScreen } from '$lib/sign-in-first'
 	import { Check, HeartIcon, Palette, ShoppingBag } from '@lucide/svelte'
 	import { fade, fly } from '$lib/motion'
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
 	import BackInStock from './back-in-stock.svelte'
 	import { toast } from 'svelte-sonner'
+	import { sendPicked } from '$lib/order-files.svelte'
 	import { isOutOfStock } from '$lib/product/stock'
 	import { addOnPicks, addPicks } from '$lib/product/add-on-picks.svelte'
+	import { holdBooking, isBookable, pickFor } from '$lib/product/booking-pick.svelte'
 	import { bumpTotal } from '$lib/product/upsells'
 	import { goto } from '$app/navigation'
 	import * as Drawer from '$lib/components/ui/drawer/index.js'
@@ -21,6 +24,8 @@
 	import { chosenPack, packsOf } from '$lib/product/packs.svelte'
 	import { cartService } from '$lib/core/services'
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
+	import { minQtyOf } from '$lib/utils/qty'
+	import MinQuantity from './min-quantity.svelte'
 
 	/**
 	 * `compact` is the sticky mobile bar: CTA only, no secondary link, no wishlist.
@@ -29,6 +34,9 @@
 
 	const productState = useProductState()
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
+	// GoCommerce D449: the engine sends a guest of a members-only shop no price, and takes no add to
+	// bag from them, so the button asks them to sign in instead.
+	const pricesHidden = $derived(page.data?.product?.price === null)
 
 	let showEnquiryModal = $state(false)
 
@@ -76,7 +84,18 @@
 	const productId = $derived(String(page.data?.product?.id ?? ''))
 	const picked = $derived(addOnPicks.productId === productId ? addOnPicks.items : [])
 	const unitPrice = $derived(Number(pack?.price || productState.selectedVariant?.price || page.data?.product?.price) || 0)
-	const buttonPrice = $derived(unitPrice > 0 ? formatPrice(bumpTotal(unitPrice, picked), page.data?.store?.currency?.code) : '')
+	const buttonPrice = $derived(
+		unitPrice > 0 ? formatPrice(bumpTotal(unitPrice * (productState.qty || 1), picked), page.data?.store?.currency?.code) : ''
+	)
+
+	// A product sold in a minimum (D436) goes in the bag at that many. The product state outlives a
+	// move from one product page to the next, so each product sets its own starting quantity.
+	const minQty = $derived(minQtyOf(page.data?.product))
+	$effect(() => {
+		const start = minQty
+		void productId
+		untrack(() => (productState.qty = start))
+	})
 
 	const thumbnail = $derived(productState.selectedVariant?.img || productState.selectedVariant?.image || page.data?.product?.thumbnail || '')
 
@@ -151,6 +170,13 @@
 			sizeSheetOpen = true
 			return
 		}
+		// A product booked by time goes into the bag with its slot (GoCommerce D463).
+		const bookable = isBookable(page.data?.product)
+		if (bookable && !pickFor(productId)) {
+			toast.error('Choose a date and time first')
+			document.getElementById('booking-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+			return
+		}
 		// Core's cart store catches a failed add itself (it shows the error toast) and
 		// handleAddToCart still resolves true, so the store's own flag is the success signal:
 		// `showCheckout` turns on only once the cart has accepted the line. It is cleared first so a
@@ -165,6 +191,11 @@
 		}
 
 		await addPicks(productId, productState.cartState)
+		await sendPicked(productId, productState.cartState?.cart as any)
+		if (bookable) {
+			const lineVariant = productState.selectedVariant?.id ?? page.data?.product?.variants?.[0]?.id
+			if (lineVariant) await holdBooking(productId, lineVariant, (cartState?.cart as { id?: string } | undefined)?.id)
+		}
 
 		justAdded = true
 		clearTimeout(resetTimer)
@@ -280,9 +311,14 @@
 {/if}
 
 <div class="flex flex-col gap-2">
+	{#if minQty > 1 && !compact && !enquiryPlugin?.active && !designable}
+		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
+	{/if}
 	<div class="flex h-11 items-center gap-2 md:h-10">
 		<div class="h-full flex-1">
-			{#if enquiryPlugin?.active}
+			{#if pricesHidden}
+				<Button href={signInScreen(page.url)} class="edp-atc h-full w-full">{SIGN_IN_FOR_PRICES}</Button>
+			{:else if enquiryPlugin?.active}
 				<EnquiryModal
 					onClose={() => (showEnquiryModal = false)}
 					isOpen={showEnquiryModal}

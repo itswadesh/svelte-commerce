@@ -1,0 +1,49 @@
+import { describe, expect, it, vi } from 'vitest'
+
+const calls: unknown[] = []
+vi.mock('$lib/core/services', () => ({
+	cartService: {
+		bookingSlots: async (id: string) =>
+			id === '5'
+				? { bookable: true, minutes: 30, slots: [{ date: '2026-12-12', time: '10:00', left: 1 }] }
+				: { bookable: false, minutes: 0, slots: [] },
+		setLineBooking: async (q: unknown) => (calls.push(q), { when: 'Sat 12 Dec 2026, 10:00–10:30' })
+	}
+}))
+vi.mock('svelte-sonner', () => ({ toast: { error: vi.fn() } }))
+
+import { bookingPick, byDay, holdBooking, isBookable, loadSlots, pickFor } from '../src/lib/product/booking-pick.svelte'
+
+describe('booking a product for a time slot (GoCommerce D463)', () => {
+	it('is asked for only when the product says it is booked by time', () => {
+		expect(isBookable({ metadata: { bookable: true } })).toBe(true)
+		expect(isBookable({ metadata: { bookable: 'yes' } })).toBe(false)
+		expect(isBookable(null)).toBe(false)
+	})
+
+	it('groups the open slots by day, in order', () => {
+		const days = byDay([
+			{ date: '2026-12-12', time: '10:00', left: 1 },
+			{ date: '2026-12-12', time: '10:30', left: 2 },
+			{ date: '2026-12-13', time: '09:00', left: 1 }
+		])
+		expect(days.map((d) => [d.date, d.slots.length])).toEqual([
+			['2026-12-12', 2],
+			['2026-12-13', 1]
+		])
+	})
+
+	it('reads the slots, and holds only a complete pick for the same product', async () => {
+		expect(await loadSlots('6')).toBeNull()
+		expect((await loadSlots('5'))?.slots).toHaveLength(1)
+
+		Object.assign(bookingPick, { productId: '5', date: '2026-12-12', time: '' })
+		expect(pickFor('5')).toBeNull()
+		expect(await holdBooking('5', 7, 'cart_b')).toBe(false)
+
+		bookingPick.time = '10:00'
+		expect(pickFor('6')).toBeNull()
+		expect(await holdBooking('5', 7, 'cart_b')).toBe(true)
+		expect(calls).toEqual([{ cartId: 'cart_b', variantId: 7, date: '2026-12-12', time: '10:00' }])
+	})
+})
