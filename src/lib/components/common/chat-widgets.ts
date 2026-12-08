@@ -95,8 +95,8 @@ export function pickChatWidget(plugins: ChatPlugins | null | undefined): ChatWid
 
 /**
  * Tidio and tawk.to, last in the order. Tidio's code is `//code.tidio.co/<public key>.js`
- * (https://help.tidio.com/hc/en-us/articles/5381574523292); tawk.to's is
- * `https://embed.tawk.to/<property ID>/<widget ID>` (https://help.tawk.to/article/adding-a-widget-to-your-website).
+ * (Tidio's manual install, https://help.tidio.com/articles/install-bolt/, checked 8 Dec 2026); tawk.to's is
+ * `https://embed.tawk.to/<property ID>/<widget ID>` (tawk.to's own plugins, e.g. tawk/tawk-drupal, checked 8 Dec 2026).
  * Each ID goes into a script address, so only letters and numbers pass.
  */
 export type LateVendor = 'tidio' | 'tawkto'
@@ -110,7 +110,8 @@ export function validTidioKey(key: unknown): string | null {
 export function validTawkTo(propertyId: unknown, widgetId: unknown): string | null {
 	const p = String(propertyId ?? '').replace(/\s+/g, '')
 	const w = String(widgetId ?? '').replace(/\s+/g, '') || 'default'
-	return /^[0-9a-f]{24}$/i.test(p) && /^[a-z0-9]{1,32}$/i.test(w) ? p + '/' + w : null
+	// The shapes tawk.to's own WordPress plugin checks (tawk/tawk-wordpress, tawkto.php).
+	return /^[0-9a-f]{24}$/i.test(p) && /^[a-z0-9]{1,50}$/i.test(w) ? p + '/' + w : null
 }
 
 /**
@@ -177,7 +178,19 @@ export function loadChat(vendor: ChatVendor | LateVendor, id: string, doc: Docum
 	} else if (vendor === 'tidio') {
 		addScript(doc, 'tidio-chat-code', 'https://code.tidio.co/' + id + '.js')
 	} else if (vendor === 'tawkto') {
-		addScript(doc, 'tawkto-embed', 'https://embed.tawk.to/' + id)
+		// tawk.to's snippet declares Tawk_API and Tawk_LoadStart before its script, which reads both,
+		// and loads it as UTF-8 with crossorigin="*".
+		w.Tawk_API = w.Tawk_API || {}
+		w.Tawk_LoadStart = new Date()
+		if (!doc.getElementById('tawkto-embed')) {
+			const s = doc.createElement('script')
+			s.id = 'tawkto-embed'
+			s.async = true
+			s.src = 'https://embed.tawk.to/' + id
+			s.charset = 'UTF-8'
+			s.setAttribute('crossorigin', '*')
+			doc.body.appendChild(s)
+		}
 	} else {
 		// Zendesk Admin › Channels › Messaging (or Web Widget): the snippet, with its own id.
 		addScript(doc, 'ze-snippet', 'https://static.zdassets.com/ekr/snippet.js?key=' + id)
