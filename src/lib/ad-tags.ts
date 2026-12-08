@@ -86,6 +86,15 @@ type Item = { item_id?: unknown; price?: unknown; quantity?: unknown }
 type Ga4 = { currency?: string; value?: unknown; transaction_id?: unknown; items?: Item | Item[] }
 export type Call = [Vendor, ...unknown[]]
 
+// Orders whose Purchase the engine sends Meta itself once delivered (GoCommerce D493): cash on
+// delivery, where a sale counted at checkout may never be paid. The pixel then stays quiet for them.
+const metaPurchaseDeferred = new Set<string>()
+
+/** Keeps the Meta pixel's Purchase for this order back; every other tag still counts it. */
+export function deferMetaPurchase(orderNo: unknown): void {
+	if (orderNo != null && orderNo !== '') metaPurchaseDeferred.add(String(orderNo))
+}
+
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0)
 
 // The GA4 event parameters Google is told. Core's payload also carries the shopper's hashed
@@ -176,7 +185,7 @@ export function vendorCalls(name: string, p: Ga4, tags: Vendor[], google: TagIds
 			// The order number is Meta's eventID because the engine's Conversions API sends the same
 			// purchase with it as event_id, and Meta keeps one of the two.
 			if (!order) break
-			calls.push(['meta', 'track', 'Purchase', { ...meta, num_items: units }, { eventID: order }])
+			if (!metaPurchaseDeferred.has(order)) calls.push(['meta', 'track', 'Purchase', { ...meta, num_items: units }, { eventID: order }])
 			calls.push(['tiktok', 'track', 'Purchase', tiktok])
 			calls.push(['pinterest', 'track', 'checkout', { line_items: lineItems, currency, value, order_quantity: units, order_id: order }])
 			calls.push(['snap', 'track', 'PURCHASE', { ...snap, number_items: units, transaction_id: order }])
