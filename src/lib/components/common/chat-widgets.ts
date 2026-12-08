@@ -5,8 +5,8 @@
  *   `window.fcWidget.init({ token, host })`. The host defaults to https://wchat.freshchat.com.
  * - JivoChat, https://www.jivochat.com/help/installation/find-code.html : `//code.jivosite.com/widget/<widget ID>`.
  *
- * One third-party chat bubble at a time, all in the same corner: BotPenguin first (the first one
- * added, D411), then Freshchat, then JivoChat. ShopNx Chat and the WhatsApp button are not part of it.
+ * One third-party chat bubble at a time, all in the same corner, among these and Intercom, Zoho
+ * SalesIQ and Zendesk below: see pickChatWidget. ShopNx Chat and the WhatsApp button are not part of it.
  */
 import { validBotId } from './botpenguin'
 
@@ -61,14 +61,21 @@ type ChatPlugins = {
 	botpenguin?: { active?: boolean; botId?: string }
 	freshchat?: { active?: boolean; token?: string; host?: string }
 	jivochat?: { active?: boolean; widgetId?: string }
+	[plugin: string]: unknown
 }
 
 export type ChatWidget =
 	| { kind: 'botpenguin'; botId: string }
 	| { kind: 'freshchat'; token: string; host: string }
 	| { kind: 'jivochat'; widgetId: string }
+	| { kind: ChatVendor; id: string }
 
-/** The one third-party chat to show, by the order above, or null. */
+/**
+ * The one third-party chat to show, or null: BotPenguin, Freshchat, JivoChat, Intercom, Zoho
+ * SalesIQ, then Zendesk. The storefront is not told when each was switched on, so this fixed order
+ * stands in for "the first one switched on"; the panel's Plugins screen names the same one
+ * (gocommerce admin/src/lib/chat-bubble.js), so the two orders must match.
+ */
 export function pickChatWidget(plugins: ChatPlugins | null | undefined): ChatWidget | null {
 	const botId = plugins?.botpenguin?.active ? validBotId(plugins.botpenguin.botId) : null
 	if (botId) return { kind: 'botpenguin', botId }
@@ -76,7 +83,8 @@ export function pickChatWidget(plugins: ChatPlugins | null | undefined): ChatWid
 	if (fc) return { kind: 'freshchat', ...fc }
 	const widgetId = plugins?.jivochat?.active ? validJivoId(plugins.jivochat.widgetId) : null
 	if (widgetId) return { kind: 'jivochat', widgetId }
-	return null
+	const [first] = Object.entries(enabledChats(plugins)) as [ChatVendor, string][]
+	return first ? { kind: first[0], id: first[1] } : null
 }
 
 /**

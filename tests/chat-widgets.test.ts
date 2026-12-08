@@ -88,6 +88,41 @@ describe('which chats load', () => {
 	})
 })
 
+describe('one chat bubble across all six', () => {
+	const all = {
+		botpenguin: { active: true, botId: bot },
+		freshchat: { active: true, token },
+		jivochat: { active: true, widgetId: 'aBcD3fGh1J' },
+		intercom: { active: true, id: 'abc12def' },
+		zohoSalesiq: { active: true, id: ZOHO },
+		zendeskChat: { active: true, id: ZENDESK },
+	}
+
+	it('two on, one from each group: only the first shows', () => {
+		expect(pickChatWidget({ jivochat: all.jivochat, zendeskChat: all.zendeskChat })).toEqual({ kind: 'jivochat', widgetId: 'aBcD3fGh1J' })
+		expect(pickChatWidget({ zendeskChat: all.zendeskChat, intercom: all.intercom })).toEqual({ kind: 'intercom', id: 'abc12def' })
+	})
+
+	it('three on: still one', () => {
+		expect(pickChatWidget({ freshchat: all.freshchat, intercom: all.intercom, zohoSalesiq: all.zohoSalesiq })).toEqual({
+			kind: 'freshchat',
+			token,
+			host: 'https://wchat.freshchat.com',
+		})
+		expect(pickChatWidget({ intercom: all.intercom, zohoSalesiq: all.zohoSalesiq, zendeskChat: all.zendeskChat })).toEqual({ kind: 'intercom', id: 'abc12def' })
+	})
+
+	it('the first switched off, the next in order shows', () => {
+		const order = ['botpenguin', 'freshchat', 'jivochat', 'intercom', 'zoho', 'zendesk']
+		const plugins: Record<string, { active: boolean }> = { ...all }
+		for (const [i, key] of ['botpenguin', 'freshchat', 'jivochat', 'intercom', 'zohoSalesiq', 'zendeskChat'].entries()) {
+			expect(pickChatWidget(plugins)?.kind).toBe(order[i])
+			plugins[key] = { ...plugins[key], active: false }
+		}
+		expect(pickChatWidget(plugins)).toBeNull()
+	})
+})
+
 describe('the scripts', () => {
 	beforeEach(() => {
 		for (const id of ['intercom-widget', 'zsiqscript', 'ze-snippet']) document.getElementById(id)?.remove()
