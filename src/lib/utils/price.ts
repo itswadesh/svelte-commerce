@@ -1,8 +1,16 @@
 import { formatPrice as coreFormatPrice } from '$lib/core/utils'
 import { shopperPrice } from './price-text'
 
-/** Every price a shopper reads: core's symbol and layout, with the amount as `shopperPrice` writes it. */
-export function formatPrice(price: number, currencyCode: string): string {
+/** What a guest of a members-only shop reads where a price would be (GoCommerce D449). */
+export const SIGN_IN_FOR_PRICES = 'Sign in to see prices'
+
+/**
+ * Every price a shopper reads: core's symbol and layout, with the amount as `shopperPrice` writes it.
+ * Null is a price the engine kept from a guest of a members-only shop (GoCommerce D449); no store
+ * otherwise has one, so only that guest reads the sign-in line.
+ */
+export function formatPrice(price: number | null, currencyCode: string): string {
+	if (price === null) return SIGN_IN_FOR_PRICES
 	return shopperPrice(coreFormatPrice(price, currencyCode), price, currencyCode)
 }
 
@@ -45,6 +53,8 @@ export type CheckoutQuote = {
 	giftWrap?: number | null
 	/** What a gift card on the cart pays (GoCommerce D250); `total` is what is left for the payment method. */
 	giftCard?: QuotedGiftCard | null
+	/** What the shopper's store credit pays (GoCommerce D488), after any gift card; null or absent when none. */
+	storeCredit?: number | null
 	total: number
 	/** The split, quoted for part-paid cash on delivery alone (GoCommerce D297). */
 	partialCod?: PartialCodSplit | null
@@ -77,7 +87,9 @@ export function partialCodSplit(
 export type QuotedGiftCard = { last4: string; amount: number }
 
 /** True when a gift card leaves nothing for a payment method to collect. */
-export const coveredByGiftCard = (quote?: CheckoutQuote | null): boolean => !!quote?.giftCard && Number(quote.total) === 0
+// Store credit pays the same way (D488): the engine marks a zero total paid with no gateway step.
+export const coveredByGiftCard = (quote?: CheckoutQuote | null): boolean =>
+	(!!quote?.giftCard || Number(quote?.storeCredit) > 0) && Number(quote?.total) === 0
 
 export function checkoutFigures(
 	cart:
@@ -103,6 +115,7 @@ export function checkoutFigures(
 	tax?: number | null
 	giftWrap: number | null
 	giftCard: QuotedGiftCard | null
+	storeCredit: number | null
 	total: number
 	taxPending: boolean
 } {
@@ -117,6 +130,7 @@ export function checkoutFigures(
 			tax: cart?.tax,
 			giftWrap: null,
 			giftCard: null,
+			storeCredit: null,
 			total: totalWithFee(cart?.total, fee),
 			taxPending: taxIsPending(includesTax, cart)
 		}
@@ -130,6 +144,7 @@ export function checkoutFigures(
 		tax: addedTax(quote),
 		giftWrap: quote.giftWrap ?? null,
 		giftCard: quote.giftCard ?? null,
+		storeCredit: quote.storeCredit || null,
 		total: quote.total,
 		taxPending: false
 	}

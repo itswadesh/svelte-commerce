@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { addedTax, formatPrice } from '$lib/utils/price'
 	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle, CalendarClock } from '@lucide/svelte'
@@ -16,7 +17,9 @@
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
 	import GoogleSurvey from '$lib/components/google/google-survey.svelte'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
+	import NextOrderCoupon from '$lib/components/order/next-order-coupon.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import { giftWrapLabel } from '$lib/utils/gift-wrap'
@@ -74,7 +77,9 @@
 			{ label: 'Discount', value: firstOrder?.discount ? -Math.abs(firstOrder.discount) : 0 },
 			{ label: 'Tax', value: addedTax(firstOrder) },
 			// The card pays after tax (D250), so Total below it is what the payment method took.
-			{ label: 'Paid by gift card', value: firstOrder?.giftCardAmount ? -Math.abs(firstOrder.giftCardAmount) : 0 }
+			{ label: 'Paid by gift card', value: firstOrder?.giftCardAmount ? -Math.abs(firstOrder.giftCardAmount) : 0 },
+			// Store credit pays beside the gift card (GoCommerce D488).
+			{ label: 'Paid by store credit', value: firstOrder?.storeCreditAmount ? -Math.abs(firstOrder.storeCreditAmount) : 0 }
 		].filter((row) => typeof row.value === 'number' && (row.value !== 0 || ('free' in row && row.free)))
 	)
 
@@ -315,6 +320,7 @@
 										{#if item.variantTitle}
 											<p class="mt-1 text-xs text-muted-foreground">{item.variantTitle}</p>
 										{/if}
+										<LinePack line={item} class="mt-1" />
 										{#if giftWrapLabel(item)}
 											<p class="mt-1 text-xs font-medium text-foreground">{giftWrapLabel(item)}</p>
 										{/if}
@@ -370,9 +376,16 @@
 					<div class="mt-6">
 						<OrderDownloads downloads={firstOrder?.downloads} orderNo={firstOrder?.orderNo} />
 					</div>
+					{#if (firstOrder as any)?.files?.length}
+						<div class="mt-6">
+							<OrderFiles files={(firstOrder as any).files} lines={(firstOrder as any).lineItems} />
+						</div>
+					{/if}
 					<div class="mt-6">
 						<BoughtGiftCards cards={firstOrder?.giftCards} {currencyCode} />
 					</div>
+					<!-- The coupon this order earned for the next one (GoCommerce D492); nothing when none. -->
+					<NextOrderCoupon coupon={(firstOrder as any)?.nextOrderCoupon} {currencyCode} class="mt-6" />
 				</div>
 
 				<!-- Shipping and Delivery Info -->

@@ -7,6 +7,7 @@
 	import { date } from '$lib/core/utils'
 	import { orderService } from '$lib/core/services/index.js'
 	import { Camera, CheckCircle2, RefreshCw, X } from '@lucide/svelte'
+	import ExchangeDifference from './exchange-difference.svelte'
 
 	/**
 	 * Replacement requests (GoCommerce D335). In a store that takes them, a signed-in shopper asks from
@@ -16,8 +17,9 @@
 	 * return" button, which read a field nothing sends and linked to a page that never existed.
 	 *
 	 * Where the store takes exchanges (D383, connector 0.57), the shopper can also ask for another size
-	 * or colour of the same product. The engine lists, per line, only the variants at the same price that
-	 * are in stock, so the choice here is never one that costs more or cannot be sent.
+	 * or colour of the same product. The engine lists, per line, only the variants that are in stock: at
+	 * the same price, or also at another price where the store settles the difference (D489), which
+	 * ExchangeDifference then shows on the request.
 	 */
 	type Request = {
 		id: string
@@ -33,6 +35,11 @@
 		pickupStatus: string | null
 		/** Connector 0.54: a return the store has recorded back. Absent on older connectors. */
 		returned?: boolean
+		/** Connector 0.91: an exchange at another price (D489), paid or refunded by the difference. */
+		payDifference?: number | null
+		refundDifference?: number | null
+		differenceStatus?: string | null
+		differenceDueBy?: string | null
 		createdAt: string
 	}
 	type Offer = {
@@ -47,7 +54,7 @@
 		reasons?: string[]
 	}
 	type Line = { id: string; title: string; qty: number }
-	let { order }: { order: { orderNo: string; lineItems?: Line[]; replacement?: Offer | null } } = $props()
+	let { order }: { order: { orderNo: string; currencyCode?: string; lineItems?: Line[]; replacement?: Offer | null } } = $props()
 
 	const MAX_BYTES = 8 * 1024 * 1024
 	const TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -175,10 +182,14 @@
 		if (r.status !== 'approved') return ''
 		// The engine moves no money on a return; the refund is the store's to make (D355).
 		if (r.returned) return 'The store has your item back and will be in touch about any refund.'
+		// A dearer exchange books no pickup and places no order until the difference is paid (D489).
+		if (r.payDifference && r.differenceStatus !== 'paid') return ''
 		const parts = []
 		const what = r.kind === 'exchange' ? 'exchange' : 'replacement'
+		// An exchange at another price says what it costs or returns below (D489), so it is not "at no cost".
+		const cost = r.payDifference || r.refundDifference ? '.' : ', at no cost.'
 		if (r.kind !== 'return') {
-			parts.push(r.replacementOrderNo ? `Your ${what} is order ${r.replacementOrderNo}, at no cost.` : `Your ${what} order is being placed, at no cost.`)
+			parts.push(r.replacementOrderNo ? `Your ${what} is order ${r.replacementOrderNo}${cost}` : `Your ${what} order is being placed${cost}`)
 		}
 		parts.push(
 			r.pickupStatus === 'booked' || r.pickupStatus === 'queued'
@@ -222,6 +233,7 @@
 						{#if r.reason}<p class="mt-1 text-foreground">{r.reason}</p>{/if}
 						<p class="mt-1 break-words text-muted-foreground">{r.description}</p>
 						{#if outcome(r)}<p class="mt-2 text-foreground">{outcome(r)}</p>{/if}
+						{#if r.status !== 'rejected'}<ExchangeDifference orderNo={order.orderNo} request={r} currencyCode={order.currencyCode} />{/if}
 					</li>
 				{/each}
 			</ul>
@@ -301,7 +313,7 @@
 								{/if}
 							</div>
 							{#if exchanging}
-								<p class="text-xs text-muted-foreground" in:fade>Only sizes and colours at the same price that are in stock are shown. Nothing more to pay.</p>
+								<p class="text-xs text-muted-foreground" in:fade>Only sizes and colours in stock are shown.</p>
 							{/if}
 						</fieldset>
 					{/if}

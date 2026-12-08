@@ -42,7 +42,15 @@ export type BagOffer = {
 	reason?: string
 	/** Checkout applies it by itself when no code is typed (GoCommerce D179). */
 	autoApply?: boolean
+	/** Buy X get Y (GoCommerce D466): buy this many, get that many; 0 on other kinds. */
+	buyQty?: number
+	getQty?: number
+	/** When a buy-X-get-Y offer applies, the bag lines it marks. */
+	lines?: LineSaving[]
 }
+
+/** The units of one bag line a buy-X-get-Y offer gives, and what they save. */
+export type LineSaving = { lineId: string; qty: number; amount: number }
 
 /** The add button's figure: the product's price and every ticked add-on's. Rounded to paise. */
 export function bumpTotal(price: number, picked: readonly Pick<AddOnOption, 'price'>[]): number {
@@ -66,7 +74,27 @@ export function freeDeliveryState(f: FreeDelivery): { qualifies: boolean; remain
 /** What an offer's value is, in words: "5% off", "₹100 off", "Free delivery". */
 export function offerValue(o: BagOffer, money: (n: number) => string): string {
 	if (o.freeShipping) return 'Free delivery'
+	if (o.buyQty && o.getQty) return `Buy ${o.buyQty}, get ${o.getQty} ${o.value >= 100 ? 'free' : `at ${o.value}% off`}`
 	return o.isPercent ? `${o.value}% off` : `${money(o.value)} off`
+}
+
+/**
+ * What a buy-X-get-Y offer gives on each bag line: a typed code's own lines, else those of the
+ * automatic offer checkout will take (`marked`, from autoMarked).
+ */
+export function lineSavings(
+	typedLines: readonly LineSaving[] | null | undefined,
+	offers: readonly BagOffer[],
+	marked: string | null
+): Map<string, LineSaving> {
+	const lines = typedLines?.length ? typedLines : (offers.find((o) => o.code === marked)?.lines ?? [])
+	return new Map(lines.map((l) => [l.lineId, l]))
+}
+
+/** The note on a marked bag line: "1 free", "2 at 50% off", or "1 discounted" for a code the bag's offers do not list. */
+export function lineSavingNote(s: LineSaving, offerPercent: number | null): string {
+	if (offerPercent === null) return `${s.qty} discounted`
+	return offerPercent < 100 ? `${s.qty} at ${offerPercent}% off` : `${s.qty} free`
 }
 
 /** The line under an offer: what it saves now, or what the bag still needs. */

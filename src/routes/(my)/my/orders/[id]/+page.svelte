@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
@@ -28,7 +29,9 @@
 	import { addedTax, formatPrice } from '$lib/utils/price'
 	import { MyOrdersIdRenderer } from '$lib/core/composables/index.js'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
+	import NextOrderCoupon from '$lib/components/order/next-order-coupon.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
+	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import ReplacementRequest from '$lib/components/order/replacement-request.svelte'
@@ -36,6 +39,7 @@
 	import RateSellers from '$lib/components/order/rate-sellers.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
 	import OrderAgain from '$lib/components/order/order-again.svelte'
+	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
 
 	let { class: klass = '', data, ...rest } = $props()
 	let fresh = $state<any>(null)
@@ -152,6 +156,7 @@
 																</h4>
 															</a>
 															{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+															<LinePack line={item} class="mt-1" />
 															<div class="mt-2 flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
 																<span class="flex items-center gap-1.5">
 																	<Tag class="h-3.5 w-3.5" />
@@ -332,10 +337,19 @@
 							{#if (order as any)?.upi}
 								<UpiPay order={order as any} />
 							{/if}
+							<DeliveryProof proof={(order as any)?.deliveryProof} class="mt-4" />
 
 							<OrderDownloads downloads={(order as any)?.downloads} orderNo={orderNumberOf(order)} />
 
+							<OrderFiles files={(order as any)?.files} lines={(order as any)?.lineItems} />
+
 							<BoughtGiftCards cards={order?.giftCards} currencyCode={order?.currencyCode || page?.data?.store?.currency?.code} />
+
+							<!-- The coupon this order earned for the next one (GoCommerce D492); nothing when none. -->
+							<NextOrderCoupon
+								coupon={(order as any)?.nextOrderCoupon}
+								currencyCode={order?.currencyCode || page?.data?.store?.currency?.code}
+							/>
 
 							<!-- Summary Card -->
 							<div class="overflow-hidden rounded-md border border-muted/20 bg-background">
@@ -403,6 +417,14 @@
 											</div>
 										{/if}
 
+										<!-- Store credit pays beside the gift card (D488), so Total is still what the payment method took. -->
+										{#if (order as any)?.storeCreditAmount > 0}
+											<div class="flex justify-between text-sm text-success" data-testid="order-store-credit">
+												<span>Paid by store credit</span>
+												<span>−{formatPrice((order as any).storeCreditAmount, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
+
 										<div class="flex items-baseline justify-between pt-1">
 											<span class="text-base font-bold text-foreground">Total</span>
 											{#if money(order?.total)}
@@ -413,6 +435,14 @@
 												<span class="text-base font-bold text-muted-foreground">&mdash;</span>
 											{/if}
 										</div>
+
+										{#if (order as any)?.storeCreditReturned > 0}
+											<!-- Given back to the shopper's store credit on a cancel or refund (D488). -->
+											<div class="flex justify-between text-sm" data-testid="order-store-credit-returned">
+												<span class="text-muted-foreground">Returned to your store credit</span>
+												<span class="font-medium text-foreground">{formatPrice((order as any).storeCreditReturned, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
 
 										{#if (order as any)?.partialCod}
 											<!-- Part-paid cash on delivery (GoCommerce D297). -->

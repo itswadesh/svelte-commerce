@@ -1,5 +1,6 @@
 // The store's ad and analytics tags (GoCommerce D160): the Meta pixel, Microsoft Clarity, Hotjar,
-// the TikTok, Pinterest and Snap pixels, Criteo's OneTag, and Google Analytics, Ads and Tag Manager. Each is the
+// the TikTok, Pinterest and Snap pixels, Criteo's OneTag, Microsoft Advertising's UET and Mixpanel (D461), and
+// Google Analytics, Ads and Tag Manager. Each is the
 // store's own ID, which the connector hands over as store.plugins.<name> = { active, id }, and the
 // Google ones as googleTagManager = { active, tags, conversions }, the shape Litekart used;
 // ad-tags.svelte starts them.
@@ -11,7 +12,7 @@
 
 import { onFirstInteraction } from '$lib/utils/on-first-interaction'
 
-export type Vendor = 'meta' | 'clarity' | 'hotjar' | 'tiktok' | 'pinterest' | 'snap' | 'criteo' | 'ga4' | 'gads' | 'gtm'
+export type Vendor = 'meta' | 'clarity' | 'hotjar' | 'tiktok' | 'pinterest' | 'snap' | 'criteo' | 'uet' | 'mixpanel' | 'ga4' | 'gads' | 'gtm'
 type ConsentKind = 'ad_storage' | 'analytics_storage'
 
 // The ID goes into a script, so its shape is checked against the vendor's, never trusted.
@@ -23,6 +24,8 @@ const SOURCES: Record<Vendor, { plugin: string; id: RegExp; consent: ConsentKind
 	pinterest: { plugin: 'pinterestTag', id: /^\d{5,20}$/, consent: 'ad_storage' },
 	snap: { plugin: 'snapchatPixel', id: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, consent: 'ad_storage' },
 	criteo: { plugin: 'criteo', id: /^\d{1,12}$/, consent: 'ad_storage' },
+	uet: { plugin: 'microsoftAds', id: /^\d{4,12}$/, consent: 'ad_storage' },
+	mixpanel: { plugin: 'mixpanel', id: /^[0-9a-f]{32}$/i, consent: 'analytics_storage' },
 	ga4: { plugin: 'googleTagManager', id: /^G-[A-Z0-9]{4,16}$/i, consent: 'analytics_storage' },
 	gads: { plugin: 'googleTagManager', id: /^AW-\d{5,16}$/, consent: 'ad_storage' },
 	gtm: { plugin: 'googleTagManager', id: /^GTM-[A-Z0-9]{4,12}$/i, consent: 'analytics_storage' }
@@ -82,6 +85,15 @@ export function consentAllows(kind: ConsentKind, savedConsent: string | null, ti
 type Item = { item_id?: unknown; price?: unknown; quantity?: unknown }
 type Ga4 = { currency?: string; value?: unknown; transaction_id?: unknown; items?: Item | Item[] }
 export type Call = [Vendor, ...unknown[]]
+
+// Orders whose Purchase the engine sends Meta itself once delivered (GoCommerce D493): cash on
+// delivery, where a sale counted at checkout may never be paid. The pixel then stays quiet for them.
+const metaPurchaseDeferred = new Set<string>()
+
+/** Keeps the Meta pixel's Purchase for this order back; every other tag still counts it. */
+export function deferMetaPurchase(orderNo: unknown): void {
+	if (orderNo != null && orderNo !== '') metaPurchaseDeferred.add(String(orderNo))
+}
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0)
 
@@ -173,13 +185,17 @@ export function vendorCalls(name: string, p: Ga4, tags: Vendor[], google: TagIds
 			// The order number is Meta's eventID because the engine's Conversions API sends the same
 			// purchase with it as event_id, and Meta keeps one of the two.
 			if (!order) break
-			calls.push(['meta', 'track', 'Purchase', { ...meta, num_items: units }, { eventID: order }])
+			if (!metaPurchaseDeferred.has(order)) calls.push(['meta', 'track', 'Purchase', { ...meta, num_items: units }, { eventID: order }])
 			calls.push(['tiktok', 'track', 'Purchase', tiktok])
 			calls.push(['pinterest', 'track', 'checkout', { line_items: lineItems, currency, value, order_quantity: units, order_id: order }])
 			calls.push(['snap', 'track', 'PURCHASE', { ...snap, number_items: units, transaction_id: order }])
 			calls.push(['criteo', { event: 'trackTransaction', id: order, currency, item: basket }])
+			// Microsoft's revenue goal reads revenue_value and currency off the purchase event.
+			calls.push(['uet', 'event', 'purchase', { revenue_value: value, currency }])
 			break
 	}
+	// Mixpanel hears what GA4 hears, with GA4's parameters only: no contact details, nothing typed.
+	calls.push(['mixpanel', 'track', name, pick(p)])
 	calls.push(['ga4', 'event', name, google.ga4 ? { ...pick(p), send_to: google.ga4 } : pick(p)])
 	if (name === 'purchase' && order && google.gads?.includes('/')) {
 		calls.push(['gads', 'event', 'conversion', { send_to: google.gads, value, currency, transaction_id: order }])
@@ -198,6 +214,8 @@ function send([vendor, ...args]: Call): void {
 		else if (vendor === 'pinterest') w.pintrk?.(...args)
 		else if (vendor === 'snap') w.snaptr?.(...args)
 		else if (vendor === 'criteo') w.criteo_q?.push(args[0])
+		else if (vendor === 'uet') w.uetq?.push(...args)
+		else if (vendor === 'mixpanel') w.mixpanel?.[args[0] as string]?.(...args.slice(1))
 		else if (vendor === 'ga4' || vendor === 'gads') w.gcGtag?.(...args)
 		else if (vendor === 'gtm') {
 			// Cleared first, as Google's guide does, so one event's items never carry into the next.
@@ -409,6 +427,9 @@ export function startAdTags(
 			if (loaded.has('tiktok')) send(['tiktok', 'page'])
 			if (loaded.has('pinterest')) send(['pinterest', 'page'])
 			if (loaded.has('snap')) send(['snap', 'track', 'PAGE_VIEW'])
+			// UET's single-page guide: a page_view with the new path, its query left out.
+			if (loaded.has('uet')) send(['uet', 'event', 'page_view', { page_path: location.pathname }])
+			if (loaded.has('mixpanel')) send(['mixpanel', 'track_pageview'])
 		}
 	}
 }

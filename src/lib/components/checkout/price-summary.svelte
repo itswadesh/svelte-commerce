@@ -38,6 +38,7 @@
 		loading = false,
 		coupon = null,
 		giftCard = null,
+		storeCredit = null,
 		pending = false,
 		error = '',
 		onretry,
@@ -75,6 +76,8 @@
 		coupon?: QuotedCoupon | null
 		/** What a gift card pays. It comes off last, after tax, so `total` is what is left to pay. */
 		giftCard?: QuotedGiftCard | null
+		/** What store credit pays (GoCommerce D488). Like a gift card it comes off last. */
+		storeCredit?: number | null
 		/** A new total is being worked out; the figures on screen are the last one's. */
 		pending?: boolean
 		/** Checkout's reason it would refuse the order now. While set, no figure is shown. */
@@ -201,6 +204,11 @@
 				<div class="flex items-center justify-between gap-4 text-sm" transition:slide>
 					<dt class="font-medium text-muted-foreground">Gift card …{giftCard.last4}</dt>
 					<dd class={['font-bold text-success', figure]}>−{money(giftCard.amount)}</dd>
+				</div>
+			{/if}{#if storeCredit}
+				<div class="flex items-center justify-between gap-4 text-sm" transition:slide data-testid="store-credit-row">
+					<dt class="font-medium text-muted-foreground">Store credit</dt>
+					<dd class={['font-bold text-success', figure]}>−{money(storeCredit)}</dd>
 				</div>
 			{/if}
 		</dl>

@@ -168,41 +168,78 @@ async function placePartialCod(paymentModule: PaymentModule) {
 	const cartId = paymentModule.cartState.cart?.id ?? ''
 	const cart = paymentModule.cartState.cart as { name?: string; phone?: string; email?: string; shippingAddress?: { phone?: string; email?: string; firstName?: string } } | undefined
 	const svc = checkoutService as unknown as { checkoutCodPartial: (args: { cartId?: string; origin?: string }) => Promise<Advance> }
-	const w = window as unknown as { Razorpay?: new (o: object) => { open(): void }; Cashfree?: (o: object) => { checkout(o: object): Promise<{ error?: { message?: string }; paymentDetails?: unknown }> } }
-	const processed = (gateway: string, orderNo: string) =>
-		goto(`/checkout/process?pg=${gateway}&order_no=${encodeURIComponent(orderNo)}&cart_id=${encodeURIComponent(cartId)}`)
 	paymentModule.paymentLoader = true
 	try {
 		const pay = await svc.checkoutCodPartial({ cartId, origin: window.location.origin })
-		if (pay.gateway === 'razorpay') {
-			if (!w.Razorpay) await loadScript('https://checkout.razorpay.com/v1/checkout.js')
-			if (!w.Razorpay) throw new Error('The payment window could not be loaded. Please try again.')
-			new w.Razorpay({
-				key: pay.key_id,
-				amount: pay.amount,
-				currency: pay.currency,
-				order_id: pay.id,
-				description: `Advance for order #${pay.order_no}`,
-				handler: () => processed('razorpay', pay.order_no),
-				prefill: {
-					name: cart?.name || cart?.shippingAddress?.firstName || '',
-					contact: cart?.phone || cart?.shippingAddress?.phone || '',
-					email: cart?.email || cart?.shippingAddress?.email || ''
-				}
-			}).open()
-			return
-		}
-		await paymentModule.loadCashfreeScript()
-		if (!w.Cashfree) throw new Error('The payment window could not be loaded. Please try again.')
-		const result = await w.Cashfree({ mode: pay.environment === 'sandbox' ? 'sandbox' : 'production' }).checkout({
-			paymentSessionId: pay.payment_session_id,
-			redirectTarget: '_modal'
+		await openGateway(pay, {
+			description: `Advance for order #${pay.order_no}`,
+			prefill: {
+				name: cart?.name || cart?.shippingAddress?.firstName || '',
+				contact: cart?.phone || cart?.shippingAddress?.phone || '',
+				email: cart?.email || cart?.shippingAddress?.email || ''
+			},
+			paid: () => goto(`/checkout/process?pg=${pay.gateway}&order_no=${encodeURIComponent(pay.order_no)}&cart_id=${encodeURIComponent(cartId)}`)
 		})
-		if (result.error) toast.error(result.error.message || 'Payment closed or failed')
-		if (result.paymentDetails) await processed('cashfree', pay.order_no)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
 	}
+}
+
+/**
+ * Runs the gateway's own window, Razorpay's or Cashfree's, as core's PaymentModule does for the
+ * gateway's own method, and calls `paid` once it closes with a payment. The engine learns of the
+ * payment from the gateway itself.
+ */
+async function openGateway(pay: Advance, { description, prefill, paid }: { description: string; prefill?: Record<string, string>; paid: () => unknown }) {
+	const w = window as unknown as {
+		Razorpay?: new (o: object) => { open(): void }
+		Cashfree?: (o: object) => { checkout(o: object): Promise<{ error?: { message?: string }; paymentDetails?: unknown }> }
+	}
+	if (pay.gateway === 'razorpay') {
+		if (!w.Razorpay) await loadScript('https://checkout.razorpay.com/v1/checkout.js')
+		if (!w.Razorpay) throw new Error('The payment window could not be loaded. Please try again.')
+		new w.Razorpay({ key: pay.key_id, amount: pay.amount, currency: pay.currency, order_id: pay.id, description, handler: () => paid(), prefill }).open()
+		return
+	}
+	// The same script core's PaymentModule loads for Cashfree.
+	if (!w.Cashfree) await loadScript('https://sdk.cashfree.com/js/v3/cashfree.js')
+	if (!w.Cashfree) throw new Error('The payment window could not be loaded. Please try again.')
+	const result = await w.Cashfree({ mode: pay.environment === 'sandbox' ? 'sandbox' : 'production' }).checkout({
+		paymentSessionId: pay.payment_session_id,
+		redirectTarget: '_modal'
+	})
+	if (result.error) toast.error(result.error.message || 'Payment closed or failed')
+	if (result.paymentDetails) await paid()
+}
+
+/** The engine's answer when it asks for a payment: `checkoutService.checkout`'s shape. */
+export type PaymentAnswer = {
+	orderNo: string
+	payment: { kind: string; provider?: string; redirectUrl?: string | null; clientData?: Record<string, any> | null }
+}
+
+/**
+ * Opens a payment the engine asked for outside the cart, such as the difference on an exchange for a
+ * dearer item (GoCommerce D489): its hosted page, or Razorpay's or Cashfree's window as at checkout.
+ * `paid` runs once the window closes with a payment, or at once when there is nothing to pay.
+ */
+export async function openPayment(answer: PaymentAnswer, { description, paid }: { description: string; paid: () => unknown }) {
+	const { kind, provider, redirectUrl } = answer.payment
+	const data = answer.payment.clientData ?? {}
+	const gateway = data.gateway || provider
+	if (kind === 'redirect' && redirectUrl) return void window.location.assign(redirectUrl)
+	if (kind === 'none') return void (await paid())
+	// Razorpay's Hosted Checkout answers 'redirect' with no page address: the same Razorpay order
+	// opens in Razorpay's own window, which takes it whatever the store's Hosted setting is.
+	if ((kind === 'client_action' || kind === 'redirect') && gateway === 'razorpay' && data.razorpay_order_id) {
+		const pay: Advance = { gateway, order_no: answer.orderNo, id: data.razorpay_order_id, key_id: data.key_id, amount: Number(data.amount), currency: data.currency }
+		return openGateway(pay, { description, paid })
+	}
+	if (kind === 'client_action' && gateway === 'cashfree' && data.payment_session_id) {
+		const pay: Advance = { gateway, order_no: answer.orderNo, payment_session_id: data.payment_session_id, environment: data.environment }
+		return openGateway(pay, { description, paid })
+	}
+	throw new Error('The payment page did not open. Please try again.')
 }
 
 function loadScript(src: string) {

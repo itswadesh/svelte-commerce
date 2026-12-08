@@ -7,6 +7,7 @@
 	import { shipsFromLabel } from '$lib/utils/ships-from'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { stockSourceOf } from '$lib/product/size-choice.svelte'
+	import { CONDITION_LABEL, conditionOf } from '$lib/product/condition'
 
 	/**
 	 * Whether the thing in the buy box can actually be bought.
@@ -37,6 +38,9 @@
 		const variants = (page.data?.product?.variants ?? []) as unknown[]
 		return shipsFromLabel(source?.shipsFrom ? source : variants.length === 1 ? variants[0] : null)
 	})
+
+	// Refurbished or used (D437), said beside the stock line; a new product says nothing.
+	const condition = $derived(CONDITION_LABEL[conditionOf(page.data?.product)])
 
 	const status = $derived.by(() => {
 		if (!source) return 'unknown'
@@ -70,6 +74,11 @@
 		<Badge variant="outline" class="gap-1.5 border-success/30 bg-success/10 py-1 font-medium text-success">
 			<Check class="size-3.5" aria-hidden="true" />
 			In stock
+		</Badge>
+	{/if}
+	{#if condition}
+		<Badge variant="outline" class="animate-in py-1 font-medium text-foreground duration-fast ease-standard fade-in-0" data-testid="product-condition">
+			{condition}
 		</Badge>
 	{/if}
 	{#if shipsFrom && status !== 'out' && status !== 'unknown'}
