@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { AlertCircle, Check, ChevronDown, LockKeyhole, ShoppingBag, Tag, Trash2, X } from '@lucide/svelte'
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
@@ -452,6 +453,7 @@
 													<h3 class="line-clamp-2 text-sm font-medium text-foreground sm:text-base">{item.title}</h3>
 												</a>
 												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+												<LinePack line={item} class="mt-0.5" />
 												{#if minQtyOf(item) > 1}<p class="mt-0.5 text-xs text-muted-foreground">Minimum order: {minQtyOf(item)}</p>{/if}
 
 												{#if item.variant?.options?.length}

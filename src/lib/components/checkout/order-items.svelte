@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { Pencil } from '@lucide/svelte'
 	import { formatPrice } from '$lib/utils/price'
@@ -41,6 +42,7 @@
 						{#if item.variantTitle}
 							<p class="text-xs text-muted-foreground">{item.variantTitle}</p>
 						{/if}
+						<LinePack line={item} />
 						<p class="text-xs text-muted-foreground">Qty: {item.qty}</p>
 						{#if giftWrapLabel(item)}
 							<p class="text-xs font-medium text-foreground" data-testid="line-gift-wrap-label">{giftWrapLabel(item)}</p>

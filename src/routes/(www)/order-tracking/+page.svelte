@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { page } from '$app/state'
 	import { onMount } from 'svelte'
 	import { fade } from 'svelte/transition'
@@ -173,6 +174,7 @@
 												</div>
 
 												{#if picture.designed}<p class="font-medium text-foreground">Your design</p>{/if}
+												<LinePack line={item} />
 
 												{#if item.qty}
 													<span>

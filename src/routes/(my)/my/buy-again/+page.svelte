@@ -10,21 +10,78 @@
 	import { onMount } from 'svelte'
 	import { Plus } from '@lucide/svelte'
 	import { page } from '$app/state'
-	import { orderService } from '$lib/core/services/index.js'
+	import { cartService, orderService, productService } from '$lib/core/services/index.js'
 	import { madeToDesign } from '$lib/product/designable'
+	import { withBuyAgainPacks } from '$lib/product/packs.svelte'
+	import { toast } from 'svelte-sonner'
 
 	onMount(async () => {
-		data = await orderService.buyAgain()
+		const [items, orders] = await Promise.all([
+			orderService.buyAgain(),
+			orderService.list({ limit: 20 }).catch(() => ({ data: [] }))
+		])
+		data = await withBuyAgainPacks(items, orders?.data ?? [], (slug) => productService.getOne(slug))
 	})
+
+	// A box goes back in as the box (GoCommerce D485). Core's cart store keys a line by product and
+	// variant alone and would count it onto single units, so the pack is added through the connector,
+	// as the product page does.
+	async function addPack(item: any) {
+		if (!cartState) return
+		cartState.isUpdatingCart = true
+		try {
+			cartState.cart = await (cartService as unknown as { addToCart: (q: Record<string, unknown>) => Promise<any> }).addToCart({
+				cartId: cartState.cart?.id || cartState.retrieveCartId?.() || null,
+				productId: item.productId,
+				variantId: item.variantId,
+				qty: item.qty,
+				packId: item.pack.id
+			})
+		} catch (e) {
+			toast.error(e instanceof Error ? e.message : 'Could not add this to your bag. Please try again.')
+		} finally {
+			cartState.isUpdatingCart = false
+		}
+	}
 </script>
+
+{#snippet price(item: any)}
+	<div class="flex flex-wrap items-center gap-1">
+		{#if item.packName}
+			<span data-testid="again-pack">
+				{item.packName} ·
+				{#if item.pack}
+					<span class="text-primary whitespace-nowrap font-bold">{formatPrice(item.pack.price, page?.data?.store?.currency?.code)}</span>
+				{:else}
+					no longer sold
+				{/if}
+			</span>
+		{:else}
+			Total :
+
+			<span class="text-primary whitespace-nowrap font-bold">
+				{formatPrice(item.price, page?.data?.store?.currency?.code)}
+			</span>
+		{/if}
+	</div>
+{/snippet}
 
 {#snippet again(item: any)}
 	{#if item.designId || madeToDesign({ id: item.productId, designable: item.designable })}
 		<Button variant="outline" class="w-full" href="/products/{item.slug}?variant_id={item.variantId || ''}" aria-label="Design again: {item.title}">
 			Design again
 		</Button>
+	{:else if item.packGone}
+		<Button variant="outline" class="w-full" href="/products/{item.slug}?variant_id={item.variantId || ''}" aria-label="Choose again: {item.title}">
+			Choose on its page
+		</Button>
 	{:else if cartState?.cart?.lineItems?.some((item1) => item1.productId === item.productId)}
 		<div>Item already in cart</div>
+	{:else if item.pack}
+		<Button disabled={!!cartState?.isUpdatingCart} variant="outline" class="w-full" onclick={() => addPack(item)}>
+			<Plus class="mr-2 max-h-4 max-w-4" />
+			Add {item.packName} to cart
+		</Button>
 	{:else}
 		<Button
 			disabled={!!cartState?.isUpdatingCart}
@@ -82,13 +139,7 @@
 								</span>
 							{/if}
 
-							<div class="flex flex-wrap items-center gap-1">
-								Total :
-
-								<span class="text-primary whitespace-nowrap font-bold">
-									{formatPrice(item.price, page?.data?.store?.currency?.code)}
-								</span>
-							</div>
+							{@render price(item)}
 
 							<div
 								class="flex w-full items-center justify-center"
@@ -133,13 +184,7 @@
 										</span>
 									{/if}
 
-									<div class="flex flex-wrap items-center gap-1">
-										Total :
-
-										<span class="text-primary whitespace-nowrap font-bold">
-											{formatPrice(item.price, page?.data?.store?.currency?.code)}
-										</span>
-									</div>
+									{@render price(item)}
 
 									<div
 										class="flex w-full items-center justify-center"
