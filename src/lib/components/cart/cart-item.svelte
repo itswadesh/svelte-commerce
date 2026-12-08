@@ -9,6 +9,7 @@
 	import { formatPrice } from '$lib/utils/price'
 	import { linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
+	import LineOrderFile from '$lib/components/order-files/line-order-file.svelte'
 	import { page } from '$app/state'
 	import LineSize from './line-size.svelte'
 	import LineGiftWrap from './line-gift-wrap.svelte'
@@ -245,5 +246,6 @@
 			</Button>
 		</div>
 		<LineGiftWrap line={cartProduct} />
+		<LineOrderFile line={cartProduct} />
 	</div>
 </div>

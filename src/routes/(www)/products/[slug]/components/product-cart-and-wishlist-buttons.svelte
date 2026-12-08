@@ -12,6 +12,7 @@
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
 	import BackInStock from './back-in-stock.svelte'
 	import { toast } from 'svelte-sonner'
+	import { sendPicked } from '$lib/order-files.svelte'
 	import { isOutOfStock } from '$lib/product/stock'
 	import { addOnPicks, addPicks } from '$lib/product/add-on-picks.svelte'
 	import { bumpTotal } from '$lib/product/upsells'
@@ -119,6 +120,7 @@
 		}
 
 		await addPicks(productId, productState.cartState)
+		await sendPicked(productId, productState.cartState?.cart as any)
 
 		justAdded = true
 		clearTimeout(resetTimer)
