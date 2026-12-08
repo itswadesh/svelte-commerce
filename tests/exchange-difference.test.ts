@@ -91,6 +91,23 @@ describe('openPayment', () => {
 		Object.defineProperty(window, 'location', { value: real, configurable: true })
 	})
 
+	it('opens Razorpay’s window for a store with Hosted Checkout on, which answers redirect with no address', async () => {
+		const open = vi.fn()
+		let opts: any
+		;(window as any).Razorpay = function (o: object) {
+			opts = o
+			return { open }
+		}
+		await openPayment(
+			{ orderNo: 'GC-6', payment: { kind: 'redirect', provider: 'razorpay', redirectUrl: null, clientData: { razorpay_order_id: 'order_9', key_id: 'rzp_test_x', amount: '5000', currency: 'INR' } } },
+			{ description: 'Exchange', paid: vi.fn() }
+		)
+		expect(open).toHaveBeenCalled()
+		expect(opts.order_id).toBe('order_9')
+		expect(opts.amount).toBe(5000)
+		delete (window as any).Razorpay
+	})
+
 	it('counts nothing to pay as paid, and refuses an answer it cannot open', async () => {
 		const paid = vi.fn()
 		await openPayment({ orderNo: 'GC-4', payment: { kind: 'none' } }, { description: '', paid })

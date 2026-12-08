@@ -229,7 +229,9 @@ export async function openPayment(answer: PaymentAnswer, { description, paid }: 
 	const gateway = data.gateway || provider
 	if (kind === 'redirect' && redirectUrl) return void window.location.assign(redirectUrl)
 	if (kind === 'none') return void (await paid())
-	if (kind === 'client_action' && gateway === 'razorpay' && data.razorpay_order_id) {
+	// Razorpay's Hosted Checkout answers 'redirect' with no page address: the same Razorpay order
+	// opens in Razorpay's own window, which takes it whatever the store's Hosted setting is.
+	if ((kind === 'client_action' || kind === 'redirect') && gateway === 'razorpay' && data.razorpay_order_id) {
 		const pay: Advance = { gateway, order_no: answer.orderNo, id: data.razorpay_order_id, key_id: data.key_id, amount: Number(data.amount), currency: data.currency }
 		return openGateway(pay, { description, paid })
 	}
