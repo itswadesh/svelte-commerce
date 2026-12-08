@@ -6,7 +6,8 @@
 	import { Button } from '$lib/components/ui/button'
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import { useProductState } from '$lib/core/composables/index.js'
-	import { formatPrice } from '$lib/utils/price'
+	import { formatPrice, SIGN_IN_FOR_PRICES } from '$lib/utils/price'
+	import { signInScreen } from '$lib/sign-in-first'
 	import { Check, HeartIcon, Palette, ShoppingBag } from '@lucide/svelte'
 	import { fade, fly } from '$lib/motion'
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
@@ -27,6 +28,9 @@
 
 	const productState = useProductState()
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
+	// GoCommerce D449: the engine sends a guest of a members-only shop no price, and takes no add to
+	// bag from them, so the button asks them to sign in instead.
+	const pricesHidden = $derived(page.data?.product?.price === null)
 
 	let showEnquiryModal = $state(false)
 
@@ -238,7 +242,9 @@
 <div class="flex flex-col gap-2">
 	<div class="flex h-11 items-center gap-2 md:h-10">
 		<div class="h-full flex-1">
-			{#if enquiryPlugin?.active}
+			{#if pricesHidden}
+				<Button href={signInScreen(page.url)} class="edp-atc h-full w-full">{SIGN_IN_FOR_PRICES}</Button>
+			{:else if enquiryPlugin?.active}
 				<EnquiryModal
 					onClose={() => (showEnquiryModal = false)}
 					isOpen={showEnquiryModal}
