@@ -9,6 +9,7 @@
 
 import { fireGTagEvent } from '$lib/core/utils/index.js'
 import { klaviyoIdentify, klaviyoTrackPlacedOrder } from '$lib/klaviyo'
+import { deferMetaPurchase } from '$lib/ad-tags'
 
 type AnyRec = Record<string, any>
 
@@ -65,6 +66,10 @@ export function trackOrderPlaced(orders: AnyRec[], currency?: string): void {
 	} catch {
 		/* storage blocked */
 	}
+
+	// The engine tells Meta about a deferred sale on delivery (GoCommerce D493), so the pixel must not
+	// count it now; GA4, Ads and the other pixels still do.
+	if (orders.some((o) => o?.metaPurchaseDeferred === true)) deferMetaPurchase(purchase.orderNo)
 
 	fireGTagEvent('purchase', purchase)
 
