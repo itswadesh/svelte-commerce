@@ -17,6 +17,7 @@
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
+	import OrderAgain from '$lib/components/order/order-again.svelte'
 	import StatusCell from '$lib/components/common/status-cell.svelte'
 	import { orderService } from '$lib/core/services/index.js'
 	import { CheckCircle } from '@lucide/svelte'
@@ -101,6 +102,8 @@
 				</div>
 				<!-- Cancel before it ships (GoCommerce D366); renders nothing where the store does not take it. -->
 				<OrderCancel {order} class="border-b px-5 py-4" onchange={(o) => (order = o)} />
+				<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
+				<OrderAgain {order} class="border-b px-5 py-4" />
 				{#if order?.upi}
 					<div class="border-x p-3 sm:p-5">
 						<UpiPay {order} />

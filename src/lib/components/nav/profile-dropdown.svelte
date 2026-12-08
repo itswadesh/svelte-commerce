@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getUserState } from '@misiki/kitcommerce-core/stores'
 
-	import { X, UserCircle, ShoppingBag, MapPin, Heart, ArrowRightCircleIcon, Link2 } from '@lucide/svelte'
+	import { X, UserCircle, ShoppingBag, MapPin, Heart, ArrowRightCircleIcon, Link2, ListPlus } from '@lucide/svelte'
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -160,6 +160,19 @@
 			 	</DropdownMenu.Item>
 			  </a>
       {/if}
+			{#if page.data?.store?.plugins?.quickOrder?.active}
+				<!-- GoCommerce D484: the quick-order page, while the store has it on. -->
+				<a href="/quick-order" class="block w-full">
+					<DropdownMenu.Item
+						class="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all hover:bg-muted hover:text-primary"
+					>
+						<div class="flex h-8 w-8 items-center justify-center bg-muted">
+							<ListPlus class="h-4 w-4" />
+						</div>
+						Quick order
+					</DropdownMenu.Item>
+				</a>
+			{/if}
 			{#each extra as l (l.link + l.name)}
 				<a href={l.link} class="block w-full">
 					<DropdownMenu.Item

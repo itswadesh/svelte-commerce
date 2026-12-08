@@ -33,6 +33,7 @@
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import ReplacementRequest from '$lib/components/order/replacement-request.svelte'
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
+	import OrderAgain from '$lib/components/order/order-again.svelte'
 
 	let { class: klass = '', data, ...rest } = $props()
 	let fresh = $state<any>(null)
@@ -122,6 +123,8 @@
 								</div>
 								<!-- Cancel before it ships (GoCommerce D366); renders nothing where the store does not take it. -->
 								<OrderCancel order={order as any} account class="mt-6 border-t border-border pt-6" onchange={(o) => (fresh = o)} />
+								<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
+								<OrderAgain order={order as any} class="mt-6 border-t border-border pt-6" />
 							</div>
 
 							<!-- Items List -->
