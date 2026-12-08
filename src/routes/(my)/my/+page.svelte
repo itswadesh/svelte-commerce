@@ -3,6 +3,7 @@
 	import { Button } from '$lib/components/ui/button'
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { page } from '$app/state'
+	import StoreCredit from '$lib/components/account/store-credit.svelte'
 
 	let { data } = $props()
 	const userState = getUserState()
@@ -73,6 +74,9 @@
 			</div>
 		</div>
 	{/if}
+
+	<!-- Store credit (GoCommerce D488); nothing while the store has it off or the shopper has none. -->
+	<StoreCredit />
 
 	<!-- <div class="mb-12">
 		<h1 class="page-heading">Account dashboard</h1>

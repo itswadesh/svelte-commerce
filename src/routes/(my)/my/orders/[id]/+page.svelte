@@ -29,6 +29,7 @@
 	import { addedTax, formatPrice } from '$lib/utils/price'
 	import { MyOrdersIdRenderer } from '$lib/core/composables/index.js'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
+	import NextOrderCoupon from '$lib/components/order/next-order-coupon.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
 	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
@@ -344,6 +345,12 @@
 
 							<BoughtGiftCards cards={order?.giftCards} currencyCode={order?.currencyCode || page?.data?.store?.currency?.code} />
 
+							<!-- The coupon this order earned for the next one (GoCommerce D492); nothing when none. -->
+							<NextOrderCoupon
+								coupon={(order as any)?.nextOrderCoupon}
+								currencyCode={order?.currencyCode || page?.data?.store?.currency?.code}
+							/>
+
 							<!-- Summary Card -->
 							<div class="overflow-hidden rounded-md border border-muted/20 bg-background">
 								<div class=" bg-muted/20 px-3 py-4 sm:px-6">
@@ -410,6 +417,14 @@
 											</div>
 										{/if}
 
+										<!-- Store credit pays beside the gift card (D488), so Total is still what the payment method took. -->
+										{#if (order as any)?.storeCreditAmount > 0}
+											<div class="flex justify-between text-sm text-success" data-testid="order-store-credit">
+												<span>Paid by store credit</span>
+												<span>−{formatPrice((order as any).storeCreditAmount, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
+
 										<div class="flex items-baseline justify-between pt-1">
 											<span class="text-base font-bold text-foreground">Total</span>
 											{#if money(order?.total)}
@@ -420,6 +435,14 @@
 												<span class="text-base font-bold text-muted-foreground">&mdash;</span>
 											{/if}
 										</div>
+
+										{#if (order as any)?.storeCreditReturned > 0}
+											<!-- Given back to the shopper's store credit on a cancel or refund (D488). -->
+											<div class="flex justify-between text-sm" data-testid="order-store-credit-returned">
+												<span class="text-muted-foreground">Returned to your store credit</span>
+												<span class="font-medium text-foreground">{formatPrice((order as any).storeCreditReturned, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
 
 										{#if (order as any)?.partialCod}
 											<!-- Part-paid cash on delivery (GoCommerce D297). -->

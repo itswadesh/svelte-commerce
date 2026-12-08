@@ -15,6 +15,7 @@
 	import CheckoutButton from '$lib/components/buttons/checkout-button.svelte'
 	import GiftCardBox from '$lib/components/checkout/gift-card-box.svelte'
 	import GiftWrapChoice from '$lib/components/checkout/gift-wrap-choice.svelte'
+	import StoreCreditChoice from '$lib/components/checkout/store-credit-choice.svelte'
 	import DeliverySlotChoice from '$lib/components/checkout/delivery-slot-choice.svelte'
 	import { slotBlocker } from '$lib/checkout/delivery-slots.svelte'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
@@ -196,7 +197,8 @@
 		{/if}
 		{#if covered}
 			<p class="rounded-radius border border-success/40 bg-success/5 p-4 text-sm font-medium text-foreground" in:fade>
-				Your gift card pays for the whole order. There is nothing more to pay.
+				Your {figures.giftCard && figures.storeCredit ? 'gift card and store credit pay' : figures.giftCard ? 'gift card pays' : 'store credit pays'} for the whole order. There is nothing
+				more to pay.
 			</p>
 		{:else if paymentModule.showPaymentMethods}
 			<div class="grid grid-cols-1 gap-2 sm:gap-4">
@@ -400,6 +402,7 @@
 	<CheckoutOrderFile />
 
 	<GiftCardBox {cartState} />
+	<StoreCreditChoice />
 	<GiftWrapChoice />
 
 	<div class="space-y-3 sm:space-y-4">
@@ -417,6 +420,7 @@
 						discount={figures.discount}
 						coupon={figures.coupon}
 						giftCard={figures.giftCard}
+						storeCredit={figures.storeCredit}
 						shipping={figures.shipping}
 						fee={figures.fee}
 						giftWrap={figures.giftWrap}
