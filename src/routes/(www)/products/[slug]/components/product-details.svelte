@@ -30,6 +30,8 @@
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
 	import ProductOrderFile from '$lib/components/order-files/product-order-file.svelte'
+	import BookingPicker from '$lib/components/product/booking-picker.svelte'
+	import { isBookable } from '$lib/product/booking-pick.svelte'
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
@@ -548,6 +550,10 @@
 
 				<!-- A file the product asks for, such as a prescription (GoCommerce D444). -->
 				<ProductOrderFile />
+				<!-- A product booked by time asks for its slot before the bag (GoCommerce D463). -->
+				{#if isBookable(data?.product)}
+					<BookingPicker />
+				{/if}
 
 				<div bind:this={inFlowCta}>
 					<ProductCartAndWishlistButtons />

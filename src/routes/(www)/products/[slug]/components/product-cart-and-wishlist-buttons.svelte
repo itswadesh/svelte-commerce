@@ -16,6 +16,7 @@
 	import { sendPicked } from '$lib/order-files.svelte'
 	import { isOutOfStock } from '$lib/product/stock'
 	import { addOnPicks, addPicks } from '$lib/product/add-on-picks.svelte'
+	import { holdBooking, isBookable, pickFor } from '$lib/product/booking-pick.svelte'
 	import { bumpTotal } from '$lib/product/upsells'
 	import { goto } from '$app/navigation'
 	import * as Drawer from '$lib/components/ui/drawer/index.js'
@@ -110,6 +111,13 @@
 			sizeSheetOpen = true
 			return
 		}
+		// A product booked by time goes into the bag with its slot (GoCommerce D463).
+		const bookable = isBookable(page.data?.product)
+		if (bookable && !pickFor(productId)) {
+			toast.error('Choose a date and time first')
+			document.getElementById('booking-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+			return
+		}
 		// Core's cart store catches a failed add itself (it shows the error toast) and
 		// handleAddToCart still resolves true, so the store's own flag is the success signal:
 		// `showCheckout` turns on only once the cart has accepted the line. It is cleared first so a
@@ -125,6 +133,10 @@
 
 		await addPicks(productId, productState.cartState)
 		await sendPicked(productId, productState.cartState?.cart as any)
+		if (bookable) {
+			const lineVariant = productState.selectedVariant?.id ?? page.data?.product?.variants?.[0]?.id
+			if (lineVariant) await holdBooking(productId, lineVariant, (cartState?.cart as { id?: string } | undefined)?.id)
+		}
 
 		justAdded = true
 		clearTimeout(resetTimer)
