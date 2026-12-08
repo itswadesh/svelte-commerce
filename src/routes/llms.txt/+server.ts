@@ -1,3 +1,4 @@
+import { hasSellers } from '$lib/utils/sellers'
 import type { RequestHandler } from '@sveltejs/kit'
 import { layoutServer } from '$lib/core/load-functions/index.js'
 import { BlogService, categoryService } from '$lib/core/services/index.js'
@@ -36,7 +37,7 @@ export const GET: RequestHandler = async (event) => {
 	])
 	const store: any = (layout as any)?.store ?? null
 	const hasBlog = !!(blogs as any)?.data?.length
-	const hasVendors = !!store?.plugins?.isMultiVendor?.active
+	const hasVendors = hasSellers(store)
 	const topLevel = (Array.isArray(tree) ? tree : []).filter((c: any) => c?.slug)
 	const examples = [topLevel[0]?.slug, topLevel[0]?.children?.[0]?.slug ?? topLevel[1]?.slug].filter(Boolean)
 
