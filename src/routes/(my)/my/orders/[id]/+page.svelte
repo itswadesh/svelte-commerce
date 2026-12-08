@@ -417,6 +417,14 @@
 											</div>
 										{/if}
 
+										<!-- Store credit pays beside the gift card (D488), so Total is still what the payment method took. -->
+										{#if (order as any)?.storeCreditAmount > 0}
+											<div class="flex justify-between text-sm text-success" data-testid="order-store-credit">
+												<span>Paid by store credit</span>
+												<span>−{formatPrice((order as any).storeCreditAmount, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
+
 										<div class="flex items-baseline justify-between pt-1">
 											<span class="text-base font-bold text-foreground">Total</span>
 											{#if money(order?.total)}
@@ -427,6 +435,14 @@
 												<span class="text-base font-bold text-muted-foreground">&mdash;</span>
 											{/if}
 										</div>
+
+										{#if (order as any)?.storeCreditReturned > 0}
+											<!-- Given back to the shopper's store credit on a cancel or refund (D488). -->
+											<div class="flex justify-between text-sm" data-testid="order-store-credit-returned">
+												<span class="text-muted-foreground">Returned to your store credit</span>
+												<span class="font-medium text-foreground">{formatPrice((order as any).storeCreditReturned, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
 
 										{#if (order as any)?.partialCod}
 											<!-- Part-paid cash on delivery (GoCommerce D297). -->
