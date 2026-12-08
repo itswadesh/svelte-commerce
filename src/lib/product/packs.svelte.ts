@@ -31,6 +31,31 @@ export function packsLeft(pack: Pack, variant: Variant, lowStockAt: number): num
 	return n > 0 && n <= lowStockAt ? n : 0
 }
 
+/**
+ * "Buy again" items bought as a pack, given that pack: today's, found by its units on the item's
+ * variant, since an order line keeps the pack's name and units but not its id (a variant has one
+ * pack of each size). `packGone` marks a pack no longer sold, which is bought again on its page,
+ * never as single units. The connector's buyAgain drops the pack, so it is read from the same
+ * orders as `orders` maps them: an item is its variant's newest line, as buyAgain chooses it.
+ */
+export async function withBuyAgainPacks<T extends { variantId: string; slug?: string }>(
+	items: T[],
+	orders: { lineItems?: { variantId?: string; packName?: string | null; packUnits?: number | null }[] }[],
+	getProduct: (slug: string) => Promise<{ variants?: { id?: unknown; packs?: unknown }[] } | null>
+): Promise<(T & { pack?: Pack | null; packName?: string; packGone?: boolean })[]> {
+	const lines = orders.flatMap((o) => o.lineItems ?? [])
+	return Promise.all(
+		items.map(async (item) => {
+			const line = lines.find((l) => l.variantId === item.variantId)
+			if (!line?.packName) return item
+			const product = item.slug ? await getProduct(item.slug).catch(() => null) : null
+			const variant = product?.variants?.find((v) => String(v.id) === item.variantId)
+			const pack = packsOf(variant).find((p) => p.units === line.packUnits) ?? null
+			return { ...item, pack, packName: line.packName, packGone: !pack }
+		})
+	)
+}
+
 /** "2 × Box of 12 (24 units)" for a bag or order line bought as a pack; '' for one bought singly. */
 export function packLineLabel(line: unknown): string {
 	const l = line as { packName?: unknown; packUnits?: unknown; qty?: unknown } | null | undefined
