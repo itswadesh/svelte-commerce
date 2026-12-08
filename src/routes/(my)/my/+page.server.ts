@@ -1,15 +1,5 @@
-// import { OrderService, VendorService } from '$lib/services'
-// import { error, redirect } from '@sveltejs/kit'
+import type { PageServerLoad } from './$types'
+import { pluginOn } from '$lib/server/store-plugins'
 
-// export const load = async ({ fetch }) => {
-// 	try {
-// 		const [vendor, summary, orders] = await Promise.all([VendorService.list({}), VendorService.fetchDashboard(), OrderService.list({})])
-// 		return {
-// 			vendor,
-// 			summary,
-// 			orders
-// 		}
-// 	} catch (e) {
-// 		redirect(307, '/?show_auth=true&login=true')
-// 	}
-// }
+// The Warranties tile shows only while the store takes registrations (GoCommerce D462).
+export const load: PageServerLoad = async () => ({ warranty: await pluginOn('warranty') })
