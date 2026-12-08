@@ -17,6 +17,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
 	import GoogleSurvey from '$lib/components/google/google-survey.svelte'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
+	import NextOrderCoupon from '$lib/components/order/next-order-coupon.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
 	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
@@ -383,6 +384,8 @@
 					<div class="mt-6">
 						<BoughtGiftCards cards={firstOrder?.giftCards} {currencyCode} />
 					</div>
+					<!-- The coupon this order earned for the next one (GoCommerce D492); nothing when none. -->
+					<NextOrderCoupon coupon={(firstOrder as any)?.nextOrderCoupon} {currencyCode} class="mt-6" />
 				</div>
 
 				<!-- Shipping and Delivery Info -->

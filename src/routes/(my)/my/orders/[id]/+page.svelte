@@ -29,6 +29,7 @@
 	import { addedTax, formatPrice } from '$lib/utils/price'
 	import { MyOrdersIdRenderer } from '$lib/core/composables/index.js'
 	import BoughtGiftCards from '$lib/components/order/bought-gift-cards.svelte'
+	import NextOrderCoupon from '$lib/components/order/next-order-coupon.svelte'
 	import OrderDownloads from '$lib/components/order/order-downloads.svelte'
 	import OrderFiles from '$lib/components/order-files/order-files.svelte'
 	import UpiPay from '$lib/components/order/upi-pay.svelte'
@@ -343,6 +344,12 @@
 							<OrderFiles files={(order as any)?.files} lines={(order as any)?.lineItems} />
 
 							<BoughtGiftCards cards={order?.giftCards} currencyCode={order?.currencyCode || page?.data?.store?.currency?.code} />
+
+							<!-- The coupon this order earned for the next one (GoCommerce D492); nothing when none. -->
+							<NextOrderCoupon
+								coupon={(order as any)?.nextOrderCoupon}
+								currencyCode={order?.currencyCode || page?.data?.store?.currency?.code}
+							/>
 
 							<!-- Summary Card -->
 							<div class="overflow-hidden rounded-md border border-muted/20 bg-background">
