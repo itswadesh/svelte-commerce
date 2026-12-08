@@ -32,6 +32,7 @@
 	import ProductOrderFile from '$lib/components/order-files/product-order-file.svelte'
 	import BookingPicker from '$lib/components/product/booking-picker.svelte'
 	import { isBookable } from '$lib/product/booking-pick.svelte'
+	import OtherColours from './other-colours.svelte'
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
@@ -537,6 +538,9 @@
 				<ProductAvailability />
 
 				<ProductAggregation />
+
+				<!-- Other colours sold as products of their own (GoCommerce D473), above this one's options. -->
+				<OtherColours />
 
 				<div bind:this={variationEl} class="contents">
 					<ProductVariation />
