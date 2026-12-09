@@ -1,21 +1,25 @@
 import type { Action } from 'svelte/action'
 
+/** Whether the video's slide is showing, and whether the shopper turned its sound on. */
+export type SlideVideoState = boolean | { active: boolean; sound?: boolean }
+
 /**
- * A gallery video plays muted, and only while its slide is the one showing: moving on pauses it,
- * and coming back plays it again. With reduced motion it never starts by itself; the shopper gets
- * its controls instead. `active` is whether its slide is showing now.
+ * A gallery video plays only while its slide is the one showing: moving on pauses it, and coming
+ * back plays it again. It is muted unless the shopper turned the sound on. With reduced motion it
+ * never starts by itself; the shopper gets its controls instead.
  */
-export const slideVideo: Action<HTMLVideoElement, boolean> = (video, active) => {
+export const slideVideo: Action<HTMLVideoElement, SlideVideoState> = (video, state) => {
 	const still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-	video.muted = true
 	video.playsInline = true
 	video.loop = true
 	video.controls = still
-	const show = (on: boolean) => {
-		if (!on) video.pause()
+	const show = (s: SlideVideoState) => {
+		const { active, sound = false } = typeof s === 'boolean' ? { active: s } : s
+		video.muted = !sound
+		if (!active) video.pause()
 		// A browser may refuse even a muted play (data saver, low power); the picture then waits.
 		else if (!still) video.play()?.catch(() => {})
 	}
-	show(active)
+	show(state)
 	return { update: show }
 }

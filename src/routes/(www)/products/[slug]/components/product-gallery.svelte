@@ -12,7 +12,7 @@
 	import LazyImg, { allowEarlyPictures } from '$lib/core/components/image/lazy-img.svelte'
 	import * as Carousel from '$lib/components/ui/carousel/index.js'
 	import type { CarouselAPI } from '$lib/components/ui/carousel/context.js'
-	import { Play, X } from '@lucide/svelte'
+	import { Play, Volume2, VolumeX, X } from '@lucide/svelte'
 	import { getSettingState } from '$lib/core/stores/index.js'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { cn } from '$lib/core/utils/index.js'
@@ -52,6 +52,12 @@
 	let previewCarouselApi: CarouselAPI | null = $state(null)
 	let carouselImages = $state<string[]>([])
 	let currentIndex = $state(0)
+	// The slide whose video the shopper turned the sound on for, or -1. Moving to another slide (or
+	// opening the full-screen view) mutes it again, so coming back never starts sound by surprise.
+	let soundOn = $state(-1)
+	$effect(() => {
+		if (soundOn !== -1 && (soundOn !== currentIndex || displayCarousel !== 'hidden')) soundOn = -1
+	})
 	let previewVideoPaused = $state<{ [key: string]: boolean }>({})
 	let displayCarousel = $state('hidden')
 	let selectedImage = $state<string>('')
@@ -340,11 +346,28 @@
 							{:else if isVideoURL(img)}
 								<!-- The same frame as a picture, filled edge to edge: a video shot in another shape is
 								     cropped to the store's picture shape rather than drawn with bars beside it. -->
-								<div class="edp-gallery__frame overflow-hidden rounded-radius" style={frameStyle}>
-									<video class="h-full w-full object-cover" muted playsinline use:slideVideo={index === currentIndex && displayCarousel === 'hidden'}>
+								<div class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle}>
+									<video class="h-full w-full object-cover" muted playsinline use:slideVideo={{ active: index === currentIndex && displayCarousel === 'hidden', sound: soundOn === index }}>
 										<source src={img} />
 										Video not supported
 									</video>
+									<!-- Its own control, top left: the share button holds the top right, the label and the
+									     rating the bottom left, and the video's own controls the bottom edge. It stops the
+									     click and the key here, or the slide behind it would open the full-screen view. -->
+									<button
+										type="button"
+										class="absolute left-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-black/55 text-white transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+										aria-label={soundOn === index ? 'Mute video' : 'Unmute video'}
+										aria-pressed={soundOn === index}
+										data-testid="video-sound"
+										onclick={(e) => {
+											e.stopPropagation()
+											soundOn = soundOn === index ? -1 : index
+										}}
+										onkeydown={(e) => e.stopPropagation()}
+									>
+										{#if soundOn === index}<Volume2 class="size-5" aria-hidden="true" />{:else}<VolumeX class="size-5" aria-hidden="true" />{/if}
+									</button>
 								</div>
 							{:else}
 								<!-- Keyed so the image fully re-renders when a variant change swaps the image URL.

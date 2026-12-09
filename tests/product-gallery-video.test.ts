@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest'
-import { render } from '@testing-library/svelte'
+import { render, fireEvent } from '@testing-library/svelte'
 
 // A gallery video fills the same frame as the pictures, in the store's picture shape and cropped to
 // it, so it sits edge to edge like they do rather than in a square with bars beside it.
@@ -32,5 +32,30 @@ describe('product gallery video', () => {
 		expect(video.className).toMatch(/\bh-full\b/)
 		expect(video.className).toMatch(/\bobject-cover\b/)
 		expect(video.className).not.toMatch(/aspect-square/)
+	})
+})
+
+describe('product gallery video sound', () => {
+	it('starts muted, the button turns the sound on and off, and another slide mutes it again', async () => {
+		const { container, getAllByRole } = render(ProductGallery, { images: ['https://cdn.test/a.jpg', 'https://cdn.test/clip.mp4'] })
+		const main = container.querySelector('.edp-gallery .min-w-0.flex-1')!
+		const video = main.querySelector('video')!
+		const thumbs = getAllByRole('button', { name: 'View full image' })
+		await fireEvent.click(thumbs[1]) // the video's slide
+		const button = main.querySelector<HTMLButtonElement>('[data-testid="video-sound"]')!
+		expect(video.muted).toBe(true)
+		expect(button.getAttribute('aria-label')).toBe('Unmute video')
+
+		await fireEvent.click(button)
+		expect(video.muted).toBe(false)
+		expect(button.getAttribute('aria-label')).toBe('Mute video')
+		expect(container.querySelector('[role="dialog"]')).toBeNull() // the tap did not open the full-screen view
+
+		await fireEvent.click(thumbs[0]) // away to the picture
+		expect(video.muted).toBe(true)
+		expect(video.pause).toHaveBeenCalled()
+		await fireEvent.click(thumbs[1]) // and back: playing, still muted
+		expect(video.muted).toBe(true)
+		expect(button.getAttribute('aria-label')).toBe('Unmute video')
 	})
 })
