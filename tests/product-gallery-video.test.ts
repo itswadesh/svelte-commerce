@@ -14,6 +14,8 @@ import ProductGallery from '../src/routes/(www)/products/[slug]/components/produ
 beforeAll(() => {
 	HTMLMediaElement.prototype.play = vi.fn(() => Promise.resolve())
 	HTMLMediaElement.prototype.pause = vi.fn()
+	// The full-screen view fades in through the Web Animations API, which jsdom does not have.
+	Element.prototype.animate ??= (() => ({ finished: Promise.resolve(), cancel() {}, onfinish: null })) as any
 	window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as any
 })
 
@@ -57,5 +59,28 @@ describe('product gallery video sound', () => {
 		await fireEvent.click(thumbs[1]) // and back: playing, still muted
 		expect(video.muted).toBe(true)
 		expect(button.getAttribute('aria-label')).toBe('Unmute video')
+	})
+})
+
+describe('product gallery video, full screen', () => {
+	it('fits the video whole across the slide like a picture, with its own sound button', async () => {
+		const { container, getAllByRole } = render(ProductGallery, { images: ['https://cdn.test/a.jpg', 'https://cdn.test/clip.mp4'] })
+		await fireEvent.click(getAllByRole('button', { name: 'View full image' })[1])
+		const slide = container.querySelector<HTMLElement>('.edp-gallery .min-w-0.flex-1 [role="button"][data-vt-gallery-primary]')!
+		await fireEvent.click(slide) // open the full-screen view on the video
+		const dialog = document.querySelector('[role="dialog"]')!
+		expect(dialog).toBeTruthy()
+		const video = dialog.querySelector('video')!
+		expect(video.className).toMatch(/\bh-full\b/)
+		expect(video.className).toMatch(/\bw-full\b/)
+		expect(video.className).toMatch(/\bobject-contain\b/)
+		expect(video.className).not.toMatch(/aspect-square/)
+
+		const button = dialog.querySelector<HTMLButtonElement>('[data-testid="video-sound"]')!
+		expect(video.muted).toBe(true)
+		await fireEvent.click(button)
+		expect(video.muted).toBe(false)
+		expect(button.getAttribute('aria-label')).toBe('Mute video')
+		expect(document.querySelector('[role="dialog"]')).toBeTruthy() // the tap kept the view open
 	})
 })

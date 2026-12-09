@@ -52,11 +52,13 @@
 	let previewCarouselApi: CarouselAPI | null = $state(null)
 	let carouselImages = $state<string[]>([])
 	let currentIndex = $state(0)
-	// The slide whose video the shopper turned the sound on for, or -1. Moving to another slide (or
-	// opening the full-screen view) mutes it again, so coming back never starts sound by surprise.
+	// The slide whose video the shopper turned the sound on for, or -1, and the view they did it in.
+	// Moving to another slide, or opening or closing the full-screen view, mutes it again, so coming
+	// back never starts sound by surprise.
 	let soundOn = $state(-1)
+	let soundView = 'hidden'
 	$effect(() => {
-		if (soundOn !== -1 && (soundOn !== currentIndex || displayCarousel !== 'hidden')) soundOn = -1
+		if (soundOn !== -1 && (soundOn !== currentIndex || displayCarousel !== soundView)) soundOn = -1
 	})
 	let previewVideoPaused = $state<{ [key: string]: boolean }>({})
 	let displayCarousel = $state('hidden')
@@ -171,6 +173,27 @@
 		}
 	</style>
 {/if}
+
+<!-- A video's sound, top left of its slide: the share button holds the top right, the label and the
+     rating the bottom left, and the video's own controls the bottom edge. It stops the click and the
+     key here, or the slide behind it would open the full-screen view. -->
+{#snippet soundButton(index: number)}
+	<button
+		type="button"
+		class="absolute left-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-black/55 text-white transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+		aria-label={soundOn === index ? 'Mute video' : 'Unmute video'}
+		aria-pressed={soundOn === index}
+		data-testid="video-sound"
+		onclick={(e) => {
+			e.stopPropagation()
+			soundView = displayCarousel
+			soundOn = soundOn === index ? -1 : index
+		}}
+		onkeydown={(e) => e.stopPropagation()}
+	>
+		{#if soundOn === index}<Volume2 class="size-5" aria-hidden="true" />{:else}<VolumeX class="size-5" aria-hidden="true" />{/if}
+	</button>
+{/snippet}
 
 {#snippet overlays()}
 	<!-- The tag and the rating share the bottom-left corner, as on the cards: at the top, the tag
@@ -347,27 +370,11 @@
 								<!-- The same frame as a picture, filled edge to edge: a video shot in another shape is
 								     cropped to the store's picture shape rather than drawn with bars beside it. -->
 								<div class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle}>
-									<video class="h-full w-full object-cover" muted playsinline use:slideVideo={{ active: index === currentIndex && displayCarousel === 'hidden', sound: soundOn === index }}>
+									<video class="h-full w-full object-cover" muted playsinline use:slideVideo={{ active: index === currentIndex && displayCarousel === 'hidden', sound: soundOn === index && displayCarousel === 'hidden' }}>
 										<source src={img} />
 										Video not supported
 									</video>
-									<!-- Its own control, top left: the share button holds the top right, the label and the
-									     rating the bottom left, and the video's own controls the bottom edge. It stops the
-									     click and the key here, or the slide behind it would open the full-screen view. -->
-									<button
-										type="button"
-										class="absolute left-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-black/55 text-white transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
-										aria-label={soundOn === index ? 'Mute video' : 'Unmute video'}
-										aria-pressed={soundOn === index}
-										data-testid="video-sound"
-										onclick={(e) => {
-											e.stopPropagation()
-											soundOn = soundOn === index ? -1 : index
-										}}
-										onkeydown={(e) => e.stopPropagation()}
-									>
-										{#if soundOn === index}<Volume2 class="size-5" aria-hidden="true" />{:else}<VolumeX class="size-5" aria-hidden="true" />{/if}
-									</button>
+									{@render soundButton(index)}
 								</div>
 							{:else}
 								<!-- Keyed so the image fully re-renders when a variant change swaps the image URL.
@@ -464,10 +471,15 @@
 										loading="lazy"
 									></iframe>
 								{:else if isVideoURL(img)}
-									<video height="100%" width="100%" class="aspect-square rounded-lg" muted playsinline use:slideVideo={index === currentIndex}>
-										<source src={img} />
-										Video not supported
-									</video>
+									<!-- Fitted whole across the slide, as the pictures are here: a phone-shot video fills
+									     a phone's width, and nothing of it is cropped. -->
+									<div class="relative h-full w-full">
+										<video class="h-full w-full object-contain" muted playsinline use:slideVideo={{ active: index === currentIndex, sound: soundOn === index && displayCarousel !== 'hidden' }}>
+											<source src={img} />
+											Video not supported
+										</video>
+										{@render soundButton(index)}
+									</div>
 								{:else}
 									<LazyImg
 										src={img}
