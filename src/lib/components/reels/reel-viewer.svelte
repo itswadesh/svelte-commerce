@@ -9,6 +9,7 @@
 	import { getCartState } from '$lib/core/stores/index.js'
 	import { formatPrice } from '$lib/utils/price'
 	import { sizeChoices, sizeOptionOf } from '$lib/product/size-choice.svelte'
+	import { cartDrawerHold } from '$lib/components/nav/cart-drawer-hold.svelte'
 
 	/**
 	 * Shop the video full screen (GoCommerce D503), the way reels play: one video fills the screen,
@@ -53,7 +54,10 @@
 		addEventListener('popstate', onPop)
 		const overflow = document.body.style.overflow
 		document.body.style.overflow = 'hidden'
+		// Adding here says so in place; the bag drawer would open behind the viewer and take the focus.
+		cartDrawerHold.count++
 		return () => {
+			cartDrawerHold.count--
 			observer.disconnect()
 			removeEventListener('popstate', onPop)
 			document.body.style.overflow = overflow
@@ -78,25 +82,46 @@
 	}
 
 	// Add to bag: straight in for a product with one size, through the size sheet otherwise.
+	// The reel whose sizes the sheet offers, kept while it closes; and whether it is open.
 	let sheetFor = $state(-1)
+	let sheetOpen = $state(false)
 	let adding = $state(-1)
 	let added = $state(-1)
 	let failed = $state(-1)
+	// The reels added from, for a View bag link under their button.
+	let inBag = $state(new Set<number>())
 	const sheetProduct = $derived(sheetFor >= 0 ? products[sheetFor] : null)
 	const sheetSizes = $derived(sheetProduct ? sizeChoices(sheetProduct, null) : [])
 
+	// The sheet sits outside the viewer, so closing it hands focus back to the reel's Add to bag:
+	// otherwise Escape and the arrow keys stop reaching the viewer.
+	// After its close (a short slide), as the drawer otherwise leaves the focus on the page behind.
+	function closeSheet() {
+		const i = sheetFor
+		sheetOpen = false
+		setTimeout(() => list?.querySelector<HTMLElement>(`[data-index="${i}"] [data-testid="reel-add"]`)?.focus(), 350)
+	}
+
 	async function add(i: number, variant?: any) {
+		// aria-disabled rather than disabled while it adds: a disabled button cannot take the focus
+		// the size sheet hands back.
+		if (adding === i) return
 		const p = products[i]
 		if (!variant) {
-			if (sizeOptionOf(p)) return void (sheetFor = i)
+			if (sizeOptionOf(p)) {
+				sheetFor = i
+				sheetOpen = true
+				return
+			}
 			variant = p?.variants?.[0]
 		}
-		sheetFor = -1
+		if (sheetOpen) closeSheet()
 		adding = i
 		failed = -1
 		try {
 			await cartState?.addOrUpdate({ qty: 1, productId: p.id, variantId: variant?.id })
 			added = i
+			inBag = new Set(inBag).add(i)
 			setTimeout(() => added === i && (added = -1), 2000)
 		} catch {
 			failed = i
@@ -107,7 +132,7 @@
 </script>
 
 <div
-	class="reels fixed inset-0 z-[100] bg-black text-white"
+	class="reels fixed inset-0 bg-black text-white"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Shop the video"
@@ -147,7 +172,7 @@
 						<p class="mt-1 text-sm text-white/85">{formatPrice(priceOf(p), currency)}</p>
 						<Button
 							class="reels__add mt-3 h-11 w-full bg-white text-sm font-semibold text-black hover:bg-white/90"
-							disabled={adding === i}
+							aria-disabled={adding === i}
 							data-testid="reel-add"
 							onclick={() => add(i)}
 						>
@@ -158,7 +183,7 @@
 							{/if}
 						</Button>
 						<p class="min-h-5 pt-1 text-xs text-white/85" aria-live="polite">
-							{#if failed === i}Could not add it to your bag. Try again.{/if}
+							{#if failed === i}Could not add it to your bag. Try again.{:else if inBag.has(i)}<a class="underline underline-offset-2" href="/cart">View bag</a>{/if}
 						</p>
 					</div>
 				</div>
@@ -172,8 +197,8 @@
 </div>
 
 {#if sheetProduct}
-	<Drawer.Root open={true} onOpenChange={(o) => !o && (sheetFor = -1)}>
-		<Drawer.Content class="z-[110] mx-auto max-w-lg" data-testid="reel-size-sheet">
+	<Drawer.Root open={sheetOpen} onOpenChange={(o) => !o && closeSheet()}>
+		<Drawer.Content class="reels__sheet mx-auto max-w-lg" data-testid="reel-size-sheet">
 			<div class="px-4 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] pt-3">
 				<Drawer.Header class="p-0 pb-3 text-left">
 					<Drawer.Title class="text-base font-semibold">Select {String(sizeOptionOf(sheetProduct)?.title || 'size').toLowerCase()}</Drawer.Title>
@@ -199,6 +224,14 @@
 {/if}
 
 <style>
+	/* Over everything, a store's chat bubble included (they sit near the top of the range), and
+	   the size sheet over the viewer. */
+	.reels {
+		z-index: 2147483600;
+	}
+	:global(.reels__sheet) {
+		z-index: 2147483601 !important;
+	}
 	.reels__list {
 		scrollbar-width: none;
 	}
