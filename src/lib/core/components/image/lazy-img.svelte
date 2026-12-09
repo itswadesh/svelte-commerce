@@ -68,6 +68,7 @@
 
 <script lang="ts">
 	import { page } from '$app/state'
+	import { ImageOff } from '@lucide/svelte'
 
 	let {
 		class: klass,
@@ -127,6 +128,15 @@
 	const cdnSrcset = $derived((sizes && lazyImgSrcset(src)) || undefined)
 
 	let usingFallback = $state(false) // The CDN failed this picture; show the original address.
+	// No address, or one that failed even when asked again: the box shows the empty-picture surface
+	// the product cards use, never the browser's broken-image glyph and alt text (the bag's
+	// "You may be interested in" row did, for a product with no photo).
+	let failed = $state(false)
+	const missing = $derived(!src || failed)
+	function failedTwice(e: Event) {
+		if ((e.currentTarget as HTMLImageElement).hasAttribute('data-retried')) failed = true
+		else retryOnce(e)
+	}
 
 	// Retry the CDN only when the address really changes, not when the parent rebuilds the object
 	// `src` was read from (a cart refresh after +, a listing re-fetch) with the same address.
@@ -134,7 +144,7 @@
 	$effect(() => {
 		const changed = shownSrc !== null && src !== shownSrc
 		shownSrc = src
-		if (changed) usingFallback = false
+		if (changed) usingFallback = failed = false
 	})
 
 	// A non-priority picture is added only once its box comes within 200px of the screen, so the
@@ -170,7 +180,16 @@
 	class="relative bg-transparent w-full"
 	style="aspect-ratio: {aspectWidth}/{aspectHeight}; {height !== 'auto' ? `height: ${height}px;` : ''} {width !== 'auto' ? `width: ${width}px;` : ''}"
 >
-	{#if page?.data?.store?.plugins?.imageCdn?.active && !usingFallback}
+	{#if missing}
+		<div
+			class="flex h-full w-full items-center justify-center bg-muted text-muted-foreground"
+			role={alt ? 'img' : undefined}
+			aria-label={alt || undefined}
+			data-testid="lazy-img-empty"
+		>
+			<ImageOff class="size-5" aria-hidden="true" />
+		</div>
+	{:else if page?.data?.store?.plugins?.imageCdn?.active && !usingFallback}
 		<div class={klass}>
 			<!-- `data-shown` is null, not undefined, for a picture that is not one of the early ones:
 			     app.html sets it on load, and each time Svelte applied these attributes again (the bag
@@ -215,7 +234,7 @@
 		>
 			{#if priority || eager || near}
 				<img
-					onerror={retryOnce}
+					onerror={failedTwice}
 					{alt}
 					{src}
 					draggable="false"
