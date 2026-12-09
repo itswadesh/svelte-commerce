@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cartDrawerHold } from './cart-drawer-hold.svelte'
 	import CartItem from '$lib/components/cart/cart-item.svelte'
 	import { X, ShoppingBag } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -158,10 +159,11 @@
 	})
 
 	// Not on the quick-order page (D255): a shopper there adds row after row, and its own pinned bar
-	// already shows the order, so a drawer over the list on every Add would hide the next row.
+	// already shows the order, so a drawer over the list on every Add would hide the next row. Nor
+	// while something holds it shut (cart-drawer-hold): the reel viewer says "Added" in place.
 	$effect(() => {
 		const showCheckout = !!cartState?.showCheckout
-		if (showCheckout && !prevShowCheckout && cartState && !cartState.isOpen && page.url.pathname !== '/order') {
+		if (showCheckout && !prevShowCheckout && cartState && !cartState.isOpen && page.url.pathname !== '/order' && !cartDrawerHold.count) {
 			cartState.isOpen = true
 		}
 		prevShowCheckout = showCheckout

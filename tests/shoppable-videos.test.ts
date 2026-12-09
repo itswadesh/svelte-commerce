@@ -10,6 +10,7 @@ vi.mock('$lib/core/stores/index.js', () => ({ getCartState: () => ({ addOrUpdate
 vi.mock('$app/state', () => ({ page: { data: { store: { currency: { code: 'INR' } } }, url: new URL('http://shop.test/') } }))
 
 import ShoppableVideos from '../src/lib/composer/sections/ShoppableVideos.svelte'
+import { cartDrawerHold } from '../src/lib/components/nav/cart-drawer-hold.svelte'
 
 const tee = {
 	id: 1, slug: 'tee', title: 'Plain tee', thumbnail: 'https://cdn.test/tee.jpg', videos: ['https://cdn.test/tee.mp4'],
@@ -90,6 +91,8 @@ describe('Shop the video', () => {
 		const m = [...sheet.querySelectorAll<HTMLButtonElement>('[data-testid="reel-size-option"]')].find((b) => b.textContent?.trim() === 'M')!
 		await fireEvent.click(m)
 		await waitFor(() => expect(addOrUpdate).toHaveBeenCalledWith({ qty: 1, productId: 2, variantId: 22 }))
+		// The sheet sits outside the viewer; closing it hands focus back, so Escape still closes the viewer.
+		await waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('reel-add'))
 	})
 
 	it('fetches no video until the shopper does something, then plays one card at a time', async () => {
@@ -129,5 +132,17 @@ describe('Shop the video', () => {
 		window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
 		await tick()
 		expect(document.querySelector('[aria-label="Shop the video"]')).toBeNull()
+	})
+
+	it('holds the bag drawer shut while the viewer is open, and offers View bag after an add', async () => {
+		const { getByRole } = render(ShoppableVideos, { section: section([tee]) })
+		expect(cartDrawerHold.count).toBe(0)
+		await fireEvent.click(getByRole('button', { name: 'Play the video of Plain tee' }))
+		expect(cartDrawerHold.count).toBe(1)
+		await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-testid="reel-add"]')!)
+		await waitFor(() => expect(document.querySelector('[role="dialog"] a[href="/cart"]')?.textContent).toBe('View bag'))
+		await fireEvent.click(document.querySelector<HTMLButtonElement>('[aria-label="Close"]')!)
+		window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
+		await waitFor(() => expect(cartDrawerHold.count).toBe(0))
 	})
 })

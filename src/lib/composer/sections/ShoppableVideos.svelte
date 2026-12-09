@@ -62,13 +62,15 @@
 				{#each reels as p, i (p.id)}
 					<li class="svx__item">
 						<button type="button" class="svx__card" use:watch={i} onclick={() => (open = i)} aria-label="Play the video of {p.title || p.name}">
-							<LazyImg
-								src={p.thumbnail || p.image_url}
-								alt=""
-								class="svx__poster"
-								sizes="(min-width: 1024px) 200px, 42vw"
-								priority={priority && i === 0}
-							/>
+							<span class="svx__fill">
+								<LazyImg
+									src={p.thumbnail || p.image_url}
+									alt=""
+									class="svx__poster"
+									sizes="(min-width: 1024px) 200px, 42vw"
+									priority={priority && i === 0}
+								/>
+							</span>
 							{#if playing === i}
 								<video class="svx__video" muted playsinline preload="auto" use:slideVideo={{ active: true }}>
 									<source src={p.videos[0]} />
@@ -102,6 +104,8 @@
 		display: none;
 	}
 	.svx__item {
+		/* min-width 0: a long name, kept to one line, would otherwise widen its card. */
+		min-width: 0;
 		flex: 0 0 42vw;
 		max-width: 200px;
 		scroll-snap-align: start;
@@ -130,8 +134,10 @@
 		outline: 2px solid var(--color-primary, currentColor);
 		outline-offset: 2px;
 	}
-	.svx__card :global(.svx__poster),
-	.svx__card :global(.svx__poster img),
+	/* The picture fills the card: its own box keeps the store's picture shape otherwise. */
+	.svx__fill,
+	.svx__fill :global(div),
+	.svx__fill :global(img),
 	.svx__video {
 		position: absolute;
 		inset: 0;
