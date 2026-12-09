@@ -127,7 +127,7 @@
 		bind:this={launcherEl}
 		type="button"
 		onclick={toggle}
-		class="fixed bottom-[calc(5rem+var(--bottom-bar-space,0px))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-z-10 md:bottom-5 md:right-5 motion-safe:hover:-translate-y-0.5 {press}"
+		class="fixed bottom-[calc(max(5rem,var(--pdp-bar-space,0px)+0.75rem)+var(--bottom-bar-space,0px))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-z-10 md:bottom-5 md:right-5 motion-safe:hover:-translate-y-0.5 {press}"
 		aria-label={open ? 'Close shopping assistant' : 'Open shopping assistant'}
 		aria-expanded={open}
 	>

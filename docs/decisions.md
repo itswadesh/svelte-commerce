@@ -884,3 +884,15 @@ list_quick_filters switch still turns the row off. Desktop keeps its row of grou
 From the same study: the product page used to open with the first size pressed, so a quick tap on
 Add to bag bought XS. No size is pressed now until the shopper picks one, and Add to bag without one
 opens a Select size sheet. A product with one size or no size option adds in one tap.
+
+## 2026-12-09: On a phone the product page's Add to bag bar is always there
+
+The owner asked for the product page's bottom bar "the Bewakoof way" (via telegram-hub). That replaces
+the 2026-11-25 call that the sticky Add to bag shows only once the in-page button has scrolled away.
+On a phone (under 640px) the bar is there from the start and all the way down, beside the page's own
+button too, as on Bewakoof; a wider screen still has none, as there. The store's pdp_sticky_buy
+switch still turns it off. Its button has its own test id (sticky-add-to-cart-button), so the page's
+keeps add-to-cart-button alone. While the bar shows, the page publishes its height as
+--pdp-bar-space, and the WhatsApp, shop assistant and chat buttons sit above it; a third-party chat
+bubble (Freshchat, Intercom and the like) places itself and is not moved. At the screen's edge the bar
+keeps clear of the iPhone home indicator; above the bottom nav the nav already does.

@@ -170,7 +170,7 @@
 	<button
 	type="button"
 	onclick={toggle}
-	class="fixed bottom-[calc(1.25rem+var(--bottom-bar-space,0px))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-z-10 transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+	class="fixed bottom-[calc(max(1.25rem,var(--pdp-bar-space,0px)+0.75rem)+var(--bottom-bar-space,0px))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-z-10 transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
 	aria-label={open ? 'Close shopping assistant' : 'Open shopping assistant'}
 	aria-expanded={open}
 >

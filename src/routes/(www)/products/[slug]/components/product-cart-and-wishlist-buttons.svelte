@@ -357,7 +357,7 @@
 				<!-- One action, one label. Loading, success and out-of-stock are states of this button,
 				     never a different button in its place. -->
 				<Button
-					data-testid="add-to-cart-button"
+					data-testid={compact ? 'sticky-add-to-cart-button' : 'add-to-cart-button'}
 					bind:ref={atcButton}
 					class="edp-atc flex h-full w-full items-center justify-center gap-2 text-sm font-semibold {justAdded
 						? 'bg-success text-success-foreground hover:bg-success'

@@ -99,12 +99,9 @@
 	// The store takes COD and has not hidden the line (D398); COD stays at checkout either way.
 	const cod = $derived(data?.cod === true && options.pdp_cod_line)
 
-	// The sticky mobile purchase bar, revealed only after the in-flow Add to bag has scrolled out
-	// of view — never from first paint, which is what the rule forbids, and never on a viewport
-	// that renders the in-flow CTA anyway (two copies of the CTA in one document would also give
-	// the add-to-cart test hook two matches).
-	let inFlowCta = $state<HTMLElement | null>(null)
-	let ctaOnScreen = $state(true)
+	// The sticky purchase bar on a phone, there from the start and all the way down, beside the page's
+	// own Add to bag as well (owner, 2026-12-09: "do it the Bewakoof way"). Not on a wider screen, where
+	// the buy box sits beside the pictures.
 	let isCompactViewport = $state(false)
 
 	$effect(() => {
@@ -113,14 +110,6 @@
 		sync()
 		mq.addEventListener('change', sync)
 		return () => mq.removeEventListener('change', sync)
-	})
-
-	$effect(() => {
-		const el = inFlowCta
-		if (!el || typeof IntersectionObserver === 'undefined') return
-		const observer = new IntersectionObserver((entries) => (ctaOnScreen = entries[0]?.isIntersecting ?? true))
-		observer.observe(el)
-		return () => observer.disconnect()
 	})
 
 	// Size is the shopper's pick, never the first variant's (size-choice.svelte.ts). Until a size pill
@@ -148,7 +137,7 @@
 		return () => el.removeEventListener('click', pressed)
 	})
 
-	const showStickyBar = $derived(options.pdp_sticky_buy && isCompactViewport && !ctaOnScreen)
+	const showStickyBar = $derived(options.pdp_sticky_buy && isCompactViewport)
 
 	// A fixed layer covers whatever is under it, and at the foot of the page that is the footer.
 	// The document gets exactly the bar's own height back as padding for as long as it is on
@@ -160,8 +149,11 @@
 		if (!showStickyBar || !el) return
 		const previous = document.body.style.paddingBottom
 		document.body.style.paddingBottom = `${el.offsetHeight}px`
+		// The floating chat and WhatsApp buttons read this to sit above the bar rather than under it.
+		document.documentElement.style.setProperty('--pdp-bar-space', `${el.offsetHeight}px`)
 		return () => {
 			document.body.style.paddingBottom = previous
+			document.documentElement.style.removeProperty('--pdp-bar-space')
 		}
 	})
 
@@ -551,9 +543,7 @@
 				<!-- Single, or a box or carton of the chosen variant (GoCommerce D485); absent when it has none. -->
 				<PackPicker />
 
-				<!-- In flow on every viewport. The mobile CTA used to exist only inside the sticky
-				     bar, which is why that bar had to be pinned from first paint. The wrapper exists
-				     only as the IntersectionObserver target, so it sets no spacing of its own. -->
+				<!-- In flow on every viewport; on a phone the sticky bar at the foot repeats it. -->
 				<!-- The order bump sits right above the button that buys it (GoCommerce D133). -->
 				<CompleteTheSet />
 
@@ -564,9 +554,7 @@
 					<BookingPicker />
 				{/if}
 
-				<div bind:this={inFlowCta}>
-					<ProductCartAndWishlistButtons />
-				</div>
+				<ProductCartAndWishlistButtons />
 
 				{#if showDeliveryCheck}
 					<DeliveryCheck country={data?.store?.businessCountry || 'IN'} />
@@ -726,7 +714,7 @@
 	<div
 		bind:this={stickyBarEl}
 		transition:fly={{ y: 24 }}
-		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 py-3 shadow-z-2 sm:hidden"
+		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)-var(--bottom-bar-space,0px)))] shadow-z-2 sm:hidden"
 	>
 		<ProductCartAndWishlistButtons showWishlist={false} compact />
 	</div>
