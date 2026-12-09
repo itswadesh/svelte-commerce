@@ -255,7 +255,7 @@
 									loading="lazy"
 								></iframe>
 							{:else if isVideoURL(img)}
-								<video height="100%" width="100%" class="aspect-square w-full" muted playsinline preload="metadata" use:slideVideo={false}>
+								<video class="aspect-square h-full w-full object-cover" muted playsinline preload="metadata" use:slideVideo={false}>
 									<source src={img} />
 									Video not supported
 								</video>
@@ -338,10 +338,14 @@
 									></iframe>
 								</div>
 							{:else if isVideoURL(img)}
-								<video height="100%" width="100%" class="aspect-square w-full" muted playsinline use:slideVideo={index === currentIndex && displayCarousel === 'hidden'}>
-									<source src={img} />
-									Video not supported
-								</video>
+								<!-- The same frame as a picture, filled edge to edge: a video shot in another shape is
+								     cropped to the store's picture shape rather than drawn with bars beside it. -->
+								<div class="edp-gallery__frame overflow-hidden rounded-radius" style={frameStyle}>
+									<video class="h-full w-full object-cover" muted playsinline use:slideVideo={index === currentIndex && displayCarousel === 'hidden'}>
+										<source src={img} />
+										Video not supported
+									</video>
+								</div>
 							{:else}
 								<!-- Keyed so the image fully re-renders when a variant change swaps the image URL.
 								     No hover zoom: clicking opens the full-screen gallery, which is the same
