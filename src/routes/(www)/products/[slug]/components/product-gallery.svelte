@@ -21,6 +21,7 @@
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { productBadge } from '$lib/product/badge.js'
 	import { dialog } from '$lib/actions/dialog'
+	import { slideVideo } from '$lib/actions/slide-video'
 	import { fade } from '$lib/motion'
 
 	// The gallery paces its own pictures: the first slide is the LCP, the rest come once the page is
@@ -254,7 +255,7 @@
 									loading="lazy"
 								></iframe>
 							{:else if isVideoURL(img)}
-								<video height="100%" width="100%" class="aspect-square w-full" loop autoplay>
+								<video height="100%" width="100%" class="aspect-square w-full" muted playsinline preload="metadata" use:slideVideo={false}>
 									<source src={img} />
 									Video not supported
 								</video>
@@ -337,7 +338,7 @@
 									></iframe>
 								</div>
 							{:else if isVideoURL(img)}
-								<video height="100%" width="100%" class="aspect-square w-full" loop autoplay muted>
+								<video height="100%" width="100%" class="aspect-square w-full" muted playsinline use:slideVideo={index === currentIndex && displayCarousel === 'hidden'}>
 									<source src={img} />
 									Video not supported
 								</video>
@@ -370,15 +371,6 @@
 				<Carousel.Next class="-right-4 size-7 [&>svg]:size-3.5" />
 			</div>
 
-			<!-- Mobile Pagination Dots -->
-			<div class="mt-4 flex justify-center sm:hidden">
-				{#each images as _, i}
-					<!-- The button is the 24px target; the 6px dot inside it is the indicator. -->
-					<button class="grid h-6 min-w-6 place-items-center" onclick={() => mainCarouselApi?.scrollTo(i)} aria-label="Go to slide {i + 1}">
-						<span class="h-1.5 rounded-full transition-colors duration-fast {currentIndex === i ? 'w-6 bg-foreground' : 'w-1.5 bg-border-strong'}"></span>
-					</button>
-				{/each}
-			</div>
 		</Carousel.Root>
 	</div>
 </div>
@@ -445,7 +437,7 @@
 										loading="lazy"
 									></iframe>
 								{:else if isVideoURL(img)}
-									<video height="100%" width="100%" class="aspect-square rounded-lg" loop autoplay>
+									<video height="100%" width="100%" class="aspect-square rounded-lg" muted playsinline use:slideVideo={index === currentIndex}>
 										<source src={img} />
 										Video not supported
 									</video>
@@ -483,7 +475,7 @@
 						}}
 					>
 						{#if isVideoURL(img)}
-							<video height="100%" width="100%" class="aspect-square rounded-radius" loop autoplay>
+							<video height="100%" width="100%" class="aspect-square rounded-radius" muted playsinline preload="metadata" use:slideVideo={false}>
 								<source src={img} />
 								Video not supported
 							</video>
