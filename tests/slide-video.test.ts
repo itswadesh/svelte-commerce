@@ -56,4 +56,16 @@ describe('slideVideo', () => {
 		expect(() => slideVideo(v, true)).not.toThrow()
 		await Promise.resolve()
 	})
+
+	it('plays with sound only when the shopper turned it on, and mutes again off the slide', () => {
+		motion(false)
+		const v = video()
+		const action = slideVideo(v, { active: true, sound: false }) as { update: (s: { active: boolean; sound?: boolean }) => void }
+		expect(v.muted).toBe(true)
+		action.update({ active: true, sound: true })
+		expect(v.muted).toBe(false)
+		action.update({ active: false, sound: false })
+		expect(v.muted).toBe(true)
+		expect(v.pause).toHaveBeenCalled()
+	})
 })
