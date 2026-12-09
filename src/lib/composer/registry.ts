@@ -15,6 +15,7 @@ import ProductGrid from './sections/ProductGrid.svelte'
 import RichText from './sections/RichText.svelte'
 import ScrollingText from './sections/ScrollingText.svelte'
 import ShopTheLook from './sections/ShopTheLook.svelte'
+import ShoppableVideos from './sections/ShoppableVideos.svelte'
 import FittingRoom from './sections/FittingRoom.svelte'
 import Slideshow from './sections/Slideshow.svelte'
 import Spotlight from './sections/Spotlight.svelte'
@@ -49,5 +50,6 @@ export const SECTIONS: Record<string, Component<any>> = {
 	'scrolling-text': ScrollingText,
 	countdown: Countdown,
 	'shop-the-look': ShopTheLook,
-	'fitting-room': FittingRoom
+	'fitting-room': FittingRoom,
+	'shoppable-videos': ShoppableVideos
 }
