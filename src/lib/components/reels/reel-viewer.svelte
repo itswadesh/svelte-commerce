@@ -24,6 +24,12 @@
 	const currency = $derived(page?.data?.store?.currency?.code)
 	let list: HTMLElement | undefined = $state()
 	let active = $state(start)
+	// The reels in order, the products again after the last, so a swipe up never ends: another
+	// round is added as the shopper nears the end, the way reels keep coming (owner, 10 Dec 2026).
+	let reels = $state(products.slice())
+	$effect(() => {
+		if (products.length > 1 && active >= reels.length - 2) reels = [...reels, ...products]
+	})
 	let soundOn = $state(-1)
 	$effect(() => {
 		if (soundOn !== -1 && soundOn !== active) soundOn = -1
@@ -39,14 +45,6 @@
 
 	onMount(() => {
 		list?.children[start]?.scrollIntoView({ block: 'start' })
-		// The reel that fills most of the screen is the one playing.
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const e of entries) if (e.isIntersecting) active = Number((e.target as HTMLElement).dataset.index)
-			},
-			{ root: list, threshold: 0.6 }
-		)
-		for (const el of Array.from(list?.children ?? [])) observer.observe(el)
 		// A phone's back button closes the viewer rather than leaving the page, as the gallery does.
 		history.pushState({ ...history.state, reels: true }, '', location.href)
 		// Only when its own entry is gone: the size sheet adds one of its own and takes it back on closing.
@@ -58,11 +56,26 @@
 		cartDrawerHold.count++
 		return () => {
 			cartDrawerHold.count--
-			observer.disconnect()
+			observer?.disconnect()
 			removeEventListener('popstate', onPop)
 			document.body.style.overflow = overflow
 		}
 	})
+
+	// The reel that fills most of the screen is the one playing; each reel joins as it is drawn.
+	const observer =
+		typeof IntersectionObserver === 'undefined'
+			? null
+			: new IntersectionObserver(
+					(entries) => {
+						for (const e of entries) if (e.isIntersecting) active = Number((e.target as HTMLElement).dataset.index)
+					},
+					{ threshold: 0.6 }
+				)
+	function watchReel(node: HTMLElement) {
+		observer?.observe(node)
+		return { destroy: () => observer?.unobserve(node) }
+	}
 
 	function close() {
 		if (history.state?.reels) history.back()
@@ -70,7 +83,7 @@
 	}
 
 	function go(step: number) {
-		const next = Math.max(0, Math.min(products.length - 1, active + step))
+		const next = Math.max(0, Math.min(reels.length - 1, active + step))
 		list?.children[next]?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' })
 	}
 
@@ -89,8 +102,8 @@
 	let added = $state(-1)
 	let failed = $state(-1)
 	// The reels added from, for a View bag link under their button.
-	let inBag = $state(new Set<number>())
-	const sheetProduct = $derived(sheetFor >= 0 ? products[sheetFor] : null)
+	let inBag = $state(new Set<string>())
+	const sheetProduct = $derived(sheetFor >= 0 ? reels[sheetFor] : null)
 	const sheetSizes = $derived(sheetProduct ? sizeChoices(sheetProduct, null) : [])
 
 	// The sheet sits outside the viewer, so closing it hands focus back to the reel's Add to bag:
@@ -106,7 +119,7 @@
 		// aria-disabled rather than disabled while it adds: a disabled button cannot take the focus
 		// the size sheet hands back.
 		if (adding === i) return
-		const p = products[i]
+		const p = reels[i]
 		if (!variant) {
 			if (sizeOptionOf(p)) {
 				sheetFor = i
@@ -121,7 +134,7 @@
 		try {
 			await cartState?.addOrUpdate({ qty: 1, productId: p.id, variantId: variant?.id })
 			added = i
-			inBag = new Set(inBag).add(i)
+			inBag = new Set(inBag).add(String(p.id))
 			setTimeout(() => added === i && (added = -1), 2000)
 		} catch {
 			failed = i
@@ -141,8 +154,8 @@
 	onkeydown={onKeydown}
 >
 	<ul class="reels__list h-full snap-y snap-mandatory overflow-y-auto overscroll-contain" bind:this={list} data-testid="reels-list">
-		{#each products as p, i (p.id)}
-			<li class="relative flex h-[100dvh] snap-start snap-always justify-center" data-index={i}>
+		{#each reels as p, i (i)}
+			<li class="relative flex h-[100dvh] snap-start snap-always justify-center" data-index={i} use:watchReel>
 				<div class="relative h-full w-full max-w-[calc(100dvh*9/16)] overflow-hidden">
 					<video
 						class="absolute inset-0 h-full w-full object-cover"
@@ -166,25 +179,37 @@
 						{#if soundOn === i}<Volume2 class="size-5" aria-hidden="true" />{:else}<VolumeX class="size-5" aria-hidden="true" />{/if}
 					</button>
 
-					<!-- The product, over the foot of the video as a reel's caption sits. -->
-					<div class="reels__card absolute inset-x-0 bottom-0 z-10 px-4 pt-28">
-						<a class="block text-base font-semibold leading-snug underline-offset-2 hover:underline" href="/products/{p.slug}">{p.title || p.name}</a>
-						<p class="mt-1 text-sm text-white/85">{formatPrice(priceOf(p), currency)}</p>
-						<Button
-							class="reels__add mt-3 h-11 w-full bg-white text-sm font-semibold text-black hover:bg-white/90"
-							aria-disabled={adding === i}
-							data-testid="reel-add"
-							onclick={() => add(i)}
-						>
-							{#if added === i}
-								<Check class="size-4" aria-hidden="true" /> Added to bag
-							{:else}
-								<ShoppingBag class="size-4" aria-hidden="true" /> Add to bag
+					<!-- The product the video shows, on a card of its own at the foot: a caption drawn straight on
+					     the video was lost where the video has text or light of its own there (owner, 10 Dec 2026). -->
+					<div class="reels__foot absolute inset-x-0 bottom-0 z-10 px-3">
+						<div class="reels__product rounded-xl bg-white p-3 text-black shadow-2xl ring-1 ring-black/15" data-testid="reel-product">
+							<a class="flex items-center gap-3" href="/products/{p.slug}">
+								{#if p.thumbnail || p.image_url}
+									<img class="size-12 shrink-0 rounded-lg object-cover" src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" />
+								{/if}
+								<span class="min-w-0">
+									<span class="line-clamp-2 text-sm font-semibold leading-snug">{p.title || p.name}</span>
+									<span class="mt-0.5 block text-sm">{formatPrice(priceOf(p), currency)}</span>
+								</span>
+							</a>
+							<Button
+								class="reels__add mt-3 h-11 w-full bg-black text-sm font-semibold text-white hover:bg-black/85"
+								aria-disabled={adding === i}
+								data-testid="reel-add"
+								onclick={() => add(i)}
+							>
+								{#if added === i}
+									<Check class="size-4" aria-hidden="true" /> Added to bag
+								{:else}
+									<ShoppingBag class="size-4" aria-hidden="true" /> Add to bag
+								{/if}
+							</Button>
+							{#if failed === i || inBag.has(String(p.id))}
+								<p class="pt-2 text-center text-xs text-neutral-600" aria-live="polite">
+									{#if failed === i}Could not add it to your bag. Try again.{:else}<a class="underline underline-offset-2" href="/cart">View bag</a>{/if}
+								</p>
 							{/if}
-						</Button>
-						<p class="min-h-5 pt-1 text-xs text-white/85" aria-live="polite">
-							{#if failed === i}Could not add it to your bag. Try again.{:else if inBag.has(i)}<a class="underline underline-offset-2" href="/cart">View bag</a>{/if}
-						</p>
+						</div>
 					</div>
 				</div>
 			</li>
@@ -258,11 +283,9 @@
 		outline: 2px solid #fff;
 		outline-offset: 2px;
 	}
-	/* The caption reads over any video: dark at the foot, clear above. */
-	.reels__card {
-		padding-bottom: max(1rem, env(safe-area-inset-bottom));
-		background: linear-gradient(to top, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.8) 40%, rgb(0 0 0 / 0.45) 70%, transparent);
-		text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+	/* The product card sits clear of the phone's home bar. */
+	.reels__foot {
+		padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 	}
 	:global(.reels__add) {
 		transition: transform 150ms ease, background-color 150ms ease;
