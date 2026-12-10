@@ -42,4 +42,12 @@ describe('Shop by Category page', () => {
 		const gifts = container.querySelector('a[href="/gifts"] img')
 		expect(gifts?.getAttribute('src')).toBe('https://engine.test/media/stores/s1/gifts.webp')
 	})
+	it('draws every grid as circles when the store picks Circle, and as cards otherwise', () => {
+		const plain = render(CategoriesPage, { props: { data } })
+		expect(plain.container.querySelectorAll('ul.cat-grid--circle')).toHaveLength(0)
+		const round = render(CategoriesPage, { props: { data: { ...data, themeSettings: { categories_picture_shape: 'circle' } } } })
+		const grids = round.container.querySelectorAll('ul.cat-grid')
+		expect(grids.length).toBeGreaterThan(1)
+		grids.forEach((g) => expect(g.classList.contains('cat-grid--circle')).toBe(true))
+	})
 })
