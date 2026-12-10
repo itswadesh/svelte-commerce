@@ -186,3 +186,11 @@ describe('categories page layout on a phone', () => {
 		expect(themeOptions({ categories_layout_mobile: 'row' }).categories_layout_mobile).toBe('row')
 	})
 })
+
+describe('categories page picture shape', () => {
+	it('stays rounded unless the store picks the circle', () => {
+		expect(themeOptions({}).categories_picture_shape).toBe('rounded')
+		expect(themeOptions({ categories_picture_shape: 'oval' }).categories_picture_shape).toBe('rounded')
+		expect(themeOptions({ categories_picture_shape: 'circle' }).categories_picture_shape).toBe('circle')
+	})
+})

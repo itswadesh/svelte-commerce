@@ -14,6 +14,9 @@
 	const cols = $derived(themeOptions(data?.themeSettings).categories_columns_mobile)
 	// Or, as the store chose, each grid as one row of small pictures the shopper swipes on a phone.
 	const row = $derived(themeOptions(data?.themeSettings).categories_layout_mobile === 'row')
+	// Each picture as a small circle with the name under it, like the home page's category row, on
+	// phones and computers alike (Picture shape: Circle). Rounded cards otherwise, as before.
+	const circle = $derived(themeOptions(data?.themeSettings).categories_picture_shape === 'circle')
 	// A top category with sub-categories gets a section of its own: its own picture first, as "All
 	// <name>", then its sub-categories as cards. The ones without share one grid at the top. One
 	// parent with eight children used to be a single narrow card with eight pills stacked in it.
@@ -64,7 +67,7 @@
 	<h1 class="mb-8 text-2xl md:mb-10 md:text-3xl" style="font-family: var(--font-heading);">Shop by {taxonomy.one}</h1>
 
 	{#if loose.length}
-		<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:cat-grid--row={row} class:mb-12={groups.length}>
+		<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:cat-grid--row={row} class:cat-grid--circle={circle} class:mb-12={groups.length}>
 			{#each loose as c (c.id ?? c.slug)}
 				<li>{@render card(c)}</li>
 			{/each}
@@ -88,7 +91,7 @@
 					<ArrowRight class="size-4 transition-transform duration-fast ease-standard motion-safe:group-hover/all:translate-x-0.5" aria-hidden="true" />
 				</a>
 			</div>
-			<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:cat-grid--row={row}>
+			<ul class="cat-grid cat-grid--{cols} m-0 list-none p-0" class:cat-grid--row={row} class:cat-grid--circle={circle}>
 				<!-- The parent's own picture opens its section. The 28 Nov redesign drew a parent only
 				     as this heading, and stores that had given each main category a picture saw them
 				     all vanish. Only when it has one, so a section never starts with a letter tile. -->
@@ -163,6 +166,36 @@
 	@media (min-width: 640px) {
 		.cat-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	/* Theme setting categories_picture_shape: circle. The picture is cropped to a small circle,
+	   centred, with the name under it, like the home page's category row; phones and computers. */
+	.cat-grid--circle .cat-card {
+		align-items: center;
+		text-align: center;
+	}
+	.cat-grid--circle .cat-media {
+		width: 4.5rem;
+		height: 4.5rem;
+		aspect-ratio: 1;
+		border-radius: 9999px;
+	}
+	.cat-grid--circle .cat-media span {
+		font-size: 1.5rem;
+	}
+	@media (min-width: 640px) {
+		.cat-grid--circle .cat-media {
+			width: 6rem;
+			height: 6rem;
+		}
+		.cat-grid--circle .cat-media span {
+			font-size: 2rem;
+		}
+	}
+	@media (max-width: 639.98px) {
+		.cat-grid--row.cat-grid--circle .cat-media {
+			width: 64px;
+			height: 64px;
 		}
 	}
 	@media (min-width: 1024px) {
