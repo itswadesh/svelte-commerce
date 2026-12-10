@@ -66,6 +66,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
+		"check:server-sanitize": "node scripts/check-server-sanitize.mjs",
 		"preview": "vite preview",
 		"start": "node build",
 		"lint": "prettier --check .",
@@ -110,7 +111,6 @@
 		"embla-carousel-wheel-gestures": "^8.0.1",
 		"formsnap": "^2.0.0-next.1",
 		"hex-color-to-color-name": "^1.0.2",
-		"jsdom": "^26.1.0",
 		"postcss": "^8.4.49",
 		"postcss-load-config": "^6.0.1",
 		"prettier": "^3.4.2",
@@ -145,6 +145,7 @@
 		"culori": "^4.0.2",
 		"fuse.js": "^7.1.0",
 		"hi-base32": "^0.5.1",
+		"jsdom": "^26.1.0",
 		"maplibre-gl": "^5.24.1",
 		"paneforge": "^0.0.6",
 		"shadcn-svelte": "^0.14.0",
