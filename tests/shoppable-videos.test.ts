@@ -61,7 +61,9 @@ describe('Shop the video', () => {
 		const viewer = document.querySelector('[role="dialog"]')!
 		expect(viewer.getAttribute('aria-label')).toBe('Shop the video')
 		const reels = viewer.querySelectorAll('[data-index]')
-		expect(reels).toHaveLength(2)
+		// Opened on the last one, so another round already follows it: the swipe never ends.
+		expect(reels.length).toBe(4)
+		expect([...reels].map((r) => r.querySelector('[data-testid="reel-product"] a')?.getAttribute('href'))).toEqual(['/products/tee', '/products/dress', '/products/tee', '/products/dress'])
 		const video = reels[1].querySelector('video')!
 		expect(video.muted).toBe(true)
 		const sound = reels[1].querySelector<HTMLButtonElement>('[data-testid="reel-sound"]')!
@@ -144,5 +146,17 @@ describe('Shop the video', () => {
 		await fireEvent.click(document.querySelector<HTMLButtonElement>('[aria-label="Close"]')!)
 		window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
 		await waitFor(() => expect(cartDrawerHold.count).toBe(0))
+	})
+	it("shows each video's product on a card of its own: picture, name, price and Add to bag", async () => {
+		const scarf = { ...tee, id: 5, slug: 'scarf', title: 'Scarf', videos: ['https://cdn.test/scarf.mp4'] }
+		const { getByRole } = render(ShoppableVideos, { section: section([tee, dress, scarf]) })
+		await fireEvent.click(getByRole('button', { name: 'Play the video of Plain tee' }))
+		const card = document.querySelector('[data-index="0"] [data-testid="reel-product"]')!
+		expect(card.querySelector('img')?.getAttribute('src')).toBe('https://cdn.test/tee.jpg')
+		expect(card.textContent).toContain('Plain tee')
+		expect(card.textContent).toContain('₹499')
+		expect(card.querySelector('[data-testid="reel-add"]')).toBeTruthy()
+		// Started at the first of three, one round so far.
+		expect(document.querySelectorAll('[role="dialog"] [data-index]')).toHaveLength(3)
 	})
 })
