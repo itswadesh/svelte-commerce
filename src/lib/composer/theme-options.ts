@@ -21,7 +21,7 @@ const CHOICES = {
 	list_filters_desktop: ['sidebar', 'drawer'],
 	pdp_gallery: ['carousel', 'grid'],
 	categories_columns_mobile: ['one', 'two', 'three'],
-	categories_layout_mobile: ['grid', 'row'],
+	categories_layout_mobile: ['grid', 'row', 'sidebar'],
 	categories_picture_shape: ['rounded', 'circle'],
 	mobile_bar_1: MOBILE_BAR_BUTTONS,
 	mobile_bar_2: MOBILE_BAR_BUTTONS,

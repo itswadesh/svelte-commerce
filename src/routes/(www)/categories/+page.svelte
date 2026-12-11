@@ -3,6 +3,7 @@
 	import Canonical from '$lib/components/seo/canonical.svelte'
 	import { ArrowRight } from '@lucide/svelte'
 	import { themeOptions } from '$lib/composer/theme-options'
+	import CategorySideList from '$lib/components/product-catalogue/category-side-list.svelte'
 
 	type Card = { name: string; slug: string; img?: string; count?: number }
 	type Category = Card & { id?: string; children?: Card[] }
@@ -14,6 +15,9 @@
 	const cols = $derived(themeOptions(data?.themeSettings).categories_columns_mobile)
 	// Or, as the store chose, each grid as one row of small pictures the shopper swipes on a phone.
 	const row = $derived(themeOptions(data?.themeSettings).categories_layout_mobile === 'row')
+	// Or, on a phone, the categories as a side list with the chosen one's products beside it, like a
+	// shopping app (GoCommerce D528). Computers keep the grid below.
+	const side = $derived(themeOptions(data?.themeSettings).categories_layout_mobile === 'sidebar' && categories.length > 0)
 	// Each picture as a small circle with the name under it, like the home page's category row, on
 	// phones and computers alike (Picture shape: Circle). Rounded cards otherwise, as before.
 	const circle = $derived(themeOptions(data?.themeSettings).categories_picture_shape === 'circle')
@@ -63,7 +67,14 @@
 	</a>
 {/snippet}
 
-<div class="container max-w-6xl px-4 py-6 md:py-12">
+{#if side}
+	<h1 class="sr-only md:hidden">Shop by {taxonomy.one}</h1>
+	<div class="md:hidden">
+		<CategorySideList {categories} />
+	</div>
+{/if}
+
+<div class="container max-w-6xl px-4 py-6 md:py-12 {side ? 'max-md:hidden' : ''}">
 	<h1 class="mb-8 text-2xl md:mb-10 md:text-3xl" style="font-family: var(--font-heading);">Shop by {taxonomy.one}</h1>
 
 	{#if loose.length}
