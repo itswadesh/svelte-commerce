@@ -50,4 +50,15 @@ describe('banner shape', () => {
 		expect(el.style.getPropertyValue('--slide-shape')).toBe('1599 / 842')
 		expect(el.style.getPropertyValue('--slide-shape-phone')).toBe('720 / 380')
 	})
+	it('makes a Wide and short slideshow a banner strip, and leaves Standard alone (D505)', () => {
+		const slides = [{ image: '/a.jpg' }]
+		const shapeOf = (settings: Record<string, unknown>) => {
+			const { container } = render(Slideshow, { section: { id: 's', type: 'slideshow', settings: { slides, ...settings } } })
+			const el = container.querySelector('.cmp-slides') as HTMLElement
+			return [el.style.getPropertyValue('--slide-shape'), el.style.getPropertyValue('--slide-shape-phone')]
+		}
+		expect(shapeOf({ shape: 'banner' })).toEqual(['3 / 1', '2 / 1'])
+		expect(shapeOf({ shape: 'standard' })).toEqual(['', ''])
+		expect(shapeOf({})).toEqual(['', ''])
+	})
 })

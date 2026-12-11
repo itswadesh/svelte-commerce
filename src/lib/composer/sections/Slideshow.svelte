@@ -18,8 +18,11 @@
 	const interval = $derived(slideInterval(section.settings?.interval))
 	// The first picture's own shape when the page knows it, so a banner with words on it shows
 	// whole; without it the box keeps its fixed 4:3 on a phone and 16:7 above.
-	const wide = $derived(safeShape(section.settings?.aspect))
-	const phone = $derived(safeShape(section.settings?.mobile_aspect) || wide)
+	// A store's banners bring their first picture's own shape; otherwise the section's Shape setting
+	// (GoCommerce D505), where Wide and short is a banner strip, 3:1 on computers and 2:1 on phones.
+	const banner = $derived(section.settings?.shape === 'banner')
+	const wide = $derived(safeShape(section.settings?.aspect) || (banner ? '3 / 1' : ''))
+	const phone = $derived(safeShape(section.settings?.mobile_aspect) || (banner ? '2 / 1' : wide))
 
 	let index = $state(0)
 	let paused = $state(false)
