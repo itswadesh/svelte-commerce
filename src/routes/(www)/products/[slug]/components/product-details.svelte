@@ -37,6 +37,7 @@
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
+	import ProductDates from './product-dates.svelte'
 	import StoreCheck from './store-check.svelte'
 	import OrderTrustBadges from '$lib/core/components/plugins/order-trust-badges.svelte'
 	import ProductOffers from './product-offers.svelte'
@@ -528,6 +529,9 @@
 
 				<!-- How many have sold and the free gift note (GoCommerce D134), under the price. -->
 				<ProductProof />
+
+				<!-- Manufacturing and expiry months (GoCommerce D542); nothing when the shop left them blank. -->
+				<ProductDates />
 
 				<ProductAvailability />
 
