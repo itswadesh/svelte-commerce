@@ -1,6 +1,6 @@
 <script lang="ts">
 	import StoreBars from './store-bars.svelte'
-	import { X, UserCircle, ChevronDown, Phone, Mail, Menu, Heart, Home, Tag, Layers, Package, MapPin, KeyRound, LogOut } from '@lucide/svelte'
+	import { X, UserCircle, ChevronDown, Phone, Mail, MessageCircle, Menu, Heart, Home, Tag, Layers, Package, MapPin, KeyRound, LogOut } from '@lucide/svelte'
 	import MainNav from './main-nav.svelte'
 	import MegaMenu from './mega-menu.svelte'
 	import { page } from '$app/state'
@@ -29,6 +29,7 @@
 	import ProductBack from './product-back.svelte'
 	import { browser } from '$app/environment'
 	import { appHeaderFor, mainCategoryFromCookies } from '$lib/components/common/main-category'
+	import { inIndia, whatsappLink } from '$lib/components/contact/contact-facts'
 
 	const wishlistState = getWishlistState()
 	const wishlistPlugin = $derived(page?.data?.store?.plugins?.isWishlist)
@@ -190,6 +191,15 @@
 	const storePhone = $derived.by(() => {
 		const raw = String(page?.data?.store?.businessPhone ?? '').replace(/[^\d+]/g, '')
 		return raw.startsWith('+') || raw.length <= 10 ? raw : `+${raw}`
+	})
+
+	// The WhatsApp chat button's own number, when the store has it on: a chat link under the email,
+	// for a store that takes messages but not calls (a merchant's ask, 11 Dec 2026). Same number and
+	// link as the contact page and the corner button.
+	const storeWhatsapp = $derived.by(() => {
+		const store = page?.data?.store
+		const chat = store?.plugins?.whatsappChatButton
+		return chat?.active ? whatsappLink(chat.phone, inIndia(store?.businessCountry || store?.address?.country), chat.message) : null
 	})
 </script>
 
@@ -596,7 +606,7 @@
 			</div>
 
 			<!-- Footer Contact Box -->
-			{#if page?.data?.store?.businessEmail || page?.data?.store?.businessPhone}
+			{#if page?.data?.store?.businessEmail || storeWhatsapp || page?.data?.store?.businessPhone}
 				<div class="ed-drawer-foot border-t border-border bg-muted/50 p-5">
 					<span class="ed-drawer-label mb-2 block text-[9px] font-bold text-muted-foreground">Support contact</span>
 					<div class="flex flex-col gap-2">
@@ -608,6 +618,19 @@
 							>
 								<Mail class="h-3.5 w-3.5 text-muted-foreground" />
 								<span class="truncate">{page?.data?.store?.businessEmail}</span>
+							</a>
+						{/if}
+
+						{#if storeWhatsapp}
+							<a
+								href={storeWhatsapp.href}
+								target="_blank"
+								rel="noopener"
+								aria-label="Chat on WhatsApp (opens WhatsApp)"
+								class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+							>
+								<MessageCircle class="h-3.5 w-3.5 text-muted-foreground" />
+								<span>Chat on WhatsApp</span>
 							</a>
 						{/if}
 
