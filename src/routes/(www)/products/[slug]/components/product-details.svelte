@@ -31,6 +31,7 @@
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
+	import ProductSections from './product-sections.svelte'
 	import StoreCheck from './store-check.svelte'
 	import { page } from '$app/state'
 	import { invalidate } from '$app/navigation'
@@ -600,6 +601,8 @@
 					<StoreCheck />
 					<ProductSpecifications />
 					<ProductDescription />
+					<!-- The shop's named sections (GoCommerce D534), closed under the description. -->
+					<ProductSections />
 				</div>
 
 				<ProductMetaDataSection />
