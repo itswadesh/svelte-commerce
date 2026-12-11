@@ -10,7 +10,8 @@
 	import { page } from '$app/state'
 	import { fade, fly } from '$lib/motion'
 	import CheckoutHeader from '$lib/components/checkout/checkout-header.svelte'
-	import { trackOrderPlaced } from '$lib/purchase-tracking'
+	import { toPurchase, trackOrderPlaced } from '$lib/purchase-tracking'
+	import { runThankYouCode } from '$lib/store-scripts'
 	import { isSale, orderOutcome, OUTCOME_COPY, WHATSAPP_ELSEWHERE_COPY } from '$lib/checkout/order-outcome'
 	import { whatsappLinkFor } from '$lib/checkout/whatsapp'
 	import { orderService } from '$lib/core/services/index.js'
@@ -132,6 +133,8 @@
 	// trackOrderPlaced counts an order once however often this runs.
 	$effect(() => {
 		if (sale) untrack(() => trackOrderPlaced(orders, currencyCode))
+		// The store's own thank-you page code (GoCommerce D527), once per order.
+		if (sale) untrack(() => runThankYouCode(page.data?.store?.plugins?.headerScripts?.thankYouHtml, toPurchase(orders), currencyCode))
 	})
 
 	// A gateway's webhook usually lands soon after the shopper does, so the page looks again for a
