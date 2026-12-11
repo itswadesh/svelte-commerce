@@ -32,6 +32,7 @@
 	import ProductProof from './product-proof.svelte'
 	import ProductHighlights from './product-highlights.svelte'
 	import ProductSections from './product-sections.svelte'
+	import ProductDates from './product-dates.svelte'
 	import StoreCheck from './store-check.svelte'
 	import { page } from '$app/state'
 	import { invalidate } from '$app/navigation'
@@ -499,6 +500,9 @@
 
 				<!-- How many have sold and the free gift note (GoCommerce D134), under the price. -->
 				<ProductProof />
+
+				<!-- Manufacturing and expiry months (GoCommerce D542); nothing when the shop left them blank. -->
+				<ProductDates />
 
 				<ProductAvailability />
 

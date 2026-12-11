@@ -61,6 +61,10 @@
 	const colourNames = $derived(colours.map((c) => c.name).join(', '))
 	const allPainted = $derived(colours.every((c) => c.paint))
 	const choices = $derived(productChoices(product))
+	// "08/2026" from the connector, or null (GoCommerce D542): blank adds no line, so a card
+	// without them keeps its height.
+	const made = $derived(typeof product.manufactured === 'string' ? product.manufactured : '')
+	const expires = $derived(typeof product.expires === 'string' ? product.expires : '')
 
 	// Score and count are different numbers. The badge used to print `ratings.length` whenever the
 	// backend sent reviews without a pre-computed score, so three one-star reviews read as a 3.
@@ -265,6 +269,13 @@
 						</span>
 					{/if}
 				</div>
+
+				{#if made || expires}
+					<p class="dpc__dates" data-testid="product-card-dates">
+						{#if made}<span>Mfg {made}</span>{/if}
+						{#if expires}<span>Exp {expires}</span>{/if}
+					</p>
+				{/if}
 
 				{#if showCart}
 					<div class="dpc__cart">
@@ -627,6 +638,18 @@
 		font-size: var(--type-dense);
 		font-weight: 500;
 		color: var(--ed-soft);
+	}
+
+	.dpc__dates {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.625rem;
+		font-size: var(--type-dense);
+		color: var(--ed-soft);
+	}
+
+	.dpc__dates span {
+		white-space: nowrap;
 	}
 
 	.dpc__choices {
