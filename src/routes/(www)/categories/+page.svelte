@@ -5,6 +5,8 @@
 	import { themeOptions } from '$lib/composer/theme-options'
 	import CategorySideList from '$lib/components/product-catalogue/category-side-list.svelte'
 
+	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
+
 	type Card = { name: string; slug: string; img?: string; count?: number }
 	type Category = Card & { id?: string; children?: Card[] }
 
@@ -113,6 +115,33 @@
 					<li>{@render card(c)}</li>
 				{/each}
 			</ul>
+		</section>
+	{/each}
+
+	<!-- Each top category's first products under the cards, so a shopper sees what is inside
+	     before choosing one (storefront #465). -->
+	{#each data.rows ?? [] as r (r.slug)}
+		<section class="mt-10 md:mt-14" aria-labelledby="row-{r.slug}">
+			<div class="mb-4 flex items-baseline justify-between gap-4">
+				<h2 id="row-{r.slug}" class="text-lg font-medium md:text-xl">
+					{r.name}
+					{#if r.count}
+						<span class="ml-1 text-sm font-normal text-muted-foreground">{r.count} {r.count === 1 ? 'product' : 'products'}</span>
+					{/if}
+				</h2>
+				<a
+					href="/{r.slug}"
+					class="group/all inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-foreground transition-colors duration-fast ease-standard hover:text-primary-ink"
+				>
+					View all<span class="sr-only"> {r.name}</span>
+					<ArrowRight class="size-4 transition-transform duration-fast ease-standard motion-safe:group-hover/all:translate-x-0.5" aria-hidden="true" />
+				</a>
+			</div>
+			<div class="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
+				{#each r.products as product (product.id ?? product.slug)}
+					<ProductCard {product} />
+				{/each}
+			</div>
 		</section>
 	{/each}
 </div>
