@@ -24,10 +24,11 @@ const SWITCH_WAIT_MS = 1500
 // of the store hung behind it (Suyaki, 11 Dec). So the record `handle` already put in locals answers
 // first, and the fallback never waits long enough to hold the read it may be part of.
 export async function membersSeePrices(
-	locals: { storeDetails?: { plugins?: StoreSwitches } | null },
+	locals: { storeDetails?: object | null },
 	read: () => Promise<StoreSwitches> = storeSwitches
 ): Promise<boolean> {
-	if (locals.storeDetails) return locals.storeDetails.plugins?.pricesForMembers?.active === true
+	if (locals.storeDetails)
+		return (locals.storeDetails as { plugins?: StoreSwitches }).plugins?.pricesForMembers?.active === true
 	let timer: ReturnType<typeof setTimeout> | undefined
 	const late = new Promise<StoreSwitches>((done) => (timer = setTimeout(() => done({}), 0)))
 	try {
