@@ -9,18 +9,33 @@
 	// text to show here ("[object Object]"), so none is repeated as a raw key. The badge was: every
 	// product page carried a heading reading just "badge".
 	const DRAWN_ELSEWHERE = new Set(['highlights', 'free_gift', 'badge'])
+	// The engine's own fields, which mean nothing to a shopper: a clothing store saw "Bookable: false"
+	// and an empty "Warranty months" under every description (a store's report, 10 Dec 2026). Booking
+	// and the minimum quantity have their own place in the buy box.
+	const INTERNAL = new Set(['bookable', 'booking', 'min_quantity', 'taxonomy_gid', 'design'])
 	// A key as a person reads it: "fabric_care" is "Fabric care".
 	const label = (key: string) => {
 		const words = key.replace(/[_-]+/g, ' ').trim()
 		return words.charAt(0).toUpperCase() + words.slice(1)
 	}
 	const metadataEntries = $derived(
-		Object.entries(data?.product?.metadata || {}).filter(
-			([key, value]) =>
-				!/^(product )?specifications?$/i.test(key.trim()) &&
-				!DRAWN_ELSEWHERE.has(key) &&
-				['string', 'number', 'boolean'].includes(typeof value)
-		)
+		Object.entries(data?.product?.metadata || {})
+			.filter(
+				([key, value]) =>
+					!/^(product )?specifications?$/i.test(key.trim()) &&
+					!DRAWN_ELSEWHERE.has(key) &&
+					!INTERNAL.has(key) &&
+					['string', 'number', 'boolean'].includes(typeof value) &&
+					// Nothing to say: an empty value, or a plain "no".
+					String(value).trim() !== '' &&
+					value !== false
+			)
+			// The warranty reads as a sentence, and only when there is one.
+			.flatMap(([key, value]): [string, unknown][] => {
+				if (key !== 'warranty_months') return [[label(key), value]]
+				const months = Number(value)
+				return months > 0 ? [['Warranty', `${months} ${months === 1 ? 'month' : 'months'}`]] : []
+			})
 	)
 </script>
 
@@ -28,10 +43,10 @@
 	<!-- Each key is an h2: these sit directly under the product's h1, with no section heading between. -->
 	<div class="edp-meta">
 		<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-			{#each metadataEntries as [key, value]}
+			{#each metadataEntries as [title, value]}
 				<div class="card edp-meta-item">
 					<div class="card-header">
-						<h2 class="card-title edp-meta-key">{label(key)}</h2>
+						<h2 class="card-title edp-meta-key">{title}</h2>
 					</div>
 					<div class="card-content edp-meta-val">
 						<p>{value}</p>
