@@ -6,7 +6,7 @@ import { activeBackendProxy, initActiveConnector } from '$lib/core/connectors/in
 import { resolveStorefrontTheme } from '$lib/theme/index.js'
 import { clientAddress, isApiPath, proxyApiRequest } from '$lib/server/api-proxy'
 import { compressResponse } from '$lib/server/compress'
-import { frameAncestors, withSecurityHeaders } from '$lib/server/security-headers'
+import { frameAncestors, withNoindex, withSecurityHeaders } from '$lib/server/security-headers'
 import { guardClosedStore } from '$lib/server/store-lock'
 import { captureRef } from '$lib/server/affiliate'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
@@ -162,7 +162,8 @@ const app: Handle = async ({ event, resolve }) => {
 	}
 	// A creator's link, ?ref=<slug> on any page (GoCommerce D432).
 	if (event.request.method === 'GET' && url.searchParams.has('ref')) await captureRef(event)
-	return guardClosedStore(event, () => resolve(event, options))
+	const response = await guardClosedStore(event, () => resolve(event, options))
+	return (event.locals.storeDetails as { noindex?: boolean } | undefined)?.noindex ? withNoindex(response) : response
 }
 
 export const handle: Handle = async (input) =>
