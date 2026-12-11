@@ -65,7 +65,8 @@
 
 {#if tickerItems.length}
 	<!-- The notices move slowly across, twice over so the loop has no gap; the copy is hidden from
-	     screen readers. Still, and scrollable, with reduced motion. Hover pauses it. -->
+	     screen readers. Hover pauses it. It moves even for a visitor who turned animations off:
+	     the owner's call, since a still strip read as broken (11 Dec 2026, docs/decisions.md). -->
 	<div
 		class="news-ticker border-b border-border bg-muted text-xs text-foreground"
 		data-testid="news-ticker"
@@ -225,16 +226,6 @@
 	@media (prefers-reduced-motion: reduce) {
 		.sliding-list li {
 			animation-name: fadeSwap;
-		}
-		.news-ticker {
-			overflow-x: auto;
-		}
-		.news-ticker__track {
-			animation: none;
-		}
-		.news-ticker__run[aria-hidden='true'],
-		.news-ticker__echo {
-			display: none;
 		}
 	}
 </style>

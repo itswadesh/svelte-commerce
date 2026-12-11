@@ -896,3 +896,13 @@ keeps add-to-cart-button alone. While the bar shows, the page publishes its heig
 --pdp-bar-space, and the WhatsApp, shop assistant and chat buttons sit above it; a third-party chat
 bubble (Freshchat, Intercom and the like) places itself and is not moved. At the screen's edge the bar
 keeps clear of the iPhone home indicator; above the bottom nav the nav already does.
+
+## 2026-12-11: The News Ticker scrolls even with animations turned off
+
+The owner, via telegram-hub: "We don't need any settings just keep scrolling by default even when the
+visitor has animations off". This overrides the standing rule that a visitor who asked for less
+motion (prefers-reduced-motion) gets no movement, for the News Ticker only. A store owner whose
+Windows had animations off saw the strip stand still and read it as broken. Every store's ticker now
+moves the same way whatever the visitor's setting; on a computer, holding the pointer over it still
+pauses it. No panel controls for speed, direction or looping: the owner turned them down. The Hello
+Bar keeps its reduced-motion swap, and everything else keeps the rule.
