@@ -27,6 +27,16 @@ describe('banner shape', () => {
 		expect(await imageShape('', ok)).toBe('')
 	})
 
+	it('asks for the header only, so SvelteKit does not inline the whole picture', async () => {
+		let range: string | null = null
+		const ranged = (async (_: string, init?: RequestInit) => {
+			range = (init?.headers as Record<string, string>)?.range ?? null
+			return new Response(png, { status: 206 })
+		}) as unknown as typeof fetch
+		expect(await imageShape('/a.png', ranged)).toBe('720 / 380')
+		expect(range).toBe('bytes=0-65535')
+	})
+
 	it('lets only a plain ratio through as CSS', () => {
 		expect(safeShape('16 / 9')).toBe('16 / 9')
 		expect(safeShape('1; background: red')).toBe('')
