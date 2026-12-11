@@ -11,7 +11,7 @@ import { guardClosedStore } from '$lib/server/store-lock'
 import { captureRef } from '$lib/server/affiliate'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
 import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
-import { storeSwitches } from '$lib/server/store-plugins'
+import { membersSeePrices } from '$lib/server/store-plugins'
 import { getRequestEvent } from '$app/server'
 import { services } from 'kitcommerce.config'
 
@@ -188,7 +188,7 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 		token !== 'gocommerce' &&
 		!request.headers.has('authorization') &&
 		engines.some((e) => request.url.startsWith(e)) &&
-		(await storeSwitches()).pricesForMembers?.active === true
+		(await membersSeePrices(event.locals))
 	) {
 		request = new Request(request, { headers: new Headers(request.headers) })
 		request.headers.set('authorization', `Bearer ${token}`)
