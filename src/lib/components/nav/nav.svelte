@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StoreBars from './store-bars.svelte'
 	import { X, UserCircle, ChevronDown, Phone, Mail, Menu, Heart, Home, Tag, Layers, Package, MapPin, KeyRound, LogOut } from '@lucide/svelte'
 	import MainNav from './main-nav.svelte'
 	import MegaMenu from './mega-menu.svelte'
@@ -222,35 +223,7 @@
 				</div>
 			{/if}
 
-			<!-- Hello bar (only when the plugin actually has content — an active-but-empty
-		     plugin used to render a stray empty dark band) -->
-			{#if helloBarHasContent && isHomepage}
-				<!-- <div class="bg-primary py-2 text-center text-xs text-primary-foreground sm:text-sm">
-				{@html helloBarPlugin?.content}
-			</div> -->
-
-				<div class="overflow-hidden">
-					{#if navModule.helloBarPlugin?.content}
-						<div class="announce-strip ed-announce bg-primary text-center text-xs text-primary-foreground sm:text-sm" data-target="secondary">
-							<ul class="sliding-list" style="--item-count: {navModule.itemCount}; --anim-duration: {navModule.animationDuration}s;">
-								{#if navModule.helloBarPlugin?.content}
-									<li style="--index: 1;">{@html navModule.helloBarPlugin?.content}</li>
-								{/if}
-								{#if navModule.helloBarPlugin?.content2}
-									<li style="--index: 2;">{@html navModule.helloBarPlugin?.content2}</li>
-								{/if}
-								{#if navModule.helloBarPlugin?.content3}
-									<li style="--index: 3;">{@html navModule.helloBarPlugin?.content3}</li>
-								{/if}
-							</ul>
-						</div>
-					{:else}
-						<div class="bg-primary py-2 text-center text-xs text-foreground sm:text-sm">
-							{@html navModule.helloBarPlugin?.content}
-						</div>
-					{/if}
-				</div>
-			{/if}
+			<StoreBars hello={navModule.helloBarPlugin} ticker={page.data?.store?.plugins?.newsTicker} />
 		</div>
 		<!-- One fixed height: the row no longer slims on scroll, because animating height re-lays-out
 		     the page on every scroll frame. -->
@@ -684,8 +657,7 @@
 		overflow: hidden;
 	}
 
-	.announce-line,
-	.sliding-list li {
+	.announce-line {
 		display: block;
 		height: 100%;
 		padding-inline: 16px;
@@ -694,15 +666,6 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-
-	/* A hello-bar message is rich text: its paragraphs run inline so the ellipsis applies to them. */
-	.sliding-list li :global(:is(p, div)) {
-		display: inline;
-	}
-
-	.sliding-list li :global(br) {
-		display: none;
 	}
 
 	.ed .ed-announce {
@@ -884,73 +847,5 @@
 
 	.ed .ed-contact :global(svg) {
 		color: var(--ed-soft);
-	}
-
-	.sliding-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		height: 100%;
-		position: relative;
-	}
-
-	/* Hidden messages are also visibility: hidden. They share the bar's box, so an invisible one on
-	   top would otherwise take the clicks and the tab stops of the one being shown. */
-	.sliding-list li {
-		position: absolute;
-		top: 0;
-		width: 100%;
-		opacity: 0;
-		visibility: hidden;
-		animation: slideUp var(--anim-duration) linear infinite;
-		animation-delay: calc(var(--index) * (var(--anim-duration) / var(--item-count)));
-	}
-
-	.sliding-list li:first-child {
-		opacity: 1;
-		visibility: visible;
-	}
-
-	@keyframes slideUp {
-		0%,
-		3% {
-			transform: translateY(100%);
-			opacity: 0;
-			visibility: hidden;
-		}
-		5%,
-		33% {
-			transform: none;
-			opacity: 1;
-			visibility: visible;
-		}
-		36%,
-		100% {
-			transform: translateY(-100%);
-			opacity: 0;
-			visibility: hidden;
-		}
-	}
-
-	/* Reduced motion: the messages swap in place with the same fade, without sliding. */
-	@keyframes fadeSwap {
-		0%,
-		3%,
-		36%,
-		100% {
-			opacity: 0;
-			visibility: hidden;
-		}
-		5%,
-		33% {
-			opacity: 1;
-			visibility: visible;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.sliding-list li {
-			animation-name: fadeSwap;
-		}
 	}
 </style>
