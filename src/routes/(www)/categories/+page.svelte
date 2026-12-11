@@ -3,6 +3,7 @@
 	import Canonical from '$lib/components/seo/canonical.svelte'
 	import EmptyImage from '$lib/core/components/image/empty-image.svelte'
 	import { ChevronRight } from '@lucide/svelte'
+	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
 
 	let { data } = $props()
 </script>
@@ -63,6 +64,32 @@
 			</div>
 		{/each}
 	</div>
+
+	{#each data.rows ?? [] as row (row.slug)}
+		<section class="mt-10 md:mt-14" aria-labelledby="row-{row.slug}">
+			<div class="mb-4 flex items-baseline justify-between gap-4">
+				<h2 id="row-{row.slug}" class="text-lg font-medium md:text-xl">
+					{row.name}
+					{#if row.count}
+						<span class="ml-1 text-sm font-normal text-muted-foreground">{row.count} {row.count === 1 ? 'product' : 'products'}</span>
+					{/if}
+				</h2>
+				<a
+					href="/{row.slug}"
+					class="group/all inline-flex min-h-11 shrink-0 items-center gap-0.5 text-sm font-medium transition-colors duration-fast ease-standard hover:text-primary"
+					aria-label="View all {row.name}"
+				>
+					View all
+					<ChevronRight class="size-4 transition-transform duration-fast ease-standard motion-safe:group-hover/all:translate-x-0.5" aria-hidden="true" />
+				</a>
+			</div>
+			<div class="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
+				{#each row.products as product (product.id ?? product.slug)}
+					<ProductCard {product} />
+				{/each}
+			</div>
+		</section>
+	{/each}
 </div>
 
 <Canonical />
