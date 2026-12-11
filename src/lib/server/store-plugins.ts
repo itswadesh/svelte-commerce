@@ -16,13 +16,13 @@ export async function storeSwitches(): Promise<StoreSwitches> {
 	}
 }
 
-const SWITCH_WAIT_MS = 1500
-
 // Whether a signed-in shopper's engine reads carry their session (GoCommerce D449), for handleFetch.
 // handleFetch also sees the store-record reads themselves, and the connector shares one in-flight
 // read per store: waiting on storeSwitches() from inside that read waited on itself, and every page
-// of the store hung behind it (Suyaki, 11 Dec). So the record `handle` already put in locals answers
-// first, and the fallback never waits long enough to hold the read it may be part of.
+// of the store hung behind it (Suyaki, 11 Dec). So the record `handle` put in locals answers first;
+// otherwise only a read already finished does (the connector keeps it a minute), and one still in
+// flight, which may be this very read, answers no without waiting. Worst case a members-only store
+// serves one cold-cache read without the session: it shows "Sign in to see prices", never a hang.
 export async function membersSeePrices(
 	locals: { storeDetails?: object | null },
 	read: () => Promise<StoreSwitches> = storeSwitches
@@ -30,6 +30,7 @@ export async function membersSeePrices(
 	if (locals.storeDetails)
 		return (locals.storeDetails as { plugins?: StoreSwitches }).plugins?.pricesForMembers?.active === true
 	let timer: ReturnType<typeof setTimeout> | undefined
+	// A finished read settles in microtasks, before a zero timer fires; one in flight does not.
 	const late = new Promise<StoreSwitches>((done) => (timer = setTimeout(() => done({}), 0)))
 	try {
 		return (await Promise.race([read(), late])).pricesForMembers?.active === true
