@@ -31,6 +31,20 @@ export function frameAncestors(engine: string | undefined): string {
 }
 
 /** The response with the headers above, each only where the response has not set its own. */
+// A store with nothing on sale (GoCommerce D535) keeps every page out of search, links still
+// followed. A route that already says something stronger (nofollow on an order link) keeps it.
+export function withNoindex(response: Response): Response {
+	if (response.headers.has('x-robots-tag')) return response
+	try {
+		response.headers.set('x-robots-tag', 'noindex, follow')
+		return response
+	} catch {
+		const copy = new Response(response.body, response)
+		copy.headers.set('x-robots-tag', 'noindex, follow')
+		return copy
+	}
+}
+
 export function withSecurityHeaders(response: Response, ancestors: string): Response {
 	const add = (headers: Headers) => {
 		for (const [name, value] of Object.entries(FIXED)) if (!headers.has(name)) headers.set(name, value)

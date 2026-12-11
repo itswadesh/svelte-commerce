@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
+	import { siteOrigin } from './schema.js'
 
 	// Self-canonical for routes that hand-roll their <svelte:head> instead of rendering <SeoHeader>.
 	// Deliberately drops the query string: these routes have no paginated or filtered variants, so
@@ -9,5 +10,5 @@
 </script>
 
 <svelte:head>
-	<link rel="canonical" href={page.url.origin + page.url.pathname} />
+	<link rel="canonical" href={siteOrigin(page.data?.store, page.url) + page.url.pathname} />
 </svelte:head>

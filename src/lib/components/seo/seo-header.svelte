@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
-	import { cleanSchemaText, mediaUrl } from './schema.js'
+	import { cleanSchemaText, mediaUrl, siteOrigin } from './schema.js'
 
 	// The app's own head tags. The vendored SeoHeader they replace always said og:type "website",
 	// shipped an empty keywords tag, passed site-relative pictures through (which no social network
@@ -57,7 +57,12 @@
 	// gets every deep listing page dropped as a duplicate of page 1. A paginated page keeps its own
 	// `?page=N`; sort, filter and tracking parameters are still dropped. An explicit one still wins.
 	const pageNumber = $derived(Math.floor(Number(page.url.searchParams.get('page'))) || 1)
-	const canonical = $derived(canonicalUrl || page.url.origin + page.url.pathname + (pageNumber > 1 ? `?page=${pageNumber}` : ''))
+	// On the store's one address (GoCommerce D535), not the one this request came in at: a store on
+	// its own domain is also served at its shopnx.in address, and each copy naming itself canonical
+	// got both indexed.
+	const canonical = $derived(
+		canonicalUrl || siteOrigin(store, page.url) + page.url.pathname + (pageNumber > 1 ? `?page=${pageNumber}` : '')
+	)
 
 	// A page without a picture of its own shares the store's logo or icon rather than a bare grey
 	// card, and on a store with neither, the first product the page shows (a listing, the home page).

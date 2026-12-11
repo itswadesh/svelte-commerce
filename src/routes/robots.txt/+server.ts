@@ -1,4 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit'
+import { siteOrigin } from '$lib/components/seo/schema'
 
 // The rules used to come from `robotsTxt()` in @misiki/kitcommerce-core, but that builder shipped
 // two defects that can only be fixed by generating the body here (the package is not editable):
@@ -42,8 +43,11 @@ const AI_BOTS = ['GPTBot', 'ChatGPT-User', 'PerplexityBot', 'Google-Extended', '
 // Third-party SEO crawlers: throttle rather than block — they hammer a large catalogue.
 const SEO_BOTS = ['AhrefsBot', 'AhrefsSiteAudit', 'SemrushBot', 'MJ12bot']
 
-export const GET: RequestHandler = async ({ url }) => {
-	const origin = `https://${url.host}`
+export const GET: RequestHandler = async ({ url, locals }) => {
+	// The store's one address (GoCommerce D535), else this host as before: a store on its own domain
+	// must not point crawlers at its shopnx.in copy's sitemap.
+	const store = locals.storeDetails as { storefrontUrl?: string; noindex?: boolean } | undefined
+	const origin = siteOrigin(store, new URL(`https://${url.host}`))
 
 	const groups = [
 		`User-agent: *\n${RULES}`,
@@ -53,8 +57,7 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	const body = `${groups.join('\n\n')}
 
-Sitemap: ${origin}/sitemap.xml
-# Route manifest for AI agents (there is no standard robots.txt directive for it):
+${store?.noindex ? '' : `Sitemap: ${origin}/sitemap.xml\n`}# Route manifest for AI agents (there is no standard robots.txt directive for it):
 # ${origin}/llms.txt
 `
 

@@ -6,7 +6,7 @@ import { activeBackendProxy, initActiveConnector } from '$lib/core/connectors/in
 import { resolveStorefrontTheme } from '$lib/theme/index.js'
 import { clientAddress, isApiPath, proxyApiRequest } from '$lib/server/api-proxy'
 import { compressResponse } from '$lib/server/compress'
-import { frameAncestors, withSecurityHeaders } from '$lib/server/security-headers'
+import { frameAncestors, withNoindex, withSecurityHeaders } from '$lib/server/security-headers'
 import { guardClosedStore } from '$lib/server/store-lock'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest } from '$lib/server/trade-portal'
 import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
@@ -157,7 +157,8 @@ const app: Handle = async ({ event, resolve }) => {
 			return stamped
 		}
 	}
-	return guardClosedStore(event, () => resolve(event, options))
+	const response = await guardClosedStore(event, () => resolve(event, options))
+	return (event.locals.storeDetails as { noindex?: boolean } | undefined)?.noindex ? withNoindex(response) : response
 }
 
 export const handle: Handle = async (input) =>

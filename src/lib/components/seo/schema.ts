@@ -35,6 +35,20 @@ export const compactSchema = (value: unknown): unknown => {
 }
 
 /** Join an origin and a slug with exactly one `/` (origin has no trailing slash, slugs are bare). */
+// The origin a store's links are indexed under (GoCommerce D535): the address the engine knows the
+// store by, its own domain once it has one, else the one this request came in at. Only an
+// http(s) origin is taken, so a bad value cannot put a javascript: link in a canonical.
+export const siteOrigin = (store: { storefrontUrl?: unknown } | null | undefined, url: URL): string => {
+	const own = typeof store?.storefrontUrl === 'string' ? store.storefrontUrl : ''
+	try {
+		const parsed = new URL(own)
+		if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.origin
+	} catch {
+		// empty or not a URL: fall back below
+	}
+	return url.origin
+}
+
 export const absoluteUrl = (origin: string, slug: unknown): string =>
 	`${origin}/${String(slug ?? '').replace(/^\/+/, '')}`
 
