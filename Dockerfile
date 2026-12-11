@@ -6,13 +6,15 @@ LABEL author="Ipsita Sahoo"
 # Set the working directory inside the container
 WORKDIR /usr/app
 
-# Copy package.json and package-lock.json (if available) to the working directory
-COPY package*.json ./
+# Install exactly what bun.lock pins. Copying package.json alone let every deploy take the newest
+# matching release, and one (acorn 8.19.1, 11 Dec) broke the build; a lockfile out of step with
+# package.json now fails here instead of installing something nobody tested.
+COPY package.json bun.lock ./
 
 RUN npm install -g bun
 
 # Install dependencies
-RUN bun i
+RUN bun install --frozen-lockfile
 
 # Copy the rest of your application's source code to the working directory
 COPY . .
