@@ -1,3 +1,6 @@
+// Enough for a JPEG whose EXIF block, with its thumbnail, comes before the frame header.
+const HEADER_BYTES = 65536
+
 /**
  * A picture's width and height as a CSS aspect ratio ("1600 / 842"), read from the first bytes of
  * the file: the header of a JPEG, PNG or WebP names its size, so the rest is never downloaded.
@@ -6,12 +9,16 @@
 export async function imageShape(url: string | null | undefined, fetcher: typeof fetch = fetch): Promise<string> {
 	if (!url) return ''
 	try {
-		const res = await fetcher(url, { signal: AbortSignal.timeout(1500) })
+		// Only the header is wanted, and the home page's load passes SvelteKit's fetch, which copies
+		// every byte of a server-side response into the page for the browser to reuse: without the
+		// range, Suyaki's 2 MB slide went out base64 inside each home page (11 Dec). The engine answers
+		// the range with 206; something that ignores it still works, at the old cost.
+		const res = await fetcher(url, { headers: { range: `bytes=0-${HEADER_BYTES - 1}` }, signal: AbortSignal.timeout(1500) })
 		const reader = res.ok ? res.body?.getReader() : undefined
 		if (!reader) return ''
 		let bytes = new Uint8Array(0)
 		try {
-			while (bytes.length < 65536) {
+			while (bytes.length < HEADER_BYTES) {
 				const { done, value } = await reader.read()
 				if (done) break
 				const next = new Uint8Array(bytes.length + value.length)
