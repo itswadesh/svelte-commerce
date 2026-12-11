@@ -11,7 +11,7 @@
 	import { toCssRatio } from '$lib/theme/aspect-ratio.js'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { productBadge } from '$lib/product/badge.js'
-	import { productColours } from '$lib/product/colour.js'
+	import { productChoices, productColours } from '$lib/product/colour.js'
 	import { madeToDesign } from '$lib/product/designable'
 
 	const cartState = getCartState()
@@ -60,6 +60,7 @@
 	const colours = $derived(productColours(product))
 	const colourNames = $derived(colours.map((c) => c.name).join(', '))
 	const allPainted = $derived(colours.every((c) => c.paint))
+	const choices = $derived(productChoices(product))
 
 	// Score and count are different numbers. The badge used to print `ratings.length` whenever the
 	// backend sent reviews without a pre-computed score, so three one-star reviews read as a 3.
@@ -245,6 +246,9 @@
 							{formatPrice(product.mrp, currencyCode)}
 						</span>
 						<span class="dpc__price-off" data-testid="product-card-discount">{discount}% off</span>
+					{/if}
+					{#if choices}
+						<span class="dpc__choices" data-testid="product-card-choices">{choices}</span>
 					{/if}
 					{#if colours.length}
 						<span class="dpc__colours" role="img" aria-label="{colours.length} colours: {colourNames}" title={colourNames} data-testid="product-card-colours">
@@ -623,6 +627,12 @@
 		font-size: var(--type-dense);
 		font-weight: 500;
 		color: var(--ed-soft);
+	}
+
+	.dpc__choices {
+		font-size: var(--type-dense);
+		color: var(--ed-soft);
+		white-space: nowrap;
 	}
 
 	.dpc__price-now {
