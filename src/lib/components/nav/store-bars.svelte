@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte'
 	/**
 	 * The store's own strips above the header (Themes › Storefront extras): its hello bar and its news
 	 * ticker, each on its own, on every page, without the theme's announcement line. Both used to be
@@ -17,6 +18,20 @@
 	const background = $derived(hello?.background && /^#[0-9a-f]{3,8}$/i.test(hello.background) ? hello.background : null)
 	const ink = $derived(background ? readableInk(background) : null)
 	const tickerItems = $derived(ticker?.active && Array.isArray(ticker.items) ? ticker.items.filter(Boolean) : [])
+
+	// The notices move at one steady speed, however few or long they are, and a short list is repeated
+	// until one run is wider than the strip, so the loop never shows a gap. With a fixed 40 s per run, one
+	// short notice crawled about 5 px a second and looked still (a store's report, 11 Dec 2026).
+	const SPEED = 60 // px per second
+	let stripWidth = $state(0)
+	let runWidth = $state(0)
+	let reps = $state(1)
+	$effect(() => {
+		if (!stripWidth || !runWidth) return
+		const want = Math.max(1, Math.ceil(stripWidth / (runWidth / untrack(() => reps))))
+		if (want !== untrack(() => reps)) reps = want
+	})
+	const duration = $derived(runWidth ? Math.max(runWidth / SPEED, 6) : 40)
 
 	/** Black or white, whichever reads better on a #rgb or #rrggbb colour. */
 	function readableInk(hex: string): string {
@@ -51,14 +66,31 @@
 {#if tickerItems.length}
 	<!-- The notices move slowly across, twice over so the loop has no gap; the copy is hidden from
 	     screen readers. Still, and scrollable, with reduced motion. Hover pauses it. -->
-	<div class="news-ticker border-b border-border bg-muted text-xs text-foreground" data-testid="news-ticker" aria-label="Notices">
-		<div class="news-ticker__track">
+	<div
+		class="news-ticker border-b border-border bg-muted text-xs text-foreground"
+		data-testid="news-ticker"
+		aria-label="Notices"
+		bind:clientWidth={stripWidth}
+	>
+		<div class="news-ticker__track" style:animation-duration="{duration}s">
 			{#each [0, 1] as copy (copy)}
-				<ul class="news-ticker__run" aria-hidden={copy === 1 ? 'true' : undefined}>
-					{#each tickerItems as item, i (i)}
-						<li>{item}</li>
-					{/each}
-				</ul>
+				{#if copy === 0}
+					<ul class="news-ticker__run" bind:clientWidth={runWidth}>
+						{#each { length: reps } as _, r (r)}
+							{#each tickerItems as item, i (i)}
+								<li class:news-ticker__echo={r > 0} aria-hidden={r > 0 ? 'true' : undefined}>{item}</li>
+							{/each}
+						{/each}
+					</ul>
+				{:else}
+					<ul class="news-ticker__run" aria-hidden="true">
+						{#each { length: reps } as _, r (r)}
+							{#each tickerItems as item, i (i)}
+								<li>{item}</li>
+							{/each}
+						{/each}
+					</ul>
+				{/if}
 			{/each}
 		</div>
 	</div>
@@ -169,8 +201,11 @@
 		width: max-content;
 		animation: news-ticker 40s linear infinite;
 	}
-	.news-ticker:hover .news-ticker__track {
-		animation-play-state: paused;
+	/* Only a real pointer pauses it: a tap on a phone leaves :hover stuck, which froze the strip. */
+	@media (hover: hover) {
+		.news-ticker:hover .news-ticker__track {
+			animation-play-state: paused;
+		}
 	}
 	.news-ticker__run {
 		display: flex;
@@ -197,7 +232,8 @@
 		.news-ticker__track {
 			animation: none;
 		}
-		.news-ticker__run[aria-hidden='true'] {
+		.news-ticker__run[aria-hidden='true'],
+		.news-ticker__echo {
 			display: none;
 		}
 	}
