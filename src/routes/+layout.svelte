@@ -343,8 +343,9 @@
 	{#if tokenStyleTag}
 		{@html tokenStyleTag}
 	{/if}
-	{#if data?.store?.plugins?.headerScripts?.active}
-		{@html data?.store?.plugins?.headerScripts?.html}
+	<!-- The store's own code on its own pages (GoCommerce D527), never inside the panel's editor. -->
+	{#if data?.store?.plugins?.headerScripts?.active && data?.store?.plugins?.headerScripts?.html && !data?.chromeEditor}
+		{@html data.store.plugins.headerScripts.html}
 	{/if}
 	{#if siteTagsAllowed && siteTags.umami}
 		<script defer src={siteTags.umami.src} data-website-id={siteTags.umami.websiteId}></script>
