@@ -11,7 +11,7 @@
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { cardSurfaceDeclarations } from '$lib/composer/theme-tokens.js'
 	import { productBadge } from '$lib/product/badge.js'
-	import { productColours } from '$lib/product/colour.js'
+	import { productChoices, productColours } from '$lib/product/colour.js'
 	import { madeToDesign } from '$lib/product/designable'
 
 	const cartState = getCartState()
@@ -70,6 +70,7 @@
 	// without them keeps its height.
 	const made = $derived(typeof product.manufactured === 'string' ? product.manufactured : '')
 	const expires = $derived(typeof product.expires === 'string' ? product.expires : '')
+	const choices = $derived(productChoices(product))
 
 	// Score and count are different numbers. The badge used to print `ratings.length` whenever the
 	// backend sent reviews without a pre-computed score, so three one-star reviews read as a 3.
@@ -240,6 +241,9 @@
 							{formatPrice(product.mrp, currencyCode)}
 						</span>
 						<span class="dpc__price-off" data-testid="product-card-discount">{discount}% off</span>
+					{/if}
+					{#if choices}
+						<span class="dpc__choices" data-testid="product-card-choices">{choices}</span>
 					{/if}
 					{#if colours.length}
 						<span class="dpc__colours" role="img" aria-label="{colours.length} colours: {colourNames}" title={colourNames} data-testid="product-card-colours">
@@ -643,6 +647,12 @@
 	}
 
 	.dpc__dates span {
+		white-space: nowrap;
+	}
+
+	.dpc__choices {
+		font-size: var(--type-dense);
+		color: var(--ed-soft);
 		white-space: nowrap;
 	}
 

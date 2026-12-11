@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colourPaint, colourSwatches, filterPaint, isColourOption, productColours, swatchPaint } from '$lib/product/colour'
+import { colourPaint, colourSwatches, filterPaint, isColourOption, productChoices, productColours, swatchPaint } from '$lib/product/colour'
 
 describe('colourPaint', () => {
 	it('knows garment names, whatever their case and spacing', () => {
@@ -88,5 +88,21 @@ describe('colourSwatches', () => {
 	it('draws nothing for a product on its own', () => {
 		expect(colourSwatches([{ productId: '1', slug: 'a', title: 'A', name: 'Red', hex: '' }])).toEqual([])
 		expect(colourSwatches(null)).toEqual([])
+	})
+})
+
+describe('productChoices', () => {
+	const opt = (name: string, ...values: string[]) => ({ name, values: values.map((value) => ({ value })) })
+
+	it('counts the sizes, and calls a weight or pack a size', () => {
+		expect(productChoices({ options: [opt('Size', 'S', 'M', 'L')] })).toBe('3 sizes')
+		expect(productChoices({ options: [opt('Weight', '20 g', '60 g', '180 g')] })).toBe('3 sizes')
+		expect(productChoices({ options: [opt('Fragrance', 'Rose', 'Sandal')] })).toBe('2 options')
+	})
+
+	it('leaves colours to the dots and says nothing for a single value', () => {
+		expect(productChoices({ options: [opt('Colour', 'Red', 'Blue'), opt('Size', 'Free size')] })).toBe('')
+		expect(productChoices({ options: [opt('Colour', 'Red', 'Blue'), opt('Size', 'S', ' ', 'M')] })).toBe('2 sizes')
+		expect(productChoices({})).toBe('')
 	})
 })

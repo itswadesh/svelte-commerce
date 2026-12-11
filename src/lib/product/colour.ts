@@ -170,3 +170,20 @@ export async function otherColours(services: object, slug: string): Promise<Colo
 		return []
 	}
 }
+
+const SIZE_OPTION = /^(sizes?|weights?|packs?|pack sizes?|volumes?|quantity|net (weight|quantity))$/i
+
+/**
+ * How many sizes (or other non-colour choices) a product comes in, for the card's "3 sizes", so a
+ * shopper sees there is a smaller or bigger pack before opening it. Colours have their own dots;
+ * one value is no choice at all, so it says nothing.
+ */
+export function productChoices(product: { options?: unknown } | null | undefined): string {
+	const options = Array.isArray(product?.options) ? product.options : []
+	for (const o of options) {
+		if (isColourOption(o)) continue
+		const n = (Array.isArray(o?.values) ? o.values : []).filter((v: any) => String(v?.value ?? '').trim()).length
+		if (n > 1) return `${n} ${SIZE_OPTION.test(String(o?.name ?? o?.title ?? '').trim()) ? 'sizes' : 'options'}`
+	}
+	return ''
+}
