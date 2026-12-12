@@ -165,7 +165,7 @@
 	   padding (bands 32-64px, the hero 12-32px, the benefits strip 28-48px), so the gaps on one page
 	   ran from 24px to over 100px depending on which pair met. */
 	.cmp-home {
-		--cmp-gap: var(--space-section, clamp(24px, 3vw, 40px));
+		--cmp-gap: var(--space-home, var(--space-section, clamp(24px, 3vw, 40px)));
 		/* Words over a photograph and the shade under them. Not the theme's colours: those are chosen
 		   for the page, and a photograph is whatever it is. */
 		--on-photo: 0 0% 100%;

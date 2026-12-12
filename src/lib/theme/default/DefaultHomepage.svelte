@@ -881,13 +881,13 @@
 		min-height: 44px;
 		padding: 0 22px;
 		border: 1px solid hsl(var(--primary));
-		border-radius: var(--ed-radius);
+		border-radius: var(--radius-button);
 		background: hsl(var(--primary));
 		color: hsl(var(--primary-foreground));
 		/* 0.8rem, the size the PDP's Add to bag CTA and the listing's sort trigger already use.
 		   Three uppercase button labels at 0.8 / 0.82 / 0.85rem is drift, not hierarchy. */
 		font-size: 0.8rem;
-		font-weight: 600;
+		font-weight: var(--weight-button);
 		transition:
 			transform var(--motion-fast) var(--motion-ease),
 			opacity var(--motion-fast) var(--motion-ease);
