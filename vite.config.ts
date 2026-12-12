@@ -73,7 +73,7 @@ const connectorPeerShim = (connector: string | null): Plugin => ({
 	}
 })
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isSsrBuild }) => {
 	const env = loadEnv(mode, process.cwd(), '')
 	const connector = activeConnector(env.PUBLIC_CONNECTOR)
 	return {
@@ -98,6 +98,24 @@ export default defineConfig(({ command, mode }) => {
 		},
 		ssr: {
 			noExternal: ['bits-ui']
+		},
+		build: {
+			rollupOptions: {
+				output: {
+					// Left alone, Rollup gave every page ~180 scripts, most under 2 KB (one lucide icon,
+					// one piece of the Svelte runtime each), and a phone fetched them in 4–5 rounds. This
+					// folds a chunk under 20 KB into a chunk that loads on the same pages. 50 KB saved only
+					// five more files on the home page, so it stays at 20 KB.
+					experimentalMinChunkSize: 20_000,
+					// Icons are shared by too many different page sets for the line above to merge them:
+					// the home page alone pulled 42 one-icon files. The ~160 the store uses are
+					// near-identical SVG arrays that compress well together, so they ship as one file. Client only; the server build
+					// has no network round trips to save.
+					manualChunks: isSsrBuild
+						? undefined
+						: (id) => (id.includes('/node_modules/@lucide/svelte/') ? 'icons' : undefined)
+				}
+			}
 		},
 		optimizeDeps: {
 			exclude: ['$connector', 'kitcommerce.config']
