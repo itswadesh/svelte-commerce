@@ -8,12 +8,6 @@ class CollectionState {
   count = $state(0)
   collections: Collection[] | null = $state(null)
 
-  constructor() {
-    onMount(() => {
-      this.setState()
-    })
-  }
-
   setState = async () => {
     try {
       this.loading = true
@@ -44,7 +38,14 @@ export function setCollectionState() {
   return setContext(COLLECTION_KEY, new CollectionState())
 }
 
+// The list is fetched by the first block that reads it, not by the page that provides it: the home
+// page provides it on every store, and most home pages have no collection block, so fetching it up
+// front was a request nothing used.
 export function getCollectionState() {
-  return getContext<ReturnType<typeof setCollectionState>>(COLLECTION_KEY)
+  const state = getContext<ReturnType<typeof setCollectionState>>(COLLECTION_KEY)
+  onMount(() => {
+    if (state && !state.collections && !state.loading) state.setState()
+  })
+  return state
 }
 

@@ -40,7 +40,13 @@
 	}
 
 	const page = (data?.page || {}) as ExtendedPage
-	const homepageModule = new HomepageModule()
+	// HomepageModule fetches the featured products, trending products and featured categories again
+	// in the browser — lists the server load already rendered — and only then shows the
+	// recent-purchase popup. So it is made only for a store that has the popup on; every other store
+	// gets the same fields at rest and the page renders the server's lists without another request.
+	const homepageModule: HomepageModule = data?.store?.plugins?.recentPurchasePopup?.active
+		? new HomepageModule()
+		: ({ featuredProducts: [], featuredCategories: [], loading: false, loadingFeaturedProducts: false, showRecentOrderPopup: false, selectedRecentOrder: null } as unknown as HomepageModule)
 	const activeTheme = $derived(data?.theme?.name || 'default')
 	const ThemeHomepage = $derived(themeHomepages[activeTheme] || themeHomepages['default'])
 	// Hardcoded theme content, with the store's admin-provided themeContent (store.theme.content)
@@ -50,8 +56,8 @@
 	const brandName = $derived(data?.store?.name || themeContent.brandName || 'Store')
 	const themeDescription = $derived(themeContent.description || page?.metaDescription || '')
 
-	// Server data first, module second. `+page.ts` fetches both so they are in the SSR HTML;
-	// HomepageModule then populates its own copies on the client and takes over once it has them
+	// Server data first, module second. `+page.server.ts` fetches both so they are in the SSR HTML;
+	// where it exists, HomepageModule then populates its own copies on the client and takes over once it has them
 	// (it owns the load-more accumulator, so its list grows past this first page).
 	const featuredCategories = $derived(
 		homepageModule.featuredCategories?.length ? homepageModule.featuredCategories : (data?.featuredCategories ?? [])
@@ -178,7 +184,7 @@
 	})
 </script>
 
-<!-- Server-rendered: `+page.ts` loads featuredProducts, so this ItemList is populated in the SSR
+<!-- Server-rendered: `+page.server.ts` loads featuredProducts, so this ItemList is populated in the SSR
      HTML rather than appearing only after hydration. -->
 <ProductListSchema products={featuredProducts} />
 
