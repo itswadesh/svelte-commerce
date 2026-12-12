@@ -30,6 +30,10 @@ describe('product attributes', () => {
 		expect(shown({ warranty_months: '1' })).toEqual(['Warranty: 1 month'])
 	})
 
+	it('leaves the manufacturing and expiry months to their own line, which follows the variant (D551)', () => {
+		expect(shown({ manufactured: '2026-01', expires: '2027-01', fabric: 'Rayon' })).toEqual(['Fabric: Rayon'])
+	})
+
 	it('keeps a store\'s own yes', () => {
 		expect(shown({ handmade: true })).toEqual(['Handmade: true'])
 	})
