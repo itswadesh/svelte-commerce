@@ -194,3 +194,11 @@ describe('categories page picture shape', () => {
 		expect(themeOptions({ categories_picture_shape: 'circle' }).categories_picture_shape).toBe('circle')
 	})
 })
+
+describe('categories page product rows', () => {
+	it('stay off unless the store turns them on (D538)', () => {
+		expect(themeOptions({}).categories_show_products).toBe(false)
+		expect(themeOptions({ categories_show_products: 'yes' }).categories_show_products).toBe(false)
+		expect(themeOptions({ categories_show_products: true }).categories_show_products).toBe(true)
+	})
+})

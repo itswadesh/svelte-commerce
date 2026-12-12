@@ -119,7 +119,7 @@
 	{/each}
 
 	<!-- Each top category's first products under the cards, so a shopper sees what is inside
-	     before choosing one (storefront #465). -->
+	     before choosing one (storefront #465). Only when the store turns it on (GoCommerce D538). -->
 	{#each data.rows ?? [] as r (r.slug)}
 		<section class="mt-10 md:mt-14" aria-labelledby="row-{r.slug}">
 			<div class="mb-4 flex items-baseline justify-between gap-4">
