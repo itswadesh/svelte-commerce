@@ -65,17 +65,13 @@ async function homePage(event: Parameters<PageServerLoad>[0]) {
 // navigation back home still loads fresh data, through __data.json. Each service gets event.fetch
 // so a members-only store's signed-in prices (D449) survive the move to the server.
 export const load: PageServerLoad = async (event) => {
-	const base = await homePage(event)
 	// The theme editor re-reads the draft after each save: its product grids are resolved here.
 	event.depends(LAYOUT_DEPENDENCY)
 
-	// The banner slides take the shape of their first picture, wide and phone, so a banner with words
-	// on it shows whole; the box is the right size before the picture arrives.
-	const banners = (base as { page?: { desktopBanners?: { url?: string }[]; mobileBanners?: { url?: string }[] } }).page
-	const wideUrl = banners?.desktopBanners?.find((b) => b?.url)?.url
-	const phoneUrl = banners?.mobileBanners?.[0]?.url || wideUrl
-
-	const [featuredProducts, featuredCategories, layout, wideShape, phoneShape] = await Promise.all([
+	// The lists and the composed layout need nothing from the layouts above or from the banners, so
+	// they go out first, alongside the parent loads, instead of waiting behind them and behind the
+	// banner request: that was one to three engine round trips added to every home page's first byte.
+	const lists = Promise.all([
 		new ProductService(event.fetch)
 			.listFeaturedProducts({ page: 1, sort: '-createdAt' })
 			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
@@ -84,7 +80,18 @@ export const load: PageServerLoad = async (event) => {
 			.fetchFeaturedCategories({ limit: 18 })
 			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
 			.catch(() => []),
-		homeLayout(event.fetch, event.url.searchParams.get('preview')),
+		homeLayout(event.fetch, event.url.searchParams.get('preview'))
+	])
+	const base = await homePage(event)
+
+	// The banner slides take the shape of their first picture, wide and phone, so a banner with words
+	// on it shows whole; the box is the right size before the picture arrives.
+	const banners = (base as { page?: { desktopBanners?: { url?: string }[]; mobileBanners?: { url?: string }[] } }).page
+	const wideUrl = banners?.desktopBanners?.find((b) => b?.url)?.url
+	const phoneUrl = banners?.mobileBanners?.[0]?.url || wideUrl
+
+	const [[featuredProducts, featuredCategories, layout], wideShape, phoneShape] = await Promise.all([
+		lists,
 		imageShape(wideUrl, event.fetch),
 		phoneUrl === wideUrl ? '' : imageShape(phoneUrl, event.fetch)
 	])
