@@ -51,3 +51,13 @@ describe('price formatting', () => {
 		expect(direct).toEqual([])
 	})
 })
+
+describe('shopperPrice edge amounts', () => {
+	it('groups the same as Intl.NumberFormat did, without building one', () => {
+		for (const [n, cur] of [[1, 'INR'], [12, 'INR'], [123, 'INR'], [1234, 'INR'], [12345.67, 'INR'], [-129999, 'INR'], [1234567.5, 'USD'], [999, 'USD']] as const) {
+			const cents = Number.isInteger(n) ? 0 : 2
+			const want = new Intl.NumberFormat(cur === 'INR' ? 'en-IN' : 'en-US', { minimumFractionDigits: cents, maximumFractionDigits: cents }).format(n)
+			expect(shopperPrice('X' + n.toFixed(2), n, cur)).toBe('X' + want)
+		}
+	})
+})
