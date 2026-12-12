@@ -1,17 +1,17 @@
 import { wwwLoad } from '$lib/core/load-functions/index.js'
-import { categoryService, pageService, productService } from '$lib/core/services/index.js'
+import { CategoryService, PageService, ProductService } from '$lib/core/services/index.js'
 import { services } from 'kitcommerce.config'
 import type { ComposerLayout } from '$lib/composer/helpers.js'
 import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
 import { allowEditorFrame } from '$lib/composer/page-layout.js'
 import { imageShape } from '$lib/composer/image-shape.js'
-import type { PageLoad } from './$types'
+import type { PageServerLoad } from './$types'
 
 // The home page the merchant composed in the panel (GoCommerce's ext/layouts), when the connector
 // can fetch one. Reached through a cast like every other connector-specific hook: other connectors,
 // and GoCommerce connectors older than 0.6.0, have no layoutService, and a bare named import of it
 // would fail the whole module.
-type LayoutHook = { layoutService?: { getHomeLayout(args?: { preview?: string }): Promise<ComposerLayout | null> } }
+type LayoutHook = { LayoutService?: new (fetch: typeof globalThis.fetch) => { getHomeLayout(args?: { preview?: string }): Promise<ComposerLayout | null> } }
 
 /**
  * The composed layout, or null for the built-in home page. A GoCommerce home page never published
@@ -19,14 +19,14 @@ type LayoutHook = { layoutService?: { getHomeLayout(args?: { preview?: string })
  * expired preview key, a backend that answers 404 for an unpublished page, and a connector without
  * the service — and any failure too: the built-in page is always a better answer than an error page.
  */
-async function homeLayout(preview: string | null): Promise<ComposerLayout | null> {
+async function homeLayout(fetch: typeof globalThis.fetch, preview: string | null): Promise<ComposerLayout | null> {
 	// Reflect.get, not `services.layoutService`: Rollup turns a property read on an imported
 	// namespace into a named import, which a connector without the service fails at load — the
 	// very version skew this guard is for. Passing the namespace whole keeps it an object.
-	const layouts = Reflect.get(services as object, 'layoutService') as LayoutHook['layoutService']
-	if (!layouts?.getHomeLayout) return null
+	const Layouts = Reflect.get(services as object, 'LayoutService') as LayoutHook['LayoutService']
+	if (typeof Layouts !== 'function') return null
 	try {
-		const layout = await layouts.getHomeLayout(preview ? { preview } : {})
+		const layout = await new Layouts(fetch).getHomeLayout(preview ? { preview } : {})
 		// A preview keeps even an empty page: the theme editor is showing the draft, and a page with
 		// every section hidden is a draft too, not the built-in page.
 		return layout?.sections?.length || (preview && layout?.preview) ? layout : null
@@ -40,8 +40,9 @@ async function homeLayout(preview: string | null): Promise<ComposerLayout | null
  * answers 404, and the core logs that as an error on every visit. Where the connector can fetch the
  * home banners on their own, the page is asked for only when the store's page list names it.
  */
-async function homePage(event: Parameters<PageLoad>[0]) {
+async function homePage(event: Parameters<PageServerLoad>[0]) {
 	const { cmsPages } = (await event.parent()) as { cmsPages?: string[] }
+	const pageService = new PageService(event.fetch)
 	const banners = Reflect.get(pageService as object, 'homeBanners') as (() => Promise<object | null>) | undefined
 	if (typeof banners !== 'function' || cmsPages?.includes('home')) return wwwLoad(event)
 	return { page: (await banners.call(pageService).catch(() => null)) ?? {} }
@@ -56,7 +57,14 @@ async function homePage(event: Parameters<PageLoad>[0]) {
 //
 // Failures degrade to an empty list rather than taking the homepage down with them — the page
 // already renders empty/loading states for both, and the theme sections around them are static.
-export const load: PageLoad = async (event) => {
+//
+// A server load, not a universal one: a universal load ran again in the browser while the page
+// hydrated and fetched every list a second time (the server reaches the engine at its own address,
+// the browser through /backend, so SvelteKit's inlined responses never matched). That doubled the
+// home page's requests and held the main thread for half a second on a mid-range phone. Client-side
+// navigation back home still loads fresh data, through __data.json. Each service gets event.fetch
+// so a members-only store's signed-in prices (D449) survive the move to the server.
+export const load: PageServerLoad = async (event) => {
 	const base = await homePage(event)
 	// The theme editor re-reads the draft after each save: its product grids are resolved here.
 	event.depends(LAYOUT_DEPENDENCY)
@@ -68,15 +76,15 @@ export const load: PageLoad = async (event) => {
 	const phoneUrl = banners?.mobileBanners?.[0]?.url || wideUrl
 
 	const [featuredProducts, featuredCategories, layout, wideShape, phoneShape] = await Promise.all([
-		productService
+		new ProductService(event.fetch)
 			.listFeaturedProducts({ page: 1, sort: '-createdAt' })
 			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
 			.catch(() => []),
-		categoryService
+		new CategoryService(event.fetch)
 			.fetchFeaturedCategories({ limit: 18 })
 			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
 			.catch(() => []),
-		homeLayout(event.url.searchParams.get('preview')),
+		homeLayout(event.fetch, event.url.searchParams.get('preview')),
 		imageShape(wideUrl, event.fetch),
 		phoneUrl === wideUrl ? '' : imageShape(phoneUrl, event.fetch)
 	])
