@@ -27,6 +27,7 @@
 	import ProductTags from './product-tags.svelte'
 	import ProductTitleSection from './product-title-section.svelte'
 	import ProductVariation from './product-variation.svelte'
+	import { mixVariants } from '$lib/utils/qty'
 	import PackPicker from './pack-picker.svelte'
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
@@ -541,9 +542,12 @@
 				<!-- Other colours sold as products of their own (GoCommerce D473), above this one's options. -->
 				<OtherColours />
 
-				<div bind:this={variationEl} class="contents">
-					<ProductVariation />
-				</div>
+				<!-- A product sold as a mix (GoCommerce D554) picks its variants with the steppers by the add button. -->
+				{#if !mixVariants(data?.product).length}
+					<div bind:this={variationEl} class="contents">
+						<ProductVariation />
+					</div>
+				{/if}
 
 				<!-- Single, or a box or carton of the chosen variant (GoCommerce D485); absent when it has none. -->
 				<PackPicker />
@@ -721,7 +725,7 @@
 	<div
 		bind:this={stickyBarEl}
 		transition:fly={{ y: 24 }}
-		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 pt-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)-var(--bottom-bar-space,0px)))] shadow-z-2 sm:hidden"
+		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)-var(--bottom-bar-space,0px)))] pt-3 shadow-z-2 sm:hidden"
 	>
 		<ProductCartAndWishlistButtons showWishlist={false} compact />
 	</div>
