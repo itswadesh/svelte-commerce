@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { page } from '$app/state'
 	import type { ThemeHomepageContent } from '$lib/theme/index.js'
 	import CookieSettingsLink from '$lib/components/common/cookie-settings-link.svelte'
@@ -23,7 +24,7 @@
 <footer class="noor-footer">
 	<div class="noor-footer-brand">
 		{#if footer?.logo || page.data?.store?.logo}
-			<img src={footer?.logo || page.data.store.logo} alt={footer?.logoAlt || brandName} />
+			<img src={getImageCDNUrl(footer?.logo || page.data.store.logo, 400, 0)} alt={footer?.logoAlt || brandName} />
 		{:else if brandName}
 			<!-- No uploaded logo: the brand name carries the mark, same as the header. -->
 			<p class="noor-footer-wordmark">{brandName}</p>

@@ -4,7 +4,7 @@
 	import MainNav from './main-nav.svelte'
 	import MegaMenu from './mega-menu.svelte'
 	import { page } from '$app/state'
-	import { getImageCDNUrl } from '@misiki/kitcommerce-core/utils'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import MsSearch from './ms-search.svelte'
 	import AuthModal from '$lib/components/auth/auth-modal.svelte'
 	// Local shadow of the vendored AuthButton — the packaged one is a <div role="button"> with

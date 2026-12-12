@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { getImageCDNUrl } from '@misiki/kitcommerce-core/utils'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { getContext, setContext } from 'svelte'
 
 	// Candidate widths offered to the browser when `sizes` is set. The browser picks the

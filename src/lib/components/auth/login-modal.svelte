@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import PolicyLink from '$lib/components/common/policy-link.svelte'
 	import { isCmsPageResolvable } from '$lib/components/common/cms-pages.js'
 	import { ArrowLeft, Check, LoaderIcon, X, Phone, Mail } from '@lucide/svelte'
@@ -359,7 +360,7 @@
 		     44px band on the close button before any content starts. -->
 		<div class="flex items-center justify-between gap-3">
 			{#if page?.data?.store?.logo}
-				<img src={page.data.store.logo} alt={page.data.store.name} class="h-7 w-auto object-contain" />
+				<img src={getImageCDNUrl(page.data.store.logo, 320, 0)} alt={page.data.store.name} class="h-7 w-auto object-contain" />
 			{:else}
 				<!-- No logo: the store's name as a wordmark. Its first letter in a bordered square read as a
 				     keyboard key, a shortcut nobody had defined. -->
