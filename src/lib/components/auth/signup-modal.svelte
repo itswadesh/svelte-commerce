@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { Check, LoaderIcon, X } from '@lucide/svelte'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import Textbox from '$lib/components/form/textbox.svelte'
@@ -42,7 +43,7 @@
 			>
 				<div class="flex shrink-0 items-center justify-between gap-3">
 					{#if page?.data?.store?.logo}
-						<img src={page.data.store.logo} alt={page.data.store.name} class="h-7 w-auto object-contain" />
+						<img src={getImageCDNUrl(page.data.store.logo, 320, 0)} alt={page.data.store.name} class="h-7 w-auto object-contain" />
 					{:else}
 						<!-- No logo: the store's name as a wordmark. Its first letter in a bordered square read as a
 						     keyboard key, a shortcut nobody had defined. -->

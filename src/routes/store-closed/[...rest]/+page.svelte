@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { Input } from '$lib/components/ui/input/index.js'
 	import { Label } from '$lib/components/ui/label/index.js'
@@ -31,7 +32,7 @@ addEventListener('pageshow', function () {
 	<div class="grid w-full max-w-sm gap-4 text-center">
 		<h1 class="page-heading">
 			{#if store?.logo}
-				<img src={store.logo} alt={name} width="192" height="48" fetchpriority="high" class="mx-auto block h-12 w-48 object-contain" />
+				<img src={getImageCDNUrl(store.logo, 400, 0)} alt={name} width="192" height="48" fetchpriority="high" class="mx-auto block h-12 w-48 object-contain" />
 			{:else}
 				{name}
 			{/if}

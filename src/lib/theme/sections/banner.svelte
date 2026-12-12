@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getImageCDNUrl } from '@misiki/kitcommerce-core/utils'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { themeImage } from '../placeholder.js'
 	import { get, text } from './utils.js'
 	import type { SectionContext } from './types.js'

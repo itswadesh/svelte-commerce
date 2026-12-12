@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { version } from '$app/environment'
 	import { page } from '$app/state'
 	import { Plus } from '@lucide/svelte'
@@ -32,7 +33,7 @@
 <footer class="lime-footer">
 	<!-- This footer is dark, so the store's own logo shows here only in its dark version. -->
 	{#if footer?.logo || page.data?.store?.logoDark}
-		<img src={footer?.logo || page.data.store.logoDark} alt={footer?.logoAlt || brandName} />
+		<img src={getImageCDNUrl(footer?.logo || page.data.store.logoDark, 400, 0)} alt={footer?.logoAlt || brandName} />
 	{:else if brandName}
 		<!-- No uploaded logo: the brand name carries the mark, same as the header. -->
 		<p class="lime-footer-wordmark">{brandName}</p>

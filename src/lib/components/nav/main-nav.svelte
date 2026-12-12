@@ -3,7 +3,7 @@
 	import { afterNavigate } from '$app/navigation'
 	import { tick } from 'svelte'
 	import { ChevronDown } from '@lucide/svelte'
-	import { getImageCDNUrl } from '@misiki/kitcommerce-core/utils'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { chromeMenuItems } from '$lib/composer/chrome-draft.svelte.js'
 	import { isMega, megaColumns, menuKey, promoImage } from './mega-menu-columns'
 

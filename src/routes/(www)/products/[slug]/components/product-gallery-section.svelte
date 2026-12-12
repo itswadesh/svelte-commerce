@@ -8,7 +8,7 @@
 	import { lazyImgSrcset } from '$lib/core/components/image/lazy-img.svelte'
 	import ShareButton from '$lib/core/components/plugins/share-button.svelte'
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
-	import { getImageCDNUrl } from '@misiki/kitcommerce-core/utils'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 
 	const productState = useProductState()
 	// The LCP element is the first gallery image, and it sits deep in the document (~246KB on jws,

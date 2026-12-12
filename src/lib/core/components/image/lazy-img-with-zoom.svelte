@@ -3,7 +3,7 @@
 	import { portal } from '$lib/actions/portal'
 	import { onMount } from 'svelte'
 	import { page } from '$app/state'
-	import { getImageCDNUrl } from '@misiki/kitcommerce-core/utils'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 
 	let {
 		class: klass,
