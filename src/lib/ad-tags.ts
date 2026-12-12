@@ -292,10 +292,13 @@ const pages = new WeakMap<object, { read: number; loaded: Map<Vendor, string>; c
  */
 export function startAdTags(
 	ids: TagIds,
-	{ timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '', reload = () => location.reload() } = {}
+	{ timeZone, reload = () => location.reload() }: { timeZone?: string; reload?: () => void } = {}
 ) {
 	const enabled = Object.keys(ids) as Vendor[]
 	if (!enabled.length) return { stop() {}, pageView() {} }
+	// Looked up only once a tag is on: the first Intl.DateTimeFormat loads the browser's date data,
+	// ~13 ms inside hydration on a throttled phone, on every store, tags or not.
+	const zone = timeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || '')
 
 	const w = window as any
 	const dataLayer = (w.dataLayer ??= [])
@@ -365,7 +368,7 @@ export function startAdTags(
 		const run = ++runs
 		listen()
 		const consent = savedChoice(choice)
-		const allowed = enabled.filter((v) => consentAllows(SOURCES[v].consent, consent, timeZone))
+		const allowed = enabled.filter((v) => consentAllows(SOURCES[v].consent, consent, zone))
 		// A running tag cannot be unloaded, so a choice taken back starts the page again without it.
 		// Google's own opt-out flag stops its tag at once, so it sends nothing more as the page goes.
 		const withdrawn = [...loaded.keys()].filter((v) => !allowed.includes(v))
