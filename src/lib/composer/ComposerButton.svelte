@@ -21,11 +21,11 @@
 		max-width: 100%;
 		padding: 0 22px;
 		border: 1px solid hsl(var(--primary));
-		border-radius: var(--radius, 0.5rem);
+		border-radius: var(--radius-button, var(--radius, 0.5rem));
 		/* 14px on the default theme, the size of every other button label there; 12.8px read as a
 		   caption under a 68px headline. Other themes keep 12.8px. */
 		font-size: var(--type-ui, 0.8rem);
-		font-weight: 600;
+		font-weight: var(--weight-button, 600);
 		text-align: center;
 		transition:
 			transform var(--motion-fast, 150ms) var(--motion-ease, ease-out),

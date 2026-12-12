@@ -177,6 +177,11 @@
 		color: hsl(var(--foreground));
 	}
 
+	/* The home page breathes more than a composed product or collection page (owner, 2026-12-12). */
+	.cmp-page--home {
+		--cmp-gap: var(--space-home, var(--space-section, clamp(24px, 3vw, 40px)));
+	}
+
 	/* The default theme's footer keeps this same gap above itself (footer.svelte), so the page draws
 	   none below its last section: the two used to add up to 60px, and left a 20px strip of page
 	   between a benefits band and the footer it is meant to meet. */

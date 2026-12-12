@@ -4,7 +4,10 @@
 	/**
 	 * Applies the store's admin-set body font (store.themeFontFamily, edited on the admin
 	 * Theme page) over the active theme's default. 'system' or unset = keep the theme's own
-	 * typography. Headings (--font-heading) are intentionally left to the theme.
+	 * typography. A chosen font sets the headings too: the default theme's own headings are a
+	 * serif (2026-12-12), and a store that picked its font keeps that font throughout rather than
+	 * gaining a serif it never chose. The theme editor's heading_font, applied later with
+	 * !important (theme-tokens.ts), still wins over this.
 	 * Set on both :root and the [data-theme] shell so it beats the per-theme font blocks.
 	 */
 	const STACKS: Record<string, string> = {
@@ -40,9 +43,11 @@
 			if (stack) {
 				el.style.setProperty('--font-body', stack)
 				el.style.setProperty('--font-primary', stack)
+				el.style.setProperty('--font-heading', stack)
 			} else {
 				el.style.removeProperty('--font-body')
 				el.style.removeProperty('--font-primary')
+				el.style.removeProperty('--font-heading')
 			}
 		}
 	})

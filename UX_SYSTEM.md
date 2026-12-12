@@ -144,13 +144,13 @@ structure incrementally.
 
 - Colours: `canvas`, `surface`, `surface-muted`, `text`, `text-muted`, `border`, `primary`,
   `primary-hover`, `accent`, `success`, `warning`, `danger`, `focus` (mapped in section 2).
-- Typography: Inter everywhere on the default theme, headings included; `--font-heading` and
-  `--font-body` both resolve to it (owner decision, `docs/decisions.md`). `font-serif` is the
-  heading face, not a serif, on this theme.
+- Typography: on the default theme, headings are the device's own serif (`--font-heading`) and
+  body text is Inter (`--font-body`) (owner, 2026-12-12, `docs/decisions.md`). A store's chosen
+  font replaces either. `font-serif` is the heading face.
 - Spacing: a 4px base scale of 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 (Tailwind 1–16). Live in the
   4–24 range; 32 and above separate page regions, not elements. The page-level steps are tokens in
   `src/app.css`: `--space-section` (24–40px) between page sections, inside a full-bleed band and
-  above the footer; `--space-head` (16–24px) from a section heading to its content;
+  above the footer, and `--space-home` (1.4 times that, 34–56px, never under the section spacing) between home-page sections; `--space-head` (16–24px) from a section heading to its content;
   `--grid-gap-x` / `--grid-gap-y` (10–16px / 14–20px) between product cards wherever they appear
   (`.product-grid`).
 - Radius: 8px for controls, 12px for cards, 16px for large surfaces, expressed through the
@@ -202,7 +202,7 @@ them with their old values as the fallback, so another theme's composed page kee
 The store's GoCommerce theme settings move this one ladder; unset, the table below applies.
 `type_scale` moves every step together: `standard` is the table, a 16px body (owner, 2026-10-29);
 `compact` is a step smaller, a 14px body; `large` a step larger, an 18px body. `heading_weight` is
-`--weight-heading`, the weight of every heading but the hero (700 unset). `density` moves the
+`--weight-heading`, the weight of every heading but the hero (500 unset). `density` moves the
 spacing tokens and the gutter: `compact` is the spacing bullet above, and `comfortable` and
 `spacious` widen each. The values are in `src/lib/composer/theme-tokens.ts`, and a test holds
 `src/app.css` to its `standard` and `compact` sets.
@@ -210,12 +210,12 @@ spacing tokens and the gutter: `compact` is the spacing bullet above, and `comfo
 | Role | Token | Phone → desktop | Weight | Line height | Used for |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | Display | `--type-display` | 34 → 68px | 800 | 1.02, −0.025em | The hero headline only (D140) |
-| Section title | `--type-section-title` | 24 → 32px | heading | 1.15, −0.015em | A heading over a band: home shelves, customer ratings, related products |
-| Product title | `--type-product-title` | 24 → 28px | heading | 1.15, −0.015em | The product page h1, in its half-width column |
-| Page title | `--type-page-title` | 20 → 24px | heading | 1.15, −0.015em | Listing, account and checkout titles (`.page-heading`), empty states, the product price (600) |
+| Section title | `--type-section-title` | 26 → 36px | heading | 1.15, −0.015em | A heading over a band: home shelves, customer ratings, related products |
+| Product title | `--type-product-title` | 26 → 32px | heading | 1.15, −0.015em | The product page h1, in its half-width column |
+| Page title | `--type-page-title` | 22 → 28px | heading | 1.15, −0.015em | Listing, account and checkout titles (`.page-heading`), empty states, the product price (600) |
 | Heading | `--type-heading` | 16 → 18px | heading | 1.3 | h3: tiles, columns, benefits; the contact page's panel headings (600); also the hero's lead line (400, 1.5) |
 | Body | `--type-body` | 16px | 400 | 1.5 | Paragraphs a shopper reads: section copy, product description; the product card's price (700) and the footer's column headings (600) |
-| UI | `--type-ui` | 14px | 400–700 | 1.4 | Links, buttons (600), controls, specs, supporting lines, the phone menu, filter chips; the brand line (700) and name on a product card and the product page |
+| UI | `--type-ui` | 14px | 400–700 | 1.4 | Links, buttons (500, 10px corners: `--weight-button`, `--radius-button`), controls, specs, supporting lines, the phone menu, filter chips; the brand line (700) and name on a product card and the product page |
 | Dense | `--type-dense` | 13px | 500–600 | 1.35 | A listing's description, sub-category names, the card's was-price, saving and rating, the announcement strip, the contact page's captions |
 | Label | `--type-label` | 12px | 500–700 | 1.3–1.5 | Eyebrows (the hero's pill at 700), counts, captions, the header's one-row navigation, the card's quick-add button; the floor |
 
@@ -228,7 +228,7 @@ spacing tokens and the gutter: `compact` is the spacing bullet above, and `comfo
 - A listing, account or checkout title sits at the bottom of the page-title band — it labels the
   content, it is not the page's message. Only the hero is display-sized.
 - Product price: prominent, one step under the product title.
-- Weights: 400 body, 500 UI text, 600 labels and buttons, `--weight-heading` (700 unset) headings,
+- Weights: 400 body, 500 UI text and buttons, 600 labels, `--weight-heading` (500 unset) headings,
   800 the hero alone.
 - Headings carry no positive tracking; large titles tighten slightly (`--tracking-title`).
 - Sentence case everywhere, buttons and labels included. No all-caps styling (`uppercase`,

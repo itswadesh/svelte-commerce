@@ -906,3 +906,24 @@ Windows had animations off saw the strip stand still and read it as broken. Ever
 moves the same way whatever the visitor's setting; on a computer, holding the pointer over it still
 pauses it. No panel controls for speed, direction or looping: the owner turned them down. The Hello
 Bar keeps its reduced-motion swap, and everything else keeps the rule.
+
+## 2026-12-12: A calmer default look: serif headings, more space, softer buttons
+
+The owner approved four changes borrowed from a merchant site's look ("Design 1-4: build"). They are
+the default theme's defaults, so they reach every store that has not chosen its own font, rounding,
+heading weight, type scale or density; each of those settings still replaces its default.
+
+1. Headings are a serif, body text stays Inter. This replaces "Inter for headings and body alike"
+   (2026-10-27) for stores that pick no font. The serif is the device's own (New York on Apple,
+   Georgia on Windows, Noto Serif on Android), so there is no file to download and no font swap to
+   move the page. A store that picked a font, in the theme editor or the older Theme page, gets that
+   font in its headings too rather than a serif it never chose.
+2. Headings are lighter and bigger: weight 500 (was 700), section titles 36 px on a desktop (was 32),
+   the product title 32 (was 28), listing titles and the product price 28 (was 24). Phones keep the
+   compact sizes of 2026-11-12, so nothing grows at 360 px but the weight and the face.
+3. Home-page sections are 56 px apart on a desktop (was 40), 34 px on a phone (was 24). Inner pages, composed product and collection pages included,
+   keep their spacing. The home gap is 1.4 times the section gap, capped at 56px and never below the section gap, so a "spacious" store keeps its 72px rather than reaching 100px.
+4. Buttons have 10 px corners (was the theme's 8 px) and a 500 label (was 600). Cards and dialogs keep
+   8 px. A store's rounding setting sets both.
+
+The accent colour stays each merchant's own, and the starter layout is unchanged.
