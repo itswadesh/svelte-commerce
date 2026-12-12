@@ -229,44 +229,49 @@
 					{/if}
 				</div>
 
-				<div class="dpc__price" data-testid="product-card-price-container">
-					{#if hasPriceRange}
-						<span class="dpc__price-from">From</span>
-					{/if}
-					<span data-testid="product-card-selling-price" class="dpc__price-now">
-						{formatPrice(minPrice, currencyCode)}
-					</span>
-					{#if discounted}
-						<span class="dpc__price-mrp" data-testid="product-card-mrp">
-							{formatPrice(product.mrp, currencyCode)}
+				<!-- Price and the dates under it are one row of the card's four-row subgrid. The dates
+				     were a fifth child, and a subgrid makes no extra rows, so they were laid into the
+				     cart row, on top of the quantity buttons. -->
+				<div class="dpc__price-block">
+					<div class="dpc__price" data-testid="product-card-price-container">
+						{#if hasPriceRange}
+							<span class="dpc__price-from">From</span>
+						{/if}
+						<span data-testid="product-card-selling-price" class="dpc__price-now">
+							{formatPrice(minPrice, currencyCode)}
 						</span>
-						<span class="dpc__price-off" data-testid="product-card-discount">{discount}% off</span>
-					{/if}
-					{#if choices}
-						<span class="dpc__choices" data-testid="product-card-choices">{choices}</span>
-					{/if}
-					{#if colours.length}
-						<span class="dpc__colours" role="img" aria-label="{colours.length} colours: {colourNames}" title={colourNames} data-testid="product-card-colours">
-							{#if allPainted}
-								{#each colours.slice(0, 4) as colour}
-									<span class="dpc__dot" style="background: {colour.paint}"></span>
-								{/each}
-								{#if colours.length > 4}
-									<span class="dpc__dots-more">+{colours.length - 4}</span>
+						{#if discounted}
+							<span class="dpc__price-mrp" data-testid="product-card-mrp">
+								{formatPrice(product.mrp, currencyCode)}
+							</span>
+							<span class="dpc__price-off" data-testid="product-card-discount">{discount}% off</span>
+						{/if}
+						{#if choices}
+							<span class="dpc__choices" data-testid="product-card-choices">{choices}</span>
+						{/if}
+						{#if colours.length}
+							<span class="dpc__colours" role="img" aria-label="{colours.length} colours: {colourNames}" title={colourNames} data-testid="product-card-colours">
+								{#if allPainted}
+									{#each colours.slice(0, 4) as colour}
+										<span class="dpc__dot" style="background: {colour.paint}"></span>
+									{/each}
+									{#if colours.length > 4}
+										<span class="dpc__dots-more">+{colours.length - 4}</span>
+									{/if}
+								{:else}
+									{colours.length} colours
 								{/if}
-							{:else}
-								{colours.length} colours
-							{/if}
-						</span>
+							</span>
+						{/if}
+					</div>
+
+					{#if made || expires}
+						<p class="dpc__dates" data-testid="product-card-dates">
+							{#if made}<span>Mfg {made}</span>{/if}
+							{#if expires}<span>Exp {expires}</span>{/if}
+						</p>
 					{/if}
 				</div>
-
-				{#if made || expires}
-					<p class="dpc__dates" data-testid="product-card-dates">
-						{#if made}<span>Mfg {made}</span>{/if}
-						{#if expires}<span>Exp {expires}</span>{/if}
-					</p>
-				{/if}
 
 				{#if showCart}
 					<div class="dpc__cart">
