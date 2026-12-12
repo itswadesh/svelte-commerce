@@ -140,8 +140,8 @@ export function productColours(product: { options?: unknown } | null | undefined
 
 /**
  * A swatch for one of a product's other colours (GoCommerce D473): separate products the store
- * linked as colours of one design, each its own page. `paint` is the store's hex, or the colour
- * its name says; without either, the sibling's picture stands in, and without that its name.
+ * linked as colours of one design, each its own page. The row draws the sibling's `picture`; a
+ * sibling without one gets `paint` (the store's hex, or the colour its name says), else its name.
  */
 export type ColourLink = { productId: string; slug: string; title: string; name: string; hex: string; thumbnail?: string | null }
 export type ColourSwatch = { id: string; slug: string; label: string; paint: string | null; picture: string | null }
