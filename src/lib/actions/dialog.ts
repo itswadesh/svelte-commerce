@@ -20,7 +20,9 @@ export function dialog(node: HTMLElement, close?: () => void) {
 
 	// Only what Tab can reach: a control hidden at this width (display: none) is skipped by the
 	// browser, so counting it as the last stop would let Tab walk out of the overlay.
-	const focusable = () => Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0)
+	// Nor what sits under an `inert` layer, such as the menu level a sub-level panel covers.
+	const focusable = () =>
+		Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.getClientRects().length > 0 && !el.closest('[inert]'))
 
 	// The overlay itself is the fallback target, hence the required tabindex="-1".
 	;(focusable()[0] ?? node).focus()

@@ -1,6 +1,23 @@
 <script lang="ts">
 	import StoreBars from './store-bars.svelte'
-	import { X, UserCircle, ChevronDown, Phone, Mail, MessageCircle, Menu, Heart, Home, Tag, Layers, Package, MapPin, KeyRound, LogOut } from '@lucide/svelte'
+	import {
+		X,
+		UserCircle,
+		ChevronLeft,
+		ChevronRight,
+		Phone,
+		Mail,
+		MessageCircle,
+		Menu,
+		Heart,
+		Home,
+		Tag,
+		Layers,
+		Package,
+		MapPin,
+		KeyRound,
+		LogOut
+	} from '@lucide/svelte'
 	import MainNav from './main-nav.svelte'
 	import MegaMenu from './mega-menu.svelte'
 	import { page } from '$app/state'
@@ -16,7 +33,8 @@
 	import CartSidebar from './cart-sidebar.svelte'
 	import ProfileDropdown from './profile-dropdown.svelte'
 	import { Button } from '$lib/components/ui/button/index.js'
-	import { onDestroy, onMount } from 'svelte'
+	import { onDestroy, onMount, tick } from 'svelte'
+	import { drawerLevels, kids, type MenuNode } from './mega-menu-columns'
 	import NoorNav from '$lib/theme/noor/NoorNav.svelte'
 	import LimeNav from '$lib/theme/lime/LimeNav.svelte'
 	import { resolveThemeContent } from '$lib/theme/index.js'
@@ -146,13 +164,32 @@
 		)
 	)
 
-	// Local expansion state for the nested mobile menu — tracks which header-menu parent is
-	// open. Kept here (not the composable's category-sized showSubCategory) so it indexes by
-	// the header menu itself.
-	let mobileNestOpen = $state<boolean[]>([])
-	function toggleMobileNest(i: number) {
-		mobileNestOpen[i] = !mobileNestOpen[i]
+	// The drawer's sub-levels, the way Shopify's Dawn theme does it: a parent row opens a panel that
+	// slides in over the menu with a back row, a "View all" link and its children; only a real link
+	// navigates and closes. The parent's name used to be that link, so tapping it shut the drawer
+	// and a shopper never saw its children (owner, 12 Dec 2026). `menuPath` holds the index tapped
+	// at each level.
+	let menuPath = $state<number[]>([])
+	const menuLevels = $derived(drawerLevels(navModule.navMenu ?? [], menuPath))
+	const menuRowId = (path: number[]) => `mnav-row-${path.join('-')}`
+	const menuLink = (node: MenuNode) => node?.link || ((node as { slug?: string })?.slug ? '/' + (node as { slug?: string }).slug : '')
+	function openMenuLevel(path: number[]) {
+		menuPath = path
+		// Focus the new panel's back row, as Dawn moves focus into its submenu.
+		tick().then(() => document.getElementById(`${menuRowId(path)}-back`)?.focus())
 	}
+	function closeMenuLevel() {
+		const from = menuPath
+		menuPath = menuPath.slice(0, -1)
+		tick().then(() => document.getElementById(menuRowId(from))?.focus())
+	}
+	function closeMenu() {
+		navModule.openSidebar = false
+	}
+	// Each opening starts at the top level.
+	$effect(() => {
+		if (!navModule.openSidebar) menuPath = []
+	})
 
 	// A listing on a phone or in the app wears an app-style header, "← <title>" with search and cart
 	// (owner, 2026-11-25). Back is a link one level up, never history, so a shopper who arrived from
@@ -324,10 +361,7 @@
 
 				{#if !page.url.pathname.startsWith('/checkout')}
 					<div class="">
-						<CartSidebar
-							onClose={navModule.closeCartSidebar}
-							onRemoveCartItem={navModule.removeCartItem}
-						/>
+						<CartSidebar onClose={navModule.closeCartSidebar} onRemoveCartItem={navModule.removeCartItem} />
 					</div>
 				{/if}
 
@@ -351,6 +385,34 @@
 	</header>
 {/if}
 
+<!-- One menu row: a parent opens its level, a leaf is a link that navigates and closes. -->
+{#snippet menuRow(row: MenuNode, path: number[], top: boolean)}
+	{#if kids(row).length}
+		{@const open = menuPath.length >= path.length && path.every((n, k) => menuPath[k] === n)}
+		<button
+			id={menuRowId(path)}
+			type="button"
+			class="ed-drawer-link ed-drawer-row flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-xs font-semibold text-foreground transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
+			aria-expanded={open ? 'true' : 'false'}
+			aria-controls={open ? `${menuRowId(path)}-panel` : undefined}
+			onclick={() => openMenuLevel(path)}
+		>
+			{#if top}<Layers class="h-4 w-4 text-muted-foreground" />{/if}
+			<span class="flex-1">{row.name}</span>
+			<ChevronRight class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+		</button>
+	{:else}
+		<a
+			href={menuLink(row) || '/products'}
+			class="ed-drawer-link ed-drawer-row flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
+			onclick={closeMenu}
+		>
+			{#if top}<Layers class="h-4 w-4 text-muted-foreground" />{/if}
+			<span>{row.name}</span>
+		</a>
+	{/if}
+{/snippet}
+
 <!-- Sidebar -->
 {#if navModule.openSidebar}
 	<!-- A real dialog. This was a bare <aside>, which is also why it is a <div> now: an aside is a complementary landmark, not a modal. Focus stayed on the trigger, focus stayed on the trigger, the first tab presses
@@ -365,7 +427,7 @@
 		aria-modal="true"
 		aria-labelledby="main-menu-drawer-title"
 		tabindex="-1"
-		use:dialog={() => (navModule.openSidebar = false)}
+		use:dialog={() => (menuPath.length ? closeMenuLevel() : closeMenu())}
 	>
 		<!-- The scrim is decoration: a click target, not a control. It used to be
 		     `role="button" tabindex="0"`, so assistive tech announced a full-viewport button ahead
@@ -416,218 +478,219 @@
 				</Button>
 			</div>
 
-			<!-- User Profile Banner -->
-			<div class="ed-drawer-user border-b border-border bg-muted/50 px-5 py-4">
-				{#if userState?.user?.role}
-					<div class="flex items-center gap-3">
-						<div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary">
-							{#if userState.user?.avatar}
-								<img src={userState.user.avatar} alt="" class="h-full w-full object-cover" />
-							{:else}
-								<UserCircle class="h-5 w-5" />
-							{/if}
-						</div>
-						<div class="overflow-hidden">
-							<p class="truncate text-xs font-bold text-foreground">
-								{userState.user?.firstName || userState.user?.name || 'My account'}
-							</p>
-							<p class="truncate text-[10px] font-medium text-muted-foreground">
-								{userState.user?.email || ''}
-							</p>
-						</div>
-					</div>
-				{:else}
-					<div class="flex flex-col gap-1.5">
-						<span class="ed-drawer-label text-[10px] font-bold text-muted-foreground">Welcome guest</span>
-						<AuthButton aria-label="Login" type="login">
-							<div
-								class="ed-drawer-login flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/95"
-							>
-								<UserCircle class="h-4 w-4" />
-								<span>Login / Register</span>
-							</div>
-						</AuthButton>
-					</div>
-				{/if}
-			</div>
-
-			<!-- Menu Scroll Area -->
-			<div class="flex-1 space-y-6 overflow-y-auto px-5 py-4">
-				<!-- Shop Section -->
-				<div>
-					<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">Shop & explore</span>
-					<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
-						<li>
-							<a
-								href="/"
-								class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
-								onclick={() => (navModule.openSidebar = false)}
-							>
-								<Home class="h-4 w-4 text-muted-foreground" />
-								<span>Home</span>
-							</a>
-						</li>
-
-						<li>
-							<a
-								href="/products"
-								class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
-								onclick={() => (navModule.openSidebar = false)}
-							>
-								<Tag class="h-4 w-4 text-muted-foreground" />
-								<span>All products</span>
-							</a>
-						</li>
-					</ul>
-				</div>
-
-				<!-- NavMenu Section -->
-				{#if navModule.navMenu?.length}
-					<div>
-						<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">Quick links</span>
-						<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
-							{#each navModule.navMenu as menuItem, i}
-								<li>
-									{#if menuItem?.items?.length}
-										<div class="flex w-full items-center justify-between">
-											<a
-												href={menuItem?.link || (menuItem?.slug ? '/' + menuItem.slug : '/products')}
-												class="ed-drawer-link flex flex-1 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
-												onclick={() => (navModule.openSidebar = false)}
-											>
-												<Layers class="h-4 w-4 text-muted-foreground" />
-												<span>{menuItem.name}</span>
-											</a>
-											<button
-												type="button"
-												class="ed-drawer-toggle grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted"
-												aria-label="Toggle {menuItem.name}"
-												aria-expanded={mobileNestOpen[i] ? 'true' : 'false'}
-												onclick={() => toggleMobileNest(i)}
-											>
-												<ChevronDown class="h-4 w-4 transition-transform duration-panel ease-standard {mobileNestOpen[i] ? '-rotate-180' : ''}" />
-											</button>
-										</div>
-										{#if mobileNestOpen[i]}
-											<ul class="m-0 ml-6 mt-1 flex list-none flex-col gap-1 border-l border-border p-0 pl-3">
-												{#each menuItem.items as child}
-													<li>
-														<a
-															href={child?.link || (child?.slug ? '/' + child.slug : '/products')}
-															class="ed-drawer-link block rounded-md px-3 py-1.5 text-[11px] font-medium text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
-															onclick={() => (navModule.openSidebar = false)}
-														>
-															{child.name}
-														</a>
-													</li>
-												{/each}
-											</ul>
-										{/if}
+			<!-- Everything under the head: the top level, and the sub-level panels that slide over it.
+			     A covered level is inert, so Tab and screen readers stay on the panel in front. -->
+			<div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+				<div class="flex min-h-0 flex-1 flex-col" inert={menuLevels.length > 0}>
+					<!-- User Profile Banner -->
+					<div class="ed-drawer-user border-b border-border bg-muted/50 px-5 py-4">
+						{#if userState?.user?.role}
+							<div class="flex items-center gap-3">
+								<div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary">
+									{#if userState.user?.avatar}
+										<img src={userState.user.avatar} alt="" class="h-full w-full object-cover" />
 									{:else}
-										<a
-											href={menuItem?.link}
-											class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
-											onclick={() => (navModule.openSidebar = false)}
-										>
-											<Layers class="h-4 w-4 text-muted-foreground" />
-											<span>{menuItem.name}</span>
-										</a>
+										<UserCircle class="h-5 w-5" />
 									{/if}
-								</li>
-							{/each}
-						</ul>
+								</div>
+								<div class="overflow-hidden">
+									<p class="truncate text-xs font-bold text-foreground">
+										{userState.user?.firstName || userState.user?.name || 'My account'}
+									</p>
+									<p class="truncate text-[10px] font-medium text-muted-foreground">
+										{userState.user?.email || ''}
+									</p>
+								</div>
+							</div>
+						{:else}
+							<div class="flex flex-col gap-1.5">
+								<span class="ed-drawer-label text-[10px] font-bold text-muted-foreground">Welcome guest</span>
+								<AuthButton aria-label="Login" type="login">
+									<div
+										class="ed-drawer-login flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/95"
+									>
+										<UserCircle class="h-4 w-4" />
+										<span>Login / Register</span>
+									</div>
+								</AuthButton>
+							</div>
+						{/if}
 					</div>
-				{/if}
 
-				<!-- Account Section -->
-				<div>
-					<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">My account</span>
-					<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
-						{#if menuItemsUser?.length}
-							{#each menuItemsUser as m}
+					<!-- Menu Scroll Area -->
+					<div class="flex-1 space-y-6 overflow-y-auto px-5 py-4">
+						<!-- Shop Section -->
+						<div>
+							<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">Shop & explore</span>
+							<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
 								<li>
 									<a
-										href={m.url}
+										href="/"
 										class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
 										onclick={() => (navModule.openSidebar = false)}
 									>
-										{#if m.title === 'Profile'}
-											<UserCircle class="h-4 w-4 text-muted-foreground" />
-										{:else if m.title === 'Orders'}
-											<Package class="h-4 w-4 text-muted-foreground" />
-										{:else if m.title === 'Addresses'}
-											<MapPin class="h-4 w-4 text-muted-foreground" />
-										{:else if m.title === 'Change password'}
-											<KeyRound class="h-4 w-4 text-muted-foreground" />
-										{:else if m.title === 'Wishlist'}
-											<Heart class="h-4 w-4 text-muted-foreground" />
-										{/if}
-										<span>{m.title}</span>
+										<Home class="h-4 w-4 text-muted-foreground" />
+										<span>Home</span>
 									</a>
 								</li>
-							{/each}
+
+								<li>
+									<a
+										href="/products"
+										class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
+										onclick={() => (navModule.openSidebar = false)}
+									>
+										<Tag class="h-4 w-4 text-muted-foreground" />
+										<span>All products</span>
+									</a>
+								</li>
+							</ul>
+						</div>
+
+						<!-- NavMenu Section -->
+						{#if navModule.navMenu?.length}
+							<div>
+								<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">Quick links</span>
+								<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+									{#each navModule.navMenu as menuItem, i}
+										<li>{@render menuRow(menuItem, [i], true)}</li>
+									{/each}
+								</ul>
+							</div>
 						{/if}
 
-						{#if userState?.user?.role}
-							<li>
-								<button
-									class="ed-drawer-signout flex w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-destructive transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
-									onclick={() => {
-										navModule.openSidebar = false
-										navModule.handleSignOut()
-									}}
-								>
-									<LogOut class="h-4 w-4 text-destructive/70" />
-									<span>Sign out</span>
-								</button>
-							</li>
-						{/if}
-					</ul>
-				</div>
-			</div>
+						<!-- Account Section -->
+						<div>
+							<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">My account</span>
+							<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+								{#if menuItemsUser?.length}
+									{#each menuItemsUser as m}
+										<li>
+											<a
+												href={m.url}
+												class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
+												onclick={() => (navModule.openSidebar = false)}
+											>
+												{#if m.title === 'Profile'}
+													<UserCircle class="h-4 w-4 text-muted-foreground" />
+												{:else if m.title === 'Orders'}
+													<Package class="h-4 w-4 text-muted-foreground" />
+												{:else if m.title === 'Addresses'}
+													<MapPin class="h-4 w-4 text-muted-foreground" />
+												{:else if m.title === 'Change password'}
+													<KeyRound class="h-4 w-4 text-muted-foreground" />
+												{:else if m.title === 'Wishlist'}
+													<Heart class="h-4 w-4 text-muted-foreground" />
+												{/if}
+												<span>{m.title}</span>
+											</a>
+										</li>
+									{/each}
+								{/if}
 
-			<!-- Footer Contact Box -->
-			{#if page?.data?.store?.businessEmail || storeWhatsapp || page?.data?.store?.businessPhone}
-				<div class="ed-drawer-foot border-t border-border bg-muted/50 p-5">
-					<span class="ed-drawer-label mb-2 block text-[9px] font-bold text-muted-foreground">Support contact</span>
-					<div class="flex flex-col gap-2">
-						{#if page?.data?.store?.businessEmail}
-							<a
-								href="mailto:{page?.data?.store?.businessEmail}"
-								aria-label="Email us"
-								class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
-							>
-								<Mail class="h-3.5 w-3.5 text-muted-foreground" />
-								<span class="truncate">{page?.data?.store?.businessEmail}</span>
-							</a>
-						{/if}
-
-						{#if storeWhatsapp}
-							<a
-								href={storeWhatsapp.href}
-								target="_blank"
-								rel="noopener"
-								aria-label="Chat on WhatsApp (opens WhatsApp)"
-								class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
-							>
-								<MessageCircle class="h-3.5 w-3.5 text-muted-foreground" />
-								<span>Chat on WhatsApp</span>
-							</a>
-						{/if}
-
-						{#if page?.data?.store?.businessPhone}
-							<a
-								href="tel:{storePhone}"
-								aria-label="Call us"
-								class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
-							>
-								<Phone class="h-3.5 w-3.5 text-muted-foreground" />
-								<span>{storePhone}</span>
-							</a>
-						{/if}
+								{#if userState?.user?.role}
+									<li>
+										<button
+											class="ed-drawer-signout flex w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-destructive transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
+											onclick={() => {
+												navModule.openSidebar = false
+												navModule.handleSignOut()
+											}}
+										>
+											<LogOut class="h-4 w-4 text-destructive/70" />
+											<span>Sign out</span>
+										</button>
+									</li>
+								{/if}
+							</ul>
+						</div>
 					</div>
+
+					<!-- Footer Contact Box -->
+					{#if page?.data?.store?.businessEmail || storeWhatsapp || page?.data?.store?.businessPhone}
+						<div class="ed-drawer-foot border-t border-border bg-muted/50 p-5">
+							<span class="ed-drawer-label mb-2 block text-[9px] font-bold text-muted-foreground">Support contact</span>
+							<div class="flex flex-col gap-2">
+								{#if page?.data?.store?.businessEmail}
+									<a
+										href="mailto:{page?.data?.store?.businessEmail}"
+										aria-label="Email us"
+										class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+									>
+										<Mail class="h-3.5 w-3.5 text-muted-foreground" />
+										<span class="truncate">{page?.data?.store?.businessEmail}</span>
+									</a>
+								{/if}
+
+								{#if storeWhatsapp}
+									<a
+										href={storeWhatsapp.href}
+										target="_blank"
+										rel="noopener"
+										aria-label="Chat on WhatsApp (opens WhatsApp)"
+										class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+									>
+										<MessageCircle class="h-3.5 w-3.5 text-muted-foreground" />
+										<span>Chat on WhatsApp</span>
+									</a>
+								{/if}
+
+								{#if page?.data?.store?.businessPhone}
+									<a
+										href="tel:{storePhone}"
+										aria-label="Call us"
+										class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+									>
+										<Phone class="h-3.5 w-3.5 text-muted-foreground" />
+										<span>{storePhone}</span>
+									</a>
+								{/if}
+							</div>
+						</div>
+					{/if}
 				</div>
-			{/if}
+
+				{#each menuLevels as level, d (menuPath.slice(0, d + 1).join('-'))}
+					{@const path = menuPath.slice(0, d + 1)}
+					{@const parentLink = menuLink(level.parent)}
+					<div
+						id="{menuRowId(path)}-panel"
+						class="ed-subpanel absolute inset-0 overflow-y-auto bg-background px-5 py-4"
+						role="group"
+						aria-label={level.parent.name}
+						inert={d < menuLevels.length - 1}
+						in:drawer={{ edge: 'right' }}
+						out:drawer={{ edge: 'right' }}
+					>
+						<button
+							id="{menuRowId(path)}-back"
+							type="button"
+							class="ed-drawer-link ed-drawer-row mb-2 flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-xs font-semibold text-muted-foreground transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
+							onclick={closeMenuLevel}
+						>
+							<ChevronLeft class="h-4 w-4" aria-hidden="true" />
+							<!-- Dawn's back row: an arrow and this level's own name. -->
+							<span><span class="sr-only">Back, </span>{level.parent.name}</span>
+						</button>
+						<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+							{#if parentLink}
+								<li>
+									<a
+										href={parentLink}
+										class="ed-drawer-link ed-drawer-row flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-semibold text-foreground underline-offset-4 transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
+										onclick={closeMenu}
+									>
+										View all {level.parent.name}
+									</a>
+								</li>
+							{/if}
+							{#each level.rows as row, j}
+								<li>{@render menuRow(row, [...path, j], false)}</li>
+							{/each}
+						</ul>
+					</div>
+				{/each}
+			</div>
 		</div>
 	</div>
 {/if}
@@ -807,9 +870,9 @@
 		align-items: center;
 		font-weight: 500;
 	}
-	.ed .ed-drawer-toggle {
-		width: 44px;
-		height: 44px;
+	/* A sub-level panel wears the drawer's own surface. */
+	.ed .ed-subpanel {
+		background: var(--ed-surface);
 	}
 	.ed .ed-drawer-user p {
 		font-size: var(--type-label);
@@ -821,7 +884,8 @@
 		border-radius: var(--ed-radius);
 		transition:
 			background var(--motion-fast) var(--motion-ease),
-			color var(--motion-fast) var(--motion-ease);
+			color var(--motion-fast) var(--motion-ease),
+			transform var(--motion-fast) var(--motion-ease);
 	}
 
 	.ed .ed-drawer-link:hover {

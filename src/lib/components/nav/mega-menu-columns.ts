@@ -13,7 +13,7 @@ export type MenuNode = {
 export type MegaLink = { name: string; link: string }
 export type MegaColumn = MegaLink & { links: MegaLink[] }
 
-const kids = (node: MenuNode | undefined) => node?.items ?? node?.children ?? []
+export const kids = (node: MenuNode | undefined): MenuNode[] => node?.items ?? node?.children ?? []
 
 // A node with no name or no link would draw an empty heading or a link to nowhere, so it is left out.
 const usable = (node: MenuNode): node is MenuNode & MegaLink => !!node?.name?.trim() && !!node?.link?.trim()
@@ -64,4 +64,22 @@ export function menuKey(key: string, index: number, count: number): number {
 		default:
 			return -1
 	}
+}
+
+/**
+ * The phone drawer's open levels: `path` holds the index of the parent tapped at each level, so
+ * [1, 0] is the second top item's first child. Each level is the parent and its rows. A stale path
+ * (the menu changed under it) stops at the last level that still has rows.
+ */
+export function drawerLevels(menu: MenuNode[], path: number[]): { parent: MenuNode; rows: MenuNode[] }[] {
+	const levels: { parent: MenuNode; rows: MenuNode[] }[] = []
+	let rows = menu
+	for (const i of path) {
+		const parent = rows[i]
+		const next = kids(parent)
+		if (!next.length) break
+		levels.push({ parent, rows: next })
+		rows = next
+	}
+	return levels
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isMega, megaColumns, menuKey, promoImage } from '$lib/components/nav/mega-menu-columns'
+import { drawerLevels, isMega, megaColumns, menuKey, promoImage } from '$lib/components/nav/mega-menu-columns'
 
 const women = {
 	name: 'Women',
@@ -84,5 +84,22 @@ describe('isMega', () => {
 	it('is the full-width panel only when some second-level item has links of its own', () => {
 		expect(isMega(megaColumns(women))).toBe(true)
 		expect(isMega(megaColumns({ name: 'Men', link: '/men', items: [{ name: 'Shirts', link: '/shirts', items: [] }] }))).toBe(false)
+	})
+})
+
+describe('drawerLevels', () => {
+	const menu = [{ name: 'Home', link: '/' }, women]
+	it('opens one level per tapped parent, down to the third', () => {
+		expect(drawerLevels(menu, [])).toEqual([])
+		const [two, three] = drawerLevels(menu, [1, 0])
+		expect(two.parent.name).toBe('Women')
+		expect(two.rows.map((r) => r.name)).toContain('Dresses')
+		expect(three.parent.name).toBe('Ethnic wear')
+		expect(three.rows.map((r) => r.name)).toEqual(['Sarees', 'Kurtas'])
+	})
+	it('stops at a leaf or a stale index instead of opening an empty panel', () => {
+		expect(drawerLevels(menu, [0])).toEqual([])
+		expect(drawerLevels(menu, [1, 1])).toHaveLength(1)
+		expect(drawerLevels(menu, [5])).toEqual([])
 	})
 })
