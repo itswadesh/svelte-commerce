@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_QTY, lineFloor, minQtyOf, parseQty } from '../src/lib/utils/qty'
+import { MAX_QTY, lineFloor, minQtyOf, mixTotal, mixVariants, parseQty, variantCap } from '../src/lib/utils/qty'
 
 describe('parseQty', () => {
 	it('takes a whole number from 1 up', () => {
@@ -27,5 +27,28 @@ describe('minQtyOf and lineFloor (D436)', () => {
 		expect(lineFloor(a, [a, b, other])).toBe(6)
 		expect(lineFloor({ ...a, qty: 20 }, [{ ...a, qty: 20 }, { ...b, qty: 20 }])).toBe(1)
 		expect(lineFloor(other, [a, other])).toBe(1)
+	})
+})
+
+describe('mixVariants, variantCap and mixTotal (D554)', () => {
+	const rose = { id: '1', title: 'Rose', active: true, stock: 4, manageInventory: true, allowBackorder: false }
+	const sandal = { id: '2', title: 'Sandal', active: true, stock: 0, manageInventory: true, allowBackorder: false }
+	it('sells a mix only when the store said so, with a minimum and two live variants', () => {
+		expect(mixVariants({ minQuantity: 2, minQuantityMixed: true, variants: [rose, sandal] })).toEqual([rose, sandal])
+		expect(mixVariants({ minQuantity: 2, minQuantityMixed: false, variants: [rose, sandal] })).toEqual([])
+		expect(mixVariants({ minQuantity: 1, minQuantityMixed: true, variants: [rose, sandal] })).toEqual([])
+		expect(mixVariants({ minQuantity: 2, minQuantityMixed: true, variants: [rose, { ...sandal, active: false }] })).toEqual([])
+		expect(mixVariants(null)).toEqual([])
+	})
+	it('caps a stepper at the stock, unless the variant is untracked or sold past zero', () => {
+		expect(variantCap(rose)).toBe(4)
+		expect(variantCap(sandal)).toBe(0)
+		expect(variantCap({ ...sandal, allowBackorder: true })).toBe(MAX_QTY)
+		expect(variantCap({ ...sandal, manageInventory: false })).toBe(MAX_QTY)
+		expect(variantCap({ ...rose, active: false })).toBe(0)
+	})
+	it('adds up the mix', () => {
+		expect(mixTotal({ '1': 1, '2': 2, '3': 0 })).toBe(3)
+		expect(mixTotal({})).toBe(0)
 	})
 })

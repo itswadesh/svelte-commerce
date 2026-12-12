@@ -454,7 +454,7 @@
 												</a>
 												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
 												<LinePack line={item} class="mt-0.5" />
-												{#if minQtyOf(item) > 1}<p class="mt-0.5 text-xs text-muted-foreground">Minimum order: {minQtyOf(item)}</p>{/if}
+												{#if minQtyOf(item) > 1}<p class="mt-0.5 text-xs text-muted-foreground">Minimum order: {minQtyOf(item)}{(item as { minQuantityMixed?: boolean }).minQuantityMixed ? ', in any mix' : ''}</p>{/if}
 
 												{#if item.variant?.options?.length}
 													<div class="mt-1 flex flex-wrap gap-1 sm:mt-1.5 sm:gap-1.5">

@@ -159,7 +159,7 @@
 					<p class="mt-0.5 text-xs font-medium text-foreground">{shipsFromLabel(cartProduct)}</p>
 				{/if}
 				{#if minQty > 1}
-					<p class="mt-0.5 text-xs text-muted-foreground" data-testid="line-min-qty">Minimum order: {minQty}</p>
+					<p class="mt-0.5 text-xs text-muted-foreground" data-testid="line-min-qty">Minimum order: {minQty}{(cartProduct as { minQuantityMixed?: boolean })?.minQuantityMixed ? ', in any mix' : ''}</p>
 				{/if}
 			</div>
 
