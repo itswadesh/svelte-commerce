@@ -29,6 +29,23 @@
 	const loose = $derived(categories.filter((c) => !c.children?.length))
 	const groups = $derived(categories.filter((c) => c.children?.length))
 
+	// The store's popular categories (GoCommerce D555, Pro), in its order, as cards from the list
+	// above so they carry the same pictures; a path that is no category here is left out.
+	const popularCats = $derived.by(() => {
+		const bySlug = new Map(categories.flatMap((c) => [c, ...(c.children ?? [])]).map((c) => [c.slug, c]))
+		return themeOptions(data?.themeSettings)
+			.categories_popular.map((path) => bySlug.get(path.replace(/^\/+|\/+$/g, '')))
+			.filter((c): c is Card => !!c)
+	})
+	const shelves = $derived(
+		[
+			{ id: 'featured', title: 'Featured products', href: data.featured?.slug ? `/collections/${data.featured.slug}` : '', products: data.featured?.products ?? [] },
+			{ id: 'popular', title: 'Popular products', href: data.popular?.slug ? `/collections/${data.popular.slug}` : '', products: data.popular?.products ?? [] },
+			{ id: 'latest', title: 'Latest products', href: '', products: data.latest ?? [] }
+		].filter((s) => s.products.length)
+	)
+	const offers = $derived((data.offers ?? []) as { image: string; mobileImage: string; title: string; link: string }[])
+
 	// Only a count the engine gave; 0 says nothing useful on a card, so it shows none.
 	const items = (n?: number) => (n ? `${n} ${n === 1 ? 'item' : 'items'}` : '')
 </script>
@@ -144,7 +161,90 @@
 			</div>
 		</section>
 	{/each}
+
+	<!-- A Pro store's own picks under the pictures (GoCommerce D555): popular categories, featured,
+	     popular and latest products, then its offers banner. The engine sends these settings to no
+	     other store, so each is simply absent there. -->
+	{#if popularCats.length}
+		<section class="mt-10 md:mt-14" aria-labelledby="popular-cats">
+			<h2 id="popular-cats" class="mb-4 text-lg font-medium md:text-xl">Popular {taxonomy.many.toLowerCase()}</h2>
+			<ul class="pop-row m-0 list-none p-0">
+				{#each popularCats as c (c.slug)}
+					<li>
+						<a href="/{c.slug}" class="pop-card group flex flex-col items-center gap-2 rounded-2xl text-center focus-visible:outline-none">
+							<span class="pop-media grid place-items-center overflow-hidden rounded-full bg-muted">
+								{#if c.img}
+									<img
+										src={c.img}
+										alt=""
+										loading="lazy"
+										decoding="async"
+										class="h-full w-full object-cover transition-transform duration-emphasis ease-standard motion-safe:group-hover:scale-[1.06]"
+									/>
+								{:else}
+									<span class="text-2xl text-muted-foreground/70" style="font-family: var(--font-heading);" aria-hidden="true"
+										>{c.name.trim().charAt(0).toUpperCase()}</span
+									>
+								{/if}
+							</span>
+							<span
+								class="line-clamp-2 break-words text-xs font-medium text-foreground transition-colors duration-fast ease-standard group-hover:text-primary-ink sm:text-sm"
+								>{c.name}</span
+							>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
+	{#each shelves as shelf (shelf.id)}
+		<section class="mt-10 md:mt-14" aria-labelledby="shelf-{shelf.id}">
+			<div class="mb-4 flex items-baseline justify-between gap-4">
+				<h2 id="shelf-{shelf.id}" class="text-lg font-medium md:text-xl">{shelf.title}</h2>
+				{#if shelf.href}
+					<a
+						href={shelf.href}
+						class="group/all inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-medium text-foreground transition-colors duration-fast ease-standard hover:text-primary-ink"
+					>
+						View all<span class="sr-only"> {shelf.title.toLowerCase()}</span>
+						<ArrowRight class="size-4 transition-transform duration-fast ease-standard motion-safe:group-hover/all:translate-x-0.5" aria-hidden="true" />
+					</a>
+				{/if}
+			</div>
+			<div class="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
+				{#each shelf.products as product (product.id ?? product.slug)}
+					<ProductCard {product} />
+				{/each}
+			</div>
+		</section>
+	{/each}
+
+	{#if offers.length}
+		<section class="mt-10 flex flex-col gap-4 md:mt-14" aria-label="Offers">
+			{#each offers as offer, i (i)}
+				{#if offer.link}
+					<a href={offer.link} class="offer group block rounded-2xl focus-visible:outline-none">{@render offerPicture(offer)}</a>
+				{:else}
+					{@render offerPicture(offer)}
+				{/if}
+			{/each}
+		</section>
+	{/if}
 </div>
+
+{#snippet offerPicture(offer: { image: string; mobileImage: string; title: string })}
+	<picture class="block overflow-hidden rounded-2xl bg-muted">
+		{#if offer.mobileImage !== offer.image}<source media="(max-width: 767px)" srcset={offer.mobileImage} />{/if}
+		<img
+			src={offer.image}
+			alt={offer.title}
+			loading="lazy"
+			decoding="async"
+			class="h-auto max-h-[30rem] w-full object-cover transition-transform duration-emphasis ease-standard motion-safe:group-hover:scale-[1.02] md:max-h-[26rem]"
+		/>
+	</picture>
+{/snippet}
 
 <Canonical />
 
@@ -244,16 +344,60 @@
 			gap: 2rem 1.5rem;
 		}
 	}
-	/* Press feedback, and a focus ring around the picture where the eye already is. */
-	@media (prefers-reduced-motion: no-preference) {
-		.cat-card {
-			transition: transform var(--motion-fast) var(--motion-ease);
+	/* Popular categories (D555): round pictures in a row the shopper swipes on a phone, with native
+	   scroll snap; on a computer they wrap. */
+	.pop-row {
+		display: flex;
+		gap: 0.75rem;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		padding-block: 0.25rem;
+	}
+	.pop-row::-webkit-scrollbar {
+		display: none;
+	}
+	.pop-row > li {
+		flex: 0 0 76px;
+		scroll-snap-align: start;
+	}
+	.pop-media {
+		width: 4.25rem;
+		height: 4.25rem;
+	}
+	@media (min-width: 640px) {
+		.pop-row {
+			flex-wrap: wrap;
+			gap: 1.25rem;
+			overflow: visible;
 		}
-		.cat-card:active {
-			transform: scale(0.98);
+		.pop-row > li {
+			flex-basis: 104px;
+		}
+		.pop-media {
+			width: 6rem;
+			height: 6rem;
 		}
 	}
-	.cat-card:focus-visible .cat-media {
+	/* Press feedback, and a focus ring around the picture where the eye already is. Without motion
+	   the press gives none, and the ring stays. */
+	@media (prefers-reduced-motion: no-preference) {
+		.cat-card,
+		.pop-card,
+		.offer {
+			transition: transform var(--motion-fast) var(--motion-ease);
+		}
+		.cat-card:active,
+		.pop-card:active {
+			transform: scale(0.98);
+		}
+		.offer:active {
+			transform: scale(0.99);
+		}
+	}
+	.cat-card:focus-visible .cat-media,
+	.pop-card:focus-visible .pop-media,
+	.offer:focus-visible picture {
 		outline: 2px solid currentColor;
 		outline-offset: 2px;
 	}

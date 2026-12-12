@@ -202,3 +202,36 @@ describe('categories page product rows', () => {
 		expect(themeOptions({ categories_show_products: true }).categories_show_products).toBe(true)
 	})
 })
+
+describe('categories page Pro sections (D555)', () => {
+	it('are all absent when the engine sends none, as it does for a free store', () => {
+		const o = themeOptions({})
+		expect(o.categories_popular).toEqual([])
+		expect(o.categories_featured).toBe('')
+		expect(o.categories_popular_products).toBe('')
+		expect(o.categories_latest).toBe(false)
+		expect(o.categories_offers).toBe(false)
+	})
+
+	it('keep only site paths for popular categories, in order, at most twelve', () => {
+		const o = themeOptions({
+			categories_popular: [{ path: '/rings' }, { path: 'https://evil.example/x' }, { path: '//evil.example' }, { path: ' /earrings ' }, 'x', null]
+		})
+		expect(o.categories_popular).toEqual(['/rings', '/earrings'])
+		const many = Array.from({ length: 20 }, (_, i) => ({ path: `/c${i}` }))
+		expect(themeOptions({ categories_popular: many }).categories_popular).toHaveLength(12)
+	})
+
+	it('take a collection only as a positive whole id', () => {
+		expect(themeOptions({ categories_featured: 7 }).categories_featured).toBe('7')
+		expect(themeOptions({ categories_popular_products: 9 }).categories_popular_products).toBe('9')
+		expect(themeOptions({ categories_featured: 'sale' }).categories_featured).toBe('')
+		expect(themeOptions({ categories_featured: -1 }).categories_featured).toBe('')
+		expect(themeOptions({ categories_featured: 1.5 }).categories_featured).toBe('')
+	})
+
+	it('take the switches only as true or false', () => {
+		expect(themeOptions({ categories_latest: true, categories_offers: true }).categories_latest).toBe(true)
+		expect(themeOptions({ categories_offers: 'yes' }).categories_offers).toBe(false)
+	})
+})
