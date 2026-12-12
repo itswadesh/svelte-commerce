@@ -51,6 +51,16 @@ export type ThemeOptions = { [K in keyof typeof CHOICES]: Choice<K> } & {
 	mobile_bottom_bar: boolean
 	/** Each top category's first products under the Categories page's pictures. Off unless the store turns it on (GoCommerce D538). */
 	categories_show_products: boolean
+	/** Category pages to show as a round row under the pictures, in the store's order (GoCommerce D555, Pro). */
+	categories_popular: string[]
+	/** A collection id whose first products show as "Featured", or '' for none (D555, Pro). */
+	categories_featured: string
+	/** A collection id whose first products show as "Popular", or '' for none (D555, Pro). */
+	categories_popular_products: string
+	/** The newest products (D555, Pro). */
+	categories_latest: boolean
+	/** The slides added for the Categories page, as an offers banner (D555, Pro). */
+	categories_offers: boolean
 	pdp_delivery_check: boolean
 	/** Show "N left" at or below this many; 0 never shows it. */
 	pdp_low_stock_at: number
@@ -86,6 +96,11 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
 	categories_layout_mobile: 'grid',
 	categories_picture_shape: 'rounded',
 	categories_show_products: false,
+	categories_popular: [],
+	categories_featured: '',
+	categories_popular_products: '',
+	categories_latest: false,
+	categories_offers: false,
 	mobile_bottom_bar: false,
 	mobile_bar_1: 'home',
 	mobile_bar_2: 'categories',
@@ -112,6 +127,17 @@ export function themeOptions(settings: Record<string, unknown> | null | undefine
 	if (typeof s.pdp_size_guide === 'string') {
 		const path = s.pdp_size_guide.trim()
 		if (path === '' || SITE_PATH.test(path)) out.pdp_size_guide = path
+	}
+	// The engine sends these only to a Pro store (D555); unset, each section is simply absent.
+	if (Array.isArray(s.categories_popular)) {
+		out.categories_popular = s.categories_popular
+			.map((item) => (typeof item?.path === 'string' ? item.path.trim() : ''))
+			.filter((path) => SITE_PATH.test(path))
+			.slice(0, 12)
+	}
+	for (const key of ['categories_featured', 'categories_popular_products'] as const) {
+		const id = s[key]
+		if (typeof id === 'number' && Number.isInteger(id) && id > 0) out[key] = String(id)
 	}
 	if (typeof s.card_background === 'string' && /^#[0-9a-f]{6}$/i.test(s.card_background)) out.card_background = s.card_background.toLowerCase()
 	return out

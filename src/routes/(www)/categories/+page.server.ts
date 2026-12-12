@@ -2,6 +2,7 @@ import { wwwCategoriesLoadServer } from '$lib/core/load-functions/index.js'
 import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
 import { activeBackendProxy } from '$lib/core/connectors/init'
 import { ownCategoryPictures } from '$lib/server/category-pictures'
+import { themeOptions } from '$lib/composer/theme-options'
 import type { ServerLoad } from '@sveltejs/kit'
 
 // The core loader fills every category's `img` with a *guessed* URL on another company's bucket —
@@ -47,6 +48,34 @@ async function facts(engine: string, store: string, slug: string, fetchFn: typeo
 	}
 }
 
+type Offer = { image: string; mobileImage: string; title: string; link: string }
+
+/**
+ * The slides the store added for the Categories page in Themes › Banners, as its offers banner
+ * (GoCommerce D555). The engine sends the switch only to a Pro store. Empty on any failure: the
+ * page is whole without it.
+ */
+async function offers(engine: string, store: string, fetchFn: typeof fetch): Promise<Offer[]> {
+	try {
+		const res = await fetchFn(`${engine.replace(/\/+$/, '')}/x/banners?page=categories`, {
+			headers: { accept: 'application/json', 'x-store': store },
+			signal: AbortSignal.timeout(2500)
+		})
+		if (!res.ok) return []
+		const body = await res.json()
+		const slides = (body?.data?.slides ?? []) as { title?: string; link?: string; image_url?: string; mobile_image_url?: string }[]
+		return slides
+			.map((b) => {
+				const image = media(b.image_url, engine) ?? ''
+				return { image, mobileImage: media(b.mobile_image_url, engine) || image, title: b.title ?? '', link: typeof b.link === 'string' && b.link.startsWith('/') && !b.link.startsWith('//') ? b.link : '' }
+			})
+			.filter((b) => b.image)
+			.slice(0, 3)
+	} catch {
+		return []
+	}
+}
+
 export const load: ServerLoad = async (event) => {
 	// Deliberately not re-typed: annotating the return here would narrow the category shape the
 	// page consumes (slug, name, children) down to whatever this file happens to name.
@@ -59,7 +88,10 @@ export const load: ServerLoad = async (event) => {
 
 	const engine = gocommerceEngine()
 	const store = gocommerceStore(event.url.host.replace(/:\d+$/, ''))
+	let offerSlides: Offer[] = []
 	if (engine && store) {
+		const { themeSettings } = (await event.parent()) as { themeSettings?: Record<string, unknown> }
+		const offersLoad = themeOptions(themeSettings).categories_offers ? offers(engine, store, fetch) : Promise.resolve([])
 		// A category's own picture first, for top and sub-categories alike; a product photo only
 		// when the merchant gave it none.
 		const own = await ownCategoryPictures(engine, store, (url) => media(url, engine), fetch)
@@ -75,7 +107,8 @@ export const load: ServerLoad = async (event) => {
 				card.img ||= found.img
 			})
 		)
+		offerSlides = await offersLoad
 	}
 
-	return data
+	return { ...data, offers: offerSlides }
 }
