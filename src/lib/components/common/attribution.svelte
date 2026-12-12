@@ -10,15 +10,18 @@
 	onMount(() => {
 		const href = location.href
 		const referrer = document.referrer
-		const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
 		const capture = () => {
 			try {
+				const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
 				captureLanding({ href, referrer, storage: localStorage, timeZone })
 			} catch {
 				/* storage blocked: nothing is recorded */
 			}
 		}
-		capture()
+		// A task of its own, after hydration: the first Intl.DateTimeFormat loads the browser's date
+		// data, ~13 ms on a throttled phone, and inside hydration it lengthened the task that keeps
+		// the first taps waiting. href and referrer are read above, before anything can change them.
+		const first = setTimeout(capture)
 
 		// The store's ad tags read gclid and fbclid from the address themselves when they load, and
 		// Klaviyo its utm_ parameters, which is after the shopper's first touch; while any of them is
@@ -38,6 +41,9 @@
 			}
 		}
 		window.addEventListener('consentchange', onChoice)
-		return () => window.removeEventListener('consentchange', onChoice)
+		return () => {
+			clearTimeout(first)
+			window.removeEventListener('consentchange', onChoice)
+		}
 	})
 </script>

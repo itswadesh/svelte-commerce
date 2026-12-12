@@ -1,14 +1,17 @@
-// The digit grouping a currency's shoppers read. Any other currency groups in threes.
-const LOCALE: Record<string, string> = { INR: 'en-IN' }
-
-// Building an Intl.NumberFormat is the slow part (77 ms of a throttled phone's home-page CPU when a
-// new one was made per price), and there are only a handful of locale/decimals pairs, so keep one each.
-const formatters = new Map<string, Intl.NumberFormat>()
-const formatter = (locale: string, cents: number) => {
-	const key = `${locale}|${cents}`
-	let nf = formatters.get(key)
-	if (!nf) formatters.set(key, (nf = new Intl.NumberFormat(locale, { minimumFractionDigits: cents, maximumFractionDigits: cents })))
-	return nf
+// Grouped by hand rather than with Intl.NumberFormat: the first Intl.NumberFormat a page builds loads
+// the browser's number-formatting data, and on a throttled phone that was ~70 ms of the home page's
+// one long start-up task (hydration formats every price on screen). The amounts here are only ever
+// core's own `1234.50` or `1234`, so grouping the digits is all Intl was doing.
+const group = (digits: string, indian: boolean) => {
+	// Rupees go 1,29,999 (threes, then twos); every other currency 129,999.
+	let head = digits.slice(0, -3)
+	const tail = [digits.slice(-3)]
+	const size = indian ? 2 : 3
+	while (head) {
+		tail.unshift(head.slice(-size))
+		head = head.slice(0, -size)
+	}
+	return tail.join(',')
 }
 
 /**
@@ -20,9 +23,9 @@ const formatter = (locale: string, cents: number) => {
 export function shopperPrice(text: string, price: unknown, currencyCode?: string): string {
 	if (typeof text !== 'string' || typeof price !== 'number' || !Number.isFinite(price)) return text
 	const written = [price.toFixed(2), Math.round(price).toString()].find((amount) => text.includes(amount))
-	if (!written) return text
-	const cents = /\.\d\d$/.test(written) && !written.endsWith('.00') ? 2 : 0
-	const locale = LOCALE[currencyCode?.toUpperCase() ?? ''] ?? 'en-US'
-	const grouped = formatter(locale, cents).format(Number(written))
+	const parts = written?.match(/^(-?)(\d+)(?:\.(\d\d))?$/)
+	if (!written || !parts) return text
+	const [, sign, whole, cents] = parts
+	const grouped = sign + group(whole, currencyCode?.toUpperCase() === 'INR') + (cents && cents !== '00' ? '.' + cents : '')
 	return text.replace(written, grouped)
 }

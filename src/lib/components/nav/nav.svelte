@@ -255,7 +255,17 @@
 					<span class="app-head__title truncate" data-testid="header-title">{appHeader.title}</span>
 				</div>
 			{/if}
-			<div class="web-head hidden items-center justify-center gap-3 sm:flex">
+			<!-- An earlier listing header swapped itself for a back chevron and the title with no search,
+			     and its back called history.back(), which on a fresh tab exits to about:blank. The
+			     app-style header above keeps search and cart and goes up a level by link instead. -->
+			<!-- The edge controls are 44px targets around 20px glyphs, so each is pulled out by its own
+			     padding (here and on the actions' row): the glyphs line up with the page's content edges,
+			     and every header icon is the same 20px (the Button's own default is 16px). -->
+			<!-- One copy for every width. There used to be two, a phone one (sm:hidden) and a wider one
+			     (hidden sm:flex), the same menu button and MainNav each, differing only in the gap; the
+			     browser built and hydrated both on every page, ~35 ms of a phone's start-up for markup it
+			     never shows. -->
+			<div class="web-head flex items-center justify-center gap-1 sm:gap-3">
 				<!-- `lg:hidden`, not `md:hidden`: MainNav only reveals its inline links at `lg`, so
 				     hiding this button at `md` left 768-1023px with no way to reach any category —
 				     no menu button, no links, and the category row below is plugin-gated. The two
@@ -280,35 +290,6 @@
 				{/if}
 				<MainNav menu={menuShown} />
 			</div>
-
-			<!-- An earlier listing header swapped itself for a back chevron and the title with no search,
-			     and its back called history.back(), which on a fresh tab exits to about:blank. The
-			     app-style header above keeps search and cart and goes up a level by link instead. -->
-			<!-- The edge controls are 44px targets around 20px glyphs, so each is pulled out by its own
-			     padding (here and on the actions' row): the glyphs line up with the page's content edges,
-			     and every header icon is the same 20px (the Button's own default is 16px). -->
-			<div class="web-head flex items-center justify-center gap-1 sm:hidden">
-				{#if onProduct}
-					<ProductBack canGoBack={pagesBehind > 0} />
-				{/if}
-				{#if menuShown}
-					<Button
-						variant="ghost"
-						size="icon"
-						aria-label="Menu"
-						aria-expanded={navModule.openSidebar}
-						aria-controls="main-menu-drawer"
-						class="menu-btn -ml-3 [&_svg]:size-5"
-						onclick={() => {
-							navModule.openSidebar = true
-						}}
-					>
-						<Menu class="text-foreground" />
-					</Button>
-				{/if}
-				<MainNav menu={menuShown} />
-			</div>
-
 			{#if navModule.megaMenuPluginActive && menuShown}
 				<nav aria-label="Main navigation" class="web-head hidden md:block">
 					<MegaMenu slim={isScrolled} />
