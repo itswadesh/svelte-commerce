@@ -30,3 +30,39 @@ export function lineFloor(line: Line, lines: Line[] = []): number {
 		.reduce((n, l) => n + (Number(l?.qty) || 0), 0)
 	return Math.max(1, min - others)
 }
+
+export type MixVariant = {
+	id: string
+	title?: string
+	price?: number | string | null
+	active?: boolean
+	stock?: number
+	manageInventory?: boolean
+	allowBackorder?: boolean
+}
+type MixProduct = { minQuantity?: unknown; minQuantityMixed?: unknown; variants?: unknown }
+
+/**
+ * The variants a product page sells as a mix (GoCommerce D554): a stepper for each when the store
+ * counts the minimum across variants in any mix. Empty when the product is not sold that way, or has
+ * fewer than two live variants, so the page keeps its single quantity box.
+ */
+export function mixVariants(product: MixProduct | null | undefined): MixVariant[] {
+	if (product?.minQuantityMixed !== true || minQtyOf(product) === 1) return []
+	const live = (Array.isArray(product.variants) ? (product.variants as MixVariant[]) : []).filter(
+		(v) => v?.active !== false && v?.title !== 'default'
+	)
+	return live.length >= 2 ? live : []
+}
+
+/** The most of a variant one stepper can ask for: its stock when it is tracked and not sold past zero. */
+export function variantCap(v: MixVariant | null | undefined): number {
+	if (!v || v.active === false) return 0
+	if (v.manageInventory === false || v.allowBackorder === true) return MAX_QTY
+	return Math.min(MAX_QTY, Math.max(0, Math.floor(Number(v.stock) || 0)))
+}
+
+/** The units a mix adds up to. */
+export function mixTotal(qty: Record<string, number>): number {
+	return Object.values(qty).reduce((n, q) => n + (Number(q) > 0 ? Number(q) : 0), 0)
+}
