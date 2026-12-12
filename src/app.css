@@ -230,8 +230,11 @@
 		--wine-gold: #d97706;
 		/* Refined Editorial type system — applies wherever a default-theme component uses
 		   --font-heading / --font-body (nav, footer, product cards, PLP, PDP, homepage).
-		   Inter for headings and body alike (owner decision, docs/decisions.md 2026-10-27). */
-		--font-heading: 'Inter', ui-sans-serif, system-ui, sans-serif;
+		   Serif headings over an Inter body (owner, 2026-12-12, replacing the all-Inter decision of
+		   2026-10-27). The serif is the device's own, so there is no file to fetch and no swap to
+		   shift the page: New York on Apple, Georgia on Windows, Noto Serif on Android. A store's
+		   heading_font setting replaces it (theme-tokens.ts). */
+		--font-heading: ui-serif, Georgia, Cambria, 'Noto Serif', 'Times New Roman', serif;
 		--font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
 		--font-primary: 'Inter', ui-sans-serif, system-ui, sans-serif;
 		/* Editorial vocabulary, step 1 of 2. Each --ed-* name below is now an alias of
@@ -283,9 +286,9 @@
 		--type-ui: 0.875rem; /* 14: links, buttons, controls, specs */
 		--type-body: 1rem; /* 16: paragraphs a shopper reads */
 		--type-heading: clamp(1rem, 1.45vw, 1.125rem); /* 16 -> 18: h3, and the hero's lead line */
-		--type-page-title: clamp(1.25rem, 1.95vw, 1.5rem); /* 20 -> 24: listing/account title, PDP price */
-		--type-product-title: clamp(1.5rem, 2.25vw, 1.75rem); /* 24 -> 28: the product page h1 */
-		--type-section-title: clamp(1.5rem, 2.6vw, 2rem); /* 24 -> 32: a heading over a band */
+		--type-page-title: clamp(1.375rem, 2.25vw, 1.75rem); /* 22 -> 28: listing/account title, PDP price */
+		--type-product-title: clamp(1.625rem, 2.6vw, 2rem); /* 26 -> 32: the product page h1 */
+		--type-section-title: clamp(1.625rem, 2.9vw, 2.25rem); /* 26 -> 36: a heading over a band */
 		--type-display: clamp(2.125rem, 6.4vw, 4.25rem); /* 34 -> 68: the hero headline only (D140) */
 		--leading-display: 1.02;
 		--leading-title: 1.15;
@@ -294,7 +297,13 @@
 		--leading-body: 1.5;
 		--tracking-display: -0.025em;
 		--tracking-title: -0.015em;
-		--weight-heading: 700;
+		/* 500: lighter headings carry the serif (owner, 2026-12-12; was 700). */
+		--weight-heading: 500;
+
+		/* Buttons: 10px corners and a 500 label (owner, 2026-12-12). Their own tokens so cards and
+		   dialogs keep --radius; a store's radius setting sets both (theme-tokens.ts). */
+		--radius-button: 10px;
+		--weight-button: 500;
 
 		/* Spacing, on the 4px scale. One gap between page sections — and inside a full-bleed band,
 		   and between the page and its footer — one between a section's heading and its content, and
@@ -304,6 +313,10 @@
 		--space-head: clamp(16px, 2.4vw, 24px);
 		--grid-gap-x: clamp(10px, 1.1vw, 16px);
 		--grid-gap-y: clamp(14px, 1.4vw, 20px);
+		/* The home page breathes more than the inner pages: 56px between its sections on a desktop
+		   (owner, 2026-12-12), 34px on a phone. Capped at 56px so a "spacious" store does not reach
+		   100px, and never less than the store's own section spacing. */
+		--space-home: max(var(--space-section), min(calc(var(--space-section) * 1.4), 56px));
 	}
 
 	/* Phones are compact (owner, 2026-11-12: "everything is big in mobile, lets keep things compact",
@@ -558,7 +571,7 @@
 	@apply text-lg font-semibold tracking-tight text-foreground sm:text-xl;
 }
 
-/* Headings take the store's heading weight on the default theme, 700 unset (the weight the composed
+/* Headings take the store's heading weight on the default theme, 500 unset (the weight the composed
    home page set, D140); these two were the last at 600 beside it. */
 [data-theme='default'] :is(.page-heading, .section-heading) {
 	font-weight: var(--weight-heading);
@@ -647,9 +660,9 @@ div[data-theme='default'] {
    (bg-primary, ghost, outline…) are preserved; filled CTAs also lift on hover.
    Unlayered so these win over Tailwind's utility layer without !important. */
 [data-theme='default'] .ed-btn-base {
-	border-radius: var(--ed-radius);
+	border-radius: var(--radius-button);
 	font-family: var(--font-body);
-	font-weight: 600;
+	font-weight: var(--weight-button);
 	transition:
 		transform var(--motion-fast) var(--motion-ease),
 		background-color var(--motion-fast) var(--motion-ease),

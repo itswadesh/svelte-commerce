@@ -105,9 +105,9 @@ export const TYPE_SCALES: Record<string, Record<string, string>> = {
 		'--type-ui': '0.875rem',
 		'--type-body': '1rem',
 		'--type-heading': 'clamp(1rem, 1.45vw, 1.125rem)',
-		'--type-page-title': 'clamp(1.25rem, 1.95vw, 1.5rem)',
-		'--type-product-title': 'clamp(1.5rem, 2.25vw, 1.75rem)',
-		'--type-section-title': 'clamp(1.5rem, 2.6vw, 2rem)',
+		'--type-page-title': 'clamp(1.375rem, 2.25vw, 1.75rem)',
+		'--type-product-title': 'clamp(1.625rem, 2.6vw, 2rem)',
+		'--type-section-title': 'clamp(1.625rem, 2.9vw, 2.25rem)',
 		'--type-display': 'clamp(2.125rem, 6.4vw, 4.25rem)'
 	},
 	large: {
@@ -308,7 +308,11 @@ export function themeTokenDeclarations(settings: ThemeSettings | null | undefine
 	}
 	if (typeof s.type_scale === 'string' && Object.hasOwn(TYPE_SCALES, s.type_scale)) Object.assign(out, TYPE_SCALES[s.type_scale])
 	if (typeof s.density === 'string' && Object.hasOwn(DENSITIES, s.density)) Object.assign(out, DENSITIES[s.density])
-	if (typeof s.radius === 'string' && Object.hasOwn(RADII, s.radius)) out['--radius'] = RADII[s.radius]
+	if (typeof s.radius === 'string' && Object.hasOwn(RADII, s.radius)) {
+		out['--radius'] = RADII[s.radius]
+		// The default theme's buttons have their own token (10px); a store's rounding sets it too.
+		out['--radius-button'] = RADII[s.radius]
+	}
 	if (typeof s.product_image_ratio === 'string' && Object.hasOwn(RATIOS, s.product_image_ratio))
 		out['--product-image-ratio'] = RATIOS[s.product_image_ratio]
 	if (typeof s.product_image_fit === 'string' && Object.hasOwn(FITS, s.product_image_fit)) out['--product-image-fit'] = FITS[s.product_image_fit]

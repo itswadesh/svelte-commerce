@@ -425,9 +425,9 @@
 <style>
 	/* Refined Editorial — default theme only. Primary fill CTA + bordered ghost wishlist. */
 	:global([data-theme='default'] .edp-atc) {
-		border-radius: var(--ed-radius) !important;
+		border-radius: var(--radius-button) !important;
 		font-size: var(--type-ui) !important;
-		font-weight: 600;
+		font-weight: var(--weight-button);
 		transition:
 			transform var(--motion-fast) var(--motion-ease),
 			opacity var(--motion-fast) var(--motion-ease),
@@ -445,7 +445,7 @@
 
 	:global([data-theme='default'] .edp-wish) {
 		border: 1px solid var(--ed-line-strong) !important;
-		border-radius: var(--ed-radius) !important;
+		border-radius: var(--radius-button) !important;
 		background: transparent !important;
 		transition:
 			border-color var(--motion-fast) var(--motion-ease),
