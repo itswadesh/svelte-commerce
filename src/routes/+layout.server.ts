@@ -24,7 +24,11 @@ export async function load(event: any) {
 	// whole visit, which is what a preview of every page's header wants.
 	const host = event.request?.headers?.get('host') ?? ''
 	const preview = event.request?.url ? chromePreview(new URL(event.request.url)) : null
-	const [data, themeSettings, chrome] = await Promise.all([
+	// Everything this load asks the engine for goes out at once: each is remembered per host for
+	// half a minute or a minute, so a quiet store's visitor mostly meets them all cold, and awaiting
+	// the page list and the trade offer after the rest put two more engine round trips in front of
+	// every page's first byte.
+	const [data, themeSettings, chrome, cmsPages, trade] = await Promise.all([
 		layoutServer(event).catch((e: unknown) => {
 			const message = (e as { message?: string } | null | undefined)?.message || ''
 			if (/not found|404/i.test(message)) throw error(404, 'Store not found')
@@ -34,7 +38,13 @@ export async function load(event: any) {
 		// Host header rather than event.url, which would make this load re-run on every query change.
 		publishedThemeSettings(services as object, host),
 		// The header and footer the shop set in the theme editor (GoCommerce D131), for every page.
-		fetchChrome(services as object, host, preview)
+		fetchChrome(services as object, host, preview),
+		// Which CMS-backed policy pages this store actually publishes, so the footer never links one
+		// that 404s — a page the store has only drafted included. Remembered per host for a minute,
+		// and empty when the backend has no CMS.
+		publishedCmsSlugs(host),
+		// Whether the footer offers the trade account and the dealer form.
+		tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, '')))
 	])
 	// The editor's origin, when this is a preview of the header or footer the engine accepted: it
 	// may frame the page, and only it, and its drafts redraw the part (ChromeEditorBridge).
@@ -55,11 +65,7 @@ export async function load(event: any) {
 		chromeEditor,
 		theme: resolveStorefrontTheme(data?.store),
 		themeSettings,
-		// Which CMS-backed policy pages this store actually publishes, so the footer never links one
-		// that 404s — a page the store has only drafted included. Remembered per host for a minute,
-		// and empty when the backend has no CMS.
-		cmsPages: await publishedCmsSlugs(host),
-		// Whether the footer offers the trade account and the dealer form.
-		trade: await tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, '')))
+		cmsPages,
+		trade
 	}
 }
