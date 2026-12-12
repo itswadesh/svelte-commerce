@@ -7,8 +7,10 @@
 	// The highlights and the free gift note are drawn in the buy box (GoCommerce D134), the badge on
 	// the gallery (src/lib/product/badge.ts), and a value that is a list or an object has no line of
 	// text to show here ("[object Object]"), so none is repeated as a raw key. The badge was: every
-	// product page carried a heading reading just "badge".
-	const DRAWN_ELSEWHERE = new Set(['highlights', 'free_gift', 'badge'])
+	// product page carried a heading reading just "badge". The manufacturing and expiry months (D542)
+	// have their own line under the price, which follows the picked variant (D551); repeated here as
+	// "2026-01" they showed the product's months beside a variant's different ones.
+	const DRAWN_ELSEWHERE = new Set(['highlights', 'free_gift', 'badge', 'manufactured', 'expires'])
 	// The engine's own fields, which mean nothing to a shopper: a clothing store saw "Bookable: false"
 	// and an empty "Warranty months" under every description (a store's report, 10 Dec 2026). Booking
 	// and the minimum quantity have their own place in the buy box.
