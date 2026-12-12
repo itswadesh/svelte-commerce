@@ -449,8 +449,8 @@
 		>
 			<h2 id="main-menu-drawer-title" class="sr-only">Main menu</h2>
 			<!-- Header -->
-			<div class="ed-drawer-head flex items-center justify-between border-b border-border px-5 py-4">
-				<a href="/" class="flex items-center gap-2" onclick={() => (navModule.openSidebar = false)}>
+			<div class="ed-drawer-head flex items-center justify-between border-b border-border px-4 py-1.5">
+				<a href="/" class="flex min-h-11 items-center gap-2" onclick={() => (navModule.openSidebar = false)}>
 					{#if page?.data?.store?.logo}
 						<!-- Through the CDN: store logos are uploaded at full resolution and this renders
 					     32px tall. Served raw it can be the heaviest above-the-fold asset on a store. -->
@@ -483,7 +483,7 @@
 			<div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
 				<div class="flex min-h-0 flex-1 flex-col" inert={menuLevels.length > 0}>
 					<!-- User Profile Banner -->
-					<div class="ed-drawer-user border-b border-border bg-muted/50 px-5 py-4">
+					<div class="ed-drawer-user border-b border-border bg-muted/50 px-4 py-2.5">
 						{#if userState?.user?.role}
 							<div class="flex items-center gap-3">
 								<div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary">
@@ -503,11 +503,11 @@
 								</div>
 							</div>
 						{:else}
-							<div class="flex flex-col gap-1.5">
+							<div class="flex flex-col gap-1">
 								<span class="ed-drawer-label text-[10px] font-bold text-muted-foreground">Welcome guest</span>
 								<AuthButton aria-label="Login" type="login">
 									<div
-										class="ed-drawer-login flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/95"
+										class="ed-drawer-login flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/95"
 									>
 										<UserCircle class="h-4 w-4" />
 										<span>Login / Register</span>
@@ -518,15 +518,15 @@
 					</div>
 
 					<!-- Menu Scroll Area -->
-					<div class="flex-1 space-y-6 overflow-y-auto px-5 py-4">
+					<div class="flex-1 space-y-3 overflow-y-auto px-1 py-2">
 						<!-- Shop Section -->
 						<div>
-							<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">Shop & explore</span>
-							<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+							<span class="ed-drawer-label mb-1 block px-3 text-[10px] font-bold text-muted-foreground">Shop & explore</span>
+							<ul class="m-0 flex w-full list-none flex-col p-0 text-sm">
 								<li>
 									<a
 										href="/"
-										class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
+										class="ed-drawer-link flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
 										onclick={() => (navModule.openSidebar = false)}
 									>
 										<Home class="h-4 w-4 text-muted-foreground" />
@@ -537,7 +537,7 @@
 								<li>
 									<a
 										href="/products"
-										class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
+										class="ed-drawer-link flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
 										onclick={() => (navModule.openSidebar = false)}
 									>
 										<Tag class="h-4 w-4 text-muted-foreground" />
@@ -550,8 +550,8 @@
 						<!-- NavMenu Section -->
 						{#if navModule.navMenu?.length}
 							<div>
-								<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">Quick links</span>
-								<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+								<span class="ed-drawer-label mb-1 block px-3 text-[10px] font-bold text-muted-foreground">Quick links</span>
+								<ul class="m-0 flex w-full list-none flex-col p-0 text-sm">
 									{#each navModule.navMenu as menuItem, i}
 										<li>{@render menuRow(menuItem, [i], true)}</li>
 									{/each}
@@ -561,14 +561,14 @@
 
 						<!-- Account Section -->
 						<div>
-							<span class="ed-drawer-label mb-3 block text-[10px] font-bold text-muted-foreground">My account</span>
-							<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+							<span class="ed-drawer-label mb-1 block px-3 text-[10px] font-bold text-muted-foreground">My account</span>
+							<ul class="m-0 flex w-full list-none flex-col p-0 text-sm">
 								{#if menuItemsUser?.length}
 									{#each menuItemsUser as m}
 										<li>
 											<a
 												href={m.url}
-												class="ed-drawer-link flex items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
+												class="ed-drawer-link flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
 												onclick={() => (navModule.openSidebar = false)}
 											>
 												{#if m.title === 'Profile'}
@@ -591,7 +591,7 @@
 								{#if userState?.user?.role}
 									<li>
 										<button
-											class="ed-drawer-signout flex w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-destructive transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
+											class="ed-drawer-signout flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-destructive transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
 											onclick={() => {
 												navModule.openSidebar = false
 												navModule.handleSignOut()
@@ -608,14 +608,14 @@
 
 					<!-- Footer Contact Box -->
 					{#if page?.data?.store?.businessEmail || storeWhatsapp || page?.data?.store?.businessPhone}
-						<div class="ed-drawer-foot border-t border-border bg-muted/50 p-5">
-							<span class="ed-drawer-label mb-2 block text-[9px] font-bold text-muted-foreground">Support contact</span>
-							<div class="flex flex-col gap-2">
+						<div class="ed-drawer-foot border-t border-border bg-muted/50 px-4 pb-1 pt-2">
+							<span class="ed-drawer-label block text-[9px] font-bold text-muted-foreground">Support contact</span>
+							<div class="flex flex-col">
 								{#if page?.data?.store?.businessEmail}
 									<a
 										href="mailto:{page?.data?.store?.businessEmail}"
 										aria-label="Email us"
-										class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+										class="ed-contact flex min-h-11 items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
 									>
 										<Mail class="h-3.5 w-3.5 text-muted-foreground" />
 										<span class="truncate">{page?.data?.store?.businessEmail}</span>
@@ -628,7 +628,7 @@
 										target="_blank"
 										rel="noopener"
 										aria-label="Chat on WhatsApp (opens WhatsApp)"
-										class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+										class="ed-contact flex min-h-11 items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
 									>
 										<MessageCircle class="h-3.5 w-3.5 text-muted-foreground" />
 										<span>Chat on WhatsApp</span>
@@ -639,7 +639,7 @@
 									<a
 										href="tel:{storePhone}"
 										aria-label="Call us"
-										class="ed-contact flex items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
+										class="ed-contact flex min-h-11 items-center gap-2.5 text-[11px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground"
 									>
 										<Phone class="h-3.5 w-3.5 text-muted-foreground" />
 										<span>{storePhone}</span>
@@ -655,7 +655,7 @@
 					{@const parentLink = menuLink(level.parent)}
 					<div
 						id="{menuRowId(path)}-panel"
-						class="ed-subpanel absolute inset-0 overflow-y-auto bg-background px-5 py-4"
+						class="ed-subpanel absolute inset-0 overflow-y-auto bg-background px-1 py-2"
 						role="group"
 						aria-label={level.parent.name}
 						inert={d < menuLevels.length - 1}
@@ -665,14 +665,14 @@
 						<button
 							id="{menuRowId(path)}-back"
 							type="button"
-							class="ed-drawer-link ed-drawer-row mb-2 flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-xs font-semibold text-muted-foreground transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
+							class="ed-drawer-link ed-drawer-row flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-xs font-semibold text-muted-foreground transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
 							onclick={closeMenuLevel}
 						>
 							<ChevronLeft class="h-4 w-4" aria-hidden="true" />
 							<!-- Dawn's back row: an arrow and this level's own name. -->
 							<span><span class="sr-only">Back, </span>{level.parent.name}</span>
 						</button>
-						<ul class="m-0 flex w-full list-none flex-col gap-1.5 p-0 text-sm">
+						<ul class="m-0 flex w-full list-none flex-col p-0 text-sm">
 							{#if parentLink}
 								<li>
 									<a
