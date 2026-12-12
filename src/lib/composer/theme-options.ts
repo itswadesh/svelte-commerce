@@ -49,6 +49,8 @@ export type ThemeOptions = { [K in keyof typeof CHOICES]: Choice<K> } & {
 	pdp_cod_line: boolean
 	/** A bar of buttons along the bottom on phones. Off unless the store turns it on. */
 	mobile_bottom_bar: boolean
+	/** Each top category's first products under the Categories page's pictures. Off unless the store turns it on (GoCommerce D538). */
+	categories_show_products: boolean
 	pdp_delivery_check: boolean
 	/** Show "N left" at or below this many; 0 never shows it. */
 	pdp_low_stock_at: number
@@ -83,6 +85,7 @@ export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
 	categories_columns_mobile: 'two',
 	categories_layout_mobile: 'grid',
 	categories_picture_shape: 'rounded',
+	categories_show_products: false,
 	mobile_bottom_bar: false,
 	mobile_bar_1: 'home',
 	mobile_bar_2: 'categories',
