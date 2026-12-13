@@ -5,6 +5,7 @@
 	import { SearchService } from '$lib/core/services/index.js'
 	import { formatPrice } from '$lib/utils/price'
 	import { pickCategory } from './category-side-list.js'
+	import { themeOptions } from '$lib/composer/theme-options.js'
 
 	type Category = { id?: string; name: string; slug: string; img?: string; count?: number }
 	type Product = { id?: string; slug: string; name?: string; title?: string; price: number | null; thumbnail?: string; image_url?: string }
@@ -14,6 +15,8 @@
 
 	const searchService = new SearchService(fetch)
 	const currency = $derived(page.data?.store?.currency?.code)
+	// The store can hide "N items" by the category's name (GoCommerce D564).
+	const showCount = $derived(themeOptions(page.data?.themeSettings).categories_item_count)
 
 	// The category in the link (?c=), so a shared link or a reload opens the same one; else the first.
 	// A tap is kept here: replaceState changes the address bar but not page.url.
@@ -115,7 +118,7 @@
 			<div class="mb-3 flex items-baseline justify-between gap-2">
 				<h2 id="side-list-title" class="min-w-0 break-words text-base font-semibold" style="font-family: var(--font-heading);">
 					{current.name}
-					{#if shelf?.count}<span class="ml-1 text-xs font-normal text-muted-foreground">{shelf.count} {shelf.count === 1 ? 'item' : 'items'}</span>{/if}
+					{#if shelf?.count && showCount}<span class="ml-1 text-xs font-normal text-muted-foreground">{shelf.count} {shelf.count === 1 ? 'item' : 'items'}</span>{/if}
 				</h2>
 				<a href="/{current.slug}" class="side-list__all">
 					Filter<span class="sr-only"> {current.name}</span>
