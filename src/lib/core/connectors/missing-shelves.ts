@@ -4,8 +4,8 @@
  * browser logs each of those 404s as an error, on every visit to the home page of a store that
  * never made the two collections, which is most of them. In the browser, one look at the store's
  * collections now decides which shelves exist, and a missing one goes straight to the newest
- * products. The answer is the same; the failed requests are gone. The server keeps the old path:
- * its 404s reach no console.
+ * products. The answer is the same; the failed requests are gone. The server keeps the 404, which
+ * reaches no console, but not the wait behind it: see featuredAlongsideNewest below.
  *
  * The calls come from @misiki/kitcommerce-core's HomepageModule as well as this repo, so the
  * service methods are wrapped once, where every caller reaches them (as guardPlainAdds does).
@@ -37,4 +37,21 @@ export function skipMissingShelves(products: Products | null | undefined, collec
 			return shelf.call(products, args)
 		}
 	}
+}
+
+/**
+ * The server's featured shelf, for a service made for this one request. The connector asks for the
+ * "featured" collection and, after a 404, for the newest products: two engine round trips one after
+ * the other on every home page render of a store without that collection. Here the newest products
+ * are asked for alongside it, and the connector's fallback (its own `this.list`) is handed that
+ * answer instead of asking again. A store with a "featured" collection still gets it; its newest
+ * products are fetched and dropped. `args` must carry `limit`, so the fallback asks for the same page.
+ */
+export function featuredAlongsideNewest(products: Products, args: Required<Pick<Args, 'limit'>> & Args) {
+	const shelf = products.listFeaturedProducts
+	if (typeof shelf !== 'function' || !products.list) return Promise.resolve(undefined)
+	const newest = products.list(args)
+	newest.catch(() => {}) // unread when the collection answers
+	products.list = () => newest
+	return shelf.call(products, args) as Promise<unknown>
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { skipMissingShelves } from '../src/lib/core/connectors/missing-shelves'
+import { featuredAlongsideNewest, skipMissingShelves } from '../src/lib/core/connectors/missing-shelves'
 
 function services(collectionSlugs: string[] | Error) {
 	const products = {
@@ -38,5 +38,44 @@ describe('skipMissingShelves', () => {
 		const { products } = services(new Error('down'))
 		expect(await products.listFeaturedProducts({} as never)).toEqual({ from: 'featured' })
 		expect(await products.listTrendingProducts({} as never)).toEqual({ from: 'trending' })
+	})
+})
+
+// Shaped like the GoCommerce connector: the shelf falls back through this.list after a 404.
+function connector(hasFeatured: boolean) {
+	const engine = vi.fn(async (path: string) => {
+		if (path === 'featured' && !hasFeatured) throw Object.assign(new Error('404'), { status: 404 })
+		return { from: path }
+	})
+	return {
+		engine,
+		list: vi.fn(async (_args: object) => engine('products')),
+		async listFeaturedProducts(this: { list: (a: object) => Promise<unknown> }, args: object) {
+			try {
+				return await engine('featured')
+			} catch {
+				return this.list(args)
+			}
+		}
+	}
+}
+
+describe('featuredAlongsideNewest', () => {
+	const args = { page: 1, sort: '-createdAt', limit: 24 }
+
+	it('asks for the newest products alongside the collection and answers the 404 with them', async () => {
+		const products = connector(false)
+		const listed = products.list
+		const pending = featuredAlongsideNewest(products as never, args)
+		// Both requests are out before either answers: no second round trip after the 404.
+		expect(products.engine.mock.calls.map((c) => c[0])).toEqual(['products', 'featured'])
+		expect(await pending).toEqual({ from: 'products' })
+		expect(listed).toHaveBeenCalledTimes(1)
+		expect(listed).toHaveBeenCalledWith(args)
+		expect(products.engine).toHaveBeenCalledTimes(2)
+	})
+
+	it('keeps a store\'s own "featured" collection', async () => {
+		expect(await featuredAlongsideNewest(connector(true) as never, args)).toEqual({ from: 'featured' })
 	})
 })
