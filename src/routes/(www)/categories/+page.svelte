@@ -46,8 +46,10 @@
 	)
 	const offers = $derived((data.offers ?? []) as { image: string; mobileImage: string; title: string; link: string }[])
 
-	// Only a count the engine gave; 0 says nothing useful on a card, so it shows none.
-	const items = (n?: number) => (n ? `${n} ${n === 1 ? 'item' : 'items'}` : '')
+	// Only a count the engine gave; 0 says nothing useful on a card, so it shows none. A store can
+	// hide the counts altogether (GoCommerce D563).
+	const showCount = $derived(themeOptions(data?.themeSettings).categories_item_count)
+	const items = (n?: number) => (n && showCount ? `${n} ${n === 1 ? 'item' : 'items'}` : '')
 </script>
 
 <svelte:head>
@@ -142,7 +144,7 @@
 			<div class="mb-4 flex items-baseline justify-between gap-4">
 				<h2 id="row-{r.slug}" class="text-lg font-medium md:text-xl">
 					{r.name}
-					{#if r.count}
+					{#if r.count && showCount}
 						<span class="ml-1 text-sm font-normal text-muted-foreground">{r.count} {r.count === 1 ? 'product' : 'products'}</span>
 					{/if}
 				</h2>

@@ -195,6 +195,14 @@ describe('categories page picture shape', () => {
 	})
 })
 
+describe('categories page item counts', () => {
+	it('show unless the store turns them off (D563)', () => {
+		expect(themeOptions({}).categories_item_count).toBe(true)
+		expect(themeOptions({ categories_item_count: 'no' }).categories_item_count).toBe(true)
+		expect(themeOptions({ categories_item_count: false }).categories_item_count).toBe(false)
+	})
+})
+
 describe('categories page product rows', () => {
 	it('stay off unless the store turns them on (D538)', () => {
 		expect(themeOptions({}).categories_show_products).toBe(false)
