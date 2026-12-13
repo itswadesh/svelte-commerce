@@ -1,6 +1,8 @@
 import { wwwLoad } from '$lib/core/load-functions/index.js'
 import { CategoryService, PageService, ProductService } from '$lib/core/services/index.js'
 import { services } from 'kitcommerce.config'
+import { connectorName } from '$lib/core/connectors/active'
+import { featuredAlongsideNewest } from '$lib/core/connectors/missing-shelves'
 import type { ComposerLayout } from '$lib/composer/helpers.js'
 import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
 import { allowEditorFrame } from '$lib/composer/page-layout.js'
@@ -71,9 +73,18 @@ export const load: PageServerLoad = async (event) => {
 	// The lists and the composed layout need nothing from the layouts above or from the banners, so
 	// they go out first, alongside the parent loads, instead of waiting behind them and behind the
 	// banner request: that was one to three engine round trips added to every home page's first byte.
+	//
+	// GoCommerce's featured shelf is a collection, with the newest products after a 404: both are asked
+	// for at once (missing-shelves.ts). 24 is that connector's own page size, spelled out so the two
+	// ask for the same page.
+	const products = new ProductService(event.fetch)
+	const featured = (
+		connectorName === 'gocommerce'
+			? featuredAlongsideNewest(products as never, { page: 1, sort: '-createdAt', limit: 24 })
+			: products.listFeaturedProducts({ page: 1, sort: '-createdAt' })
+	) as Promise<{ data?: unknown[] } | undefined>
 	const lists = Promise.all([
-		new ProductService(event.fetch)
-			.listFeaturedProducts({ page: 1, sort: '-createdAt' })
+		featured
 			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
 			.catch(() => []),
 		new CategoryService(event.fetch)
