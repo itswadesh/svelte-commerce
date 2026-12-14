@@ -37,6 +37,17 @@ describe('the price summary on payment', () => {
 		expect(screen.getByText('Gift wrapping').nextElementSibling?.textContent).toBe('Free')
 	})
 
+	it('shows the Round Off as its own signed line, and no line when there is none (GoCommerce D576)', () => {
+		const { unmount } = render(PriceSummary, { ...checkoutFigures(cart, cod, false, { ...auto10, roundOff: -0.37, total: 1151 }), ...onPayment })
+		expect(screen.getByText('Round Off').nextElementSibling?.textContent).toMatch(/^−₹0\.37$/)
+		unmount()
+		const up = render(PriceSummary, { ...checkoutFigures(cart, cod, false, { ...auto10, roundOff: 0.5 }), ...onPayment })
+		expect(screen.getByText('Round Off').nextElementSibling?.textContent).toMatch(/^₹0\.5/)
+		up.unmount()
+		render(PriceSummary, { ...checkoutFigures(cart, cod, false, auto10), ...onPayment })
+		expect(screen.queryByText('Round Off')).toBeNull()
+	})
+
 	it('renders the markup it always did for a backend that cannot quote', () => {
 		const { container } = render(PriceSummary, { ...checkoutFigures(cart, cod, false, null), ...onPayment, coupon: null, pending: false, error: '' })
 		expect(container.innerHTML.replace(/<!--[^]*?-->/g, '')).toBe(BEFORE)

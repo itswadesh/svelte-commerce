@@ -55,6 +55,8 @@ export type CheckoutQuote = {
 	giftCard?: QuotedGiftCard | null
 	/** What the shopper's store credit pays (GoCommerce D488), after any gift card; null or absent when none. */
 	storeCredit?: number | null
+	/** The store's Round Off (GoCommerce D576), already inside `total`; null or absent when it does not round. */
+	roundOff?: number | null
 	total: number
 	/** The split, quoted for part-paid cash on delivery alone (GoCommerce D297). */
 	partialCod?: PartialCodSplit | null
@@ -116,6 +118,7 @@ export function checkoutFigures(
 	giftWrap: number | null
 	giftCard: QuotedGiftCard | null
 	storeCredit: number | null
+	roundOff: number | null
 	total: number
 	taxPending: boolean
 } {
@@ -131,6 +134,7 @@ export function checkoutFigures(
 			giftWrap: null,
 			giftCard: null,
 			storeCredit: null,
+			roundOff: null,
 			total: totalWithFee(cart?.total, fee),
 			taxPending: taxIsPending(includesTax, cart)
 		}
@@ -145,6 +149,7 @@ export function checkoutFigures(
 		giftWrap: quote.giftWrap ?? null,
 		giftCard: quote.giftCard ?? null,
 		storeCredit: quote.storeCredit || null,
+		roundOff: quote.roundOff || null,
 		total: quote.total,
 		taxPending: false
 	}

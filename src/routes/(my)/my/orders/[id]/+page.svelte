@@ -425,6 +425,14 @@
 											</div>
 										{/if}
 
+										<!-- The store's Round Off (GoCommerce D576), already inside Total. -->
+										{#if (order as any)?.roundOff}
+											<div class="flex justify-between text-sm" data-testid="order-round-off">
+												<span class="text-muted-foreground">Round Off</span>
+												<span class="font-medium text-foreground tabular-nums">{(order as any).roundOff < 0 ? '−' : ''}{formatPrice(Math.abs((order as any).roundOff), page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
+
 										<div class="flex items-baseline justify-between pt-1">
 											<span class="text-base font-bold text-foreground">Total</span>
 											{#if money(order?.total)}
