@@ -64,8 +64,8 @@ jobs:
           bun install --frozen-lockfile
           bunx svelte-kit sync
           bun run build
-          PORT=4190 ORIGIN=http://127.0.0.1:4190 nohup node build > storefront.log 2>&1 &
-          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:4190/ && exit 0; sleep 1; done
+          PORT=4173 ORIGIN=http://127.0.0.1:4173 nohup node build > storefront.log 2>&1 &
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:4173/ && exit 0; sleep 1; done
           cat storefront.log; exit 1
 
       - name: Walk the flow at 360 px

@@ -8,7 +8,7 @@ import { test, expect, type Page } from '@playwright/test'
 //
 // It changes the store it is pointed at (switches, a product, a shopper), so it only ever runs against
 // a local or CI engine: MEMBERS_FLOW_ENGINE must be a loopback address.
-const STORE = process.env.MEMBERS_FLOW_STORE ?? 'http://127.0.0.1:4190'
+const STORE = process.env.MEMBERS_FLOW_STORE ?? 'http://127.0.0.1:4173'
 const ENGINE = process.env.MEMBERS_FLOW_ENGINE ?? 'http://127.0.0.1:8090'
 const TOKEN = process.env.MEMBERS_FLOW_TOKEN ?? 'dev-token'
 const SLUG = 'members-flow-mug'
