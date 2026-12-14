@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A product sold in a minimum (GoCommerce D436): how many go in the bag, starting at the minimum
-	// and never under it. Products without one have no stepper here; their add is one at a time.
+	// and never under it. A product priced by quantity (D566) shows it too, from 1.
 	import { Minus, Plus } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { fade } from '$lib/motion'
@@ -38,5 +38,5 @@
 			<Plus class="size-4" />
 		</Button>
 	</div>
-	<p class="text-sm text-muted-foreground" data-testid="pdp-min-qty">Minimum order: {min}</p>
+	{#if min > 1}<p class="text-sm text-muted-foreground" data-testid="pdp-min-qty">Minimum order: {min}</p>{/if}
 </div>
