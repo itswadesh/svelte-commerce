@@ -12,15 +12,18 @@
 
 	let products = $state<any[]>([])
 	const slug = $derived(page.data?.product?.slug as string | undefined)
+	const productId = $derived(String(page.data?.product?.id ?? ''))
 
 	$effect(() => {
 		const s = slug
-		const svc = productService as unknown as { listCrossSells?: (q: { product: string; limit?: number }) => Promise<any[]> }
+		const id = productId
+		const svc = productService as unknown as { listCrossSells?: (q: { product: string; productId?: string; limit?: number }) => Promise<any[]> }
 		products = []
 		if (!s || typeof svc.listCrossSells !== 'function') return
 		let live = true
 		svc
-			.listCrossSells({ product: s, limit: 12 })
+			// The id saves the connector fetching the whole product again to find it.
+			.listCrossSells({ product: s, productId: id || undefined, limit: 12 })
 			.then((rows) => {
 				if (live) products = rows ?? []
 			})
