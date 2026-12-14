@@ -6,7 +6,9 @@ vi.mock('$lib/core/services', () => ({
 		bookingSlots: async (id: string) =>
 			id === '5'
 				? { bookable: true, minutes: 30, slots: [{ date: '2026-12-12', time: '10:00', left: 1 }] }
-				: { bookable: false, minutes: 0, slots: [] },
+				: id === '8'
+					? { bookable: true, minutes: 90, slots: [], tables: true, max_party: 6 }
+					: { bookable: false, minutes: 0, slots: [] },
 		setLineBooking: async (q: unknown) => (calls.push(q), { when: 'Sat 12 Dec 2026, 10:00–10:30' })
 	}
 }))
@@ -36,6 +38,9 @@ describe('booking a product for a time slot (GoCommerce D463)', () => {
 	it('reads the slots, and holds only a complete pick for the same product', async () => {
 		expect(await loadSlots('6')).toBeNull()
 		expect((await loadSlots('5'))?.slots).toHaveLength(1)
+		// A restaurant (D572) says how large a party its largest table seats; other stores, none.
+		expect((await loadSlots('5'))?.maxParty).toBe(0)
+		expect((await loadSlots('8'))?.maxParty).toBe(6)
 
 		Object.assign(bookingPick, { productId: '5', date: '2026-12-12', time: '' })
 		expect(pickFor('5')).toBeNull()

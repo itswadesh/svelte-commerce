@@ -556,7 +556,7 @@
 										</div>
 										{#if detailsOnly}
 											<p class="mb-4 text-sm text-muted-foreground">
-												Nothing is posted: your files are ready to download as soon as you pay. Your state is used for the tax on your invoice.
+												Nothing is posted to you. Your state is used for the tax on your invoice.
 											</p>
 										{/if}
 										<AddressForm
@@ -612,7 +612,7 @@
 									<div class="p-4 sm:p-6">
 										<h2 class="mb-2 text-base font-bold text-foreground" style="font-family: var(--font-body);">Your details</h2>
 										<p class="mb-4 text-sm text-muted-foreground">
-											Nothing is posted: your files are ready to download as soon as you pay. Your state is used for the tax on your invoice.
+											Nothing is posted to you. Your state is used for the tax on your invoice.
 										</p>
 										<AddressForm
 											bind:address={addressModule.currentAddress}

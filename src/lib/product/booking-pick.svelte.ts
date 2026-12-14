@@ -17,19 +17,22 @@ export function pickFor(productId: string): { date: string; time: string } | nul
 	return bookingPick.productId === productId && bookingPick.date && bookingPick.time ? { date: bookingPick.date, time: bookingPick.time } : null
 }
 
+// A restaurant's table bookings (GoCommerce D572): `tables` is on, the quantity is the party, each
+// slot's `left` is the most one free table seats, and `max_party` the largest table.
+type Offer = { bookable: boolean; minutes: number; slots: BookingSlot[]; tables?: boolean; max_party?: number }
 type Svc = {
-	bookingSlots?: (productId: string | number) => Promise<{ bookable: boolean; minutes: number; slots: BookingSlot[] }>
+	bookingSlots?: (productId: string | number) => Promise<Offer>
 	setLineBooking?: (q: { cartId?: string | null; variantId: string | number; date: string; time: string }) => Promise<{ when: string }>
 }
 const svc = () => cartService as unknown as Svc
 
 /** The product's open slots, or null when the store does not take bookings for it (or the connector cannot ask). */
-export async function loadSlots(productId: string): Promise<{ minutes: number; slots: BookingSlot[] } | null> {
+export async function loadSlots(productId: string): Promise<{ minutes: number; slots: BookingSlot[]; maxParty: number } | null> {
 	const ask = svc().bookingSlots
 	if (typeof ask !== 'function') return null
 	try {
 		const offer = await ask.call(cartService, productId)
-		return offer?.bookable ? { minutes: offer.minutes, slots: offer.slots ?? [] } : null
+		return offer?.bookable ? { minutes: offer.minutes, slots: offer.slots ?? [], maxParty: offer.tables ? (offer.max_party ?? 0) : 0 } : null
 	} catch {
 		return null
 	}
