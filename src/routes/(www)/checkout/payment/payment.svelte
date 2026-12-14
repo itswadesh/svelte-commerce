@@ -421,6 +421,7 @@
 						coupon={figures.coupon}
 						giftCard={figures.giftCard}
 						storeCredit={figures.storeCredit}
+						roundOff={figures.roundOff}
 						shipping={figures.shipping}
 						fee={figures.fee}
 						giftWrap={figures.giftWrap}

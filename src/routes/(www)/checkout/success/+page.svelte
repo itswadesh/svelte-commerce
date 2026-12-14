@@ -80,7 +80,9 @@
 			// The card pays after tax (D250), so Total below it is what the payment method took.
 			{ label: 'Paid by gift card', value: firstOrder?.giftCardAmount ? -Math.abs(firstOrder.giftCardAmount) : 0 },
 			// Store credit pays beside the gift card (GoCommerce D488).
-			{ label: 'Paid by store credit', value: firstOrder?.storeCreditAmount ? -Math.abs(firstOrder.storeCreditAmount) : 0 }
+			{ label: 'Paid by store credit', value: firstOrder?.storeCreditAmount ? -Math.abs(firstOrder.storeCreditAmount) : 0 },
+			// The store's Round Off (GoCommerce D576), signed, already inside Total.
+			{ label: 'Round Off', value: Number((firstOrder as any)?.roundOff) || 0 }
 		].filter((row) => typeof row.value === 'number' && (row.value !== 0 || ('free' in row && row.free)))
 	)
 

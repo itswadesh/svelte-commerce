@@ -39,6 +39,7 @@
 		coupon = null,
 		giftCard = null,
 		storeCredit = null,
+		roundOff = null,
 		pending = false,
 		error = '',
 		onretry,
@@ -78,6 +79,8 @@
 		giftCard?: QuotedGiftCard | null
 		/** What store credit pays (GoCommerce D488). Like a gift card it comes off last. */
 		storeCredit?: number | null
+		/** The store's Round Off (GoCommerce D576), already inside `total`: negative when it takes paise off. */
+		roundOff?: number | null
 		/** A new total is being worked out; the figures on screen are the last one's. */
 		pending?: boolean
 		/** Checkout's reason it would refuse the order now. While set, no figure is shown. */
@@ -209,6 +212,11 @@
 				<div class="flex items-center justify-between gap-4 text-sm" transition:slide data-testid="store-credit-row">
 					<dt class="font-medium text-muted-foreground">Store credit</dt>
 					<dd class={['font-bold text-success', figure]}>−{money(storeCredit)}</dd>
+				</div>
+			{/if}{#if roundOff}
+				<div class="flex items-center justify-between gap-4 text-sm" transition:slide data-testid="round-off-row">
+					<dt class="font-medium text-muted-foreground">Round Off</dt>
+					<dd class={['font-bold tabular-nums text-foreground', figure]}>{roundOff < 0 ? '−' : ''}{money(Math.abs(roundOff))}</dd>
 				</div>
 			{/if}
 		</dl>

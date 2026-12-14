@@ -22,6 +22,12 @@ describe('checkoutFigures', () => {
 		expect(checkoutFigures(cart, cod, false, { ...auto10, giftWrap: 0 }).giftWrap).toBe(0)
 	})
 
+	it("carries the quote's Round Off, signed, and none when the store does not round (GoCommerce D576)", () => {
+		expect(checkoutFigures(cart, cod, false, { ...auto10, roundOff: -0.19, total: 1151 })).toMatchObject({ roundOff: -0.19, total: 1151 })
+		expect(checkoutFigures(cart, cod, false, { ...auto10, roundOff: 0.5 }).roundOff).toBe(0.5)
+		expect(checkoutFigures(cart, cod, false, auto10).roundOff).toBeNull()
+	})
+
 	it('is the sums from the cart when there is no quote', () => {
 		expect(checkoutFigures(cart, cod, false, null)).toEqual({
 			subtotal: 1000,
@@ -34,6 +40,7 @@ describe('checkoutFigures', () => {
 			giftWrap: null,
 			giftCard: null,
 			storeCredit: null,
+			roundOff: null,
 			taxPending: true
 		})
 	})
@@ -50,6 +57,7 @@ describe('checkoutFigures', () => {
 			giftWrap: null,
 			giftCard: null,
 			storeCredit: null,
+			roundOff: null,
 			taxPending: false
 		})
 	})
