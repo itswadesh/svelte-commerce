@@ -13,6 +13,7 @@ vi.mock('$lib/core/services', () => ({
 	}
 }))
 vi.mock('svelte-sonner', () => ({ toast: { error: vi.fn() } }))
+vi.mock('$lib/core/connectors/init', () => ({ activeBackendProxy: () => ({ path: '/api-proxy' }) }))
 
 import { bookingPick, byDay, holdBooking, isBookable, loadSlots, pickFor } from '../src/lib/product/booking-pick.svelte'
 
@@ -50,5 +51,25 @@ describe('booking a product for a time slot (GoCommerce D463)', () => {
 		expect(pickFor('6')).toBeNull()
 		expect(await holdBooking('5', 7, 'cart_b')).toBe(true)
 		expect(calls).toEqual([{ cartId: 'cart_b', variantId: 7, date: '2026-12-12', time: '10:00' }])
+	})
+
+	it('at a salon (D582) reads the times one person is free and holds the booking with them', async () => {
+		const asked: { url: string; init?: RequestInit }[] = []
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			asked.push({ url, init })
+			const data = init?.method === 'PUT' ? { when: 'with Priya' } : { bookable: true, minutes: 45, slots: [{ date: '2026-12-12', time: '11:00', left: 1 }], staff: [{ id: 3, name: 'Priya' }] }
+			return new Response(JSON.stringify({ data }), { status: 200 })
+		})
+		const offer = await loadSlots('5', 3)
+		expect(offer?.staff).toEqual([{ id: 3, name: 'Priya' }])
+		expect(asked[0].url).toBe('/api-proxy/x/bookings/products/5/slots?staff=3')
+
+		Object.assign(bookingPick, { productId: '5', date: '2026-12-12', time: '11:00', staffId: 3 })
+		calls.length = 0
+		expect(await holdBooking('5', 7, 'cart_b')).toBe(true)
+		expect(calls).toEqual([])
+		expect(asked[1].url).toBe('/api-proxy/x/bookings/carts/cart_b/bookings')
+		expect(JSON.parse(String(asked[1].init?.body))).toEqual({ variant_id: 7, date: '2026-12-12', time: '11:00', staff_id: 3 })
+		vi.unstubAllGlobals()
 	})
 })
