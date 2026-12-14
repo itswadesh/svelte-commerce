@@ -20,6 +20,17 @@ the relevant ones in their prompts so each does not re-derive them.
 
 **Verifying**
 
+- **The members flow must pass before merging** any change to sign-in, prices, the bag or checkout:
+  `bun run test:members-flow`. It walks a members-only-prices store (GoCommerce D449) at 360 px:
+  guest prompt, email sign-in, prices on first load, reload, back and a new tab, add to bag, the
+  badge count, drawer +/−, a typed quantity on the bag page, then checkout to the payment step.
+  The paths it guards are the `FLOW` list in `.github/workflows/members-flow.yml`, which runs it on
+  every pull request into gov2 (the only copy of the list: change it there). Locally it needs an
+  engine at or after D449 on `MEMBERS_FLOW_ENGINE` (default `http://127.0.0.1:8090`, admin token
+  `dev-token`) and this app built and served against it on `MEMBERS_FLOW_STORE` (default
+  `http://127.0.0.1:4190`). It turns switches on and adds a product and a shopper, so it refuses
+  any engine that is not on loopback: never point it at a live store or demo. Before it, fixes
+  to this flow (#505, #507, #509) were checked by hand, one screen at a time.
 - `bun run check` is **broken**: it shells out to `sync-connector-types.js`, which is not in the
   repo, and exits before type-checking. Use `bunx svelte-check --tsconfig ./tsconfig.json` instead.
 - svelte-check baseline on 2026-09-03 is **150 errors, 102 warnings, 66 files**, all pre-existing.
