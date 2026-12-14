@@ -46,6 +46,16 @@ const appVersion = resolveVersion()
 const config = {
 	preprocess: vitePreprocess(),
 
+	// Page sections load as their own scripts (src/lib/composer/registry.ts), so the stylesheet Vite
+	// splits out for each reaches the browser only with that script, after the first paint: the server
+	// HTML drew a store's opening picture and buttons unstyled, and they jumped when it came (layout
+	// shift 0.04 on a phone, 2026-12-14). The sections, the parts they share and the theme product cards
+	// they show carry their styles in the component instead, which the server writes into the page head
+	// for exactly the components it drew.
+	vitePlugin: {
+		dynamicCompileOptions: ({ filename }) => (/[\\/]src[\\/]lib[\\/](composer|theme)[\\/]/.test(filename) ? { css: 'injected' } : undefined)
+	},
+
 	kit: {
 		alias: {
 			'kitcommerce.config': './kitcommerce.config.ts'
