@@ -34,12 +34,20 @@
 			<ul class="mt-4 grid grid-cols-2 gap-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
 				{#each collections as collection, i}
 					<li>
-						<a href="/collections/{collection.slug || collection.id}" class="group flex flex-col gap-2">
-							<div class="aspect-square overflow-hidden rounded-md border border-border bg-muted">
+						<a
+							href="/collections/{collection.slug || collection.id}"
+							class="group flex flex-col gap-2 rounded-md transition-transform duration-fast ease-standard motion-safe:active:scale-[0.98]"
+						>
+							<!-- Collection pictures are uploaded portrait (2:3 to 4:5 on real stores, 3:4 in the sample
+							     shop), and a square cover box cut their top and bottom off. A 3:4 box fits most of them
+							     edge to edge, and contain shows any other shape whole on the muted ground; the fixed
+							     ratio keeps the layout from shifting while they load. -->
+							<div class="aspect-[3/4] overflow-hidden rounded-md border border-border bg-muted">
 								<LazyImg
 									src={collection.img || collection.images?.[0] || collection.thumbnail}
 									alt={collection.name}
-									class="h-full w-full object-cover transition-transform duration-emphasis ease-standard motion-safe:group-hover:scale-105"
+									aspectRatio="3:4"
+									class="h-full w-full object-contain transition-transform duration-emphasis ease-standard motion-safe:group-hover:scale-105"
 									priority={i < 4}
 								/>
 							</div>
