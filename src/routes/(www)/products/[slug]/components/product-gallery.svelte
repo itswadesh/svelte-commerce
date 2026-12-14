@@ -23,6 +23,7 @@
 	import { dialog } from '$lib/actions/dialog'
 	import { slideVideo } from '$lib/actions/slide-video'
 	import { fade } from '$lib/motion'
+	import { MediaQuery } from 'svelte/reactivity'
 
 	// The gallery paces its own pictures: the first slide is the LCP, the rest come once the page is
 	// idle (preloadRest). As early pictures the slides sit off screen sideways yet are fetched with
@@ -46,6 +47,12 @@
 	const ratingScore = $derived(
 		ratings.length ? Math.floor((ratings.reduce((sum, r) => sum + (Number(r?.rating) || 0), 0) / ratings.length) * 10) / 10 : 0
 	)
+
+	// The thumbnail rail shows from sm and the picture grid from lg; below those they are display:none.
+	// The server still draws both (it cannot know the width), but a phone drops them as it hydrates
+	// rather than building two hidden carousels and fetching their videos' metadata.
+	const railShown = new MediaQuery('(min-width: 640px)', true)
+	const gridShown = new MediaQuery('(min-width: 1024px)', true)
 
 	let carouselApi: CarouselAPI | null = $state(null)
 	let mainCarouselApi: CarouselAPI | null = $state(null)
@@ -101,7 +108,7 @@
 		if (mainCarouselApi && mainCarouselApi.selectedScrollSnap() !== currentIndex) {
 			mainCarouselApi.scrollTo(currentIndex)
 		}
-		if (previewCarouselApi && previewCarouselApi.selectedScrollSnap() !== currentIndex) {
+		if (railShown.current && previewCarouselApi && previewCarouselApi.selectedScrollSnap() !== currentIndex) {
 			previewCarouselApi.scrollTo(currentIndex)
 		}
 	})
@@ -223,7 +230,7 @@
 
 <!-- The store's pdp_gallery: a carousel everywhere, or on a desktop a two-column grid of every
      picture, the way the reference lays a product out. -->
-{#if options.pdp_gallery === 'grid'}
+{#if options.pdp_gallery === 'grid' && gridShown.current}
 	<div class="edp-gallery-grid hidden grid-cols-2 gap-2 lg:grid">
 		{#each images.filter((img: string) => !getYoutubeId(img) && !isVideoURL(img)) as img, index (img)}
 			<button type="button" class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle} onclick={() => showCarousel(img)}>
@@ -245,6 +252,7 @@
 
 <div class="edp-gallery flex flex-col-reverse gap-4 sm:flex-row" class:lg:hidden={options.pdp_gallery === 'grid'}>
 	<!-- Preview images -->
+	{#if railShown.current}
 	<div class="hidden sm:flex sm:w-24 sm:flex-col">
 		<Carousel.Root
 			opts={{ align: 'start', loop: true }}
@@ -314,6 +322,7 @@
 			{/if}
 		</Carousel.Root>
 	</div>
+	{/if}
 
 	<!-- min-w-0: without it the flex item's floor is the carousel track's min-content width, which
 	     Safari resolves to its 33,554,432px layout limit, so the picture vanishes and the page
