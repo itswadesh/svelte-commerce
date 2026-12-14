@@ -28,7 +28,7 @@ the relevant ones in their prompts so each does not re-derive them.
   every pull request into gov2 (the only copy of the list: change it there). Locally it needs an
   engine at or after D449 on `MEMBERS_FLOW_ENGINE` (default `http://127.0.0.1:8090`, admin token
   `dev-token`) and this app built and served against it on `MEMBERS_FLOW_STORE` (default
-  `http://127.0.0.1:4190`). It turns switches on and adds a product and a shopper, so it refuses
+  `http://127.0.0.1:4173`). It turns switches on and adds a product and a shopper, so it refuses
   any engine that is not on loopback: never point it at a live store or demo. Before it, fixes
   to this flow (#505, #507, #509) were checked by hand, one screen at a time.
 - `bun run check` is **broken**: it shells out to `sync-connector-types.js`, which is not in the
