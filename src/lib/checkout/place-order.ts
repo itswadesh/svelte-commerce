@@ -1,11 +1,11 @@
 import { goto } from '$app/navigation'
 import { toast } from 'svelte-sonner'
-import { checkoutService } from '$lib/core/services'
+import { cartService, checkoutService } from '$lib/core/services'
 import { REF_COOKIE } from '$lib/affiliate'
 import { coveredByGiftCard } from '$lib/utils/price'
 import { offerEngineMethod, offerWhatsApp, placeWhatsAppOrder, WHATSAPP } from '$lib/checkout/whatsapp'
 import type { LiveQuote } from '$lib/checkout/quote.svelte'
-import { tableMetadata } from '$lib/order/table'
+import { keepTableOnCart, tableMetadata } from '$lib/order/table'
 
 // What placing an order needs from core's PaymentModule. Shared by the payment step and the
 // one-page checkout (GoCommerce D328), so the two layouts place an order the same way.
@@ -86,6 +86,7 @@ async function holdDeliveryOnly(pm: PaymentModule, pickup: boolean) {
 export async function placeOrder(paymentModule: PaymentModule, quote: LiveQuote) {
 	quote.expectShownTotal(paymentModule.cartState.cart?.id)
 	await attachCreator(paymentModule.cartState.cart?.id)
+	await keepTableOnCart(paymentModule.cartState.cart?.id, (args) => (cartService as any).updateCart2(args))
 	try {
 		if (coveredByGiftCard(quote.current)) return await placeCovered(paymentModule, quote)
 		if (paymentModule.SELECTED_PG_CODE === WHATSAPP) return await placeWhatsApp(paymentModule)
