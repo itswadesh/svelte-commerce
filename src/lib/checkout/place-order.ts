@@ -5,6 +5,7 @@ import { REF_COOKIE } from '$lib/affiliate'
 import { coveredByGiftCard } from '$lib/utils/price'
 import { offerEngineMethod, offerWhatsApp, placeWhatsAppOrder, WHATSAPP } from '$lib/checkout/whatsapp'
 import type { LiveQuote } from '$lib/checkout/quote.svelte'
+import { tableMetadata } from '$lib/order/table'
 
 // What placing an order needs from core's PaymentModule. Shared by the payment step and the
 // one-page checkout (GoCommerce D328), so the two layouts place an order the same way.
@@ -109,10 +110,10 @@ async function placeCovered(paymentModule: PaymentModule, quote: LiveQuote) {
 	const cartId = paymentModule.cartState.cart?.id
 	const methods: { code: string; engineCode?: string; fee?: number }[] = paymentModule.allPaymentMethods ?? []
 	const method = methods.find((m) => m.code === quote.method) ?? methods.find((m) => !(Number(m.fee) > 0)) ?? methods[0]
-	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string }) => Promise<{ orderNo: string }> }
+	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string }> }
 	paymentModule.paymentLoader = true
 	try {
-		const placed = await svc.checkout(method?.engineCode || method?.code || 'cod', { cartId })
+		const placed = await svc.checkout(method?.engineCode || method?.code || 'cod', { cartId, metadata: tableMetadata() })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
@@ -133,10 +134,10 @@ async function placeWhatsApp(paymentModule: PaymentModule) {
 /** Pay by UPI: the success page then shows the QR code, the app button and the reference box. */
 async function placeUpi(paymentModule: PaymentModule) {
 	const cartId = paymentModule.cartState.cart?.id
-	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string }) => Promise<{ orderNo: string }> }
+	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string }> }
 	paymentModule.paymentLoader = true
 	try {
-		const placed = await svc.checkout('upi', { cartId })
+		const placed = await svc.checkout('upi', { cartId, metadata: tableMetadata() })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
@@ -146,10 +147,10 @@ async function placeUpi(paymentModule: PaymentModule) {
 /** Pay at the shop: placed with nothing to pay now; the shop marks it paid at the counter. */
 async function placeAtShop(paymentModule: PaymentModule) {
 	const cartId = paymentModule.cartState.cart?.id
-	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string }) => Promise<{ orderNo: string }> }
+	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string }> }
 	paymentModule.paymentLoader = true
 	try {
-		const placed = await svc.checkout('pay_at_shop', { cartId })
+		const placed = await svc.checkout('pay_at_shop', { cartId, metadata: tableMetadata() })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')

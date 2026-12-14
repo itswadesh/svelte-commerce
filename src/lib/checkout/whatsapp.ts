@@ -3,6 +3,7 @@
 // payment list offers only the flows it drives, so the method is added here from the engine's own
 // list, and placed through the connector's generic checkout, which hands back that link.
 import { checkoutService } from '$lib/core/services/index.js'
+import { tableMetadata } from '$lib/order/table'
 
 export const WHATSAPP = 'WHATSAPP'
 
@@ -15,7 +16,7 @@ type Module = {
 }
 type Checkout = {
 	listMethods?: () => Promise<{ methods: { code: string; name: string }[] }>
-	checkout: (code: string, args: { cartId?: string }) => Promise<{ orderNo: string; payment?: { clientData?: Record<string, string> } }>
+	checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string; payment?: { clientData?: Record<string, string> } }>
 }
 const svc = checkoutService as unknown as Checkout
 
@@ -59,7 +60,7 @@ const key = (orderNo: string) => `gocommerce_whatsapp_${orderNo}`
 
 /** Places the order and keeps its WhatsApp link for the success page; answers the order number. */
 export async function placeWhatsAppOrder(cartId: string | undefined) {
-	const placed = await svc.checkout('whatsapp', { cartId })
+	const placed = await svc.checkout('whatsapp', { cartId, metadata: tableMetadata() })
 	const link = placed.payment?.clientData?.whatsapp_url
 	if (link) {
 		try {

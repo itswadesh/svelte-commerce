@@ -16,8 +16,15 @@
 	import { orderBlock } from '$lib/order/rules'
 	import OrderBlockNotice from '$lib/components/order/order-block-notice.svelte'
 	import FulfilmentChoice from '$lib/components/order/fulfilment-choice.svelte'
+	import { tableFrom } from '$lib/order/table'
 
 	let { data } = $props()
+
+	// A table's QR code opens this page with ?table= (D573); the order then carries the table.
+	let table = $state('')
+	$effect(() => {
+		table = tableFrom(page.url)
+	})
 
 	const cartState = getCartState()
 	const storeName = $derived(page.data?.store?.name || '')
@@ -55,7 +62,14 @@
 
 <div class="page-width max-w-3xl py-4 sm:py-8">
 	<h1 class="page-heading">{storeName ? `Order from ${storeName}` : 'Order'}</h1>
-	<p class="mt-1 text-sm text-muted-foreground">Pick what you want, then tap Next to place your order.</p>
+	{#if table}
+		<p class="mt-2 inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground animate-in fade-in duration-200 motion-reduce:animate-none">
+			Table {table}
+		</p>
+	{/if}
+	<p class="mt-1 text-sm text-muted-foreground">
+		{table ? 'Pick what you want, then tap Next. Your order goes to the kitchen with your table.' : 'Pick what you want, then tap Next to place your order.'}
+	</p>
 	{#if block && 'paused' in block}
 		<OrderBlockNotice {block} class="mt-4" />
 	{/if}
