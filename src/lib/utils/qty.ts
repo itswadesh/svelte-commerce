@@ -10,6 +10,16 @@ export function parseQty(raw: string): number | null {
 	return n >= 1 && n <= MAX_QTY ? n : null
 }
 
+/**
+ * A number typed into a product page stepper, held to the limits its + and - use: a whole number
+ * is clamped to min..max, anything else puts the last value back.
+ */
+export function typedStep(raw: string, min: number, max: number, last: number): number {
+	const t = raw.trim()
+	if (!/^\d+$/.test(t) || max < min) return last
+	return Math.min(max, Math.max(min, Number(t)))
+}
+
 type Line = { id?: unknown; productId?: unknown; qty?: unknown; minQuantity?: unknown }
 
 /** A product's or bag line's minimum order quantity (GoCommerce D436): 1 when there is none. */
