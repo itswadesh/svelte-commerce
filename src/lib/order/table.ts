@@ -26,3 +26,12 @@ export function tableMetadata(): { table: string } | undefined {
 		return undefined
 	}
 }
+
+/**
+ * Card gateways and cash on delivery go through core, which checks out with the cart alone, so
+ * the table is kept on the cart's checkout choices, and the connector (0.103.0) sends it with every method.
+ */
+export async function keepTableOnCart(cartId: string | undefined, save: (args: { cartId: string; table: string }) => Promise<unknown>) {
+	const table = tableMetadata()?.table
+	if (cartId && table) await save({ cartId, table })
+}
