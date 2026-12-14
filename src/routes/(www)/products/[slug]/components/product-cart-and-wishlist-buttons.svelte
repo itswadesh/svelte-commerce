@@ -26,6 +26,7 @@
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
 	import { minQtyOf, mixVariants, variantCap } from '$lib/utils/qty'
 	import MinQuantity from './min-quantity.svelte'
+	import { quantityPricesOf, slabFor } from '$lib/product/quantity-prices'
 	import MixQuantity from './mix-quantity.svelte'
 	import { clearMix, mixCount, mixLines, mixQty } from '$lib/product/mix-picks.svelte'
 
@@ -94,7 +95,11 @@
 	// set" (D133), so the sticky bar on a phone says what the tap will cost.
 	const productId = $derived(String(page.data?.product?.id ?? ''))
 	const picked = $derived(addOnPicks.productId === productId ? addOnPicks.items : [])
-	const unitPrice = $derived(Number(pack?.price || productState.selectedVariant?.price || page.data?.product?.price) || 0)
+	// Quantity pricing (D566): a single unit costs the slab its quantity reaches; the engine prices
+	// the bag line the same way. A pack keeps its own price.
+	const slabs = $derived(quantityPricesOf(page.data?.product))
+	const slabPrice = $derived(pack ? null : (slabFor(slabs, Number(productState.qty) || 1)?.price ?? null))
+	const unitPrice = $derived(Number(slabPrice || pack?.price || productState.selectedVariant?.price || page.data?.product?.price) || 0)
 	const mixUnits = $derived(mix.length ? mixCount(productId) : 0)
 	const mixValue = $derived(mix.reduce((n, v) => n + (Number(v.price) || 0) * mixQty(productId, String(v.id)), 0))
 	const goodsValue = $derived(mix.length ? mixValue : unitPrice * (productState.qty || 1))
@@ -361,7 +366,7 @@
 <div class="flex flex-col gap-2">
 	{#if mix.length && !compact && !enquiryPlugin?.active && !designable}
 		<MixQuantity {productId} variants={mix} min={minQty} currency={page.data?.store?.currency?.code} />
-	{:else if minQty > 1 && !compact && !enquiryPlugin?.active && !designable}
+	{:else if (minQty > 1 || slabs.length) && !compact && !enquiryPlugin?.active && !designable}
 		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
 	{/if}
 	<div class="flex h-11 items-center gap-2 md:h-10">

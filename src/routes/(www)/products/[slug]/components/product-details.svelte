@@ -29,6 +29,7 @@
 	import ProductVariation from './product-variation.svelte'
 	import { mixVariants } from '$lib/utils/qty'
 	import PackPicker from './pack-picker.svelte'
+	import QuantityPrices from './quantity-prices.svelte'
 	import RelatedProducts from './related-products.svelte'
 	import CompleteTheSet from './complete-the-set.svelte'
 	import ProductOrderFile from '$lib/components/order-files/product-order-file.svelte'
@@ -551,6 +552,9 @@
 
 				<!-- Single, or a box or carton of the chosen variant (GoCommerce D485); absent when it has none. -->
 				<PackPicker />
+
+				<!-- Buy more, pay less (GoCommerce D566); absent unless the product has quantity pricing. -->
+				<QuantityPrices />
 
 				<!-- In flow on every viewport; on a phone the sticky bar at the foot repeats it. -->
 				<!-- The order bump sits right above the button that buys it (GoCommerce D133). -->
