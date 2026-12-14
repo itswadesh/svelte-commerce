@@ -381,7 +381,8 @@
 								     No hover zoom: clicking opens the full-screen gallery, which is the same
 								     look-closer affordance without a lens following the cursor. -->
 									{#key img}
-									<div class="edp-gallery__frame overflow-hidden rounded-radius" style={frameStyle}>
+									<!-- A local intro: it plays on the swap only, never on the page's first paint. -->
+									<div class="edp-gallery__frame overflow-hidden rounded-radius" style={frameStyle} in:fade>
 										<LazyImg
 											src={img}
 											alt={pictureAlt(img, index)}
