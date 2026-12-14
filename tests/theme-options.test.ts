@@ -203,6 +203,14 @@ describe('categories page item counts', () => {
 	})
 })
 
+describe('category page product count', () => {
+	it('shows unless the store hides it (D568)', () => {
+		expect(themeOptions({}).list_hide_count).toBe(false)
+		expect(themeOptions({ list_hide_count: 'yes' }).list_hide_count).toBe(false)
+		expect(themeOptions({ list_hide_count: true }).list_hide_count).toBe(true)
+	})
+})
+
 describe('categories page product rows', () => {
 	it('stay off unless the store turns them on (D538)', () => {
 		expect(themeOptions({}).categories_show_products).toBe(false)
