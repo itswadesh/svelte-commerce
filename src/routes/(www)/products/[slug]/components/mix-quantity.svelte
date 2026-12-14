@@ -6,7 +6,7 @@
 	import { Button } from '$lib/components/ui/button'
 	import { fade } from '$lib/motion'
 	import { formatPrice } from '$lib/utils/price'
-	import { variantCap, type MixVariant } from '$lib/utils/qty'
+	import { typedStep, variantCap, type MixVariant } from '$lib/utils/qty'
 	import { mixCount, mixQty, setMixQty } from '$lib/product/mix-picks.svelte'
 	import { useProductState } from '$lib/core/composables/index.js'
 
@@ -49,10 +49,28 @@
 					>
 						<Minus class="size-4" />
 					</Button>
-					<span class="grid min-w-9 place-items-center text-sm font-semibold tabular-nums text-foreground" aria-live="polite" data-testid="mix-qty">
-						{#key qty}<span in:fade>{qty}</span>{/key}
-						<span class="sr-only">{v.title}</span>
-					</span>
+					<input
+						type="text"
+						inputmode="numeric"
+						pattern="[0-9]*"
+						maxlength="3"
+						autocomplete="off"
+						enterkeyhint="done"
+						value={qty}
+						disabled={cap === 0}
+						aria-label="How many {v.title}"
+						data-testid="mix-qty"
+						onfocus={(e) => e.currentTarget.select()}
+						onkeydown={(e) => {
+							if (e.key === 'Enter') e.currentTarget.blur()
+						}}
+						onchange={(e) => {
+							const next = typedStep(e.currentTarget.value, 0, cap, qty)
+							e.currentTarget.value = String(next)
+							if (next !== qty) step(v, next)
+						}}
+						class="h-9 w-9 rounded-sm bg-transparent text-center text-sm font-semibold tabular-nums text-foreground transition-[background-color] duration-150 focus:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none"
+					/>
 					<Button
 						variant="ghost"
 						size="icon"

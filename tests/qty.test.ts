@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_QTY, lineFloor, minQtyOf, mixTotal, mixVariants, parseQty, variantCap } from '../src/lib/utils/qty'
+import { MAX_QTY, lineFloor, minQtyOf, mixTotal, mixVariants, parseQty, typedStep, variantCap } from '../src/lib/utils/qty'
 
 describe('parseQty', () => {
 	it('takes a whole number from 1 up', () => {
@@ -50,5 +50,22 @@ describe('mixVariants, variantCap and mixTotal (D554)', () => {
 	it('adds up the mix', () => {
 		expect(mixTotal({ '1': 1, '2': 2, '3': 0 })).toBe(3)
 		expect(mixTotal({})).toBe(0)
+	})
+})
+
+describe('typedStep', () => {
+	it('takes a whole number inside the limits', () => {
+		expect(typedStep('15', 1, MAX_QTY, 2)).toBe(15)
+		expect(typedStep(' 7 ', 0, 12, 0)).toBe(7)
+	})
+	it('clamps to the minimum and to the stock', () => {
+		expect(typedStep('2', 5, MAX_QTY, 5)).toBe(5)
+		expect(typedStep('0', 1, MAX_QTY, 3)).toBe(1)
+		expect(typedStep('50', 0, 12, 4)).toBe(12)
+		expect(typedStep('0', 0, 12, 4)).toBe(0)
+	})
+	it('puts the last value back for anything not a whole number', () => {
+		for (const raw of ['', '-2', '1.5', 'ten', '1 0']) expect(typedStep(raw, 1, MAX_QTY, 6)).toBe(6)
+		expect(typedStep('3', 1, 0, 6)).toBe(6)
 	})
 })

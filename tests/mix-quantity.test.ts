@@ -21,3 +21,15 @@ it('selects the variant a stepper is pressed for, so its picture shows', async (
 	await fireEvent.click(screen.getByRole('button', { name: 'More Saffron Sandal' }))
 	expect(productState.selectedVariant.id).toBe('1')
 })
+
+it('takes a typed count, held to the stock', async () => {
+	render(MixQuantity, { productId: 'typed', variants, min: 6, currency: 'INR' })
+	const box = screen.getByRole('textbox', { name: 'How many Champa' }) as HTMLInputElement
+	expect(box.getAttribute('inputmode')).toBe('numeric')
+	box.value = '50'
+	await fireEvent.change(box)
+	expect(box.value).toBe('12')
+	box.value = 'x'
+	await fireEvent.change(box)
+	expect(box.value).toBe('12')
+})
