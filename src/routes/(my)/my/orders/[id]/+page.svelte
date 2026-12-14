@@ -40,6 +40,7 @@
 	import OrderCancel from '$lib/components/order/order-cancel.svelte'
 	import OrderAgain from '$lib/components/order/order-again.svelte'
 	import DeliveryProof from '$lib/components/order/delivery-proof.svelte'
+	import OrderSteps from '$lib/components/order/order-steps.svelte'
 
 	let { class: klass = '', data, ...rest } = $props()
 	let fresh = $state<any>(null)
@@ -127,6 +128,8 @@
 										{/if}
 									</div>
 								</div>
+								<!-- Where the order is, step by step (GoCommerce D577); nothing from a backend without steps. -->
+								<OrderSteps {order} class="mt-6 border-t border-border pt-6" />
 								<!-- Cancel before it ships (GoCommerce D366); renders nothing where the store does not take it. -->
 								<OrderCancel order={order as any} account class="mt-6 border-t border-border pt-6" onchange={(o) => (fresh = o)} />
 								<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
