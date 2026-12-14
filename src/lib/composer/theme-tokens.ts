@@ -269,8 +269,14 @@ export function themeTokenDeclarations(settings: ThemeSettings | null | undefine
 	// The default theme's own ground and ink stand in for whichever half was left unset.
 	const ink = text || '#1a1a1a'
 	const ground = background || '#ffffff'
+	// Captions are printed on the muted band (footer, strips) as well as the ground, so they move
+	// towards the ink until they read on both (4.5:1): one store's #d3c7c0 band left them at 3.22:1.
+	if (background || text || muted) {
+		let share = 0.3
+		while (share > 0 && [ground, muted || ground].some((g) => contrast(mix(ink, ground, share), g) < 4.5)) share = Math.max(0, share - 0.05)
+		out['--muted-foreground'] = hexToTriplet(mix(ink, ground, share))
+	}
 	if (background || text) {
-		out['--muted-foreground'] = hexToTriplet(mix(ink, ground, 0.3))
 		out['--border'] = hexToTriplet(mix(ink, ground, 0.8))
 		out['--input'] = hexToTriplet(mix(ink, ground, 0.55))
 		out['--border-strong'] = hexToTriplet(mix(ink, ground, 0.6))
@@ -301,6 +307,15 @@ export function themeTokenDeclarations(settings: ThemeSettings | null | undefine
 	}
 	const sale = colour(s.sale)
 	if (sale) out['--sale'] = hexToTriplet(readableOn(sale, ground))
+	// Status text sits on its own 10% tint (the In stock badge); on a merchant ground that is not
+	// the theme's, the theme's ink can fall short there (4.23:1 on one store), so it darkens to fit.
+	if (background) {
+		for (const [key, triplet] of [['--success', '142 65% 28%'], ['--warning', '32 92% 31%']]) {
+			const theirs = tripletToHex(triplet)
+			const fitted = readableOn(theirs, mix(theirs, ground, 0.9))
+			if (fitted !== theirs) out[key] = hexToTriplet(fitted)
+		}
+	}
 	if (typeof s.heading_weight === 'string' && Object.hasOwn(HEADING_WEIGHTS, s.heading_weight)) out['--weight-heading'] = HEADING_WEIGHTS[s.heading_weight]
 	if (s.eyebrow_case === 'upper') {
 		out['--eyebrow-case'] = 'uppercase'

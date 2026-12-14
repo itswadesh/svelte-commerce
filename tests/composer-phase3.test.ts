@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte'
-import { themeFontsHref, themeTokenCss, themeTokenDeclarations, hexToTriplet, themeBackground } from '$lib/composer/theme-tokens'
+import { themeFontsHref, themeTokenCss, themeTokenDeclarations, hexToTriplet, themeBackground, tripletToHex, contrast } from '$lib/composer/theme-tokens'
 import { getThemeFontsUrl, preloadsInter } from '$lib/theme'
 import { publishedThemeSettings, forgetThemeSettings } from '$lib/composer/theme-settings'
 import { collectionCards, columnItems, columnsClass, faqItems, slideInterval, slideItems, videoEmbed, videoSource } from '$lib/composer/helpers'
@@ -53,6 +53,16 @@ describe('theme tokens', () => {
 		// Captions and hairlines follow the ink and the ground, between them.
 		expect(d['--muted-foreground']).toBe('0 0% 30.2%')
 		expect(d['--border']).toBeDefined()
+	})
+
+	it('keeps captions and status text readable on a tinted band and ground', () => {
+		// One store's settings (2026-12-14): its footer captions measured 3.22:1, its In stock badge 4.23:1.
+		const d = themeTokenDeclarations({ background: '#efecec', text: '#3a322b', muted: '#d3c7c0' })
+		const caption = tripletToHex(d['--muted-foreground'])
+		expect(contrast(caption, '#d3c7c0')).toBeGreaterThanOrEqual(4.5)
+		expect(contrast(caption, '#efecec')).toBeGreaterThanOrEqual(4.5)
+		const success = tripletToHex(d['--success'])
+		expect(contrast(success, '#efecec')).toBeGreaterThanOrEqual(4.5)
 	})
 
 	it('sets nothing the merchant did not: an unset token keeps the storefront look', () => {
