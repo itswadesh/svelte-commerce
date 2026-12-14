@@ -8,8 +8,17 @@
 	import { formatPrice } from '$lib/utils/price'
 	import { variantCap, type MixVariant } from '$lib/utils/qty'
 	import { mixCount, mixQty, setMixQty } from '$lib/product/mix-picks.svelte'
+	import { useProductState } from '$lib/core/composables/index.js'
 
 	let { productId, variants, min, currency }: { productId: string; variants: MixVariant[]; min: number; currency: string } = $props()
+
+	// The steppers stand in for the option pills, so a step is the shopper choosing that variant: the
+	// gallery reads the selected variant's pictures, and without this it stayed on the first one.
+	const productState = useProductState()
+	const step = (v: MixVariant, qty: number) => {
+		setMixQty(productId, v.id, qty)
+		productState.selectedVariant = v
+	}
 
 	const total = $derived(mixCount(productId))
 	const short = $derived(Math.max(0, min - total))
@@ -36,7 +45,7 @@
 						aria-label="Fewer {v.title}"
 						data-testid="mix-decrease"
 						disabled={qty <= 0}
-						onclick={() => setMixQty(productId, v.id, qty - 1)}
+						onclick={() => step(v, qty - 1)}
 					>
 						<Minus class="size-4" />
 					</Button>
@@ -51,7 +60,7 @@
 						aria-label="More {v.title}"
 						data-testid="mix-increase"
 						disabled={qty >= cap}
-						onclick={() => setMixQty(productId, v.id, Math.min(cap, qty + 1))}
+						onclick={() => step(v, Math.min(cap, qty + 1))}
 					>
 						<Plus class="size-4" />
 					</Button>
