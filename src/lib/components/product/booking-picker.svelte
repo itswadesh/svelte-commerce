@@ -1,29 +1,39 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import { useProductState } from '$lib/core/composables/index.js'
-	import { byDay, bookingPick, loadSlots, type BookingSlot } from '$lib/product/booking-pick.svelte'
+	import { byDay, bookingPick, loadSlots, type BookingSlot, type StaffOption } from '$lib/product/booking-pick.svelte'
 
 	// One picker for a bookable product (GoCommerce D463): a row of days, then that day's times.
 	// Read in the browser, so the places left are as fresh as the shopper's visit. At a restaurant
 	// (D572) the guests come first: they are the line's quantity, and a time shows only when a free
-	// table seats them.
+	// table seats them. At a salon (D582) the shopper first chooses who, or anyone, and the times are
+	// that person's free ones.
 	const productId = $derived(String(page.data?.product?.id ?? ''))
 	const productState = useProductState()
 	let days = $state<{ date: string; slots: BookingSlot[] }[] | null>(null)
 	let maxParty = $state(0)
 	let failed = $state(false)
+	let staff = $state<StaffOption[]>([])
 
 	$effect(() => {
 		const id = productId
 		if (!id) return
-		if (bookingPick.productId !== id) Object.assign(bookingPick, { productId: id, date: '', time: '' })
-		loadSlots(id).then((offer) => {
+		if (bookingPick.productId !== id) Object.assign(bookingPick, { productId: id, date: '', time: '', staffId: 0 })
+		const who = bookingPick.staffId
+		loadSlots(id, who).then((offer) => {
+			if (id !== productId || who !== bookingPick.staffId) return
 			if (!offer) return (failed = true)
 			days = byDay(offer.slots)
 			maxParty = offer.maxParty
-			if (!bookingPick.date && days[0]) bookingPick.date = days[0].date
+			if (!who) staff = offer.staff
+			if (!days.some((d) => d.date === bookingPick.date)) bookingPick.date = days[0]?.date ?? ''
+			if (!days.some((d) => d.date === bookingPick.date && d.slots.some((s) => s.time === bookingPick.time))) bookingPick.time = ''
 		})
 	})
+
+	function choosePerson(id: number) {
+		bookingPick.staffId = id
+	}
 
 	const guests = $derived(Math.max(1, Number(productState.qty) || 1))
 	function setGuests(n: number) {
@@ -52,6 +62,23 @@
 {#if days && !failed}
 	<section id="booking-picker" class="booking mt-4" aria-labelledby="booking-heading">
 		<h2 id="booking-heading" class="text-sm font-semibold">{maxParty ? 'Book a table' : 'Choose a date and time'}</h2>
+		{#if staff.length}
+			<span id="who-label" class="mt-2 block text-sm">Who would you like?</span>
+			<div class="who mt-1" role="radiogroup" aria-labelledby="who-label">
+				{#each [{ id: 0, name: 'Anyone' }, ...staff] as p (p.id)}
+					<button
+						type="button"
+						role="radio"
+						aria-checked={bookingPick.staffId === p.id}
+						class="chip"
+						class:on={bookingPick.staffId === p.id}
+						onclick={() => choosePerson(p.id)}
+					>
+						{p.name}
+					</button>
+				{/each}
+			</div>
+		{/if}
 		{#if maxParty}
 			<div class="guests mt-2">
 				<span id="guests-label" class="text-sm">Guests</span>
@@ -64,7 +91,9 @@
 			<p class="mt-1 text-xs text-muted-foreground">For more than {maxParty}, please contact us.</p>
 		{/if}
 		{#if !days.length}
-			<p class="mt-2 text-sm text-muted-foreground">No times are free in the coming days. Please check back soon.</p>
+			<p class="mt-2 text-sm text-muted-foreground">
+				{bookingPick.staffId ? 'They have no free times in the coming days. Choose someone else, or anyone.' : 'No times are free in the coming days. Please check back soon.'}
+			</p>
 		{:else}
 			<div class="days mt-2" role="radiogroup" aria-label="Date">
 				{#each days as d (d.date)}
@@ -121,6 +150,11 @@
 		flex: 0 0 64px;
 		flex-direction: column;
 		scroll-snap-align: start;
+	}
+	.who {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 	.times {
 		display: grid;

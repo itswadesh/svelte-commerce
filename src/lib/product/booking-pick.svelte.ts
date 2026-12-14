@@ -1,5 +1,6 @@
 import { toast } from 'svelte-sonner'
 import { cartService } from '$lib/core/services'
+import { activeBackendProxy } from '$lib/core/connectors/init'
 
 // Booking a product for a time slot (GoCommerce D463). The picker on the product page and the add
 // button sit in different components (the button twice, in the buy box and the phone's sticky
@@ -7,7 +8,8 @@ import { cartService } from '$lib/core/services'
 
 export type BookingSlot = { date: string; time: string; left: number }
 
-export const bookingPick = $state<{ productId: string; date: string; time: string }>({ productId: '', date: '', time: '' })
+// staffId is the person chosen at a salon (GoCommerce D582); 0 is anyone free.
+export const bookingPick = $state<{ productId: string; date: string; time: string; staffId: number }>({ productId: '', date: '', time: '', staffId: 0 })
 
 /** Whether the product is booked by time: its metadata says so, and the engine is asked for slots. */
 export const isBookable = (product: { metadata?: Record<string, unknown> | null } | null | undefined) => product?.metadata?.bookable === true
@@ -19,20 +21,45 @@ export function pickFor(productId: string): { date: string; time: string } | nul
 
 // A restaurant's table bookings (GoCommerce D572): `tables` is on, the quantity is the party, each
 // slot's `left` is the most one free table seats, and `max_party` the largest table.
-type Offer = { bookable: boolean; minutes: number; slots: BookingSlot[]; tables?: boolean; max_party?: number }
+// A salon's people (D582): `staff` lists who does the service; each slot's `left` is how many are free.
+export type StaffOption = { id: number; name: string }
+type Offer = { bookable: boolean; minutes: number; slots: BookingSlot[]; tables?: boolean; max_party?: number; staff?: StaffOption[] }
 type Svc = {
 	bookingSlots?: (productId: string | number) => Promise<Offer>
 	setLineBooking?: (q: { cartId?: string | null; variantId: string | number; date: string; time: string }) => Promise<{ when: string }>
 }
 const svc = () => cartService as unknown as Svc
 
-/** The product's open slots, or null when the store does not take bookings for it (or the connector cannot ask). */
-export async function loadSlots(productId: string): Promise<{ minutes: number; slots: BookingSlot[]; maxParty: number } | null> {
+// The connector has no staff parameter, so one person's times and a hold with a person go to the
+// engine directly, as the delivery plan form does.
+async function direct<T>(path: string, init?: { method: string; body: unknown }): Promise<T> {
+	const base = activeBackendProxy()?.path
+	if (!base) throw new Error('Bookings cannot be made online right now.')
+	const res = await fetch(base + path, {
+		method: init?.method ?? 'GET',
+		headers: { accept: 'application/json', ...(init ? { 'content-type': 'application/json' } : {}) },
+		body: init ? JSON.stringify(init.body) : undefined
+	})
+	const j = await res.json().catch(() => null)
+	if (!res.ok) throw new Error(j?.error?.message ?? j?.message ?? 'Please try again.')
+	return j?.data as T
+}
+
+/** The product's open slots, or null when the store does not take bookings for it (or the connector cannot ask).
+ * With staffId, only that person's free times. */
+export async function loadSlots(
+	productId: string,
+	staffId = 0
+): Promise<{ minutes: number; slots: BookingSlot[]; maxParty: number; staff: StaffOption[] } | null> {
 	const ask = svc().bookingSlots
 	if (typeof ask !== 'function') return null
 	try {
-		const offer = await ask.call(cartService, productId)
-		return offer?.bookable ? { minutes: offer.minutes, slots: offer.slots ?? [], maxParty: offer.tables ? (offer.max_party ?? 0) : 0 } : null
+		const offer = staffId
+			? await direct<Offer>(`/x/bookings/products/${encodeURIComponent(productId)}/slots?staff=${staffId}`)
+			: await ask.call(cartService, productId)
+		return offer?.bookable
+			? { minutes: offer.minutes, slots: offer.slots ?? [], maxParty: offer.tables ? (offer.max_party ?? 0) : 0, staff: activeBackendProxy() ? (offer.staff ?? []) : [] }
+			: null
 	} catch {
 		return null
 	}
@@ -44,11 +71,27 @@ export async function holdBooking(productId: string, variantId: string | number,
 	const hold = svc().setLineBooking
 	if (!pick || typeof hold !== 'function') return false
 	try {
-		await hold.call(cartService, { cartId, variantId, ...pick })
+		const cart = cartId || readCartId()
+		if (bookingPick.staffId && cart)
+			await direct(`/x/bookings/carts/${encodeURIComponent(cart)}/bookings`, {
+				method: 'PUT',
+				body: { variant_id: Number(variantId), ...pick, staff_id: bookingPick.staffId }
+			})
+		else await hold.call(cartService, { cartId, variantId, ...pick })
 		return true
 	} catch (err) {
 		toast.error('Could not keep that time', { description: (err as Error)?.message })
 		return false
+	}
+}
+
+// Where the connector keeps the bag's id.
+function readCartId(): string | null {
+	try {
+		const v = localStorage.getItem('cart_id')
+		return v && v !== 'undefined' && v !== 'null' ? v : null
+	} catch {
+		return null
 	}
 }
 
