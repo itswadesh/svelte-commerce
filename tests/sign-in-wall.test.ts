@@ -123,6 +123,19 @@ describe('the sign-in screen', () => {
 		expect(await outcome(signIn, visit('/sign-in?redirect=%2Fcategories', { 'connect.sid': 'x' }))).toBe('303 /categories')
 		expect(engine).not.toHaveBeenCalled()
 	})
+
+	// "Sign in to see prices" links here from a product page in a shop that hides only its prices.
+	it('shows to a visitor of a prices-for-members store, and sends them back to the product once in', async () => {
+		svc.storeService = { getStoreByIdOrDomain: async () => ({ plugins: { pricesForMembers: { active: true } } }) }
+		svc.userService = {
+			engine: async (_p: string, req: { headers: Record<string, string> }) => (req.headers.Authorization === 'Bearer tok-1' ? { id: 7 } : status401())
+		}
+		const to = '/sign-in?redirect=%2Fproducts%2Fpickle'
+		const event = visit(to)
+		expect(await outcome(signIn, event)).toBe('page')
+		expect(await signIn(event as never)).toEqual({ next: '/products/pickle', pricesOnly: true })
+		expect(await outcome(signIn, visit(to, { 'connect.sid': 'tok-1' }))).toBe('303 /products/pickle')
+	})
 })
 
 describe('carrySessionToken', () => {
