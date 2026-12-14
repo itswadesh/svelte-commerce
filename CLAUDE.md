@@ -23,7 +23,8 @@ the relevant ones in their prompts so each does not re-derive them.
 - **The members flow must pass before merging** any change to sign-in, prices, the bag or checkout:
   `bun run test:members-flow`. It walks a members-only-prices store (GoCommerce D449) at 360 px:
   guest prompt, email sign-in, prices on first load, reload, back and a new tab, add to bag, the
-  badge count, drawer +/−, a typed quantity on the bag page, then checkout to the payment step.
+  badge count, drawer +/−, a typed quantity on the bag page, a size variant with its own price and
+  stock reaching the bag with its quantity, then checkout to the payment step.
   The paths it guards are the `FLOW` list in `.github/workflows/members-flow.yml`, which runs it on
   every pull request into gov2 (the only copy of the list: change it there). Locally it needs an
   engine at or after D449 on `MEMBERS_FLOW_ENGINE` (default `http://127.0.0.1:8090`, admin token
