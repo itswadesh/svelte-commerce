@@ -66,8 +66,8 @@ const previewSlot = (page: TemplatePage) => `gocommerce:template-preview:${page}
 
 /**
  * Remembers, for this browser tab, the preview key a template page was opened with. The product
- * page rewrites its address to `?variant_id=…` as it opens, which drops the key and re-runs the
- * load, and the page would fall back to the published template mid-edit; the tab's own storage
+ * page rewrites its address to `?variant_id=…` as it opens, which drops the key, and the next
+ * variant pick re-runs the load, and the page would fall back to the published template mid-edit; the tab's own storage
  * is how the editor frame — or a preview tab moving from product to product — keeps showing the
  * draft. A shopper never has a key to remember, and an expired one is refused by the engine.
  */
