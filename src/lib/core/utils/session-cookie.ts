@@ -26,3 +26,16 @@ export function carrySessionToken(): boolean {
 	document.cookie = `connect.sid=${encodeURIComponent(token)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax${secure}`
 	return true
 }
+
+// A members-only shop that shows its products and keeps its prices (GoCommerce D449) answers a
+// read or an add to bag with no session as it would a guest's. The connector sends the shopper's
+// token along only once told the store is one, and told it only where it reads the store record,
+// which this storefront does on the server alone: in the browser it never knew, so a signed-in
+// shopper's Add to bag went out bare and the engine answered "Sign in to see prices and add to
+// your bag". This passes on what the server's record says. The connector is passed in, and one
+// without the hook (any other backend) is left alone.
+export function carryMembersPrices(connector: object, store: unknown): void {
+	const set = Reflect.get(connector, 'setMembersPrices')
+	const plugins = (store as { plugins?: { pricesForMembers?: { active?: unknown } } } | null | undefined)?.plugins
+	if (typeof set === 'function') set(plugins?.pricesForMembers?.active === true)
+}

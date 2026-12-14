@@ -18,7 +18,8 @@
 	import { toast } from 'svelte-sonner'
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation'
 	import { browser, dev } from '$app/environment'
-	import { carrySessionToken } from '$lib/core/utils/session-cookie'
+	import { carryMembersPrices, carrySessionToken } from '$lib/core/utils/session-cookie'
+	import { services } from 'kitcommerce.config'
 	import { Loader } from '@lucide/svelte'
 	import { type Snippet } from 'svelte'
 	import type { StoreData } from '$lib/core/types/index.js'
@@ -238,6 +239,9 @@
 	$effect(() => {
 		if (updated.current) reloadForUpdate()
 	})
+
+	// Effects run in the browser only, where the connector's own flag is per shopper.
+	$effect.pre(() => carryMembersPrices(services, data?.store))
 
 	let reloading = false
 	function reloadForUpdate() {
