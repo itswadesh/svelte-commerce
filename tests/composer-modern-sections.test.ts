@@ -15,7 +15,7 @@ import {
 	scrollSeconds,
 	statItems
 } from '$lib/composer/helpers'
-import { SECTIONS } from '$lib/composer/registry'
+import { SECTIONS, SECTION_TYPES, loadSections } from '$lib/composer/registry'
 import BentoGrid from '$lib/composer/sections/BentoGrid.svelte'
 import Countdown from '$lib/composer/sections/Countdown.svelte'
 import LogoCloud from '$lib/composer/sections/LogoCloud.svelte'
@@ -24,6 +24,9 @@ import ScrollingText from '$lib/composer/sections/ScrollingText.svelte'
 import Spotlight from '$lib/composer/sections/Spotlight.svelte'
 import Stats from '$lib/composer/sections/Stats.svelte'
 import Testimonials from '$lib/composer/sections/Testimonials.svelte'
+
+// Each section's code loads on demand (registry.ts); these tests want them all.
+await loadSections(Object.keys(SECTION_TYPES))
 
 vi.mock('$lib/components/product-catalogue/product-card.svelte', () => ({ default: () => {} }))
 

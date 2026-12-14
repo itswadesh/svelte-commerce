@@ -2,8 +2,12 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { sectionDivider } from '$lib/composer/helpers'
 import PageComposer from '$lib/composer/PageComposer.svelte'
+import { SECTION_TYPES, loadSections } from '$lib/composer/registry'
 import Hero from '$lib/composer/sections/Hero.svelte'
 import Benefits from '$lib/composer/sections/Benefits.svelte'
+
+// Each section's code loads on demand (registry.ts); these tests want them all.
+await loadSections(Object.keys(SECTION_TYPES))
 
 vi.mock('$lib/components/product-catalogue/product-card.svelte', () => ({ default: () => {} }))
 
