@@ -53,7 +53,7 @@ export type ThemeOptions = { [K in keyof typeof CHOICES]: Choice<K> } & {
 	categories_show_products: boolean
 	/** "4 items" under each category's name on the Categories page. On unless the store turns it off (GoCommerce D564). */
 	categories_item_count: boolean
-	/** Takes "4 products" off a category page's heading. Off unless the store turns it on (GoCommerce D568, Pro). */
+	/** Takes "4 products" off a category page's heading. Off unless the store turns it on (GoCommerce D569, Pro). */
 	list_hide_count: boolean
 	/** Category pages to show as a round row under the pictures, in the store's order (GoCommerce D555, Pro). */
 	categories_popular: string[]

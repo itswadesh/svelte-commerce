@@ -204,7 +204,7 @@ describe('categories page item counts', () => {
 })
 
 describe('category page product count', () => {
-	it('shows unless the store hides it (D568)', () => {
+	it('shows unless the store hides it (D569)', () => {
 		expect(themeOptions({}).list_hide_count).toBe(false)
 		expect(themeOptions({ list_hide_count: 'yes' }).list_hide_count).toBe(false)
 		expect(themeOptions({ list_hide_count: true }).list_hide_count).toBe(true)

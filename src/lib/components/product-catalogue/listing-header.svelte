@@ -20,7 +20,7 @@
 	// With the store's filters in a drawer rather than a sidebar, the desktop opens the same sheet the
 	// phone uses, from a button beside the sort.
 	const filterModule = getDesktopFilterState() as any
-	// A category page leaves out "4 products" when the store asks (GoCommerce D568); search results and
+	// A category page leaves out "4 products" when the store asks (GoCommerce D569); search results and
 	// All products keep theirs.
 	const isCategory = $derived(!page.url.searchParams.get('search') && data.products?.categoryHierarchy?.length > 0)
 	const hideCount = $derived(isCategory && themeOptions(data?.themeSettings).list_hide_count)
