@@ -4,6 +4,7 @@
 	import Paragraphs from '../Paragraphs.svelte'
 	import { slideInterval, slideItems, type ComposerSection } from '../helpers.js'
 	import { safeShape } from '../image-shape.js'
+	import { sectionPicture } from '$lib/core/utils/image-cdn'
 
 	/**
 	 * Several pictures, one at a time. It stays put unless the merchant switched on autoplay; even
@@ -104,10 +105,12 @@
 					>
 						<picture class="cmp-slide__media">
 							{#if slide.mobileImage && slide.mobileImage !== slide.image}
-								<source media="(max-width: 767px)" srcset={slide.mobileImage} />
+								<source media="(max-width: 767px)" srcset={sectionPicture(slide.mobileImage).srcset || slide.mobileImage} sizes="100vw" />
 							{/if}
 							<img
-								src={slide.image}
+								src={sectionPicture(slide.image).src}
+								srcset={sectionPicture(slide.image).srcset}
+								sizes="100vw"
 								alt={slide.heading}
 								width="1600"
 								height="700"

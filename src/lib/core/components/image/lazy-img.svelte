@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
+	import { cdnSrcset as srcsetOf, getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { getContext, setContext } from 'svelte'
 
 	// Candidate widths offered to the browser when `sizes` is set. The browser picks the
@@ -12,14 +12,10 @@
 	 * preload of the same image (the product page's LCP preload) offers the browser identical
 	 * candidates, and the image is downloaded once.
 	 *
-	 * Empty when the CDN hands back one address for every width: a picture it cannot resize (a
-	 * site-relative path, such as a sample shop's photos) listed the same file at 160w to 1280w,
-	 * which offers the browser nothing and claims sizes that do not exist (SNX-034).
+	 * Empty when the CDN hands back one address for every width (see cdnSrcset).
 	 */
 	export function lazyImgSrcset(src: string): string {
-		const urls = SRCSET_WIDTHS.map((sw) => getImageCDNUrl(src, sw, 0))
-		if (new Set(urls).size < 2) return ''
-		return urls.map((url, i) => `${url} ${SRCSET_WIDTHS[i]}w`).join(', ')
+		return srcsetOf(src, SRCSET_WIDTHS)
 	}
 
 	// The first pictures a page renders are in or near the first screen, so they go in the server's

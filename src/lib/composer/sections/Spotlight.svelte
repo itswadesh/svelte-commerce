@@ -2,6 +2,7 @@
 	import ComposerButton from '../ComposerButton.svelte'
 	import Paragraphs from '../Paragraphs.svelte'
 	import { choice, safeHref, text, type ComposerSection } from '../helpers.js'
+	import { sectionPicture } from '$lib/core/utils/image-cdn'
 
 	/**
 	 * A large picture with the words on it. Its heading is the page's h1 when it opens the page
@@ -15,6 +16,8 @@
 	const eyebrow = $derived(text(s, 'eyebrow'))
 	const mobileImage = $derived(safeHref(s.mobile_image))
 	const image = $derived(safeHref(s.image) || mobileImage)
+	const pic = $derived(sectionPicture(image))
+	const mobilePic = $derived(sectionPicture(mobileImage))
 	const alt = $derived(text(s, 'image_alt') || heading)
 	const inset = $derived(text(s, 'frame') === 'inset')
 	const position = $derived(choice(s.position, ['bottom-left', 'center', 'bottom-right'], 'bottom-left'))
@@ -34,11 +37,13 @@
 				{#if image}
 					<picture>
 						{#if mobileImage && mobileImage !== image}
-							<source media="(max-width: 767px)" srcset={mobileImage} />
+							<source media="(max-width: 767px)" srcset={mobilePic.srcset || mobileImage} sizes="100vw" />
 						{/if}
 						<img
 							class="cmp-spot__img"
-							src={image}
+							src={pic.src}
+							srcset={pic.srcset}
+							sizes="100vw"
 							{alt}
 							width="1600"
 							height="900"

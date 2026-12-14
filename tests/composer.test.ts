@@ -125,6 +125,11 @@ describe('firstPictureSection', () => {
 		expect(firstPictureSection([section('h', 'hero', { heading: 'Hi' }), grid])).toBe(1)
 	})
 
+	it('picks a picture beside words, which some stores open with', () => {
+		expect(firstPictureSection([section('i', 'image-with-text', { image: '/backend/media/a.png' })])).toBe(0)
+		expect(firstPictureSection([section('i', 'image-with-text', { heading: 'Hi' })])).toBe(-1)
+	})
+
 	it('picks a hero that has a picture', () => {
 		expect(firstPictureSection([section('h', 'hero', { heading: 'Hi', image: 'https://x.test/a.jpg' })])).toBe(0)
 	})
