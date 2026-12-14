@@ -327,6 +327,16 @@
 								</div>
 							{/if}
 
+							{#if (order as any)?.booking}
+								<!-- The booked time, with the person and the token number where the store gives them (GoCommerce D583). -->
+								<div class="overflow-hidden rounded-md border border-muted/20 bg-background">
+									<div class="bg-muted/20 px-6 py-3">
+										<h3 class="font-semibold text-foreground">Booking</h3>
+									</div>
+									<p class="p-3 text-sm text-foreground sm:p-6">{(order as any).booking}</p>
+								</div>
+							{/if}
+
 							{#if (order as any)?.note}
 								<!-- The shopper's own note for the order (GoCommerce D345), printed as text. -->
 								<div class="overflow-hidden rounded-md border border-muted/20 bg-background">

@@ -462,6 +462,15 @@
 						</div>
 					</div>
 				{/if}
+				{#if firstOrder?.booking}
+					<!-- The booked time, with the person and the token number where the store gives them (GoCommerce D583). -->
+					<div class="border-b border-muted/30 p-4 md:p-6">
+						<div class="flex items-center gap-2 text-base font-bold text-foreground">
+							<CalendarClock class="h-5 w-5 text-primary" aria-hidden="true" />
+							<h3>Booking: <span class="font-semibold">{firstOrder.booking}</span></h3>
+						</div>
+					</div>
+				{/if}
 				{#if firstOrder?.note}
 					<!-- The shopper's own note for the order (GoCommerce D345), printed as text. -->
 					<div class="border-b border-muted/30 p-4 md:p-6">

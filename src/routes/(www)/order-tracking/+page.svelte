@@ -109,6 +109,10 @@
 				<OrderCancel {order} class="border-b px-5 py-4" onchange={(o) => (order = o)} />
 				<!-- Order again (GoCommerce D484); nothing while the store has it off. -->
 				<OrderAgain {order} class="border-b px-5 py-4" />
+				{#if order?.booking}
+					<!-- The booked time and its token number (GoCommerce D583). -->
+					<p class="border-x border-b px-5 py-4 text-sm"><span class="font-semibold">Booking:</span> {order.booking}</p>
+				{/if}
 				{#if order?.deliveryProof}
 					<DeliveryProof proof={order.deliveryProof} class="border-x p-3 sm:p-5" />
 				{/if}
