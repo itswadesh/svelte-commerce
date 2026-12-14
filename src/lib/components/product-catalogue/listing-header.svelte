@@ -20,6 +20,10 @@
 	// With the store's filters in a drawer rather than a sidebar, the desktop opens the same sheet the
 	// phone uses, from a button beside the sort.
 	const filterModule = getDesktopFilterState() as any
+	// A category page leaves out "4 products" when the store asks (GoCommerce D568); search results and
+	// All products keep theirs.
+	const isCategory = $derived(!page.url.searchParams.get('search') && data.products?.categoryHierarchy?.length > 0)
+	const hideCount = $derived(isCategory && themeOptions(data?.themeSettings).list_hide_count)
 	const filtersInDrawer = $derived(themeOptions(data?.themeSettings).list_filters_desktop === 'drawer' && hasFacetValues(data.products?.facets))
 </script>
 
@@ -42,10 +46,12 @@
 			{/if}
 		</h1>
 
-		<span class="ed-lh__count shrink-0 tabular-nums">
-			{count > 999 ? '1000+' : count}
-			{count === 1 ? 'product' : 'products'}
-		</span>
+		{#if !hideCount}
+			<span class="ed-lh__count shrink-0 tabular-nums">
+				{count > 999 ? '1000+' : count}
+				{count === 1 ? 'product' : 'products'}
+			</span>
+		{/if}
 	</div>
 	{#if data.products.data.length}
 		<!-- `md:flex`, not `lg:flex`. The fixed Filter/Sort bar that carries sorting on a phone is
