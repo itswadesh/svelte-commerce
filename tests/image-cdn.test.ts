@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
+import { getImageCDNUrl, sectionPicture } from '$lib/core/utils/image-cdn'
 
 const { store } = vi.hoisted(() => ({ store: { plugins: {} as Record<string, unknown> } }))
 vi.mock('$app/state', () => ({ page: { data: { store } } }))
@@ -32,5 +32,23 @@ describe('getImageCDNUrl', () => {
 		expect(getImageCDNUrl('https://cdn.example/p/photo', 640, 0)).toBe(
 			'https://engine.test/images/store_1/cdn-cgi/image/width=640,quality=80,format=auto/p/photo'
 		)
+	})
+})
+
+describe('sectionPicture', () => {
+	it('offers a merchant upload at screen widths through the resizer', () => {
+		store.plugins.imageCdn = cdn
+		const pic = sectionPicture('/backend/media/stores/store_1/hero.png')
+		expect(pic.src).toContain('/cdn-cgi/image/width=1280,')
+		expect(pic.srcset?.split(', ')).toHaveLength(7)
+		expect(pic.srcset).toContain('/cdn-cgi/image/width=480,quality=80,format=auto/media/stores/store_1/hero.png 480w')
+	})
+
+	it('keeps the address and offers no srcset when the picture cannot be resized', () => {
+		store.plugins.imageCdn = cdn
+		expect(sectionPicture('/backend/media/stores/store_1/hero.webp')).toEqual({ src: '/backend/media/stores/store_1/hero.webp', srcset: undefined })
+		store.plugins.imageCdn = undefined
+		expect(sectionPicture('/backend/media/stores/store_1/hero.png')).toEqual({ src: '/backend/media/stores/store_1/hero.png', srcset: undefined })
+		expect(sectionPicture('')).toEqual({ src: '', srcset: undefined })
 	})
 })

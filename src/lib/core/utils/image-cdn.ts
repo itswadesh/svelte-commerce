@@ -29,3 +29,27 @@ export function getImageCDNUrl(orig: string, width?: number | string, height?: n
 	// No CDN on this store: the core helper hands its input back, which must not leak out.
 	return resized === parseable ? orig : resized
 }
+
+/**
+ * A width-descriptor srcset of a picture through the resizer, one rendition per width. Empty when
+ * every width comes back as the same address (no CDN, or a picture it cannot resize), which would
+ * offer the browser nothing and claim sizes that do not exist (SNX-034).
+ */
+export function cdnSrcset(src: string, widths: number[]): string {
+	const urls = widths.map((w) => getImageCDNUrl(src, w, 0))
+	if (new Set(urls).size < 2) return ''
+	return urls.map((url, i) => `${url} ${widths[i]}w`).join(', ')
+}
+
+// A page section's picture can span a computer screen, so its widths run past a product card's.
+const SECTION_WIDTHS = [480, 640, 768, 1024, 1280, 1600, 1920]
+
+/**
+ * A merchant's page-section picture (a hero, spotlight, slide) as the resizer offers it. Those went
+ * out as uploaded: an 8.5 MB PNG hero was a phone's whole first screen, and its LCP ran past 20 s on
+ * mobile data (2026-12-14). Unresizable pictures and stores without a CDN keep their own address.
+ */
+export function sectionPicture(src: string): { src: string; srcset: string | undefined } {
+	const srcset = src ? cdnSrcset(src, SECTION_WIDTHS) : ''
+	return srcset ? { src: getImageCDNUrl(src, 1280, 0), srcset } : { src, srcset: undefined }
+}

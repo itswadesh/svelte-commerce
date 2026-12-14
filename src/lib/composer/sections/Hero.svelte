@@ -2,6 +2,7 @@
 	import ComposerButton from '../ComposerButton.svelte'
 	import Paragraphs from '../Paragraphs.svelte'
 	import { safeHref, text, type ComposerSection } from '../helpers.js'
+	import { sectionPicture } from '$lib/core/utils/image-cdn'
 
 	/**
 	 * The page's opening statement. Its heading is the page's h1 when it is the first hero
@@ -15,6 +16,8 @@
 	const mobileImage = $derived(safeHref(s.mobile_image))
 	// A phone-only picture still shows everywhere rather than leaving the hero bare on a computer.
 	const image = $derived(safeHref(s.image) || mobileImage)
+	const pic = $derived(sectionPicture(image))
+	const mobilePic = $derived(sectionPicture(mobileImage))
 	const fade = $derived(text(s, 'style') === 'fade')
 	const centered = $derived(!fade && text(s, 'align') === 'center')
 	// What the picture shows, as the shop wrote it; the heading names it otherwise.
@@ -42,10 +45,13 @@
 				<div class="cmp-hero__media">
 					<picture>
 						{#if mobileImage && mobileImage !== image}
-							<source media="(max-width: 767px)" srcset={mobileImage} />
+							<source media="(max-width: 767px)" srcset={mobilePic.srcset || mobileImage} sizes="100vw" />
 						{/if}
+						<!-- Under the words on a phone, beside them (half the page) from the tablet up. -->
 						<img
-							src={image}
+							src={pic.src}
+							srcset={pic.srcset}
+							sizes="(min-width: 768px) 50vw, 100vw"
 							{alt}
 							width="1200"
 							height="900"

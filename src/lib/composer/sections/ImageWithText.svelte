@@ -2,14 +2,16 @@
 	import ComposerButton from '../ComposerButton.svelte'
 	import Paragraphs from '../Paragraphs.svelte'
 	import { safeHref, text, type ComposerSection } from '../helpers.js'
+	import { sectionPicture } from '$lib/core/utils/image-cdn'
 
 	/** A picture beside words: the picture on top on a phone, on the chosen side from the tablet up. */
-	let { section }: { section: ComposerSection } = $props()
+	let { section, priority = false }: { section: ComposerSection; priority?: boolean } = $props()
 
 	const s = $derived(section.settings ?? {})
 	const heading = $derived(text(s, 'heading'))
 	const eyebrow = $derived(text(s, 'eyebrow'))
 	const image = $derived(safeHref(s.image))
+	const pic = $derived(sectionPicture(image))
 	const imageRight = $derived(text(s, 'image_side') === 'right')
 	const hasWords = $derived(!!(heading || eyebrow || text(s, 'body')))
 	// What the picture shows, as the shop wrote it; the heading names it otherwise.
@@ -23,7 +25,17 @@
 			<div class="cmp-iwt" class:cmp-iwt--split={image && hasWords} class:cmp-iwt--right={imageRight}>
 				{#if image}
 					<div class="cmp-iwt__media">
-						<img src={image} {alt} width="1000" height="800" loading="lazy" decoding="async" />
+						<img
+							src={pic.src}
+							srcset={pic.srcset}
+							sizes="(min-width: 768px) 50vw, 100vw"
+							{alt}
+							width="1000"
+							height="800"
+							loading={priority ? 'eager' : 'lazy'}
+							fetchpriority={priority ? 'high' : 'auto'}
+							decoding="async"
+						/>
 					</div>
 				{/if}
 				{#if hasWords}

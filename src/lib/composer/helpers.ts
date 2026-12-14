@@ -321,6 +321,8 @@ export function firstPictureSection(sections: ComposerSection[]): number {
 		if (s.type === 'hero') return !!text(settings, 'heading') && !!(safeHref(settings.image) || safeHref(settings.mobile_image))
 		if (s.type === 'slideshow') return slideItems(settings.slides).length > 0
 		if (s.type === 'spotlight') return !!(safeHref(settings.image) || safeHref(settings.mobile_image))
+		// A picture beside words opens some stores' pages; loaded lazily, it was their LCP (beautyvibe).
+		if (s.type === 'image-with-text') return !!safeHref(settings.image)
 		return s.type === 'product-grid' && !!s.products?.length
 	})
 	return index < 3 ? index : -1
