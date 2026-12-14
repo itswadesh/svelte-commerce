@@ -83,7 +83,7 @@ function keepable(response: Response): [string, string][] | null {
  * The page for this request: a kept copy when there is a fresh one, else `render`'s, kept for the
  * next visitor when nobody could tell it from theirs. `x-page-cache` says which.
  */
-export async function cachedPage(request: Request, render: () => Promise<Response>, now = Date.now()): Promise<Response> {
+export async function cachedPage(request: Request, render: () => Response | Promise<Response>, now = Date.now()): Promise<Response> {
 	const key = pageKey(request)
 	if (!key) return render()
 	const hit = pages.get(key)

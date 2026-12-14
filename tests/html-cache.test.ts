@@ -56,7 +56,7 @@ describe('the page cache', () => {
 			{ 'cache-control': 'private, max-age=0' },
 			{ 'content-security-policy': 'frame-ancestors https://admin.shopnx.in' },
 			{ 'x-robots-tag': 'noindex' }
-		]) {
+		] as Record<string, string>[]) {
 			forgetPages()
 			const r = renderer(headers)
 			await cachedPage(req('https://a.shopnx.in/'), r.render, 1000)
