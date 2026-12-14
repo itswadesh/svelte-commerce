@@ -70,18 +70,25 @@ describe('seo-header.svelte', () => {
 	})
 
 	it('writes no description rather than the bare store name', () => {
-		page.url = new URL('https://demo.example.com/faqs') as typeof page.url
+		page.url = new URL('https://demo.example.com/') as typeof page.url
 		page.data = { store: { name: 'Demo' } }
-		render(SeoHeader, { props: { metaTitle: 'FAQs' } })
+		render(SeoHeader, { props: { metaTitle: 'Demo' } })
 		expect(meta('description')).toBeNull()
 		expect(meta('og:description')).toBeNull()
 		expect(meta('twitter:description')).toBeNull()
 	})
 
-	it("falls back to the store's own description when the page has none", () => {
-		page.url = new URL('https://demo.example.com/faqs') as typeof page.url
+	it('describes a page with none of its own by its title and store', () => {
+		page.url = new URL('https://demo.example.com/collections/sarees') as typeof page.url
 		page.data = { store: { name: 'Demo', description: '<p>Clothes for women &amp; men.</p>' } }
-		render(SeoHeader, { props: { metaTitle: 'FAQs' } })
+		render(SeoHeader, { props: { metaTitle: 'Sarees | Demo' } })
+		expect(meta('description')).toBe('Sarees from Demo.')
+	})
+
+	it("falls back to the store's own description on a page titled as the store", () => {
+		page.url = new URL('https://demo.example.com/') as typeof page.url
+		page.data = { store: { name: 'Demo', description: '<p>Clothes for women &amp; men.</p>' } }
+		render(SeoHeader, { props: { metaTitle: 'Demo' } })
 		expect(meta('description')).toContain('Clothes for women')
 	})
 })
