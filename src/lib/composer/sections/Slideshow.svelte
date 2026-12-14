@@ -4,6 +4,7 @@
 	import Paragraphs from '../Paragraphs.svelte'
 	import { slideInterval, slideItems, type ComposerSection } from '../helpers.js'
 	import { safeShape } from '../image-shape.js'
+	import PicturePreload from '../PicturePreload.svelte'
 	import { sectionPicture } from '$lib/core/utils/image-cdn'
 
 	/**
@@ -103,6 +104,7 @@
 						aria-label="{i + 1} of {slides.length}"
 						inert={i !== current}
 					>
+						{#if priority && i === 0}<PicturePreload image={slide.image} mobileImage={slide.mobileImage} sizes="100vw" />{/if}
 						<picture class="cmp-slide__media">
 							{#if slide.mobileImage && slide.mobileImage !== slide.image}
 								<source media="(max-width: 767px)" srcset={sectionPicture(slide.mobileImage).srcset || slide.mobileImage} sizes="100vw" />

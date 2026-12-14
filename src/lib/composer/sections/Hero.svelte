@@ -2,6 +2,7 @@
 	import ComposerButton from '../ComposerButton.svelte'
 	import Paragraphs from '../Paragraphs.svelte'
 	import { safeHref, text, type ComposerSection } from '../helpers.js'
+	import PicturePreload from '../PicturePreload.svelte'
 	import { sectionPicture } from '$lib/core/utils/image-cdn'
 
 	/**
@@ -43,6 +44,7 @@
 			</div>
 			{#if image}
 				<div class="cmp-hero__media">
+					{#if priority}<PicturePreload {image} {mobileImage} sizes="(min-width: 768px) 50vw, 100vw" />{/if}
 					<picture>
 						{#if mobileImage && mobileImage !== image}
 							<source media="(max-width: 767px)" srcset={mobilePic.srcset || mobileImage} sizes="100vw" />
