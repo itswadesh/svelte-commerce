@@ -31,6 +31,8 @@
 	import { formatPrice } from '$lib/utils/price'
 	import type { ThemeHomepageContent } from '$lib/theme/index.js'
 	import { themeImage } from '../placeholder.js'
+	import { page } from '$app/state'
+	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 
 	let {
 		themeContent,
@@ -98,10 +100,12 @@
 					<Utensils class="h-4 w-4" />
 					{themeContent.hero.primaryCta}
 				</a>
-				<a href="/about-us" class="story-button">
-					<span><Play class="h-4 w-4 fill-current" /></span>
-					{themeContent.hero.secondaryCta}
-				</a>
+				{#if resolvableHref('/about-us', page.data?.cmsPages ?? [])}
+					<a href="/about-us" class="story-button">
+						<span><Play class="h-4 w-4 fill-current" /></span>
+						{themeContent.hero.secondaryCta}
+					</a>
+				{/if}
 			</div>
 			<div class="hero-stats" aria-label="Restaurant highlights">
 				{#each themeContent.hero.stats as stat, index}

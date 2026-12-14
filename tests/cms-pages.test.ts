@@ -6,7 +6,7 @@ const published: Record<string, string[]> = { a: ['privacy-policy'], b: ['about-
 const list = vi.fn(async () => ({ data: published[shop].map((slug) => ({ slug })) }))
 vi.mock('$lib/core/services/index.js', () => ({ pageService: { list, getOne: vi.fn() } }))
 
-const { cmsPathOf, isCmsPageResolvable, keepResolvableLinks, publishedCmsSlugs, withoutRepeatedPages } = await import('$lib/components/common/cms-pages')
+const { cmsPathOf, isCmsPageResolvable, keepResolvableLinks, publishedCmsSlugs, resolvableHref, withoutRepeatedPages } = await import('$lib/components/common/cms-pages')
 
 describe('keepResolvableLinks', () => {
 	// A new GoCommerce store's footer: six standard pages, all drafts until the merchant publishes.
@@ -90,5 +90,17 @@ describe('a policy page under its short name', () => {
 			{ name: 'Help', items: [{ name: 'About us', link: '/about-us' }, { name: 'Contact', link: '/contact-us' }] },
 			{ name: 'Shop', items: [{ name: 'Returns', link: '/p/returns' }, { name: 'Note' }] }
 		])
+	})
+})
+
+describe('resolvableHref', () => {
+	// demo.shopnx.in's announcement strip linked /about-us, which that store never published.
+	it('drops a link to an unpublished page and keeps every other link', () => {
+		expect(resolvableHref('/about-us', [])).toBeNull()
+		expect(resolvableHref('/p/about', [])).toBeNull()
+		expect(resolvableHref('/about-us', ['about'])).toBe('/about-us')
+		expect(resolvableHref('/products', [])).toBe('/products')
+		expect(resolvableHref('https://example.com/about-us', [])).toBe('https://example.com/about-us')
+		expect(resolvableHref(null, ['about-us'])).toBeNull()
 	})
 })

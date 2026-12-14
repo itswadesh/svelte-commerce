@@ -41,6 +41,7 @@
 	import { dialog } from '$lib/actions/dialog.js'
 	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
 	import { headerView } from '$lib/composer/site-chrome.js'
+	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 	import { accountInBottomBar, themeOptions } from '$lib/composer/theme-options'
 	import { ArrowLeft } from '@lucide/svelte'
 	import { onNavigate } from '$app/navigation'
@@ -154,6 +155,8 @@
 				: null
 	)
 	const announcementShown = $derived(!!announcement && (announcement.everyPage || isHomepage))
+	// A strip pointing at a page the store has not published keeps its words and loses the link.
+	const announcementLink = $derived(resolvableHref(announcement?.link, page.data?.cmsPages ?? []))
 	// The shop can hide the header menu: then no menu row and no phone menu button, which is the
 	// only way into the drawer. Without a header page the menu shows, as before.
 	const menuShown = $derived(chromeHeader?.menu ?? true)
@@ -262,8 +265,8 @@
 		     content wins -->
 			{#if !helloBarHasContent && announcement && announcementShown}
 				<div class="announce-strip ed-announce bg-primary text-xs font-semibold text-primary-foreground" data-target="secondary">
-					{#if announcement.link}
-						<a href={announcement.link} class="announce-line transition-opacity hover:opacity-80">{announcement.text}</a>
+					{#if announcementLink}
+						<a href={announcementLink} class="announce-line transition-opacity hover:opacity-80">{announcement.text}</a>
 					{:else}
 						<p class="announce-line">{announcement.text}</p>
 					{/if}
