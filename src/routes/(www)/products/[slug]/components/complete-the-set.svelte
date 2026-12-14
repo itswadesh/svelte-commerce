@@ -22,13 +22,14 @@
 	$effect(() => {
 		const s = slug
 		const id = productId
-		const svc = productService as unknown as { listAddOns?: (q: { product: string }) => Promise<AddOnOption[]> }
+		const svc = productService as unknown as { listAddOns?: (q: { product: string; productId?: string }) => Promise<AddOnOption[]> }
 		options = []
 		if (!s || typeof svc.listAddOns !== 'function') return
 		resetPicks(id)
 		let live = true
 		svc
-			.listAddOns({ product: s })
+			// The id saves the connector fetching the whole product again to find it.
+			.listAddOns({ product: s, productId: id || undefined })
 			.then((rows) => {
 				if (live) options = rows ?? []
 			})

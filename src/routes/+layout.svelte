@@ -272,8 +272,8 @@
 		}
 
 		// Land at the top when the page itself changes. SvelteKit normally handles this, but the
-		// product page replaces its URL with `?variant_id=…` (`replaceState`, `noScroll`) the moment it
-		// mounts — that navigation supersedes the one that brought the shopper in, so the scroll reset
+		// product page used to replace its URL with `?variant_id=…` (a `goto`) the moment it mounted, and
+		// a variant pick still does — that navigation supersedes the one that brought the shopper in, so the scroll reset
 		// never happens and its `afterNavigate` reports the product page as both `from` and `to`.
 		// Tapping a product from halfway down a listing therefore dropped them halfway down the
 		// product page. Comparing against the last settled path sidesteps that entirely.
