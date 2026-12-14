@@ -44,7 +44,7 @@
 <ListingScehma />
 <SeoHeader
 	metaTitle={category?.metaTitle || category?.name || slugTitle || 'Products'}
-	metaDescription={category?.metaDescription}
+	metaDescription={category?.metaDescription || category?.description}
 	metaKeywords={category?.metaKeywords}
 	image={category?.banner || data?.store?.logo || ''}
 	noindex={empty}
