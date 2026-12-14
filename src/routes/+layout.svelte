@@ -29,6 +29,7 @@
 	import { startRouteTransition } from '$lib/motion/route-transition'
 	import ChromeEditorBridge from '$lib/composer/ChromeEditorBridge.svelte'
 	import { allowEarlyPictures } from '$lib/core/components/image/lazy-img.svelte'
+	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 
 	interface LayoutData {
 		store: StoreData
@@ -310,9 +311,11 @@
 	{#if imageCdnOrigin}
 		<link rel="preconnect" href={imageCdnOrigin} />
 	{/if}
-	<!-- The store's own icon when it has one (D148), for the tab and a phone's home screen. -->
-	<link rel="icon" href={data?.store?.favicon || '/favicon.png'} />
-	<link rel="apple-touch-icon" href={data?.store?.favicon || '/favicon.png'} />
+	<!-- The store's own icon when it has one (D148), for the tab and a phone's home screen, at the
+	     size each is drawn: an icon goes out as uploaded otherwise, and one store's 485 KB PNG took
+	     the phone's main thread 200 ms to decode as the page opened (Lighthouse, 2026-12-14). -->
+	<link rel="icon" href={data?.store?.favicon ? getImageCDNUrl(data.store.favicon, 64, 64) : '/favicon.png'} />
+	<link rel="apple-touch-icon" href={data?.store?.favicon ? getImageCDNUrl(data.store.favicon, 180, 180) : '/favicon.png'} />
 	<!-- Per store and per host (routes/manifest.webmanifest): what installing the store puts on a home screen. -->
 	<link rel="manifest" href="/manifest.webmanifest" />
 	{#if themeColor}
