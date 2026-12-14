@@ -10,6 +10,7 @@
 	import { drawer, fade } from '$lib/motion'
 	import { page } from '$app/state'
 	import { onDestroy, onMount } from 'svelte'
+	import { bagBadgeCount } from './bag-badge'
 	import { dialog } from '$lib/actions/dialog.js'
 	import OrderBlockNotice from '$lib/components/order/order-block-notice.svelte'
 	import { orderBlock } from '$lib/order/rules'
@@ -71,6 +72,7 @@
 	const isBusy = $derived(!!cartState?.isUpdatingCart || Object.values(cartState?.updatingItem || {}).some(Boolean))
 
 	const subtotal = $derived(formatPrice(cartState?.cart?.subtotal ?? cartState?.cart?.total ?? 0, storeData?.currencyCode))
+	const badgeCount = $derived(bagBadgeCount(cartState?.cart))
 	const itemCount = $derived(cartState?.cart?.lineItems?.length ?? 0)
 	// A pause on orders or a minimum the bag is under (GoCommerce D271).
 	const block = $derived(orderBlock(storeData?.plugins, cartState?.cart?.subtotal))
@@ -201,7 +203,7 @@
 		}}
 	>
 		<ShoppingBag class="h-5 w-5" />
-		{#if cartState?.cart?.total && cartState.cart?.lineItems?.length > 0}
+		{#if badgeCount > 0}
 			<!-- The outer span positions; the inner one animates, so the bump never fights the offset. At the
 			     glyph's corner, inside the header: pinned to the 44px box's corner and lifted by half its
 			     height, it rose above the top of the screen. -->
@@ -212,7 +214,7 @@
 							? 'motion-bump'
 							: ''}"
 					>
-						{cartState.cart.qty}
+						{badgeCount}
 					</span>
 				{/key}
 			</span>
