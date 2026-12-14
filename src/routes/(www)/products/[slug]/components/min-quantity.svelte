@@ -3,8 +3,7 @@
 	// and never under it. A product priced by quantity (D566) shows it too, from 1.
 	import { Minus, Plus } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
-	import { fade } from '$lib/motion'
-	import { MAX_QTY } from '$lib/utils/qty'
+	import { MAX_QTY, typedStep } from '$lib/utils/qty'
 
 	let { qty = $bindable(), min, title }: { qty: number; min: number; title: string } = $props()
 </script>
@@ -22,10 +21,27 @@
 		>
 			<Minus class="size-4" />
 		</Button>
-		<span class="grid min-w-10 place-items-center text-sm font-semibold tabular-nums text-foreground" aria-live="polite" data-testid="pdp-qty">
-			{#key qty}<span in:fade>{qty}</span>{/key}
-			<span class="sr-only">of {title}</span>
-		</span>
+		<!-- Typed as well as stepped, as in the bag: the number pad on a phone, set on blur or Enter. -->
+		<input
+			type="text"
+			inputmode="numeric"
+			pattern="[0-9]*"
+			maxlength="3"
+			autocomplete="off"
+			enterkeyhint="done"
+			value={qty}
+			aria-label="Quantity of {title}"
+			data-testid="pdp-qty"
+			onfocus={(e) => e.currentTarget.select()}
+			onkeydown={(e) => {
+				if (e.key === 'Enter') e.currentTarget.blur()
+			}}
+			onchange={(e) => {
+				qty = typedStep(e.currentTarget.value, min, MAX_QTY, qty)
+				e.currentTarget.value = String(qty)
+			}}
+			class="h-9 w-10 rounded-sm bg-transparent text-center text-sm font-semibold tabular-nums text-foreground transition-[background-color] duration-150 focus:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+		/>
 		<Button
 			variant="ghost"
 			size="icon"
