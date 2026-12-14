@@ -1,0 +1,85 @@
+# Walks the members-only-prices sale (tests/members-prices.spec.ts) against a real engine on every
+# pull request into gov2. The job always runs and reports, so it can be a required check; it only
+# does the work when the pull request touches sign-in, prices, the bag or checkout (FLOW below).
+name: members-flow
+
+on:
+  pull_request:
+    branches: [gov2]
+  workflow_dispatch:
+
+jobs:
+  members-flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: gocommerce
+          POSTGRES_DB: gocommerce
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U gocommerce" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      # The files the flow runs through. CLAUDE.md points here; keep this the only copy of the list.
+      FLOW: '^(src/routes/sign-in/|src/lib/components/auth/|src/lib/core/utils/session-cookie\.ts|src/lib/server/(store-plugins|html-cache)\.ts|src/hooks\.(server|client)\.ts|src/routes/\+layout|src/routes/\(www\)/\+layout|src/routes/\(www\)/(cart|checkout|products)/|src/lib/components/(cart|checkout|nav|product)/|src/lib/checkout/|package\.json|bun\.lock|tests/members-prices\.spec\.ts|\.github/workflows/members-flow\.yml)'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Does this pull request touch the flow?
+        id: touch
+        run: |
+          if [ "${{ github.event_name }}" != pull_request ]; then echo run=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          hits=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E "$FLOW" || true)
+          echo "$hits"
+          [ -n "$hits" ] && echo run=true >> "$GITHUB_OUTPUT" || echo "Nothing on the members flow changed; passing."
+
+      # The engine repository is private, so the binary comes from its latest release with a token
+      # that can read it. The public ghcr image is not used: it lags master and predates D449.
+      - name: Start the engine
+        if: steps.touch.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          DATABASE_URL: postgres://gocommerce@127.0.0.1:5432/gocommerce?sslmode=disable
+        run: |
+          gh release download -R itswadesh/gocommerce -p 'gocommerce_*_linux_amd64' -O gocommerce
+          chmod +x gocommerce
+          nohup ./gocommerce -addr 127.0.0.1:8090 -admin-token dev-token -allow-private-urls -identity serve > engine.log 2>&1 &
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8090/api/products && exit 0; sleep 1; done
+          cat engine.log; exit 1
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.touch.outputs.run == 'true'
+
+      - name: Build and serve the storefront
+        if: steps.touch.outputs.run == 'true'
+        env:
+          PUBLIC_GOCOMMERCE_API_URL: http://127.0.0.1:8090/
+          PUBLIC_GOCOMMERCE_PROXY_PATH: /backend
+        run: |
+          bun install --frozen-lockfile
+          bunx svelte-kit sync
+          bun run build
+          PORT=4190 ORIGIN=http://127.0.0.1:4190 nohup node build > storefront.log 2>&1 &
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:4190/ && exit 0; sleep 1; done
+          cat storefront.log; exit 1
+
+      - name: Walk the flow at 360 px
+        if: steps.touch.outputs.run == 'true'
+        run: |
+          bunx playwright install --with-deps chromium
+          bun run test:members-flow
+
+      - name: Logs
+        if: failure()
+        run: tail -n 100 engine.log storefront.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: members-flow-results
+          path: test-results/
