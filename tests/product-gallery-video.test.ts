@@ -16,7 +16,8 @@ beforeAll(() => {
 	HTMLMediaElement.prototype.pause = vi.fn()
 	// The full-screen view fades in through the Web Animations API, which jsdom does not have.
 	Element.prototype.animate ??= (() => ({ finished: Promise.resolve(), cancel() {}, onfinish: null })) as any
-	window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as any
+	// A computer-width screen: these tests switch slides through the thumbnail rail, which a phone never builds.
+	window.matchMedia = ((q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} })) as any
 })
 
 describe('product gallery video', () => {
@@ -82,5 +83,19 @@ describe('product gallery video, full screen', () => {
 		expect(video.muted).toBe(false)
 		expect(button.getAttribute('aria-label')).toBe('Mute video')
 		expect(document.querySelector('[role="dialog"]')).toBeTruthy() // the tap kept the view open
+	})
+})
+
+describe('product gallery on a phone', () => {
+	it('builds no thumbnail rail, which a phone would only hide', () => {
+		const wide = window.matchMedia
+		window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as any
+		try {
+			const { container, queryAllByRole } = render(ProductGallery, { images: ['https://cdn.test/a.jpg', 'https://cdn.test/clip.mp4'] })
+			expect(queryAllByRole('button', { name: 'View full image' })).toHaveLength(0)
+			expect(container.querySelectorAll('.edp-gallery video')).toHaveLength(1) // the main slide's only
+		} finally {
+			window.matchMedia = wide
+		}
 	})
 })
