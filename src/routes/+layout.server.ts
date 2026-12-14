@@ -6,9 +6,12 @@ import { publishedThemeSettings } from '$lib/composer/theme-settings.js'
 import { chromePreview, fetchChrome, withChromeMenus } from '$lib/composer/site-chrome.js'
 import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
 import { tradeOffer } from '$lib/server/trade-portal'
+import { pluginOn } from '$lib/server/store-plugins'
 import { googleFontCss } from '$lib/server/font-css'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
 import { services } from 'kitcommerce.config'
+
+const NO_TRADE = { companies: false, dealers: false }
 
 export async function load(event: any) {
 	// No store maps to this domain (flagged in hooks). Render the app's 404 page instead of a 500.
@@ -45,8 +48,9 @@ export async function load(event: any) {
 		// that 404s — a page the store has only drafted included. Remembered per host for a minute,
 		// and empty when the backend has no CMS.
 		publishedCmsSlugs(host),
-		// Whether the footer offers the trade account and the dealer form.
-		tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, '')))
+		// Whether the footer offers the trade account and the dealer form: only while the store has
+		// B2B switched on (GoCommerce D580), so a retail shop never shows a trade link.
+		pluginOn('b2b').then((on) => (on ? tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))) : NO_TRADE))
 	])
 	// The editor's origin, when this is a preview of the header or footer the engine accepted: it
 	// may frame the page, and only it, and its drafts redraw the part (ChromeEditorBridge).
