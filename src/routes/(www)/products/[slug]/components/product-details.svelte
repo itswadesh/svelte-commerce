@@ -35,6 +35,7 @@
 	import ProductOrderFile from '$lib/components/order-files/product-order-file.svelte'
 	import BookingPicker from '$lib/components/product/booking-picker.svelte'
 	import { isBookable } from '$lib/product/booking-pick.svelte'
+	import DeliveryPlanForm from '$lib/components/product/delivery-plan-form.svelte'
 	import OtherColours from './other-colours.svelte'
 	import CrossSells from './cross-sells.svelte'
 	import ProductProof from './product-proof.svelte'
@@ -568,6 +569,12 @@
 				{/if}
 
 				<ProductCartAndWishlistButtons />
+
+				<!-- Milk or a tiffin on chosen days (GoCommerce D579). The flag keeps every other product
+				     page from asking the engine. -->
+				{#if data?.product?.metadata?.delivery_plan === true}
+					<DeliveryPlanForm />
+				{/if}
 
 				{#if showDeliveryCheck}
 					<DeliveryCheck country={data?.store?.businessCountry || 'IN'} />
