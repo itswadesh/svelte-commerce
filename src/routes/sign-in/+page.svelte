@@ -87,7 +87,7 @@
 		<div class="grid gap-2">
 			<p class="text-lg font-semibold">Welcome{name ? ` to ${name}` : ''}</p>
 			<p class="text-sm text-muted-foreground">
-				{closedSignups ? 'Sign in to see our products and shop.' : 'Sign in or create an account to see our products and shop.'}
+				{closedSignups ? 'Sign in' : 'Sign in or create an account'} to see our {data.pricesOnly ? 'prices' : 'products'} and shop.
 			</p>
 		</div>
 		<div class="grid gap-3">
