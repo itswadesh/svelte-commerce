@@ -40,6 +40,7 @@
 		timestamp: number
 		/** The theme editor's published colours, fonts and rounding (GoCommerce D127), or null. */
 		themeSettings?: Record<string, unknown> | null
+		fontCss?: { href: string; css: string } | null
 		/** The theme editor framing a preview of the header or footer (GoCommerce D131), or null. */
 		chromeEditor?: { origin: string; part: 'header' | 'footer' } | null
 		error?: string
@@ -165,6 +166,13 @@
 		return css ? STYLE_OPEN.replace('theme-css', 'theme-tokens') + css + STYLE_CLOSE : ''
 	})
 	const tokenFontsUrl = $derived(themeFontsHref(publishedTokens))
+	// The same stylesheet, fetched by the server (font-css.ts), so the first paint waits on no third
+	// origin. Only while it is the one this page wants: a preview's tokens keep the <link>.
+	const tokenFontsTag = $derived(
+		tokenFontsUrl && data?.fontCss?.href === tokenFontsUrl && data.fontCss.css
+			? STYLE_OPEN.replace('theme-css', 'theme-fonts') + data.fontCss.css + STYLE_CLOSE
+			: ''
+	)
 	const themeFontsUrl = $derived(getThemeFontsUrl(themeName))
 	const preloadInter = $derived(preloadsInter(themeName, publishedTokens))
 
@@ -338,7 +346,11 @@
 	{/if}
 	{#if tokenFontsUrl}
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-		<link href={tokenFontsUrl} rel="stylesheet" />
+		{#if tokenFontsTag}
+			{@html tokenFontsTag}
+		{:else}
+			<link href={tokenFontsUrl} rel="stylesheet" />
+		{/if}
 	{/if}
 	{#if tokenStyleTag}
 		{@html tokenStyleTag}

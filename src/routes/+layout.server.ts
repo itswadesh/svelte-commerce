@@ -6,6 +6,8 @@ import { publishedThemeSettings } from '$lib/composer/theme-settings.js'
 import { chromePreview, fetchChrome, withChromeMenus } from '$lib/composer/site-chrome.js'
 import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
 import { tradeOffer } from '$lib/server/trade-portal'
+import { googleFontCss } from '$lib/server/font-css'
+import { themeFontsHref } from '$lib/composer/theme-tokens.js'
 import { services } from 'kitcommerce.config'
 
 export async function load(event: any) {
@@ -48,6 +50,10 @@ export async function load(event: any) {
 	])
 	// The editor's origin, when this is a preview of the header or footer the engine accepted: it
 	// may frame the page, and only it, and its drafts redraw the part (ChromeEditorBridge).
+	// The theme editor's fonts, written into the page rather than linked (font-css.ts). Remembered
+	// for a day per address, so only a font's first visitor waits on Google, for at most 1.5 s.
+	const fontsHref = themeFontsHref(themeSettings)
+	const fontCss = fontsHref ? { href: fontsHref, css: await googleFontCss(fontsHref) } : null
 	const chromeEditor = preview?.editor && chrome[preview.page]?.preview ? { origin: preview.editor, part: preview.page } : null
 	if (chromeEditor) {
 		try {
@@ -65,6 +71,7 @@ export async function load(event: any) {
 		chromeEditor,
 		theme: resolveStorefrontTheme(data?.store),
 		themeSettings,
+		fontCss,
 		cmsPages,
 		trade
 	}
