@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/svelte'
 import GoogleReviews from '$lib/composer/sections/GoogleReviews.svelte'
-import { SECTIONS } from '$lib/composer/registry'
+import { SECTIONS, SECTION_TYPES, loadSections } from '$lib/composer/registry'
 import { showSurvey, startStoreWidget } from '$lib/google-reviews'
+
+// Each section's code loads on demand (registry.ts); these tests want them all.
+await loadSections(Object.keys(SECTION_TYPES))
 
 // The registry's product grid draws the app's product card, which needs SvelteKit's runtime.
 vi.mock('$lib/composer/sections/ProductGrid.svelte', () => ({ default: () => {} }))

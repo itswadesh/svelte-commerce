@@ -14,8 +14,12 @@ import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/
 import { membersSeePrices } from '$lib/server/store-plugins'
 import { getRequestEvent } from '$app/server'
 import { services } from 'kitcommerce.config'
+import { SECTION_TYPES, loadSections } from '$lib/composer/registry'
 
-export const init = initActiveConnector
+// Every composed section's code, once, so server rendering never waits on one (registry.ts).
+export const init = async () => {
+	await Promise.all([initActiveConnector(), loadSections(Object.keys(SECTION_TYPES))])
+}
 
 // A connector serving many stores from one deployment (GoCommerce's PUBLIC_GOCOMMERCE_BASE_DOMAIN:
 // `acme.example.com` is store `acme`) needs the current request's host, and SSR shares one process

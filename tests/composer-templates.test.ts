@@ -3,6 +3,10 @@ import { render } from '@testing-library/svelte'
 import { createRawSnippet } from 'svelte'
 import { fetchTemplate, previewParams, rememberPreview, templateLayout, TEMPLATE_CORE, withCore } from '$lib/composer/page-layout'
 import PageComposer from '$lib/composer/PageComposer.svelte'
+import { SECTION_TYPES, loadSections } from '$lib/composer/registry'
+
+// Each section's code loads on demand (registry.ts); these tests want them all.
+await loadSections(Object.keys(SECTION_TYPES))
 
 // The product grid draws the app's product card, which needs SvelteKit's runtime; not under test here.
 vi.mock('$lib/composer/sections/ProductGrid.svelte', () => ({ default: () => {} }))

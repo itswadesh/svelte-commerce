@@ -5,7 +5,7 @@ import { getThemeFontsUrl, preloadsInter } from '$lib/theme'
 import { publishedThemeSettings, forgetThemeSettings } from '$lib/composer/theme-settings'
 import { collectionCards, columnItems, columnsClass, faqItems, slideInterval, slideItems, videoEmbed, videoSource } from '$lib/composer/helpers'
 import { draftSections } from '$lib/composer/editor-bridge'
-import { SECTIONS } from '$lib/composer/registry'
+import { SECTIONS, SECTION_TYPES, loadSections } from '$lib/composer/registry'
 import Slideshow from '$lib/composer/sections/Slideshow.svelte'
 import CollectionList from '$lib/composer/sections/CollectionList.svelte'
 import Video from '$lib/composer/sections/Video.svelte'
@@ -14,6 +14,9 @@ import Faq from '$lib/composer/sections/Faq.svelte'
 import MultiColumn from '$lib/composer/sections/MultiColumn.svelte'
 import Hero from '$lib/composer/sections/Hero.svelte'
 import ImageWithText from '$lib/composer/sections/ImageWithText.svelte'
+
+// Each section's code loads on demand (registry.ts); these tests want them all.
+await loadSections(Object.keys(SECTION_TYPES))
 
 // The product grid draws the app's product card, which needs SvelteKit's runtime; not under test here.
 vi.mock('$lib/composer/sections/ProductGrid.svelte', () => ({ default: () => {} }))

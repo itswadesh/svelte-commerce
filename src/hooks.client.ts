@@ -4,6 +4,7 @@ import { skipMissingShelves } from '$lib/core/connectors/missing-shelves'
 import { page } from '$app/state'
 import { cartService, collectionService, menuService, productService } from '$lib/core/services'
 import { guardPlainAdds } from '$lib/product/designable'
+import { loadSections } from '$lib/composer/registry'
 
 guardPlainAdds(cartService)
 // GoCommerce's shelves are collections; other backends mean something else by "featured".
@@ -19,4 +20,9 @@ if (connectorName === 'gocommerce' && listMenus) {
 	}
 }
 
-export const init = initActiveConnector
+// The composed sections the server drew (PageComposer marks them), loaded before the page hydrates
+// so it hydrates onto the same markup. Each section is its own chunk (registry.ts).
+export const init = async () => {
+	const types = [...document.querySelectorAll('[data-cmp-types]')].flatMap((el) => (el.getAttribute('data-cmp-types') ?? '').split(' '))
+	await Promise.all([initActiveConnector(), loadSections(types)])
+}

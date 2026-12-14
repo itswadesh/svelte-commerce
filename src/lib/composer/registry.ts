@@ -1,55 +1,53 @@
 import type { Component } from 'svelte'
-import AnnouncementBar from './sections/AnnouncementBar.svelte'
-import Benefits from './sections/Benefits.svelte'
-import BentoGrid from './sections/BentoGrid.svelte'
-import CollectionList from './sections/CollectionList.svelte'
-import Countdown from './sections/Countdown.svelte'
-import Faq from './sections/Faq.svelte'
-import GoogleReviews from './sections/GoogleReviews.svelte'
-import Hero from './sections/Hero.svelte'
-import ImageWithText from './sections/ImageWithText.svelte'
-import LogoCloud from './sections/LogoCloud.svelte'
-import MultiColumn from './sections/MultiColumn.svelte'
-import Newsletter from './sections/Newsletter.svelte'
-import ProductGrid from './sections/ProductGrid.svelte'
-import RichText from './sections/RichText.svelte'
-import ScrollingText from './sections/ScrollingText.svelte'
-import ShopTheLook from './sections/ShopTheLook.svelte'
-import ShoppableVideos from './sections/ShoppableVideos.svelte'
-import FittingRoom from './sections/FittingRoom.svelte'
-import Slideshow from './sections/Slideshow.svelte'
-import Spotlight from './sections/Spotlight.svelte'
-import Stats from './sections/Stats.svelte'
-import Testimonials from './sections/Testimonials.svelte'
-import Video from './sections/Video.svelte'
 
 /**
  * The section types a composed page can use, each a trusted component of this storefront. The
  * keys are the engine's section types (ext/layouts registry.go): a type the engine adds later is
  * skipped here until a component is registered for it.
+ *
+ * Each section is its own chunk. All 23 were in the code of every page, a product page's too, though
+ * a store's home page uses a handful (2026-12-14: 76 KB of script, 25 KB gzipped). The server loads
+ * them all once at start (hooks.server.ts); the browser loads the ones a page uses before it hydrates
+ * it (hooks.client.ts) and, after a client-side navigation, as a page needs them (PageComposer).
  */
-export const SECTIONS: Record<string, Component<any>> = {
-	'announcement-bar': AnnouncementBar,
-	hero: Hero,
-	slideshow: Slideshow,
-	'product-grid': ProductGrid,
-	'collection-list': CollectionList,
-	'image-with-text': ImageWithText,
-	'rich-text': RichText,
-	'multi-column': MultiColumn,
-	video: Video,
-	faq: Faq,
-	newsletter: Newsletter,
-	'google-reviews': GoogleReviews,
-	benefits: Benefits,
-	spotlight: Spotlight,
-	'bento-grid': BentoGrid,
-	testimonials: Testimonials,
-	stats: Stats,
-	'logo-cloud': LogoCloud,
-	'scrolling-text': ScrollingText,
-	countdown: Countdown,
-	'shop-the-look': ShopTheLook,
-	'fitting-room': FittingRoom,
-	'shoppable-videos': ShoppableVideos
+const LOADERS: Record<string, () => Promise<{ default: Component<any> }>> = {
+	'announcement-bar': () => import('./sections/AnnouncementBar.svelte'),
+	hero: () => import('./sections/Hero.svelte'),
+	slideshow: () => import('./sections/Slideshow.svelte'),
+	'product-grid': () => import('./sections/ProductGrid.svelte'),
+	'collection-list': () => import('./sections/CollectionList.svelte'),
+	'image-with-text': () => import('./sections/ImageWithText.svelte'),
+	'rich-text': () => import('./sections/RichText.svelte'),
+	'multi-column': () => import('./sections/MultiColumn.svelte'),
+	video: () => import('./sections/Video.svelte'),
+	faq: () => import('./sections/Faq.svelte'),
+	newsletter: () => import('./sections/Newsletter.svelte'),
+	'google-reviews': () => import('./sections/GoogleReviews.svelte'),
+	benefits: () => import('./sections/Benefits.svelte'),
+	spotlight: () => import('./sections/Spotlight.svelte'),
+	'bento-grid': () => import('./sections/BentoGrid.svelte'),
+	testimonials: () => import('./sections/Testimonials.svelte'),
+	stats: () => import('./sections/Stats.svelte'),
+	'logo-cloud': () => import('./sections/LogoCloud.svelte'),
+	'scrolling-text': () => import('./sections/ScrollingText.svelte'),
+	countdown: () => import('./sections/Countdown.svelte'),
+	'shop-the-look': () => import('./sections/ShopTheLook.svelte'),
+	'fitting-room': () => import('./sections/FittingRoom.svelte'),
+	'shoppable-videos': () => import('./sections/ShoppableVideos.svelte')
+}
+
+/** Every section type this storefront draws, whether its code is loaded yet or not. */
+export const SECTION_TYPES: Record<string, true> = Object.fromEntries(Object.keys(LOADERS).map((type) => [type, true]))
+
+/** The section components loaded so far, by type. */
+export const SECTIONS: Record<string, Component<any>> = {}
+
+/** Loads the components of these section types. A type already loaded, or unknown, costs nothing. */
+export async function loadSections(types: Iterable<string>): Promise<void> {
+	const missing = [...new Set(types)].filter((type) => Object.hasOwn(LOADERS, type) && !SECTIONS[type])
+	await Promise.all(
+		missing.map(async (type) => {
+			SECTIONS[type] = (await LOADERS[type]()).default
+		})
+	)
 }

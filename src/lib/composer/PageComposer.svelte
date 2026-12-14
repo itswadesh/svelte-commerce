@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import { SECTIONS } from './registry.js'
+	import { SECTIONS, SECTION_TYPES, loadSections } from './registry.js'
 	import { firstPictureSection, knownSections, pageHeadingSection, sectionDivider, type ComposerLayout, type ComposerSection } from './helpers.js'
 	import { draftSections, editorMessage, storefrontMessage, type DraftDocument } from './editor-bridge.js'
 	import { TEMPLATE_CORE, withCore } from './page-layout.js'
@@ -47,7 +47,19 @@
 	const home = $derived(page === 'home')
 	const core = $derived(home ? null : TEMPLATE_CORE[page as 'product' | 'collection'])
 	const source = $derived(editing && draft ? withCore(draftSections(draft, layout?.sections), layout?.sections ?? [], core) : layout?.sections)
-	const sections = $derived(knownSections(source, { ...SECTIONS, ...parts }, import.meta.env.DEV ? (m) => console.warn(m) : undefined))
+	const sections = $derived(knownSections(source, { ...SECTION_TYPES, ...parts }, import.meta.env.DEV ? (m) => console.warn(m) : undefined))
+	// Each section's code loads on its own (registry.ts). A server-rendered page has its sections
+	// before it hydrates; after a client-side navigation, or in the editor, a section the browser has
+	// not loaded yet is drawn once its code arrives.
+	const types = $derived(sections.map((section) => section.type).filter((type) => !parts[type]))
+	let loaded = $state(0)
+	$effect(() => {
+		if (types.some((type) => !SECTIONS[type])) loadSections(types).then(() => loaded++)
+	})
+	const components = $derived.by(() => {
+		void loaded
+		return { ...SECTIONS }
+	})
 	// On a template the core's own title is the h1; every section heading is an h2.
 	const headingId = $derived(home ? pageHeadingSection(sections) : null)
 	const firstPicture = $derived(firstPictureSection(sections))
@@ -125,12 +137,14 @@
 	{#if part}
 		{@render part(section)}
 	{:else}
-		{@const Section = SECTIONS[section.type]}
-		<Section {section} {aspectRatio} isPageHeading={section.id === headingId} priority={index === firstPicture} />
+		{@const Section = components[section.type]}
+		{#if Section}
+			<Section {section} {aspectRatio} isPageHeading={section.id === headingId} priority={index === firstPicture} />
+		{/if}
 	{/if}
 {/snippet}
 
-<div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing}>
+<div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing} data-cmp-types={[...new Set(types)].join(' ')}>
 	{#if home && !headingId && brandName}
 		<!-- No hero heading to carry it, so the page's one h1 is the store's name, for screen readers. -->
 		<h1 class="sr-only">{brandName}</h1>
