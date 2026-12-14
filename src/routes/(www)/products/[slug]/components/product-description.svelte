@@ -3,6 +3,7 @@
 	import { useProductState } from '$lib/core/composables/index.js'
 	import { ChevronDown } from '@lucide/svelte'
 	import { slide } from '$lib/motion'
+	import { nestHeadings } from '$lib/utils/nest-headings'
 
 	const productState = useProductState()
 	const data = $derived(page.data)
@@ -22,31 +23,35 @@
 		<!-- aria-expanded/aria-controls: the open state was previously conveyed only by a swapped
 		     icon, so a screen reader announced an unlabelled button with no state and no link to
 		     the region it controls. -->
-		<button
-			type="button"
-			class="edp-acc-btn flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left md:min-h-10"
-			aria-expanded={isOpen}
-			aria-controls="product-description-panel"
-			onclick={() => (isOpen = !isOpen)}
-		>
-			<span class="edp-acc-label text-sm font-semibold text-foreground">Product description</span>
+		<!-- A heading like the page's other sections (h2), without the h2 type styles on its label, so
+		     the merchant's own headings below it (renumbered from h3) do not skip a level. -->
+		<div role="heading" aria-level="2">
+			<button
+				type="button"
+				class="edp-acc-btn flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left md:min-h-10"
+				aria-expanded={isOpen}
+				aria-controls="product-description-panel"
+				onclick={() => (isOpen = !isOpen)}
+			>
+				<span class="edp-acc-label text-sm font-semibold text-foreground">Product description</span>
 
-			<!-- One chevron that rotates, not two that swap: the swap gave the icon no state to
+				<!-- One chevron that rotates, not two that swap: the swap gave the icon no state to
 			     animate between, which is what read as "no animation". -->
-			<ChevronDown
-				class="size-4 shrink-0 text-muted-foreground transition-transform duration-panel ease-standard motion-reduce:transition-none {isOpen
-					? 'rotate-180'
-					: ''}"
-				aria-hidden="true"
-			/>
-		</button>
+				<ChevronDown
+					class="size-4 shrink-0 text-muted-foreground transition-transform duration-panel ease-standard motion-reduce:transition-none {isOpen
+						? 'rotate-180'
+						: ''}"
+					aria-hidden="true"
+				/>
+			</button>
+		</div>
 
 		{#if isOpen}
 			<div id="product-description-panel" class="overflow-hidden" transition:slide>
 				<div
 					class="edp-prose prose prose-sm max-w-none pb-4 leading-relaxed text-muted-foreground prose-headings:text-foreground prose-strong:text-foreground prose-li:list-disc [&>table]:w-full [&>table]:border-collapse [&_td]:border-b [&_td]:py-2 [&_td]:text-sm [&_th]:border-b [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-medium [&_th]:text-muted-foreground"
 				>
-					{@html description}
+					{@html nestHeadings(description)}
 				</div>
 			</div>
 		{/if}
