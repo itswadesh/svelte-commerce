@@ -155,6 +155,15 @@ export function isCmsPageResolvable(href: string, published: Iterable<string>): 
 }
 
 /**
+ * The link itself when it resolves, else null, for a single link a template or a merchant typed:
+ * the announcement strip, a theme's "our story" button. demo.shopnx.in's strip linked /about-us, a
+ * page that store never published, so its home page led straight to a 404.
+ */
+export function resolvableHref(href: string | null | undefined, published: Iterable<string>): string | null {
+	return href && isCmsPageResolvable(href, published) ? href : null
+}
+
+/**
  * Drop links to CMS pages this store does not publish, under any of their names (cmsPathOf), so a
  * page a store has only drafted is never a footer link. Anything that is not a CMS-backed page —
  * `/products`, `/contact-us`, `/faqs`, `/blog`, an external URL — is left exactly as it is.

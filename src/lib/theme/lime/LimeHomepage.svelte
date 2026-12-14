@@ -3,6 +3,8 @@
 	import LimeProductCard from './LimeProductCard.svelte'
 	import type { ThemeHomepageProps } from '../homepages.js'
 	import { themeImage } from '../placeholder.js'
+	import { page } from '$app/state'
+	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 
 	let {
 		themeContent,
@@ -156,7 +158,7 @@
 		<div>
 			<h2>{themeContent.about.label}</h2>
 			<p>{themeContent.about.text}</p>
-			<a href="/about-us">{themeContent.about.cta}</a>
+			{#if resolvableHref('/about-us', page.data?.cmsPages ?? [])}<a href="/about-us">{themeContent.about.cta}</a>{/if}
 		</div>
 	</section>
 
