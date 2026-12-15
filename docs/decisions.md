@@ -3,6 +3,16 @@
 Owner decisions for the storefront, newest first. Read before proposing a change; changing a settled
 decision needs the owner.
 
+## 2026-12-15: Phone sign-in works the way bewakoof's does
+
+The owner, via Telegram: after the phone and the code, a new shopper was asked "Already have an
+account?", with an email sign-in and a sign-up button, and that read as being asked to sign up again.
+"Study how bewakoof does it and make it same way." So: one phone field, one code step, and then a
+returning shopper is signed straight in and back on the page they came from. A new shopper gets one
+"Complete your profile" step (full name required, email optional), and is then sent back. Adding the
+phone to an account made by email (engine D123) stays, as a link on that step rather than a question
+put to every new shopper.
+
 ## 2026-11-27: No reels page; /reels goes to the catalogue
 
 /reels showed only its hidden "Fashion reels" heading: the engine has no reels, and the connector's
