@@ -175,3 +175,12 @@ export function keepResolvableLinks<T extends { link?: string; href?: string }>(
 		return !path || isPublished(path, available)
 	})
 }
+
+/**
+ * The blog is a plugin a store switches on (D586); while it is off /blog is a 404, so a link to it
+ * or to a post is dropped. With it on, the links are left as they are.
+ */
+export function withoutBlogLinks<T extends { link?: string; href?: string }>(links: T[], blogOn: boolean): T[] {
+	if (blogOn) return links
+	return links.filter((entry) => !/^\/blog(\/|\?|#|$)/.test(entry?.link ?? entry?.href ?? ''))
+}

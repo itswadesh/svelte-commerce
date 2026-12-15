@@ -6,7 +6,7 @@ const published: Record<string, string[]> = { a: ['privacy-policy'], b: ['about-
 const list = vi.fn(async () => ({ data: published[shop].map((slug) => ({ slug })) }))
 vi.mock('$lib/core/services/index.js', () => ({ pageService: { list, getOne: vi.fn() } }))
 
-const { cmsPathOf, isCmsPageResolvable, keepResolvableLinks, publishedCmsSlugs, resolvableHref, withoutRepeatedPages } = await import('$lib/components/common/cms-pages')
+const { cmsPathOf, isCmsPageResolvable, keepResolvableLinks, publishedCmsSlugs, resolvableHref, withoutBlogLinks, withoutRepeatedPages } = await import('$lib/components/common/cms-pages')
 
 describe('keepResolvableLinks', () => {
 	// A new GoCommerce store's footer: six standard pages, all drafts until the merchant publishes.
@@ -90,6 +90,17 @@ describe('a policy page under its short name', () => {
 			{ name: 'Help', items: [{ name: 'About us', link: '/about-us' }, { name: 'Contact', link: '/contact-us' }] },
 			{ name: 'Shop', items: [{ name: 'Returns', link: '/p/returns' }, { name: 'Note' }] }
 		])
+	})
+})
+
+describe('withoutBlogLinks', () => {
+	// D586: the blog is a plugin; while it is off /blog is a 404, so no footer links there.
+	const links = [{ link: '/blog' }, { link: '/blog/summer' }, { link: '/blogger' }, { href: '/products' }]
+	it('drops /blog and its posts while the blog is off, and nothing else', () => {
+		expect(withoutBlogLinks(links, false)).toEqual([{ link: '/blogger' }, { href: '/products' }])
+	})
+	it('keeps every link once the blog is on', () => {
+		expect(withoutBlogLinks(links, true)).toEqual(links)
 	})
 })
 
