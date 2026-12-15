@@ -5,7 +5,7 @@
 	import { page } from '$app/state'
 	import { TrustpilotPlugin } from '$lib/core/components/index.js'
 	import { sanitize } from '$lib/core/utils/index.js'
-	import { keepResolvableLinks, withoutRepeatedPages } from './cms-pages.js'
+	import { keepResolvableLinks, withoutBlogLinks, withoutRepeatedPages } from './cms-pages.js'
 	import { footerCredit } from './powered-by.js'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
 	import Newsletter from './newsletter.svelte'
@@ -86,14 +86,18 @@
 	// those links landed on a bare 404, from the bottom of every page on the site. Only link what
 	// the store actually serves; a column left with nothing but its heading is dropped too.
 	const publishedCms = $derived(page?.data?.cmsPages ?? [])
+	const blogOn = $derived(!!storeData?.plugins?.blog?.active)
 	const themeFooterMenu = $derived(
 		(themeFooter?.columns || [])
 			.map((column) => ({
 				name: column.title,
 				items: [
-					...keepResolvableLinks(
-						(column.links || []).map((link) => ({ name: link.label, link: link.href })),
-						publishedCms
+					...withoutBlogLinks(
+						keepResolvableLinks(
+							(column.links || []).map((link) => ({ name: link.label, link: link.href })),
+							publishedCms
+						),
+						blogOn
 					),
 					...(column.text || []).map((text) => ({ name: text }))
 				]
@@ -104,7 +108,7 @@
 	// top-level link with links under it is a column, and the links with none share one more.
 	const resolvableFooterMenu = $derived(
 		footerColumns(footerMenu)
-			.map((column) => ({ ...column, items: keepResolvableLinks(column.items, publishedCms) }))
+			.map((column) => ({ ...column, items: withoutBlogLinks(keepResolvableLinks(column.items, publishedCms), blogOn) }))
 			.filter((column) => column.items.length)
 	)
 	const renderedFooterMenu = $derived(withoutRepeatedPages(shownFooterColumns<{ name?: string; items: any[] }>(resolvableFooterMenu, themeFooterMenu)))
