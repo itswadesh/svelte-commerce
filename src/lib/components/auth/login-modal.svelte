@@ -15,7 +15,8 @@
 	import { LoginModule, loginModuleSchema as schemas } from '$lib/core/composables/index.js'
 	import { z } from 'zod'
 	import { toast } from '@misiki/kitcommerce-core'
-	import { authService, type User } from '$lib/core/services/index.js'
+	import { authService, profileService, type User } from '$lib/core/services/index.js'
+	import { fly } from '$lib/motion'
 	import { withDialCode } from '$lib/utils/phone-number'
 
 	let { show = $bindable(false), manageHistory = true } = $props()
@@ -233,38 +234,46 @@
 
 	let triedOtp = $state('')
 
-	// userState.verifyOtp ends in a hardcoded `goto('/')` for the USER role, never reads
-	// `?redirect=`, and nothing closed the modal, so a shopper signed in by phone stayed behind the
-	// code entry screen. This finishes the way the password path does: back to `redirect` or the
-	// page they were on, auth params cleared, modal closed. Issuing the second goto as soon as
-	// verification resolves supersedes the core's in-flight one to the homepage.
-	async function verifyOtpThenRedirect() {
-		const { pathname, search } = window.location
-		const redirectTo = new URLSearchParams(search).get('redirect')
-		await loginModule.handleVerifyOtp()
-		if (!userState.user) return
-		goto(decodeURIComponent(redirectTo || '') || pathname, { replaceState: true, invalidateAll: true })
-		loginModule.removeUrlParams()
-		show = false
-	}
-
-	// Phone first, as Myntra signs in (engine D123). On a store that takes both ways, a phone the
-	// store has never seen does not open an account straight away: the shopper is asked whether they
-	// already have one, so somebody who signed up by email is not handed a second, empty account.
-	// Signing in with the email adds the phone to it; otherwise a new account opens on the phone.
+	// Phone first, the way bewakoof signs in: one number, one code, and then the shopper is back where
+	// they were. A returning shopper is signed straight in. A new one is asked once, on one short
+	// step, for a name (email optional), and the account opens on Continue.
+	//
+	// On a store that takes both ways, the engine opens no account for a new phone until told to
+	// (D123), so a shopper who signed up by email can still add the phone to that account instead of
+	// getting a second one. That used to be a question put to every new shopper ("Already have an
+	// account?", sign in with email or sign up), which read as being asked to sign up all over again.
+	// It is now a link on the name step, for the few it concerns.
 	const asksIfNew = $derived(page.data.store?.loginType === 'BOTH')
 	let phoneToken = $state('')
 	let haveAccount = $state(false)
 	let linkEmail = $state('')
 	let linkPassword = $state('')
 	let busy = $state(false)
+	// The account the code signed in to or opened, while the name step is still to do.
+	let opened = $state<User | null>(null)
+	let fullName = $state('')
+	let profileEmail = $state('')
 
+	// Back to `redirect`, or the page the dialog opened on, and the page's data read again: a store
+	// that keeps its prices for members drew this page for a guest.
 	function finishSignIn(me: User) {
 		const redirectTo = new URLSearchParams(window.location.search).get('redirect')
 		userState.user = me
+		opened = null
 		loginModule.removeUrlParams()
 		show = false
-		if (redirectTo) goto(decodeURIComponent(redirectTo))
+		goto(decodeURIComponent(redirectTo || '') || window.location.pathname, { replaceState: true, invalidateAll: true })
+	}
+
+	function askForName(me: User | null) {
+		opened = me
+		if (me) userState.user = me
+		fullName = ''
+		profileEmail = ''
+		haveAccount = false
+		linkEmail = ''
+		linkPassword = ''
+		loginModule.step = 3
 	}
 
 	async function verifyCode() {
@@ -272,23 +281,15 @@
 		// alongside it answers "invalid code" over a shopper who is already signed in.
 		if (busy) return
 		triedOtp = loginModule.otp
-		if (!asksIfNew) {
-			busy = true
-			try {
-				return await verifyOtpThenRedirect()
-			} finally {
-				busy = false
-			}
-		}
 		busy = true
 		try {
-			const res = await authService.verifyOtp({ phone: loginModule.identifier, otp: loginModule.otp, askIfNew: true })
+			const res = await authService.verifyOtp({ phone: loginModule.identifier, otp: loginModule.otp, askIfNew: asksIfNew })
 			if (res && 'newPhone' in res && res.newPhone) {
 				phoneToken = res.phoneToken
-				haveAccount = false
-				linkEmail = ''
-				linkPassword = ''
-				loginModule.step = 3
+				askForName(null)
+			} else if (!(res as User)?.firstName?.trim()) {
+				// A phone-only store opens the account with the code itself; it has no name yet.
+				askForName(res as User)
 			} else {
 				finishSignIn(res as User)
 			}
@@ -299,26 +300,31 @@
 		}
 	}
 
-	async function addPhoneToEmailAccount(e: SubmitEvent) {
+	async function completeProfile(e: SubmitEvent) {
 		e.preventDefault()
+		if (busy || !fullName.trim()) return
 		busy = true
 		try {
-			finishSignIn(
-				await authService.login({ email: linkEmail, password: linkPassword, phone: loginModule.identifier, phoneToken })
-			)
+			// Opened once: a second Continue (after an email another account has) must not spend the
+			// phone's proof again.
+			opened ??= await authService.openPhoneAccount({ phone: loginModule.identifier, phoneToken })
+			userState.user = opened
+			const saved = await profileService.updateProfile({ name: fullName.trim(), email: profileEmail.trim() || undefined })
+			finishSignIn(saved ?? opened)
 		} catch (err: any) {
-			toast.error(err.message || 'Could not sign in')
+			toast.error(err.message || 'Could not save your details')
 		} finally {
 			busy = false
 		}
 	}
 
-	async function openNewAccount() {
+	async function addPhoneToEmailAccount(e: SubmitEvent) {
+		e.preventDefault()
 		busy = true
 		try {
-			finishSignIn(await authService.openPhoneAccount({ phone: loginModule.identifier, phoneToken }))
+			finishSignIn(await authService.login({ email: linkEmail, password: linkPassword, phone: loginModule.identifier, phoneToken }))
 		} catch (err: any) {
-			toast.error(err.message || 'Could not create the account')
+			toast.error(err.message || 'Could not sign in')
 		} finally {
 			busy = false
 		}
@@ -329,7 +335,14 @@
 	// with the same code, and forgetting the code when the boxes emptied sent it twice. Continue
 	// still checks it on purpose; a new code (resent, or a new number) can be checked as it lands.
 	$effect(() => {
-		if (loginModule.step === 2 && loginModule.otp.length === 4 && loginModule.otp !== triedOtp && !loginModule.isLoading && !userState.loading && !busy) {
+		if (
+			loginModule.step === 2 &&
+			loginModule.otp.length === 4 &&
+			loginModule.otp !== triedOtp &&
+			!loginModule.isLoading &&
+			!userState.loading &&
+			!busy
+		) {
 			verifyCode()
 		}
 	})
@@ -621,27 +634,28 @@
 				</div>
 			</div>
 		{:else if loginModule.step === 3}
-			<div class="space-y-5 max-sm:flex max-sm:flex-1 max-sm:flex-col">
-				<div>
-					<button
-						type="button"
-						class="-ml-2 inline-flex h-9 items-center gap-1 rounded-radius px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:h-11"
-						onclick={() => (haveAccount ? (haveAccount = false) : (loginModule.step = 1))}
-					>
-						<ArrowLeft class="size-4" />
-						{haveAccount ? 'Back' : 'Change number'}
-					</button>
-				</div>
-
-				<div>
-					<h2 class="text-xl font-semibold">Already have an account?</h2>
-					<p class="mt-1 text-sm text-muted-foreground">
-						<span class="font-medium text-foreground">{loginModule.identifier}</span> is verified but not on an account here yet.
-						{haveAccount ? 'Sign in with your email to add this number to your account.' : 'If you signed up with your email, sign in with it to keep your orders and addresses together.'}
-					</p>
-				</div>
+			<div class="space-y-5 max-sm:flex max-sm:flex-1 max-sm:flex-col" in:fly={{ y: 8 }}>
+				{#if !opened}
+					<div>
+						<button
+							type="button"
+							class="-ml-2 inline-flex h-9 items-center gap-1 rounded-radius px-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground active:scale-[0.98] motion-reduce:transform-none max-md:h-11"
+							onclick={() => (haveAccount ? (haveAccount = false) : (loginModule.step = 1))}
+						>
+							<ArrowLeft class="size-4" />
+							{haveAccount ? 'Back' : 'Change number'}
+						</button>
+					</div>
+				{/if}
 
 				{#if haveAccount}
+					<div>
+						<h2 class="text-xl font-semibold">Add this number to your account</h2>
+						<p class="mt-1 text-sm text-muted-foreground">
+							Sign in with your email, and <span class="font-medium text-foreground">{loginModule.identifier}</span> signs in to the same account from now
+							on.
+						</p>
+					</div>
 					<form onsubmit={addPhoneToEmailAccount} class="space-y-4">
 						<div class="space-y-3 [&>div]:mb-0">
 							<Textbox
@@ -686,18 +700,49 @@
 						</Button>
 					</form>
 				{:else}
-					<div class="space-y-3">
-						<Button class="h-11 w-full text-sm font-semibold md:h-10" disabled={busy} onclick={() => (haveAccount = true)}>
-							<Mail class="mr-2 size-4" /> Yes, sign in with email
-						</Button>
-						<Button variant="outline" class="h-11 w-full text-sm font-semibold md:h-10" disabled={busy} onclick={openNewAccount}>
+					<div>
+						<h2 class="text-xl font-semibold">Complete your profile</h2>
+						<p class="mt-1 text-sm text-muted-foreground">Your number is verified. Tell us your name and you are done.</p>
+					</div>
+					<form onsubmit={completeProfile} class="space-y-4">
+						<div class="space-y-3 [&>div]:mb-0">
+							<Textbox
+								name="name"
+								label="Full name"
+								bind:value={fullName}
+								autocomplete="name"
+								placeholder="Your name"
+								class="h-11 md:h-10"
+								required
+							/>
+							<Textbox
+								name="email"
+								label="Email (optional)"
+								type="email"
+								bind:value={profileEmail}
+								autocomplete="email"
+								placeholder="For order updates"
+								class="h-11 md:h-10"
+							/>
+						</div>
+						<Button type="submit" class="h-11 w-full text-sm font-semibold md:h-10" disabled={busy || !fullName.trim()}>
 							{#if busy}
-								<LoaderIcon class="mr-2 size-4 animate-spin" /> Creating your account…
+								<LoaderIcon class="mr-2 size-4 animate-spin motion-reduce:animate-none" /> Saving…
 							{:else}
-								No, I'm new here
+								Continue
 							{/if}
 						</Button>
-					</div>
+					</form>
+					{#if asksIfNew && !opened}
+						<p class="text-center text-sm text-muted-foreground max-sm:!mt-auto">
+							Signed up with your email before?
+							<button
+								type="button"
+								class="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 transition-colors duration-150 hover:underline"
+								onclick={() => (haveAccount = true)}>Sign in with it</button
+							>
+						</p>
+					{/if}
 				{/if}
 			</div>
 		{/if}
