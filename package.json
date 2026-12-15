@@ -79,7 +79,7 @@
 		"design:verify": "node ./tools/varni-reskin/bin/design-contract.js verify",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
-		"test:members-flow": "playwright test tests/members-prices.spec.ts --project=chromium --reporter=line",
+		"test:members-flow": "playwright test tests/members-prices.spec.ts tests/phone-otp-signin.spec.ts --project=chromium --reporter=line",
 		"test:ui": "playwright test --ui",
 		"test:unit": "vitest",
 		"test:coverage": "vitest --coverage",
