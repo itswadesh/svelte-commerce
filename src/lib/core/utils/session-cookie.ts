@@ -36,6 +36,16 @@ export function carrySessionToken(): boolean {
 // without the hook (any other backend) is left alone.
 export function carryMembersPrices(connector: object, store: unknown): void {
 	const set = Reflect.get(connector, 'setMembersPrices')
-	const plugins = (store as { plugins?: { pricesForMembers?: { active?: unknown } } } | null | undefined)?.plugins
-	if (typeof set === 'function') set(plugins?.pricesForMembers?.active === true)
+	if (typeof set === 'function') set(membersPricesOn(store))
+}
+
+export const membersPricesOn = (store: unknown) =>
+	(store as { plugins?: { pricesForMembers?: { active?: unknown } } } | null | undefined)?.plugins?.pricesForMembers?.active === true
+
+// The layout's effect above runs only once the page is drawn, and a page's load runs before that:
+// on every full load (a refresh, an opened link, the app reloading for an update) the listing's
+// read went out bare and a signed-in shopper saw "Sign in to see prices" on every card. The server
+// marks the page instead (+layout.svelte), and hooks.client.ts reads the mark before any load.
+export function carryMembersPricesFromPage(connector: object, doc: Pick<Document, 'querySelector'>): void {
+	if (doc.querySelector('meta[name="members-prices"]')) carryMembersPrices(connector, { plugins: { pricesForMembers: { active: true } } })
 }

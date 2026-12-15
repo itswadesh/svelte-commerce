@@ -198,7 +198,20 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	) {
 		request = new Request(request, { headers: new Headers(request.headers) })
 		request.headers.set('authorization', `Bearer ${token}`)
+		// A universal load's fetch is held to the browser's CORS rule after this hook returns, and the
+		// engine sends no CORS headers: SvelteKit threw on the answer, the connector asked again with
+		// Node's own fetch, which skips this hook, and the shopper's session was lost on the way. Every
+		// listing (products, a category, search) then rendered "Sign in to see prices" for a signed-in
+		// shopper while a product page, a server load, priced. This answer never reaches a browser.
+		const res = await routeToBackend(event, request, fetch)
+		const allowed = new Response(res.body, res)
+		allowed.headers.set('access-control-allow-origin', event.url.origin)
+		return allowed
 	}
+	return routeToBackend(event, request, fetch)
+}
+
+function routeToBackend(event: Parameters<HandleFetch>[0]['event'], request: Request, fetch: typeof globalThis.fetch) {
 	const apiBase = env.PUBLIC_LITEKART_API_URL
 	if (apiBase) {
 		const reqUrl = new URL(request.url)
