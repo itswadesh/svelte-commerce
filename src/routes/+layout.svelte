@@ -18,7 +18,7 @@
 	import { toast } from 'svelte-sonner'
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation'
 	import { browser, dev } from '$app/environment'
-	import { carryMembersPrices, carrySessionToken } from '$lib/core/utils/session-cookie'
+	import { carryMembersPrices, carrySessionToken, membersPricesOn } from '$lib/core/utils/session-cookie'
 	import { services } from 'kitcommerce.config'
 	import { Loader } from '@lucide/svelte'
 	import { type Snippet } from 'svelte'
@@ -310,6 +310,10 @@
 </script>
 
 <svelte:head>
+	<!-- Read by hooks.client.ts before the first load runs (carryMembersPricesFromPage). -->
+	{#if membersPricesOn(data?.store)}
+		<meta name="members-prices" content="on" />
+	{/if}
 	<!-- No `crossorigin` here on purpose: the product <img> tags are non-CORS and would not reuse
 	     a connection opened in the CORS pool. -->
 	{#if imageCdnOrigin}

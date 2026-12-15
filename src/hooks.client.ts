@@ -1,3 +1,5 @@
+import { services } from 'kitcommerce.config'
+import { carryMembersPricesFromPage } from '$lib/core/utils/session-cookie'
 import { initActiveConnector } from '$lib/core/connectors/init'
 import { connectorName } from '$lib/core/connectors/active'
 import { skipMissingShelves } from '$lib/core/connectors/missing-shelves'
@@ -23,6 +25,7 @@ if (connectorName === 'gocommerce' && listMenus) {
 // The composed sections the server drew (PageComposer marks them), loaded before the page hydrates
 // so it hydrates onto the same markup. Each section is its own chunk (registry.ts).
 export const init = async () => {
+	carryMembersPricesFromPage(services, document)
 	const types = [...document.querySelectorAll('[data-cmp-types]')].flatMap((el) => (el.getAttribute('data-cmp-types') ?? '').split(' '))
 	await Promise.all([initActiveConnector(), loadSections(types)])
 }

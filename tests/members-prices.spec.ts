@@ -16,6 +16,11 @@ const TOKEN = process.env.MEMBERS_FLOW_TOKEN ?? 'dev-token'
 const SLUG = 'members-flow-mug'
 // Two sizes at different prices and stock: S is $10 with 3 left, M is $12.
 const TEE = 'members-flow-tee'
+const CATEGORY = 'members-flow-cups'
+// Listings load in the browser and on the server by a different road from a product page, and a
+// signed-in shopper saw "Sign in to see prices" on every one of them while the product page priced
+// (All In One Store, 15 Dec): each is opened fresh and refreshed.
+const LISTINGS = ['/products', `/categories/${CATEGORY}`, '/search?q=members%20flow%20mug']
 const PASSWORD = 'members-flow-pass1'
 
 const APP_UA =
@@ -42,6 +47,12 @@ async function expectPriced(page: Page) {
 	await expect(signInPrompt(page)).toHaveCount(0)
 	await expect(page.locator('main')).toContainText(/\$\s?14(\.00)?\b/)
 	await expect(addToBag(page)).toBeVisible()
+}
+
+async function expectListed(page: Page, path: string) {
+	await expect(page.locator('main').getByText('Members flow mug').first(), path).toBeVisible()
+	await expect(page.locator(':visible', { hasText: /^Sign in to see prices$/ }), path).toHaveCount(0)
+	await expect(page.locator('main'), path).toContainText(/\$\s?14(\.00)?\b/)
 }
 
 for (const [who, userAgent] of [
@@ -81,6 +92,12 @@ for (const [who, userAgent] of [
 						{ sku: 'MEMBERS-FLOW-TEE-M', price_minor: 1200, options: ['M'], stock_on_hand: 50 }
 					]
 				})
+			// The mug sits in a category, so the category listing has a card to price.
+			const cat = await (await fetch(`${ENGINE}/api/categories/${CATEGORY}`)).json().catch(() => null)
+			const catId =
+				cat?.data?.id ?? (await (await admin('POST', '/api/admin/categories', { slug: CATEGORY, title: 'Members flow cups' })).json()).data.id
+			const mug = (await (await fetch(`${ENGINE}/api/products/slug/${SLUG}`)).json()).data
+			if (mug.category_id !== catId) await admin('PATCH', `/api/admin/products/${mug.id}`, { category_id: catId })
 			const made = await fetch(`${ENGINE}/x/identity/register`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -124,6 +141,10 @@ for (const [who, userAgent] of [
 			await page.goto(`${STORE}/products/${TEE}`)
 			await expect(signInPrompt(page).first()).toBeVisible()
 			await expect(page.locator('main')).not.toContainText(/\$\s?1[02]\b/)
+			// A guest's listing keeps the price back too.
+			await page.goto(`${STORE}/products`)
+			await expect(page.locator('main').getByText('Members flow mug').first()).toBeVisible()
+			await expect(page.locator('main')).not.toContainText(/\$\s?14\b/)
 			await page.goto(`${STORE}/products/${SLUG}`)
 
 			// Sign in from the prompt, by email, and come back to the product.
@@ -140,6 +161,15 @@ for (const [who, userAgent] of [
 			await expectPriced(page)
 			await page.reload()
 			await expectPriced(page)
+
+			// Every listing, opened fresh and refreshed: the mug's card carries its price, no prompt.
+			for (const path of LISTINGS) {
+				await page.goto(STORE + path)
+				await expectListed(page, path)
+				await page.reload()
+				await expectListed(page, path)
+			}
+			await page.goto(`${STORE}/products/${SLUG}`)
 
 			// Into the bag: the badge counts it.
 			await addToBag(page).click()

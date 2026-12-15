@@ -24,7 +24,7 @@ jobs:
           --health-cmd "pg_isready -U gocommerce" --health-interval 2s --health-timeout 5s --health-retries 30
     env:
       # The files the flow runs through. CLAUDE.md points here; keep this the only copy of the list.
-      FLOW: '^(src/routes/sign-in/|src/lib/components/auth/|src/lib/core/utils/session-cookie\.ts|src/lib/server/(store-plugins|html-cache)\.ts|src/hooks\.(server|client)\.ts|src/routes/\+layout|src/routes/\(www\)/\+layout|src/routes/\(www\)/(cart|checkout|products)/|src/lib/components/(cart|checkout|nav|product)/|src/lib/checkout/|package\.json|bun\.lock|tests/members-prices\.spec\.ts|\.github/workflows/members-flow\.yml)'
+      FLOW: '^(src/routes/sign-in/|src/lib/components/auth/|src/lib/core/utils/session-cookie\.ts|src/lib/server/(store-plugins|html-cache)\.ts|src/hooks\.(server|client)\.ts|src/routes/\+layout|src/routes/\(www\)/\+layout|src/routes/\(www\)/(cart|checkout|products|categories|search)/|src/lib/core/connectors/|src/lib/components/product-catalogue/|src/lib/components/(cart|checkout|nav|product)/|src/lib/checkout/|package\.json|bun\.lock|tests/members-prices\.spec\.ts|\.github/workflows/members-flow\.yml)'
     steps:
       - uses: actions/checkout@v4
         with:
