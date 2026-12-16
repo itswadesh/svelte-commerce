@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page as route } from '$app/state'
+	import GamlaHome from './gamla-bazaar/GamlaHome.svelte'
 	import type { Snippet } from 'svelte'
 	import { SECTIONS, SECTION_TYPES, loadSections } from './registry.js'
 	import { firstPictureSection, knownSections, pageHeadingSection, sectionDivider, type ComposerLayout, type ComposerSection } from './helpers.js'
@@ -72,6 +74,12 @@
 	const previewTokens = $derived(
 		!home ? null : editing && draft ? (draft.theme_settings ?? {}) : layout?.preview ? (layout.themeSettings ?? {}) : null
 	)
+	// The custom homepage contains this merchant's branding and links. A copied
+	// setting must never show that identity on a different storefront.
+	const customHome = $derived(
+		home && route.url.hostname === 'shop.gamlabazaar.com' &&
+		(previewTokens ?? route.data.themeSettings ?? layout.themeSettings)?.storefront_style === 'garden'
+	)
 	const tokenCss = $derived(previewTokens ? themeTokenCss(previewTokens, 3) : '')
 	const tokenFonts = $derived(previewTokens ? themeFontsHref(previewTokens) : '')
 	// Split so the compiler does not take the literal for this component's own stylesheet.
@@ -144,6 +152,9 @@
 	{/if}
 {/snippet}
 
+{#if customHome}
+	<GamlaHome {sections} preview={editing || !!layout.preview} currency={route.data.store?.currency?.code || 'INR'} />
+{:else}
 <div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing} data-cmp-types={[...new Set(types)].join(' ')}>
 	{#if home && !headingId && brandName}
 		<!-- No hero heading to carry it, so the page's one h1 is the store's name, for screen readers. -->
@@ -173,6 +184,7 @@
 		{/if}
 	{/each}
 </div>
+{/if}
 
 <style>
 	/* One space between every two sections, whatever they are. Each section used to bring its own
