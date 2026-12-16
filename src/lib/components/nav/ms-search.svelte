@@ -37,13 +37,13 @@
 			<Button
 				variant="ghost"
 				size="icon"
-				class="rounded-full text-foreground transition-colors hover:text-primary [&_svg]:size-5"
+				class="garden-search rounded-full text-foreground transition-colors hover:text-primary [&_svg]:size-5"
 				aria-label="Open search"
 				aria-haspopup="dialog"
 				aria-expanded={expandSearch && showSearchResults}
 				onclick={showSearch}
 			>
-				<Search class="h-5 w-5" />
+				<span class="garden-hint" hidden>{searchPlugin?.placeholder || placeholder || "Search products..."}</span><Search class="h-5 w-5" />
 			</Button>
 		{/if}
 

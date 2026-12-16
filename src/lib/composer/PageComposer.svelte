@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { page as currentPage } from '$app/state'
+	import { setContext } from 'svelte'
+	import GardenOpening from './GardenOpening.svelte'
+	import './garden.css'
 	import type { Snippet } from 'svelte'
 	import { SECTIONS } from './registry.js'
 	import { firstPictureSection, knownSections, pageHeadingSection, sectionDivider, type ComposerLayout, type ComposerSection } from './helpers.js'
@@ -60,6 +64,9 @@
 	const previewTokens = $derived(
 		!home ? null : editing && draft ? (draft.theme_settings ?? {}) : layout?.preview ? (layout.themeSettings ?? {}) : null
 	)
+	const garden = $derived(home && (previewTokens ?? currentPage.data.themeSettings ?? layout?.themeSettings)?.storefront_style === 'garden')
+	setContext('garden-home', () => home ? garden : currentPage.data.themeSettings?.storefront_style === 'garden')
+	const opening = $derived(garden ? sections.find(s => s.type === 'slideshow' || s.type === 'hero') : undefined)
 	const tokenCss = $derived(previewTokens ? themeTokenCss(previewTokens, 3) : '')
 	const tokenFonts = $derived(previewTokens ? themeFontsHref(previewTokens) : '')
 	// Split so the compiler does not take the literal for this component's own stylesheet.
@@ -126,11 +133,18 @@
 		{@render part(section)}
 	{:else}
 		{@const Section = SECTIONS[section.type]}
-		<Section {section} {aspectRatio} isPageHeading={section.id === headingId} priority={index === firstPicture} />
+		{#snippet renderSection()}
+			<Section {section} {aspectRatio} isPageHeading={section.id === headingId} priority={index === firstPicture} />
+		{/snippet}
+		{#if section === opening}
+			<GardenOpening {sections} {index}>{@render renderSection()}</GardenOpening>
+		{:else}
+			{@render renderSection()}
+		{/if}
 	{/if}
 {/snippet}
 
-<div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing}>
+<div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing} class:garden-home={garden} class:garden-standard={home && !garden}>
 	{#if home && !headingId && brandName}
 		<!-- No hero heading to carry it, so the page's one h1 is the store's name, for screen readers. -->
 		<h1 class="sr-only">{brandName}</h1>
