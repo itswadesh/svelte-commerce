@@ -72,7 +72,7 @@
 			<Button
 				href={order.upi.url}
 				data-testid="upi-app-button"
-				class="order-1 h-12 w-full gap-2 text-base font-semibold transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:order-2 md:w-auto"
+				class="order-1 h-12 w-full gap-2 text-base font-semibold transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:order-2 md:w-auto [@media(pointer:fine)]:hidden"
 			>
 				<Smartphone class="size-5" aria-hidden="true" />
 				Pay with UPI app
@@ -89,6 +89,10 @@
 				</div>
 				<figcaption class="break-all text-center text-xs text-muted-foreground">UPI ID: {order.upi.vpa}</figcaption>
 			</figure>
+			<!-- Where a pointer is a mouse, upi:// opens nothing, so the button is hidden and this stands in. A device that reports neither keeps the button. -->
+			<p class="order-3 hidden text-center text-sm text-muted-foreground md:self-center [@media(pointer:fine)]:block" data-testid="upi-scan-hint">
+				Scan this code with your phone's UPI app
+			</p>
 		</div>
 
 		{#if canLink}
