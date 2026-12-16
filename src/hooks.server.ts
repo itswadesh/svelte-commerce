@@ -144,10 +144,8 @@ const app: Handle = async ({ event, resolve }) => {
 		// already carries it, so portals are themed before hydration and there is no flash.
 		//
 		// The shell keeps its attribute — it is the documented carrier for runtime theme switching —
-		// so this adds a carrier rather than moving one. Both are derived from `locals.storeDetails`
-		// through `resolveStorefrontTheme`, exactly as +layout.server.ts derives `data.theme`, so the
-		// two can never disagree. Load functions have already run by the time chunks are transformed,
-		// which is what makes `locals.storeDetails` readable here.
+		// so this adds a carrier rather than moving one. Use the request-local selection from the root load,
+		// including the store theme published independently of the store record.
 		transformPageChunk: ({ html }) => {
 			// Called once per streamed chunk, and only the first one holds the opening tag. Stopping
 			// after the first successful stamp keeps a literal `<html` anywhere further down the
@@ -155,7 +153,7 @@ const app: Handle = async ({ event, resolve }) => {
 			if (themeStamped) return html
 			// Theme names come from store data, so keep the attribute value to the character set
 			// `normalizeThemeName` can produce rather than interpolating a store string into markup.
-			const theme = resolveStorefrontTheme(event.locals.storeDetails).name.replace(/[^a-z0-9_-]/g, '')
+			const theme = (event.locals.storefrontTheme ?? resolveStorefrontTheme(event.locals.storeDetails).name).replace(/[^a-z0-9_-]/g, '')
 			if (!theme) return html
 			const lang = event.cookies.get('gc_lang')
 			const stamped = html

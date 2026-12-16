@@ -4,6 +4,15 @@ import { resolveStorefrontTheme } from '$lib/theme/index.js'
 vi.mock('$lib/theme/homepage-content.js', () => ({}))
 
 describe('resolveStorefrontTheme', () => {
+	it('uses the merchant theme across routes only on its own host', () => {
+		const settings = { store_theme: 'garden-bazaar' }
+		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', settings)).toMatchObject({ name: 'garden-bazaar', source: 'admin' })
+		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', { storefront_style: 'garden' }).name).toBe('garden-bazaar')
+		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', { ...settings, store_theme: 'default' }).name).toBe('default')
+		expect(resolveStorefrontTheme({ theme: 'garden-bazaar' }, 'other.example', settings).name).toBe('default')
+		expect(resolveStorefrontTheme({ theme: 'wine' }, 'shop.gamlabazaar.com.other', settings).name).toBe('wine')
+	})
+
 	it('uses the theme the backend names', () => {
 		expect(resolveStorefrontTheme({ theme: { name: 'Wine' } })).toMatchObject({ name: 'wine', source: 'admin' })
 		expect(resolveStorefrontTheme({ theme: 'lime' })).toMatchObject({ name: 'lime', source: 'admin' })

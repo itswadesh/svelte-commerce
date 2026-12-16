@@ -2,7 +2,7 @@ import { setsBothFonts, type ThemeSettings } from '$lib/composer/theme-tokens.js
 
 export { getThemeHomepageContent, resolveThemeContent, type ThemeHomepageContent } from './homepage-content.js'
 
-export type StorefrontThemeName = 'default' | 'wine' | 'organic' | 'lime' | string
+export type StorefrontThemeName = 'default' | 'wine' | 'organic' | 'lime' | 'garden-bazaar' | string
 
 export interface StorefrontTheme {
 	name: StorefrontThemeName
@@ -15,7 +15,7 @@ export interface StorefrontTheme {
  * catalogue comes from the API (`GET /api/themes`), which may list themes a given storefront
  * build does not have. This list is what the frontend ships.
  */
-const AVAILABLE_THEMES = ['default', 'wine', 'organic', 'lime', 'noor']
+const AVAILABLE_THEMES = ['default', 'wine', 'organic', 'lime', 'noor', 'garden-bazaar']
 const DEFAULT_THEME = 'default'
 
 // The default theme's Inter is self-hosted (src/app.css), so it has no entry here.
@@ -34,7 +34,7 @@ export function getThemeFontsUrl(theme: string): string | null {
 
 /** Whether the page preloads the self-hosted Inter: the default theme, unless the store named both its fonts. */
 export function preloadsInter(theme: string, settings?: ThemeSettings | null): boolean {
-	return theme === DEFAULT_THEME && !setsBothFonts(settings)
+	return (theme === DEFAULT_THEME || theme === 'garden-bazaar') && !setsBothFonts(settings)
 }
 
 /**
@@ -43,7 +43,7 @@ export function preloadsInter(theme: string, settings?: ThemeSettings | null): b
  * Medusa, Shopify) gets the default theme, and so does a name this build does not ship. Owner
  * decision, docs/decisions.md 2026-10-27; there is deliberately no env override.
  */
-export function resolveStorefrontTheme(store: any): StorefrontTheme {
+export function resolveStorefrontTheme(store: any, host = '', settings?: Record<string, unknown> | null): StorefrontTheme {
 	// `store.theme` is now a first-class object `{ name, content }`; older data may still be a
 	// plain string. Read the name from either shape.
 	const themeField = store?.theme
@@ -56,11 +56,15 @@ export function resolveStorefrontTheme(store: any): StorefrontTheme {
 		store?.plugins?.themeSettings?.theme ||
 		store?.plugins?.themeSettings?.activeTheme
 	const requested = String(adminTheme || '').trim().toLowerCase()
-	const name = normalizeThemeName(requested)
+	// This theme carries a merchant's identity. Neither a copied layout nor a
+	// store payload from another host may opt another merchant into it.
+	const garden = host.toLowerCase().split(':')[0] === 'shop.gamlabazaar.com' &&
+		(settings?.store_theme === 'garden-bazaar' || (!settings?.store_theme && settings?.storefront_style === 'garden'))
+	const name = garden ? 'garden-bazaar' : requested === 'garden-bazaar' ? DEFAULT_THEME : normalizeThemeName(requested)
 
 	return {
 		name,
-		source: name === requested ? 'admin' : 'default',
+		source: garden || name === requested ? 'admin' : 'default',
 		available: AVAILABLE_THEMES
 	}
 }

@@ -66,6 +66,8 @@ export async function load(event: any) {
 			// Already set by the page's own load.
 		}
 	}
+	const theme = resolveStorefrontTheme(data?.store, host, themeSettings)
+	event.locals.storefrontTheme = theme.name
 	return {
 		...data,
 		// A preview's draft may name another menu than the published one, which the connector put in
@@ -73,7 +75,7 @@ export async function load(event: any) {
 		store: preview ? withChromeMenus(data?.store, chrome) : data?.store,
 		chrome,
 		chromeEditor,
-		theme: resolveStorefrontTheme(data?.store),
+		theme,
 		themeSettings,
 		fontCss,
 		cmsPages,

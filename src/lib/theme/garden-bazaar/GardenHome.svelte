@@ -1,8 +1,8 @@
 <script lang="ts">
  import {onMount} from 'svelte'
  import GamlaCard from './GamlaCard.svelte'
- import {slideItems, safeHref, type ComposerSection} from '../helpers.js'
- import './gamla.css'
+ import {slideItems, safeHref, type ComposerSection} from '$lib/composer/helpers.js'
+ import './garden.css'
  let {sections,preview=false,currency='INR'}:{sections:ComposerSection[];preview?:boolean;currency?:string}=$props()
  const grids=$derived(sections.filter(s=>s.type==='product-grid'))
  const all=$derived(grids.flatMap(g=>g.products??[]).filter((p,i,a)=>a.findIndex(q=>q.id===p.id)===i))
@@ -78,17 +78,7 @@ const titles:Record<string,string>={
  "besttrader-multicolour-faceted-round-plastic-planter-with-matching-tray-for-home-and-balcony-pack-of-1-to-6": "Faceted Round Planter with Tray"
 }
 </script>
-<div class="gb-shop" id="top" bind:this={host}><header>
-<div aria-label="Shop shortcuts" class="strip">
-<a href="/products"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="M20 4c-9 0-14 4-14 10 0 4 4 5 7 3 5-2 7-7 7-13ZM4 20l10-10"></path></svg> Find pots for balconies, homes and gardens</a><a href="/gb-hanging-pots"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="m5 12 7-9 7 9M4 12h16l-3 7H7z"></path></svg> Shop hanging pots</a><a href="/gb-planters-with-trays"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="M3 10h18l-3 6H6zM6 19h12"></path></svg> Explore planters with trays</a>
-</div>
-<div class="mast"><div class="mastShell">
-<a aria-label="Gamla Bazaar home" class="brand" href="#top"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="M12 20v-8M12 14c-5 0-7-2-7-6 4 0 7 2 7 6Zm0-3c0-5 3-7 7-7 0 4-2 7-7 7Z"></path></svg>Gamla<span>Bazaar</span></a>
-<form action="/products" class="search" method="get" role="search"><input aria-label="Search products" name="search" placeholder="Search planters, pots and trays…" required="" type="search"/><button aria-label="Search" type="submit"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg></button></form>
-<div class="actions"><a href="/my/profile"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><circle cx="12" cy="8" r="3.5"></circle><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"></path></svg><span>My Account</span></a><a href="/checkout/cart"><span>View Bag</span><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><rect height="14" rx="2" width="16" x="4" y="7"></rect><path d="M8 7V5a4 4 0 0 1 8 0v2"></path></svg></a></div>
-</div></div>
-<nav aria-label="Main navigation" class="primary"><a aria-current="page" href="#top">Home</a><a href="#shop-categories">Shop by Category</a><a href="/gb-hanging-pots">Hanging Pots</a><a href="/gb-planters-with-trays">Planters with Trays</a><a href="/products?sort=updatedAt%3Adesc">New Arrivals</a><a href="/contact-us">Contact Us</a></nav>
-</header><div class="layout">
+<div class="gb-shop" bind:this={host}><div class="layout">
 <aside aria-labelledby="category-heading" class="categories" id="categories">
 <h2 id="category-heading"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><rect height="6" rx="1" width="6" x="4" y="4"></rect><rect height="6" rx="1" width="6" x="14" y="4"></rect><rect height="6" rx="1" width="6" x="4" y="14"></rect><rect height="6" rx="1" width="6" x="14" y="14"></rect></svg> Shop by Category</h2>
 <ul><li><a href="/gb-hanging-pots"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="m5 12 7-9 7 9M4 12h16l-3 7H7z"></path></svg><span>Hanging Pots</span><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="m9 5 7 7-7 7"></path></svg></a></li>
@@ -162,16 +152,4 @@ const titles:Record<string,string>={
 <ul class="quickCats"><li><a href="/products">All Planters</a></li><li><a href="/gb-hanging-pots">Hanging Pots</a></li><li><a href="/gb-deluxe-pots">Deluxe Pots</a></li><li><a href="/gb-planters-with-trays">Planters with Trays</a></li><li><a href="/gb-tower-pots">Tower Pots</a></li></ul>
 <div class="catalogGrid">{#each (catalogue.length ? catalogue : all) as product}<GamlaCard {product} {preview} {currency}/>{/each}</div>
 </section>
-</div><footer class="shopFooter"><div class="footerInner"><div><a aria-label="Gamla Bazaar home" class="brand" href="#top"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="M12 20v-8M12 14c-5 0-7-2-7-6 4 0 7 2 7 6Zm0-3c0-5 3-7 7-7 0 4-2 7-7 7Z"></path></svg>Gamla<span>Bazaar</span></a><p>Plastic planters for balconies, indoor corners and gardens.</p></div><nav aria-label="Shop planters"><h2>Shop planters</h2><ul><li><a href="/gb-hanging-pots">Hanging Pots</a></li><li><a href="/gb-deluxe-pots">Deluxe Pots</a></li><li><a href="/gb-tower-pots">Tower Pots</a></li><li><a href="/gb-planters-with-trays">Planters with Trays</a></li></ul></nav><nav aria-label="Shop by space"><h2>Shop by space</h2><ul><li><a href="/gb-indoor-planters">Indoor Planters</a></li><li><a href="/gb-outdoor-planters">Outdoor Planters</a></li><li><a href="/gb-railing-planters">Railing Planters</a></li><li><a href="/gb-rectangular-troughs">Rectangular Troughs</a></li></ul></nav><nav aria-label="Customer help"><h2>Customer help</h2><ul><li><a href="/contact-us">Contact us</a></li><li><a href="/my/profile">My account</a></li><li><a href="/my/orders">My orders</a></li><li><a href="/checkout/cart">Cart</a></li></ul></nav></div>
-<div class="storePolicyFooter" style="max-width:1760px;margin:0 auto;padding:12px clamp(16px,3vw,50px) 28px;text-align:center">
-<nav aria-label="Store policies" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px">
-<a href="/refund-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Returns, Refunds &amp; Cancellations</a>
-<a href="/shipping-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Shipping &amp; Delivery</a>
-<a href="/terms-and-conditions" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Terms &amp; Conditions</a>
-<a href="/privacy-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Privacy Policy</a>
-<a href="/contact-us" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Contact Us</a>
-<a href="/about-us" style="color:inherit;text-decoration:underline;text-underline-offset:4px">About Us</a>
-</nav>
-<p style="margin:14px 0 0;font-size:.86rem;line-height:1.65"><strong>Virajsanchi Enterprises</strong> · GamlaBazaar · GSTIN 07BDTPK9440H1Z1 · Online orders open 24/7<br/>Plot No. 1, Gali No. 13, Harphool Vihar, New Delhi 110043, India<br/><a href="mailto:support@gamlabazaar.com" style="color:inherit;text-decoration:underline">support@gamlabazaar.com</a> · <a href="tel:+919015738715" style="color:inherit;text-decoration:underline">+91-9015-738-715</a></p>
-</div>
-<div class="footerTail">© 2026 <a href="/">Gamla Bazaar</a>. All rights reserved.</div></footer></div>
+</div></div>

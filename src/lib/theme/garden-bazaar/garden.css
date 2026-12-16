@@ -1,5 +1,57 @@
-
-body:has(.gb-shop) header.ed, body:has(.gb-shop) .ed-footer-gap {display:none!important}
+/* Shared by the shell, product and collection pages, cart, checkout and portals. */
+/* The old page's saved palette uses two attribute selectors. Keep this
+   theme's palette independent while leaving those settings intact. */
+[data-theme='garden-bazaar'][data-theme][data-theme] {
+	--background: 105 50% 99%;
+	--foreground: 156 45% 16%;
+	--primary: 158 56% 22%;
+	--primary-foreground: 0 0% 100%;
+	--primary-ink: 158 56% 22%;
+	--primary-hover: 158 56% 16%;
+	--secondary: 111 48% 92%;
+	--secondary-foreground: 158 56% 18%;
+	--accent: 154 64% 25%;
+	--accent-foreground: 0 0% 100%;
+	--card: 0 0% 100%;
+	--card-foreground: var(--foreground);
+	--popover: 0 0% 100%;
+	--popover-foreground: var(--foreground);
+	--muted: 108 30% 95%;
+	--muted-foreground: 150 13% 35%;
+	--border: 129 21% 84%;
+	--border-strong: 150 15% 45%;
+	--input: 150 15% 45%;
+	--ring: 156 68% 26%;
+	--sale: 155 65% 25%;
+	--success: 155 65% 25%;
+	--success-foreground: 0 0% 100%;
+	--warning: 32 92% 30%;
+	--warning-foreground: 0 0% 100%;
+	--radius: 14px;
+	--font-body: 'Inter', system-ui, sans-serif;
+	--font-primary: var(--font-body);
+	--font-heading: Georgia, serif;
+	--ed-surface: hsl(var(--card));
+	--ed-ink: hsl(var(--foreground));
+	--ed-soft: hsl(var(--muted-foreground));
+	--ed-line: hsl(var(--border));
+	--ed-line-strong: hsl(var(--border-strong));
+	--ed-radius: var(--radius);
+	--ed-display: var(--font-heading);
+	--ed-canvas: #eff7ec;
+	--ed-body: var(--font-body);
+	--ed-gutter: var(--container-gutter, 1rem);
+	font-family: var(--font-body);
+	color: hsl(var(--foreground));
+}
+[data-theme='garden-bazaar'] :is(.page-heading,.section-heading) {
+	font-family: var(--font-heading);
+	color: #123f30;
+	letter-spacing: -.025em;
+}
+[data-theme='garden-bazaar'] .product-grid { gap: clamp(12px, 2vw, 26px); }
+[data-theme='garden-bazaar'] .ed-btn-base { border-radius: var(--radius); font-weight: 600; }
+[data-theme='garden-bazaar'] main:has(.gb-shop) { padding:0; margin:0; gap:0; }
 body:has(.gb-shop) main:has(.gb-shop){padding:0;margin:0;gap:0}
 .gb-shop{isolation:isolate;width:100%;min-width:0}
 @scope (.gb-shop) {
