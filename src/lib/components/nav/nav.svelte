@@ -157,7 +157,6 @@
 	<NoorNav {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
 {:else}
 	<header
-		class:garden-header={page.data.themeSettings?.storefront_style === 'garden'}
 		class:ed={activeThemeName === 'default'}
 		style:top={barHeight ? `-${barHeight}px` : undefined}
 		class="{navModule.isProductListingPage

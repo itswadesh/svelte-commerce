@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { getContext } from 'svelte'
-	import { goto } from '$app/navigation'
-	import { available, choiceLabel, shortTitle, type Choice } from '$lib/composer/garden.js'
 	import { page } from '$app/state'
 	import { Plus, Minus, Heart, ImageOff } from '@lucide/svelte'
 	import LoadingDots from '$lib/core/components/common/loading-dots.svelte'
@@ -124,34 +121,6 @@
 			destroy: () => observer.disconnect()
 		}
 	}
-
-	const inComposer = getContext<() => boolean>('garden-home')
-	const garden = $derived(inComposer?.() ?? (page.data.themeSettings?.storefront_style === 'garden'))
-	const variants: Choice[] = $derived(garden && Array.isArray(product?.variants) ? product.variants : [])
-	const optionName = $derived(product?.options?.map((o:any)=>o.name || o.title).join(' / ') || 'Options')
-	let picked = $state('')
-	let busy = $state(false)
-	let message = $state('')
-	const selected = $derived(variants.find(v=>v.id===picked && available(v)) ?? variants.find(available) ?? variants[0])
-
-	async function purchase(checkout:boolean) {
-		if (busy || !selected || !available(selected)) return
-		if ((page.data as {layout?:{preview?:boolean}}).layout?.preview || window.self !== window.top) {
-			message='Preview only'
-			return
-		}
-		busy=true
-		message='Adding…'
-		try {
-			const ok=await cartState.add({qty:1,productId:product.id,variantId:selected.id})
-			message=ok?'Added to cart':'Could not add this item'
-			if (ok && checkout) await goto('/checkout/cart')
-		} catch {
-			message='Check your cart before retrying'
-		} finally {
-			busy=false
-		}
-	}
 </script>
 
 <ProductCardRenderer {product} {aspectRatio}>
@@ -240,7 +209,7 @@
 						{/if}
 						<span class="dpc__title" class:has-vendor={!!vendor} class:is-two={options.card_title_lines === 'two'}
 							class:is-full={options.card_title_lines === 'full'} data-testid="product-title" title={displayName}
-							>{garden ? shortTitle(displayName,page.data.store?.name || '') : displayName}</span
+							>{displayName}</span
 						>
 					</a>
 
@@ -265,31 +234,6 @@
 					{/if}
 				</div>
 
-				{#if garden && selected && !madeToDesign(product)}
-					<div class="dpc__price" data-testid="product-card-price-container">
-						<span class="dpc__price-now" data-testid="product-card-selling-price">{formatPrice(selected.price, currencyCode)}</span>
-					</div>
-					<div class="garden-buy">
-						{#if variants.length > 1}
-							<fieldset disabled={busy}>
-								<legend>{optionName}</legend>
-								{#each variants as variant (variant.id)}
-									<button type="button" disabled={!available(variant)} aria-pressed={variant.id===selected.id}
-										onclick={()=>{picked=variant.id; message=''}}>{choiceLabel(variant)}</button>
-								{/each}
-							</fieldset>
-						{/if}
-						{#if showCart && available(selected)}
-							<div>
-								<button type="button" disabled={busy || cartState.isUpdatingCart} onclick={()=>purchase(false)}>Add to Cart</button>
-								<button type="button" disabled={busy || cartState.isUpdatingCart} onclick={()=>purchase(true)}>Buy Now</button>
-							</div>
-							<small role="status">{message}</small>
-						{:else if !available(selected)}
-							<span>Out of stock</span>
-						{/if}
-					</div>
-				{:else}
 				<div class="dpc__price" data-testid="product-card-price-container">
 					{#if hasPriceRange}
 						<span class="dpc__price-from">From</span>
@@ -358,7 +302,6 @@
 						{/if}
 					</div>
 				{/if}
-			{/if}
 			</div>
 		</section>
 	{/snippet}

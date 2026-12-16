@@ -24,7 +24,3 @@ export function choiceLabel(v: Choice) {
 	)
 }
 
-export function shortTitle(name: string, brand: string) {
-	const title = brand && name.toLowerCase().startsWith(brand.toLowerCase() + ' ') ? name.slice(brand.length + 1) : name
-	return title.split(/, | \| /)[0].trim() || name
-}
