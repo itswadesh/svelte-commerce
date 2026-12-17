@@ -14,6 +14,7 @@ declare global {
 			// Set in hooks.server.ts from storeService.getStoreByIdOrDomain(), which returns StoreDetails.
 			storeDetails?: StoreDetails
 			storeNotFound?: boolean
+			storefrontTheme?: string
 		}
 		// interface PageData {}
 		interface PageState {
