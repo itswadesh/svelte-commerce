@@ -134,6 +134,7 @@
 	const activeThemeName = $derived(page.data?.theme?.name ?? 'default')
 	// The store's bottom bar (D396) carries Account on phones, so the header's account icon steps aside there.
 	const accountOnBar = $derived(accountInBottomBar(themeOptions(page.data?.themeSettings)))
+	const menuCentred = $derived(themeOptions(page.data?.themeSettings).header_menu_align === 'center')
 	const storeData = $derived(page?.data?.store ?? {})
 	// Admin-editable announcement bar (theme content). Fills the hello-bar slot unless the
 	// hello-bar plugin is active AND actually has content (an active-but-empty plugin should
@@ -280,7 +281,7 @@
 		</div>
 		<!-- One fixed height: the row no longer slims on scroll, because animating height re-lays-out
 		     the page on every scroll frame. -->
-		<div class="ed-row page-width flex h-14 items-center justify-between bg-background">
+		<div class="ed-row page-width flex h-14 items-center justify-between bg-background" class:menu-centred={menuCentred}>
 			<!-- The app-style listing header (see `appHeader`). Both it and the ordinary controls are in
 			     the server's HTML, and CSS picks one by width and by `in-app` (app.html), so nothing
 			     swaps on load. Below md and in the app it replaces the menu, brand, wishlist and
@@ -308,7 +309,7 @@
 			     (hidden sm:flex), the same menu button and MainNav each, differing only in the gap; the
 			     browser built and hydrated both on every page, ~35 ms of a phone's start-up for markup it
 			     never shows. -->
-			<div class="web-head flex items-center justify-center gap-1 sm:gap-3">
+			<div class="web-head head-start flex items-center justify-center gap-1 sm:gap-3">
 				<!-- `lg:hidden`, not `md:hidden`: MainNav only reveals its inline links at `lg`, so
 				     hiding this button at `md` left 768-1023px with no way to reach any category —
 				     no menu button, no links, and the category row below is plugin-gated. The two
@@ -340,7 +341,7 @@
 			{/if}
 			<!-- Touching 44px targets, so the three icons sit close, 24px apart, as on the big Indian
 			     shopping apps, without shrinking what a thumb has to hit. -->
-			<div class="-mr-3 flex items-center gap-0 md:-mr-2 md:gap-1">
+			<div class="head-actions -mr-3 flex items-center gap-0 md:-mr-2 md:gap-1">
 				<MsSearch />
 
 				{#if wishlistPlugin?.active}
@@ -704,6 +705,33 @@
 <AuthModal bind:show={navModule.showAuthModal} />
 
 <style>
+	/* The store's "Header menu: Centre of the page" (GoCommerce D589). Equal side columns keep the
+	   menu in the middle of the page whatever the logo and the icons measure. The wrappers around the
+	   logo and the menu step aside so both can take a column of their own. */
+	@media (min-width: 64rem) {
+		.menu-centred {
+			display: grid;
+			grid-template-columns: 1fr auto 1fr;
+			column-gap: 1rem;
+		}
+		.menu-centred .head-start,
+		.menu-centred .head-start > :global(div),
+		.menu-centred .head-start > :global(div > div) {
+			display: contents;
+		}
+		.menu-centred .head-start :global(a:not(nav a)) {
+			grid-area: 1 / 1;
+			justify-self: start;
+		}
+		.menu-centred :global(nav[aria-label='Main navigation']) {
+			grid-area: 1 / 2;
+			margin-left: 0;
+		}
+		.menu-centred .head-actions {
+			grid-area: 1 / 3;
+			justify-self: end;
+		}
+	}
 	/* ============================================================
 	   Refined Editorial header + drawer — default theme only.
 	   `.ed` is added via class:ed only when activeThemeName === 'default',
