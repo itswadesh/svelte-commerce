@@ -6,7 +6,7 @@
 	import { fade } from '$lib/motion'
 	import { formatPrice } from '$lib/utils/price'
 	import { orderService } from '$lib/core/services/index.js'
-	import { CheckCircle2, Smartphone } from '@lucide/svelte'
+	import { Check, CheckCircle2, Copy, Smartphone } from '@lucide/svelte'
 
 	/**
 	 * Pay by UPI (GoCommerce D277): the order is placed and unpaid, and the money goes straight to the
@@ -38,6 +38,19 @@
 	const amount = $derived(formatPrice(order.total, order.currencyCode || 'INR'))
 	const digits = $derived(reference.replace(/[\s-]/g, ''))
 	const canLink = typeof (orderService as any)?.submitUpiReference === 'function'
+
+	// Some UPI apps refuse a payment link to a personal UPI ID but let the same money be sent to
+	// the ID by hand, so the ID is one tap to copy. Where copying is refused it stays selectable.
+	let copied = $state(false)
+	async function copyVpa() {
+		try {
+			await navigator.clipboard.writeText(order.upi!.vpa)
+			copied = true
+			setTimeout(() => (copied = false), 2000)
+		} catch {
+			copied = false
+		}
+	}
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault()
@@ -87,12 +100,34 @@
 					<!-- eslint-disable-next-line svelte/no-at-html-tags -- drawn by the engine from the payment link -->
 					{@html order.upi.qrSvg}
 				</div>
-				<figcaption class="break-all text-center text-xs text-muted-foreground">UPI ID: {order.upi.vpa}</figcaption>
 			</figure>
 			<!-- Where a pointer is a mouse, upi:// opens nothing, so the button is hidden and this stands in. A device that reports neither keeps the button. -->
 			<p class="order-3 hidden text-center text-sm text-muted-foreground md:self-center [@media(pointer:fine)]:block" data-testid="upi-scan-hint">
 				Scan this code with your phone's UPI app
 			</p>
+		</div>
+
+		<div class="mt-4 rounded-md bg-muted/50 p-3" data-testid="upi-manual">
+			<p class="mb-2 text-sm text-muted-foreground">
+				Payment refused by your UPI app? Send {amount} to this UPI ID from the app instead, then enter the reference below.
+			</p>
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="min-w-0 select-all break-all text-sm font-semibold text-foreground" data-testid="upi-vpa">{order.upi.vpa}</span>
+				<Button
+					type="button"
+					variant="outline"
+					class="h-11 shrink-0 gap-2 transition-transform duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+					onclick={copyVpa}
+					data-testid="upi-copy"
+				>
+					{#if copied}
+						<span class="flex items-center gap-2" in:fade><Check class="size-4 text-success" aria-hidden="true" />Copied</span>
+					{:else}
+						<span class="flex items-center gap-2" in:fade><Copy class="size-4" aria-hidden="true" />Copy UPI ID</span>
+					{/if}
+				</Button>
+				<span class="sr-only" role="status">{copied ? 'UPI ID copied' : ''}</span>
+			</div>
 		</div>
 
 		{#if canLink}
