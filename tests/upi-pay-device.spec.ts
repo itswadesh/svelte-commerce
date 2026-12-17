@@ -34,6 +34,12 @@ test.describe('Pay by UPI, by device', () => {
 			await openOrder(page)
 			await expect(page.getByTestId('upi-app-button')).toBeVisible()
 			await expect(page.getByTestId('upi-scan-hint')).toBeHidden()
+			// An app that refuses the link: the ID is there to copy and pay by hand.
+			await expect(page.getByTestId('upi-vpa')).toHaveText('shop@upi')
+			await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+			await page.getByTestId('upi-copy').click()
+			await expect(page.getByTestId('upi-copy')).toContainText('Copied')
+			expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('shop@upi')
 			await page.screenshot({ path: 'test-results/upi-phone-360.png' })
 		})
 	})
