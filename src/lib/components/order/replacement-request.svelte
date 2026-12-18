@@ -6,8 +6,9 @@
 	import { fade, slide } from '$lib/motion'
 	import { date } from '$lib/core/utils'
 	import { orderService } from '$lib/core/services/index.js'
-	import { Camera, CheckCircle2, RefreshCw, X } from '@lucide/svelte'
+	import { Camera, CheckCircle2, RefreshCw, Undo2, X } from '@lucide/svelte'
 	import ExchangeDifference from './exchange-difference.svelte'
+	import ReturnProgress from './return-progress.svelte'
 
 	/**
 	 * Replacement requests (GoCommerce D335). In a store that takes them, a signed-in shopper asks from
@@ -40,6 +41,9 @@
 		refundDifference?: number | null
 		differenceStatus?: string | null
 		differenceDueBy?: string | null
+		/** Connector 0.110 with GoCommerce D594: where the request has got to, and what was refunded since the return came back. */
+		stage?: 'requested' | 'approved' | 'rejected' | 'received' | 'refunded' | null
+		returnRefunded?: number | null
 		createdAt: string
 	}
 	type Offer = {
@@ -52,6 +56,8 @@
 		exchange?: Record<string, { variantId: string; label: string }[]>
 		/** Connector 0.93 with GoCommerce D501: the store's reasons, one of which a request must name. Absent on older connectors. */
 		reasons?: string[]
+		/** Connector 0.110 with GoCommerce D594: what a return picks its reason from, the store's list or the engine's defaults. */
+		returnReasons?: string[]
 	}
 	type Line = { id: string; title: string; qty: number }
 	let { order }: { order: { orderNo: string; currencyCode?: string; lineItems?: Line[]; replacement?: Offer | null } } = $props()
@@ -91,10 +97,14 @@
 	// The variant chosen for each line, when the shopper asks for an exchange.
 	let swap = $state<Record<string, string>>({})
 	const exchanging = $derived(kind === 'exchange')
+	const returning = $derived(kind === 'return' && !offer?.replacementOnly)
 	const photoNeeded = $derived(!!offer?.photoRequired && !exchanging)
 	let description = $state('')
 	let reason = $state('')
-	const reasons = $derived(offer?.reasons ?? [])
+	// A return picks from the store's list or the engine's defaults (D594); anything else from the store's list.
+	const reasons = $derived(returning && offer?.returnReasons?.length ? offer.returnReasons : (offer?.reasons ?? []))
+	// A return that names its reason needs no note (D594).
+	const noteOptional = $derived(returning && reasons.length > 0)
 	let photos = $state<{ file: File; url: string }[]>([])
 	let busy = $state(false)
 	let error = $state('')
@@ -140,9 +150,13 @@
 		const lines = Object.entries(chosen)
 			.filter(([lineId]) => !exchanging || swaps[lineId]?.length)
 			.map(([lineId, qty]) => ({ lineId, qty, ...(exchanging ? { variantId: swap[lineId] ?? swaps[lineId][0].variantId } : {}) }))
-		if (!lines.length) return void (error = exchanging ? 'Choose the item to exchange.' : 'Choose the item that needs replacing.')
-		if (reasons.length && !reason) return void (error = 'Choose a reason.')
-		if (!description.trim()) return void (error = exchanging ? 'Say why you would like to exchange it.' : 'Describe what is wrong with the item.')
+		if (!lines.length)
+			return void (error = exchanging ? 'Choose the item to exchange.' : returning ? 'Choose the item to return.' : 'Choose the item that needs replacing.')
+		// A reason picked for one kind and left behind on switching to another is not sent.
+		const why = reasons.includes(reason) ? reason : ''
+		if (reasons.length && !why) return void (error = 'Choose a reason.')
+		if (!noteOptional && !description.trim())
+			return void (error = exchanging ? 'Say why you would like to exchange it.' : returning ? 'Say why you are returning it.' : 'Describe what is wrong with the item.')
 		if (photoNeeded && !photos.length) return void (error = 'Add at least one photo of the item.')
 		busy = true
 		error = ''
@@ -151,7 +165,7 @@
 				orderNo: order.orderNo,
 				lines,
 				description,
-				...(reason ? { policyReason: reason } : {}),
+				...(why ? { policyReason: why } : {}),
 				photos: photos.map((p) => p.file),
 				kind: kind === 'return' && offer?.replacementOnly ? 'replacement' : kind,
 			})
@@ -175,12 +189,17 @@
 		pending: { label: 'Waiting for the store', cls: 'bg-warning/10 text-warning ring-warning/20' },
 		approved: { label: 'Approved', cls: 'bg-success/10 text-success ring-success/20' },
 		rejected: { label: 'Not approved', cls: 'bg-muted text-muted-foreground ring-border' },
+		received: { label: 'Item received', cls: 'bg-success/10 text-success ring-success/20' },
+		refunded: { label: 'Refunded', cls: 'bg-success/10 text-success ring-success/20' },
 	}
+	// A return's chip follows the goods and the money (D594); every other request shows its status.
+	const chip = (r: Request) => STATUS[(r.kind === 'return' && r.stage) || r.status] ?? STATUS[r.status]
 
 	function outcome(r: Request) {
 		if (r.status === 'rejected') return r.rejectReason ? `The store said: ${r.rejectReason}` : ''
 		if (r.status !== 'approved') return ''
-		// The engine moves no money on a return; the refund is the store's to make (D355).
+		// The engine moves no money on a return; the refund is the store's to make (D355), and the tracker says when it has.
+		if (r.stage === 'refunded' && r.kind === 'return') return ''
 		if (r.returned) return 'The store has your item back and will be in touch about any refund.'
 		// A dearer exchange books no pickup and places no order until the difference is paid (D489).
 		if (r.payDifference && r.differenceStatus !== 'paid') return ''
@@ -228,10 +247,11 @@
 					<li class="rounded-md border border-border p-3 text-sm" in:slide>
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<span class="font-medium text-foreground">{r.lines.map((l) => `${l.qty} × ${l.title}` + (l.exchangeLabel ? `, exchanged for ${l.exchangeLabel}` : '')).join('; ')}</span>
-							<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 {STATUS[r.status]?.cls}">{STATUS[r.status]?.label}</span>
+							<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 transition-colors duration-200 motion-reduce:transition-none {chip(r)?.cls}">{chip(r)?.label}</span>
 						</div>
 						{#if r.policyReason}<p class="mt-1 text-foreground">{r.policyReason}</p>{/if}
-						<p class="mt-1 break-words text-muted-foreground">{r.description}</p>
+						{#if r.description}<p class="mt-1 break-words text-muted-foreground">{r.description}</p>{/if}
+						{#if r.kind === 'return'}<ReturnProgress request={r} currencyCode={order.currencyCode} />{/if}
 						{#if outcome(r)}<p class="mt-2 text-foreground">{outcome(r)}</p>{/if}
 						{#if r.status !== 'rejected'}<ExchangeDifference orderNo={order.orderNo} request={r} currencyCode={order.currencyCode} />{/if}
 					</li>
@@ -241,18 +261,37 @@
 
 		{#if open}
 			{#if !showing}
-				<Button
-					variant="secondary"
-					class="mt-4 h-12 w-full gap-2 transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-					onclick={() => {
-						showing = true
-						sentNow = ''
-					}}
-					data-testid="replacement-open"
-				>
-					<RefreshCw class="h-4 w-4" aria-hidden="true" />
-					Ask for {asks}
-				</Button>
+				<!-- Stacked at every width: at desktop this box sits in the order page's narrow side column. -->
+				<div class="mt-4 flex flex-col gap-2" in:fade>
+					{#if !offer.replacementOnly}
+						<!-- D594: a return has its own button, so a shopper who wants their money back sees it at once. -->
+						<Button
+							class="h-12 w-full gap-2 transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+							onclick={() => {
+								kind = 'return'
+								showing = true
+								sentNow = ''
+							}}
+							data-testid="return-open"
+						>
+							<Undo2 class="h-4 w-4" aria-hidden="true" />
+							Request a return
+						</Button>
+					{/if}
+					<Button
+						variant="secondary"
+						class="h-12 w-full gap-2 transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+						onclick={() => {
+							kind = 'replacement'
+							showing = true
+							sentNow = ''
+						}}
+						data-testid="replacement-open"
+					>
+						<RefreshCw class="h-4 w-4" aria-hidden="true" />
+						{offer.replacementOnly ? `Ask for ${asks}` : canExchange ? 'Replace or exchange' : 'Ask for a replacement'}
+					</Button>
+				</div>
 			{:else}
 				<form class="mt-4 space-y-5" onsubmit={submit} transition:slide novalidate>
 					<fieldset class="space-y-2">
@@ -335,13 +374,19 @@
 					{/if}
 
 					<div class="space-y-2">
-						<Label for="replace-description">{exchanging ? 'Why would you like to exchange it?' : 'What is wrong with it?'}</Label>
+						<Label for="replace-description">
+							{exchanging ? 'Why would you like to exchange it?' : noteOptional ? 'Anything else? (optional)' : returning ? 'Why are you returning it?' : 'What is wrong with it?'}
+						</Label>
 						<Textarea
 							id="replace-description"
 							bind:value={description}
-							rows={4}
+							rows={returning ? 3 : 4}
 							maxlength={2000}
-							placeholder={exchanging ? 'For example: it is a size too small.' : 'For example: the glass arrived cracked along one side.'}
+							placeholder={exchanging
+								? 'For example: it is a size too small.'
+								: returning
+									? 'For example: the colour is darker than in the photos.'
+									: 'For example: the glass arrived cracked along one side.'}
 						/>
 					</div>
 
