@@ -270,12 +270,12 @@
 		align-items: center;
 	}
 
-	/* A phone swipes the slides, so the arrows and dots go. The pause button stays while the slides
-	   move by themselves (WCAG 2.2.2); with nothing left the bar goes too. */
+	/* A phone swipes the slides, so the arrows, dots and pause button go (owner, 18 Dec 2026), and
+	   with nothing left the bar goes too. Reduced motion still stops the autoplay. */
 	@media (max-width: 767px) {
-		.cmp-slides__btn:not(.cmp-slides__pause),
+		.cmp-slides__btn,
 		.cmp-slides__dots,
-		.cmp-slides__controls:not(:has(.cmp-slides__pause)) {
+		.cmp-slides__controls {
 			display: none;
 		}
 	}
