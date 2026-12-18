@@ -24,7 +24,7 @@
 	import { chosenPack, packsOf } from '$lib/product/packs.svelte'
 	import { cartService } from '$lib/core/services'
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
-	import { minQtyOf, mixVariants, variantCap } from '$lib/utils/qty'
+	import { minQtyOf, mixVariants, variantCap, variantMinOf } from '$lib/utils/qty'
 	import MinQuantity from './min-quantity.svelte'
 	import { quantityPricesOf, slabFor } from '$lib/product/quantity-prices'
 	import MixQuantity from './mix-quantity.svelte'
@@ -106,8 +106,9 @@
 	const buttonPrice = $derived(goodsValue > 0 ? formatPrice(bumpTotal(goodsValue, picked), page.data?.store?.currency?.code) : '')
 
 	// A product sold in a minimum (D436) goes in the bag at that many. The product state outlives a
-	// move from one product page to the next, so each product sets its own starting quantity.
-	const minQty = $derived(minQtyOf(page.data?.product))
+	// move from one product page to the next, so each product sets its own starting quantity. A
+	// variant with its own minimum (D592) starts there when it is picked, as the bag would top it up.
+	const minQty = $derived(mix.length ? minQtyOf(page.data?.product) : Math.max(minQtyOf(page.data?.product), variantMinOf(productState.selectedVariant)))
 	$effect(() => {
 		const start = minQty
 		void productId

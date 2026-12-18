@@ -20,25 +20,49 @@ export function typedStep(raw: string, min: number, max: number, last: number): 
 	return Math.min(max, Math.max(min, Number(t)))
 }
 
-type Line = { id?: unknown; productId?: unknown; qty?: unknown; minQuantity?: unknown }
+type Line = { id?: unknown; productId?: unknown; qty?: unknown; minQuantity?: unknown; variantMinQuantity?: unknown }
 
-/** A product's or bag line's minimum order quantity (GoCommerce D436): 1 when there is none. */
-export function minQtyOf(x: { minQuantity?: unknown } | null | undefined): number {
-	const n = Number(x?.minQuantity)
+function wholeMin(raw: unknown): number {
+	const n = Number(raw)
 	return Number.isInteger(n) && n > 1 ? n : 1
 }
 
+/** A product's or bag line's minimum order quantity (GoCommerce D436): 1 when there is none. */
+export function minQtyOf(x: { minQuantity?: unknown } | null | undefined): number {
+	return wholeMin(x?.minQuantity)
+}
+
 /**
- * The lowest a bag line can be set to while it stays in the bag. The minimum counts every variant
- * of the product, as checkout does, so a line beside another size of the same product can go lower.
+ * A variant's own minimum (GoCommerce D592), counted over that variant alone: the 6 g sachet sold in
+ * twos beside a 20 g pack sold singly. Takes a product's variant: its `minQuantity`, or its metadata
+ * from a connector that does not map it yet. 1 when none. A bag line carries `variantMinQuantity`.
+ */
+export function variantMinOf(v: { minQuantity?: unknown; metadata?: unknown } | null | undefined): number {
+	const meta = v?.metadata as { min_quantity?: unknown } | null | undefined
+	return Math.max(wholeMin(v?.minQuantity), wholeMin(meta?.min_quantity))
+}
+
+/**
+ * The lowest a bag line can be set to while it stays in the bag. The product's minimum counts every
+ * variant of the product, as checkout does, so a line beside another size of the same product can go
+ * lower; the variant's own minimum (D592) holds for this line whatever the others hold.
  */
 export function lineFloor(line: Line, lines: Line[] = []): number {
+	const own = wholeMin(line?.variantMinQuantity)
 	const min = minQtyOf(line)
-	if (min === 1) return 1
+	if (min === 1) return own
 	const others = lines
 		.filter((l) => l?.id !== line.id && String(l?.productId) === String(line.productId))
 		.reduce((n, l) => n + (Number(l?.qty) || 0), 0)
-	return Math.max(1, min - others)
+	return Math.max(1, own, min - others)
+}
+
+/** What a bag line says under its title: the larger of the product's and the variant's minimum. */
+export function lineMinLabel(line: Line & { minQuantityMixed?: unknown }): string {
+	const product = minQtyOf(line)
+	const own = wholeMin(line?.variantMinQuantity)
+	if (own >= product) return own > 1 ? `Minimum order: ${own}` : ''
+	return `Minimum order: ${product}${line?.minQuantityMixed === true ? ', in any mix' : ''}`
 }
 
 export type MixVariant = {

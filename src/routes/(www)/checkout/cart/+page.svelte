@@ -34,7 +34,7 @@
 	import LineGiftWrap from '$lib/components/cart/line-gift-wrap.svelte'
 	import { giftWrapEstimate } from '$lib/utils/gift-wrap'
 	import { lineSizes } from '$lib/product/size-choice.svelte'
-	import { MAX_QTY, lineFloor, minQtyOf, parseQty } from '$lib/utils/qty'
+	import { MAX_QTY, lineFloor, lineMinLabel, parseQty } from '$lib/utils/qty'
 
 	const cartModule = new CartModule()
 	const cartState = cartModule.cartState
@@ -133,7 +133,7 @@
 		if (!qty || qty === item.qty) return
 		// A product sold in a minimum (D436) goes no lower than the rest of the bag allows.
 		if (qty < lineFloor(item, cartState.cart?.lineItems || [])) {
-			toast.error(`Minimum order: ${minQtyOf(item)}`)
+			toast.error(lineMinLabel(item) || 'Minimum order')
 			return
 		}
 		if (qty < item.qty) fireGTagEvent('remove_from_cart', { items: [{ ...item, qty: item.qty - qty }], price: item.price })
@@ -454,7 +454,7 @@
 												</a>
 												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
 												<LinePack line={item} class="mt-0.5" />
-												{#if minQtyOf(item) > 1}<p class="mt-0.5 text-xs text-muted-foreground">Minimum order: {minQtyOf(item)}{(item as { minQuantityMixed?: boolean }).minQuantityMixed ? ', in any mix' : ''}</p>{/if}
+												{#if lineMinLabel(item)}<p class="mt-0.5 text-xs text-muted-foreground">{lineMinLabel(item)}</p>{/if}
 
 												{#if item.variant?.options?.length}
 													<div class="mt-1 flex flex-wrap gap-1 sm:mt-1.5 sm:gap-1.5">

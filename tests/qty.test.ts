@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_QTY, lineFloor, minQtyOf, mixTotal, mixVariants, parseQty, typedStep, variantCap } from '../src/lib/utils/qty'
+import { MAX_QTY, lineFloor, lineMinLabel, minQtyOf, mixTotal, mixVariants, parseQty, typedStep, variantCap, variantMinOf } from '../src/lib/utils/qty'
 
 describe('parseQty', () => {
 	it('takes a whole number from 1 up', () => {
@@ -67,5 +67,28 @@ describe('typedStep', () => {
 	it('puts the last value back for anything not a whole number', () => {
 		for (const raw of ['', '-2', '1.5', 'ten', '1 0']) expect(typedStep(raw, 1, MAX_QTY, 6)).toBe(6)
 		expect(typedStep('3', 1, 0, 6)).toBe(6)
+	})
+})
+
+describe("a variant's own minimum (D592)", () => {
+	it('reads a variant mapped by the connector, or its metadata from an older one', () => {
+		expect(variantMinOf({ minQuantity: 2 })).toBe(2)
+		expect(variantMinOf({ metadata: { min_quantity: 3 } })).toBe(3)
+		expect(variantMinOf({ minQuantity: 1, metadata: {} })).toBe(1)
+		expect(variantMinOf(null)).toBe(1)
+	})
+	it('holds a bag line at its variant minimum whatever the other lines hold', () => {
+		const six = { id: 'l1', productId: 'p', qty: 2, variantMinQuantity: 2 }
+		const twenty = { id: 'l2', productId: 'p', qty: 5 }
+		expect(lineFloor(six, [six, twenty])).toBe(2)
+		expect(lineFloor(twenty, [six, twenty])).toBe(1)
+		// Beside a product minimum of 10, the larger floor wins.
+		expect(lineFloor({ ...six, minQuantity: 10 }, [{ ...six, minQuantity: 10 }, { ...twenty, minQuantity: 10 }])).toBe(5)
+		expect(lineFloor({ ...six, minQuantity: 10 }, [{ ...six, minQuantity: 10 }, { ...twenty, qty: 9, minQuantity: 10 }])).toBe(2)
+	})
+	it('labels the line with the larger minimum', () => {
+		expect(lineMinLabel({ variantMinQuantity: 2 })).toBe('Minimum order: 2')
+		expect(lineMinLabel({ minQuantity: 10, minQuantityMixed: true, variantMinQuantity: 2 })).toBe('Minimum order: 10, in any mix')
+		expect(lineMinLabel({ minQuantity: 1 })).toBe('')
 	})
 })
