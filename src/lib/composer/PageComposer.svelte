@@ -212,14 +212,22 @@
 
 	/* A full-width strip at the very top or bottom meets the header or footer, as it always has. The
 	   slideshow is one: a store's banners open the page there (banner-sections.ts), and it sat 40px
-	   under the header with an empty band of page above it. */
+	   under the header with an empty band of page above it. The home page's screen-reader h1 can come
+	   first in the DOM (it is out of the flow), so a strip right after it counts as first too. */
 	.cmp-home > :global(.cmp-announce:first-child),
 	.cmp-home > :global(.cmp-benefits-band:first-child),
 	.cmp-home > :global(.cmp-marquee-band:first-child),
 	.cmp-home > :global(.cmp-slides:first-child),
 	.cmp-home > :global(.cmp-spot--full:first-child),
 	.cmp-home > :global(.cmp-stats-band:first-child),
-	.cmp-home > :global(.cmp-words--band:first-child) {
+	.cmp-home > :global(.cmp-words--band:first-child),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-announce),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-benefits-band),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-marquee-band),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-slides),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-spot--full),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-stats-band),
+	.cmp-home > :global(h1.sr-only:first-child + .cmp-words--band) {
 		margin-top: calc(-1 * var(--cmp-gap));
 	}
 
