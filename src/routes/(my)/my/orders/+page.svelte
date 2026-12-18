@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { showsPaymentBadge } from '$lib/components/order/payment-badge'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
@@ -179,12 +180,14 @@
 										<status.icon class="h-3.5 w-3.5" />
 										{order.status}
 									</span>
-									<span
-										class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[10px] font-bold  {payment.bg} {payment.text} ring-1 ring-inset {payment.ring}"
-									>
-										<CreditCard class="h-3.5 w-3.5" />
-										Payment: {order.paymentStatus}
-									</span>
+									{#if showsPaymentBadge(order.status)}
+										<span
+											class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[10px] font-bold  {payment.bg} {payment.text} ring-1 ring-inset {payment.ring}"
+										>
+											<CreditCard class="h-3.5 w-3.5" />
+											Payment: {order.paymentStatus}
+										</span>
+									{/if}
 								</div>
 							</div>
 
