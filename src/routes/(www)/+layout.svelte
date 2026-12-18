@@ -10,6 +10,7 @@
 	import WelcomeCode from '$lib/components/common/welcome-code.svelte'
 	import type { LayoutProps } from './$types'
 	import { page } from '$app/state'
+	import { showsBottomBar } from '$lib/utils/bottom-bar'
 	import BottomNav from '$lib/components/nav/bottom-nav.svelte'
 	import MaxChat from '$lib/components/common/max-chat.svelte'
 	import { themeOptions } from '$lib/composer/theme-options'
@@ -23,9 +24,10 @@
 	// and a dedicated step rail exists — so this makes the rest of the chrome agree.
 	const isCheckout = $derived(page.url.pathname.startsWith('/checkout'))
 
-	// The store's mobile bottom bar (D396), never at checkout, which keeps its own pay button there.
+	// The store's mobile bottom bar (D396), on the home page only (owner, 18 Dec 2026). Every other
+	// page, checkout included, gets no bar and no reserved space (--bottom-bar-space stays unset).
 	const options = $derived(themeOptions(page.data?.themeSettings))
-	const showBottomBar = $derived(options.mobile_bottom_bar && !isCheckout)
+	const showBottomBar = $derived(showsBottomBar(page.url.pathname, options.mobile_bottom_bar))
 	// Everything fixed to the foot of a phone screen (sticky buy and filter bars, the cookie notice,
 	// floating chat buttons) adds this to its bottom, so the bar never covers it. Set on :root because
 	// some of them, the cookie notice among them, are mounted outside this layout. A fixed string.
