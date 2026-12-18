@@ -17,6 +17,22 @@ export function locationProblem(code: number | 'unsupported'): string {
 	}
 }
 
+type Geo = Pick<Geolocation, 'getCurrentPosition'>
+
+/**
+ * The phone's position for Find me (owner, 15 Dec 2026: "Fix find me button"). GPS first; when it
+ * finds nothing or takes too long (indoors, the usual case), the network's rougher fix, which
+ * comes in a second or two, so the map still moves near the door instead of failing after 15
+ * seconds of spinner. A refusal is final: asking again cannot change it.
+ */
+export function findPosition(geo: Geo): Promise<GeolocationPosition> {
+	const ask = (options: PositionOptions) => new Promise<GeolocationPosition>((ok, fail) => geo.getCurrentPosition(ok, fail, options))
+	return ask({ enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }).catch((err: GeolocationPositionError) => {
+		if (err?.code === 1) throw err
+		return ask({ enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })
+	})
+}
+
 /** A coordinate to six places, about ten centimetres: enough for a rider, no false precision. */
 export const roundCoord = (n: number) => Math.round(n * 1e6) / 1e6
 
