@@ -2,7 +2,8 @@
  import { goto } from '$app/navigation'
  import { getCartState } from '$lib/core/stores/index.js'
  import { formatPrice } from '$lib/utils/price'
- import { available,choiceLabel,type Choice } from './garden.js'
+ import { page } from '$app/state'
+ import { available,choiceLabel,withoutStoreName,type Choice } from './garden.js'
  type Pack = Choice & {image?:string}
  let {product,caption='',preview=false,currency='INR'}:{product:any;caption?:string;preview?:boolean;currency?:string}=$props()
  const cart=getCartState()
@@ -12,7 +13,7 @@
  let message=$state('')
  const selected=$derived(variants.find(v=>v.id===picked) ?? variants.find(available) ?? variants[0])
  const cover=$derived(!picked && variants.find(v=>choiceLabel(v)==='Pack of 6')?.image)
- const name=$derived((product.title || product.name || '').replace(/^Gamla\s*Bazaar\s+/i,'').split('|')[0].trim())
+ const name=$derived(withoutStoreName(product.title || product.name || '',page.data?.store?.name ?? '').split('|')[0].trim())
  const colour=$derived(name.split(',')[0].match(/\b(multicolou?r|terracotta(?: brown)?|brown|white|black|red|green|blue|yellow|pink|purple|orange|grey|gray|beige)\b/i)?.[0])
  const href=$derived('/products/'+product.slug+(selected?'?variant_id='+encodeURIComponent(selected.id):''))
  async function purchase(buy:boolean){
