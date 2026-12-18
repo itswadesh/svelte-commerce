@@ -851,10 +851,12 @@
 		cursor: pointer;
 	}
 
-	/* A phone swipes the track, so the numbered dots go; the pause button stays, because the
-	   slide still advances by itself (WCAG 2.2.2). */
+	/* A phone swipes the track, so the numbered dots and the pause button go (owner, 18 Dec 2026:
+	   "remove the pause button for the main banner in mobile"). The slide still advances by itself,
+	   and not at all under prefers-reduced-motion. */
 	@media (max-width: 767px) {
-		.ed-dot {
+		.ed-dot,
+		.ed-slider__playpause {
 			display: none;
 		}
 	}
