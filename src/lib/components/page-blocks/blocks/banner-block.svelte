@@ -84,9 +84,9 @@
 			<Carousel.Next class="-right-1 md:-right-4" />
 		{/if}
 
-		<!-- Mobile Pagination Dots -->
+		<!-- Pagination dots: from md up only; a phone swipes. -->
 		{#if block.metadata.showCarouselIndicators}
-			<div class="mt-3 flex justify-center">
+			<div class="mt-3 hidden justify-center md:flex">
 				{#each block.metadata.images || [] as _, i}
 					<!-- The button is the 24px target; the 6px dot inside it is the indicator. -->
 					<button class="grid h-6 min-w-6 place-items-center" onclick={() => mainCarouselApi?.scrollTo(i)} aria-label="Go to slide {i + 1}">

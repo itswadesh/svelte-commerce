@@ -851,6 +851,14 @@
 		cursor: pointer;
 	}
 
+	/* A phone swipes the track, so the numbered dots go; the pause button stays, because the
+	   slide still advances by itself (WCAG 2.2.2). */
+	@media (max-width: 767px) {
+		.ed-dot {
+			display: none;
+		}
+	}
+
 	.ed-dot::before {
 		content: '';
 		position: absolute;

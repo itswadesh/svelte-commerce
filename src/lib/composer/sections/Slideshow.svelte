@@ -158,7 +158,7 @@
 				{#if autoplay && !reduced}
 					<button
 						type="button"
-						class="cmp-slides__btn"
+						class="cmp-slides__btn cmp-slides__pause"
 						onclick={() => (paused = !paused)}
 						aria-label={paused ? 'Play the slideshow' : 'Pause the slideshow'}
 					>
@@ -268,6 +268,16 @@
 	.cmp-slides__dots {
 		display: flex;
 		align-items: center;
+	}
+
+	/* A phone swipes the slides, so the arrows and dots go. The pause button stays while the slides
+	   move by themselves (WCAG 2.2.2); with nothing left the bar goes too. */
+	@media (max-width: 767px) {
+		.cmp-slides__btn:not(.cmp-slides__pause),
+		.cmp-slides__dots,
+		.cmp-slides__controls:not(:has(.cmp-slides__pause)) {
+			display: none;
+		}
 	}
 
 	/* A 24px target round an 8px dot. */
