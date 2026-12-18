@@ -56,10 +56,15 @@ export function resolveStorefrontTheme(store: any, host = '', settings?: Record<
 		store?.plugins?.themeSettings?.theme ||
 		store?.plugins?.themeSettings?.activeTheme
 	const requested = String(adminTheme || '').trim().toLowerCase()
-	// This theme carries a merchant's identity. Neither a copied layout nor a
-	// store payload from another host may opt another merchant into it.
-	const garden = host.toLowerCase().split(':')[0] === 'shop.gamlabazaar.com' &&
-		(settings?.store_theme === 'garden-bazaar' || (!settings?.store_theme && settings?.storefront_style === 'garden'))
+	// This theme carries a merchant's identity, so the store payload never opts a store into it.
+	// The published theme's `store_theme` does: the engine adds it only for a store it found
+	// eligible (granted, or served at Garden Bazaar's domain) that activated it, so it holds on
+	// any host, demo.shopnx.in included (owner, 18 Dec 2026: "I activated in demo.shopnx.in").
+	// The legacy `storefront_style` flag comes from older engines as the home layout wrote it,
+	// where a copied layout could carry it, so it still counts only on Garden Bazaar's own domain.
+	const ownDomain = host.toLowerCase().split(':')[0] === 'shop.gamlabazaar.com'
+	const garden =
+		settings?.store_theme === 'garden-bazaar' || (ownDomain && !settings?.store_theme && settings?.storefront_style === 'garden')
 	const name = garden ? 'garden-bazaar' : requested === 'garden-bazaar' ? DEFAULT_THEME : normalizeThemeName(requested)
 
 	return {

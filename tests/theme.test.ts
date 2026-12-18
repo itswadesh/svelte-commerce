@@ -4,13 +4,23 @@ import { resolveStorefrontTheme } from '$lib/theme/index.js'
 vi.mock('$lib/theme/homepage-content.js', () => ({}))
 
 describe('resolveStorefrontTheme', () => {
-	it('uses the merchant theme across routes only on its own host', () => {
+	it('wears Garden Bazaar on any host the engine activated it for', () => {
+		// The engine sends store_theme only after it checked the grant or the domain (ext/layouts
+		// gardenEligible), so the storefront does not check the host again (demo.shopnx.in, 18 Dec 2026).
 		const settings = { store_theme: 'garden-bazaar' }
 		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', settings)).toMatchObject({ name: 'garden-bazaar', source: 'admin' })
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', settings)).toMatchObject({ name: 'garden-bazaar', source: 'admin' })
+		expect(resolveStorefrontTheme({ theme: 'wine' }, 'demo.shopnx.in:3000', settings).name).toBe('garden-bazaar')
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', { ...settings, store_theme: 'default' }).name).toBe('default')
+	})
+
+	it('never takes Garden Bazaar from the store payload or a copied legacy layout elsewhere', () => {
+		expect(resolveStorefrontTheme({ theme: 'garden-bazaar' }, 'other.example', null).name).toBe('default')
+		expect(resolveStorefrontTheme({ theme: 'garden-bazaar' }, 'shop.gamlabazaar.com', null).name).toBe('default')
+		// An older engine forwards the home layout's legacy flag as is: only Garden Bazaar's own domain may use it.
 		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', { storefront_style: 'garden' }).name).toBe('garden-bazaar')
-		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', { ...settings, store_theme: 'default' }).name).toBe('default')
-		expect(resolveStorefrontTheme({ theme: 'garden-bazaar' }, 'other.example', settings).name).toBe('default')
-		expect(resolveStorefrontTheme({ theme: 'wine' }, 'shop.gamlabazaar.com.other', settings).name).toBe('wine')
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', { storefront_style: 'garden' }).name).toBe('default')
+		expect(resolveStorefrontTheme({ theme: 'wine' }, 'shop.gamlabazaar.com.other', { storefront_style: 'garden' }).name).toBe('wine')
 	})
 
 	it('uses the theme the backend names', () => {
