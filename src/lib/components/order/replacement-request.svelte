@@ -58,6 +58,8 @@
 		reasons?: string[]
 		/** Connector 0.110 with GoCommerce D594: what a return picks its reason from, the store's list or the engine's defaults. */
 		returnReasons?: string[]
+		/** Connector 0.114 with GoCommerce D602: the store takes returns only, so no replacement or exchange is offered. */
+		returnsOnly?: boolean
 	}
 	type Line = { id: string; title: string; qty: number }
 	let { order }: { order: { orderNo: string; currencyCode?: string; lineItems?: Line[]; replacement?: Offer | null } } = $props()
@@ -82,10 +84,13 @@
 		return (order?.lineItems ?? []).map((l) => ({ ...l, left: Math.max(0, l.qty - (asked[l.id] ?? 0)) }))
 	})
 	const open = $derived(canAsk && !!offer?.openUntil && left.some((l) => l.left > 0))
-	const swaps = $derived(offer?.exchange ?? {})
+	// Returns only (D602) is the opposite of replacement only; were both somehow on, replacement only wins, as in the engine.
+	const returnsOnly = $derived(!!offer?.returnsOnly && !offer?.replacementOnly)
+	const swaps = $derived(returnsOnly ? {} : (offer?.exchange ?? {}))
 	const canExchange = $derived(Object.keys(swaps).length > 0)
 	// What this store lets a shopper ask for, in words: "a replacement, a return or an exchange".
 	const asks = $derived.by(() => {
+		if (returnsOnly) return 'a return'
 		const all = ['a replacement', ...(offer?.replacementOnly ? [] : ['a return']), ...(canExchange ? ['an exchange'] : [])]
 		return all.length > 1 ? `${all.slice(0, -1).join(', ')} or ${all[all.length - 1]}` : all[0]
 	})
@@ -167,7 +172,7 @@
 				description,
 				...(why ? { policyReason: why } : {}),
 				photos: photos.map((p) => p.file),
-				kind: kind === 'return' && offer?.replacementOnly ? 'replacement' : kind,
+				kind: returnsOnly ? 'return' : kind === 'return' && offer?.replacementOnly ? 'replacement' : kind,
 			})
 			requests = [made, ...requests]
 			for (const p of photos) URL.revokeObjectURL(p.url)
@@ -222,7 +227,11 @@
 {#if offer && (open || requests.length)}
 	<section class="rounded-md border border-border bg-background p-4 text-left sm:p-6" aria-labelledby="replacement-heading" data-testid="replacement-request">
 		<div class="flex items-start gap-3">
-			<RefreshCw class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+			{#if returnsOnly}
+				<Undo2 class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+			{:else}
+				<RefreshCw class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+			{/if}
 			<div class="min-w-0 flex-1">
 				<h2 id="replacement-heading" class="text-base font-semibold text-foreground">
 					{heading}
@@ -278,19 +287,21 @@
 							Request a return
 						</Button>
 					{/if}
-					<Button
-						variant="secondary"
-						class="h-12 w-full gap-2 transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-						onclick={() => {
-							kind = 'replacement'
-							showing = true
-							sentNow = ''
-						}}
-						data-testid="replacement-open"
-					>
-						<RefreshCw class="h-4 w-4" aria-hidden="true" />
-						{offer.replacementOnly ? `Ask for ${asks}` : canExchange ? 'Replace or exchange' : 'Ask for a replacement'}
-					</Button>
+					{#if !returnsOnly}
+						<Button
+							variant="secondary"
+							class="h-12 w-full gap-2 transition-transform duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+							onclick={() => {
+								kind = 'replacement'
+								showing = true
+								sentNow = ''
+							}}
+							data-testid="replacement-open"
+						>
+							<RefreshCw class="h-4 w-4" aria-hidden="true" />
+							{offer.replacementOnly ? `Ask for ${asks}` : canExchange ? 'Replace or exchange' : 'Ask for a replacement'}
+						</Button>
+					{/if}
 				</div>
 			{:else}
 				<form class="mt-4 space-y-5" onsubmit={submit} transition:slide novalidate>
@@ -339,7 +350,7 @@
 						{/each}
 					</fieldset>
 
-					{#if !offer.replacementOnly || canExchange}
+					{#if !returnsOnly && (!offer.replacementOnly || canExchange)}
 						<fieldset class="space-y-2">
 							<legend class="mb-1 text-sm font-medium text-foreground">What would you like?</legend>
 							<div class="flex flex-wrap gap-4 text-sm">
