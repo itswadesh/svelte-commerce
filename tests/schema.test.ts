@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { absoluteUrl, availabilityUrl, breadcrumbList, cleanSchemaText, compactSchema, mediaUrl, productGroupId, schemaName, variantName, weightValue } from '../src/lib/components/seo/schema'
+import { absoluteUrl, availabilityUrl, breadcrumbList, cleanSchemaText, compactSchema, mediaUrl, productGroupId, schemaName, variantName, weightValue, productWeight } from '../src/lib/components/seo/schema'
 
 // The escaping applied by src/lib/components/seo/structured-data.svelte before it interpolates
 // serialized JSON into a script tag. Kept in sync with that one-liner.
@@ -58,6 +58,17 @@ describe('weightValue', () => {
 		expect(weightValue(2, 'KG')).toEqual({ '@type': 'QuantitativeValue', value: 2, unitCode: 'KGM', unitText: 'KG' })
 		expect(weightValue(150, '')).toBeUndefined()
 		expect(weightValue(0, 'g')).toBeUndefined()
+	})
+
+	it('leaves a volume out: millilitres and litres are not a weight schema.org can read (D592)', () => {
+		expect(weightValue(500, 'ml')).toBeUndefined()
+		expect(weightValue(1.5, 'L')).toBeUndefined()
+	})
+
+	it("reads a product's own unit before the store's", () => {
+		expect(productWeight({ weight: 2, weightUnit: 'kg' }, 'g')).toEqual({ '@type': 'QuantitativeValue', value: 2, unitCode: 'KGM', unitText: 'kg' })
+		expect(productWeight({ weight: 150 }, 'g')).toEqual({ '@type': 'QuantitativeValue', value: 150, unitCode: 'GRM', unitText: 'g' })
+		expect(productWeight({ weight: 500, weightUnit: 'ml' }, 'g')).toBeUndefined()
 	})
 })
 

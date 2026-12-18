@@ -4,7 +4,7 @@
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
 	import SeoHeader from '$lib/components/seo/seo-header.svelte'
 	import StructuredData from '$lib/components/seo/structured-data.svelte'
-	import { breadcrumbList, mediaUrl, productGroupId, schemaName, stockAvailabilityUrl, variantName, weightValue } from '$lib/components/seo/schema.js'
+	import { breadcrumbList, mediaUrl, productGroupId, schemaName, stockAvailabilityUrl, variantName, productWeight } from '$lib/components/seo/schema.js'
 	import { RETURN_WINDOW_DAYS } from '$lib/config/policy'
 	import PincodeCheck from '$lib/components/product-catalogue/pincode-check.svelte'
 	import DeliveryCheck from '$lib/components/product-catalogue/delivery-check.svelte'
@@ -400,7 +400,7 @@
 		const description = cleanHtmlText(p.description) || cleanHtmlText(p.metaDescription) || cleanHtmlText(p.title)
 		const brandName = p.brandName || storeName
 		const category = p.category?.name || (typeof p.category === 'string' ? p.category : '')
-		const weight = weightValue(p.weight, data?.store?.weight_unit)
+		const weight = productWeight(p, data?.store?.weight_unit)
 
 		return {
 			'@context': 'https://schema.org/',
