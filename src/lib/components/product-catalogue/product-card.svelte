@@ -10,6 +10,7 @@
 
 	import { formatPrice } from '$lib/utils/price'
 	import { madeToDesign } from '$lib/product/designable'
+	import { cardVariant, withVariant } from '$lib/product/stock'
 	import { ProductCardRenderer } from '$lib/core/composables/index.js'
 	import LimeProductCard from '$lib/theme/lime/LimeProductCard.svelte'
 	import NoorProductCard from '$lib/theme/noor/NoorProductCard.svelte'
@@ -27,6 +28,8 @@
 	const discount = product.mrp && product.mrp > product.price ? Math.round(((product.mrp - product.price) / product.mrp) * 100) : 0
 
 	const wishlistPlugin = $derived(page?.data?.store?.plugins?.isWishlist)
+	// The variant Quick add puts in the bag, or "Out of stock" in its place (src/lib/product/stock.ts).
+	const sellable = $derived(cardVariant(product))
 
 	const displayName = $derived(product?.title || product?.name || '')
 
@@ -229,8 +232,12 @@
 										<Plus class="h-4 w-4" />
 									</Button>
 								</div>
+							{:else if sellable.outOfStock}
+								<p class="flex h-10 w-full items-center justify-center rounded-md border border-dashed text-sm font-semibold text-muted-foreground" data-testid="product-card-out-of-stock">
+									Out of stock
+								</p>
 							{:else}
-								<Button disabled={!!cartState?.isUpdatingCart} variant="default" class="w-full py-5" onclick={() => addToCart(product)}>
+								<Button disabled={!!cartState?.isUpdatingCart} variant="default" class="w-full py-5" onclick={() => addToCart(withVariant(product, sellable.variant))}>
 									{#if cartState?.isUpdatingCart}
 										<Spinner label="Adding to bag" />
 									{:else}

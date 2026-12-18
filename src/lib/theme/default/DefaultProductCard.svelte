@@ -13,6 +13,7 @@
 	import { productBadge } from '$lib/product/badge.js'
 	import { productChoices, productColours } from '$lib/product/colour.js'
 	import { madeToDesign } from '$lib/product/designable'
+	import { cardVariant, withVariant } from '$lib/product/stock'
 
 	const cartState = getCartState()
 
@@ -60,6 +61,8 @@
 	)
 
 	const badge = $derived(productBadge(product, options.card_badge))
+	// The variant the add button puts in the bag, or "Out of stock" in its place (src/lib/product/stock.ts).
+	const sellable = $derived(cardVariant(product))
 
 	// A dot per colour when the product comes in more than one. A colour name the dots cannot paint
 	// turns the row into words ("3 colours"), never a wrong dot.
@@ -298,6 +301,8 @@
 									<Plus class="dpc__qty-icon" />
 								</button>
 							</div>
+						{:else if sellable.outOfStock}
+							<p class="dpc__oos" data-testid="product-card-out-of-stock">Out of stock</p>
 						{:else}
 							<!-- Named outright: while the bag updates its only content is the loading dots, which say nothing. -->
 							<button
@@ -306,7 +311,7 @@
 								class:is-filled={options.card_add_style === 'filled'}
 								aria-label="Add {displayName} to bag"
 								disabled={!!cartState?.isUpdatingCart}
-								onclick={() => addToCart(product)}
+								onclick={() => addToCart(withVariant(product, sellable.variant))}
 							>
 								{#if cartState?.isUpdatingCart}
 									<LoadingDots />
@@ -727,6 +732,21 @@
 	.dpc__add:disabled {
 		opacity: 0.6;
 		cursor: default;
+	}
+
+	/* Out of stock: the add button's box, so the card keeps its height, as plain text with nothing to press. */
+	.dpc__oos {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 44px;
+		margin: 0;
+		border: 1px dashed var(--ed-line-strong);
+		border-radius: var(--ed-radius);
+		color: var(--ed-soft);
+		font-family: var(--ed-body);
+		font-size: var(--type-label);
+		font-weight: 600;
 	}
 
 	.dpc__qty {
