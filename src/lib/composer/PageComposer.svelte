@@ -148,7 +148,7 @@
 {/snippet}
 
 {#if garden}
-	<GardenHome {sections} preview={editing || !!layout.preview} currency={route.data.store?.currency?.code || 'INR'} />
+	<GardenHome {sections} categories={route.data.featuredCategories ?? []} preview={editing || !!layout.preview} currency={route.data.store?.currency?.code || 'INR'} />
 {:else}
 <div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing} data-cmp-types={[...new Set(types)].join(' ')}>
 	{#if home && !headingId && brandName}
