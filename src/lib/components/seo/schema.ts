@@ -80,6 +80,11 @@ export const weightValue = (weight: unknown, unit: unknown) => {
 	return { '@type': 'QuantitativeValue', value, unitCode, unitText }
 }
 
+/** A product's weight in its own unit (GoCommerce sends one per product, D592), else the store's.
+ *  A volume (ml, L) has no weight code, so it is left out rather than published as grams. */
+export const productWeight = (p: { weight?: unknown; weightUnit?: unknown } | null | undefined, storeUnit: unknown) =>
+	weightValue(p?.weight, p?.weightUnit || storeUnit)
+
 /**
  * A BreadcrumbList from the store's home page, through a category trail, to the page itself.
  * Crumbs with no name or no address are dropped before numbering, so positions stay 1..n.

@@ -26,8 +26,9 @@
 	const barcode = $derived(pick('barcode'))
 	// A weight is shown only with its unit: "Weight 520" could be grams or kilograms (SNX-012), and
 	// the product schema leaves a unitless weight out by the same rule.
-	// GoCommerce gives the unit with the weight (connector 0.39: always grams); other backends name one
-	// store-wide.
+	// GoCommerce gives each variant's weight in the unit it was saved in, "500 ml" or "1.5 L"
+	// (connector 0.113.0; before it, always grams, so a bottle read "1500 g"); other backends name
+	// one store-wide.
 	const weightUnit = $derived(pick('weightUnit') || page?.data?.store?.weight_unit || settingState?.selectedStore?.weight_unit || '')
 	const weight = $derived(weightUnit ? pick('weight') : '')
 	const qrcode = $derived(pick('qrcode'))
