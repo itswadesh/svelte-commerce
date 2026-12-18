@@ -36,7 +36,7 @@
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
-<div class="flex min-h-screen flex-col">
+<div class="gb-checkout flex min-h-screen flex-col">
 	<header class="border-b border-border bg-background">
 		<div class="page-width flex h-14 items-center justify-between gap-4">
 			<Logo />

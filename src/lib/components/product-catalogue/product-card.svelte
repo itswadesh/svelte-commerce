@@ -198,7 +198,11 @@
 						{/if}
 					</div>
 
-					{#if !hideCartControls}
+					{#if activeTheme === 'garden-bazaar' && (hideCartControls || (!madeToDesign(product) && !sellable.outOfStock && (product.variants?.length ?? 0) > 1))}
+						<a class="gb-options" href="/products/{product.slug}" aria-label="View details of {displayName}">
+							{(product.variants?.length ?? 0) > 1 ? 'View options' : 'View details'} →
+						</a>
+					{:else if !hideCartControls}
 						<div class="mt-3">
 							{#if madeToDesign(product)}
 								<Button href="/products/{product.slug}" variant="default" class="w-full py-5" aria-label="Design yours: {displayName}">Design yours</Button>
