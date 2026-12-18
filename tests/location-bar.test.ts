@@ -203,3 +203,66 @@ describe('where it sits', () => {
 		expect(bar).toBeLessThan(layout.indexOf('{@render children()}'))
 	})
 })
+
+// Owner, 15 Dec 2026: "Fix find me button after I click set delivery location button at homepage
+// of all in one store". Indoors GPS timed out after 15 s of spinner, and a refused location only
+// changed a grey line that stayed the same on every later tap, so Find me looked dead.
+describe('Find me', () => {
+	const pos = (lat: number, lng: number) => ({ coords: { latitude: lat, longitude: lng } }) as GeolocationPosition
+	// Answers each getCurrentPosition call in turn: a position, or an error code.
+	const geo = (...answers: (GeolocationPosition | number)[]) => {
+		const getCurrentPosition = vi.fn((ok: PositionCallback, fail: PositionErrorCallback, _o?: PositionOptions) => {
+			const a = answers.shift()
+			if (typeof a === 'number') fail({ code: a } as GeolocationPositionError)
+			else if (a) ok(a)
+		})
+		Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true })
+		return getCurrentPosition
+	}
+
+	it('falls back to the network’s fix when GPS finds nothing or is slow, and takes no for an answer', async () => {
+		const { findPosition } = await import('../src/lib/components/address/locate')
+		const slow = geo(3, pos(20.3, 85.8))
+		await expect(findPosition(navigator.geolocation)).resolves.toMatchObject({ coords: { latitude: 20.3 } })
+		expect(slow.mock.calls.map((c) => c[2]?.enableHighAccuracy)).toEqual([true, false])
+
+		const refused = geo(1, pos(1, 1))
+		await expect(findPosition(navigator.geolocation)).rejects.toMatchObject({ code: 1 })
+		expect(refused).toHaveBeenCalledTimes(1)
+	})
+
+	it('moves the map to the phone when tapped, even after GPS times out', async () => {
+		geo(1)
+		render(LocationBar)
+		await fireEvent.click(screen.getByRole('button', { name: 'Set delivery location' }))
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm location' })).toBeEnabled())
+		// Refused while opening: a quiet line, not an alarm the shopper did not ask for.
+		expect(screen.queryByTestId('find-me-problem')).toBeNull()
+		expect(screen.getByText(/Location permission was turned down/)).toBeInTheDocument()
+
+		fakeMap.flyTo = vi.fn()
+		geo(3, pos(20.2961, 85.8245))
+		await fireEvent.click(screen.getByTestId('find-me'))
+		await waitFor(() => expect(fakeMap.flyTo).toHaveBeenCalledWith(expect.objectContaining({ center: [85.8245, 20.2961] })))
+		expect(screen.getByText('Move the map if the pin is not on your door.')).toBeInTheDocument()
+	})
+
+	it('says plainly why it could not, on every tap', async () => {
+		geo(pos(20.2961, 85.8245))
+		render(LocationBar)
+		await fireEvent.click(screen.getByRole('button', { name: 'Set delivery location' }))
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm location' })).toBeEnabled())
+
+		geo(1)
+		await fireEvent.click(screen.getByTestId('find-me'))
+		const first = await screen.findByTestId('find-me-problem')
+		expect(first).toHaveTextContent('Location permission was turned down')
+		expect(first).toHaveAttribute('role', 'alert')
+
+		geo(1)
+		await fireEvent.click(screen.getByTestId('find-me'))
+		// A new box each try, so a screen reader and the eye both hear it again.
+		await waitFor(() => expect(screen.getByTestId('find-me-problem')).not.toBe(first))
+		expect(screen.getByTestId('find-me')).toHaveTextContent('Find me')
+	})
+})

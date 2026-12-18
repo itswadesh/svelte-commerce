@@ -2,7 +2,7 @@
 	import { onDestroy, onMount, tick } from 'svelte'
 	import { LoaderCircle, LocateFixed, MapPin, X } from '@lucide/svelte'
 	import { addressService } from '$lib/core/services'
-	import { locationProblem, roundCoord } from './locate'
+	import { findPosition, locationProblem, roundCoord } from './locate'
 	import { MAP_STYLE, metresBetween, startPoint, worthLookingUp, type Point } from './map-pin'
 	import { cleanPin } from '$lib/delivery-location.svelte'
 	import PinAutofill from './pin-autofill.svelte'
@@ -130,24 +130,34 @@
 		onconfirm({ found: { ...typed, zip, countryCode: 'IN' } })
 	}
 
-	function locate() {
+	// Every Find me answers on screen: the pin drops again where the phone is (even when the map is
+	// already there, so a second tap is not met with nothing), or the reason it could not, in a
+	// box that comes in again on each try rather than a grey line that silently stays the same.
+	let problem = $state('')
+	let tries = $state(0)
+	let fixes = $state(0)
+
+	// On opening the map it is tried once unasked (D412); a failure then is a quiet line, not an alarm.
+	async function locate(asked = true) {
+		if (gpsBusy) return
+		tries++
+		const fail = (msg: string) => (asked ? (problem = msg) : (note = msg))
 		if (typeof navigator === 'undefined' || !navigator.geolocation || !window.isSecureContext) {
-			note = locationProblem('unsupported')
+			fail(locationProblem('unsupported'))
 			return
 		}
 		gpsBusy = true
-		navigator.geolocation.getCurrentPosition(
-			(pos) => {
-				gpsBusy = false
-				map?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 17, duration: 1200 })
-				note = 'Move the map if the pin is not on your door.'
-			},
-			(err) => {
-				gpsBusy = false
-				note = locationProblem(err.code)
-			},
-			{ enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-		)
+		problem = ''
+		try {
+			const pos = await findPosition(navigator.geolocation)
+			map?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 17, duration: 1200 })
+			fixes++
+			note = 'Move the map if the pin is not on your door.'
+		} catch (err) {
+			fail(locationProblem((err as GeolocationPositionError)?.code ?? 2))
+		} finally {
+			gpsBusy = false
+		}
 	}
 
 	onMount(async () => {
@@ -172,7 +182,7 @@
 			loading = false
 			failed = 'The map could not load. Type the address instead.'
 		}
-		locate()
+		locate(false)
 		await tick()
 		dialog?.focus()
 	})
@@ -262,16 +272,21 @@
 		{#if !failed}
 			<!-- The pin stays put; the map moves under it. Its tip is the spot. -->
 			<div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full" aria-hidden="true">
-				<MapPin class="pin h-10 w-10 fill-primary text-primary-foreground drop-shadow-md" strokeWidth={1.5} />
+				{#key fixes}
+					<div class:drop={fixes > 0} data-testid="map-pin">
+						<MapPin class="pin h-10 w-10 fill-primary text-primary-foreground drop-shadow-md" strokeWidth={1.5} />
+					</div>
+				{/key}
 			</div>
 			<button
 				type="button"
 				class="press absolute right-3 top-3 inline-flex h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium shadow-md"
-				onclick={locate}
-				disabled={gpsBusy}
+				onclick={() => locate()}
+				aria-busy={gpsBusy}
+				data-testid="find-me"
 			>
 				{#if gpsBusy}<LoaderCircle class="h-4 w-4 animate-spin" aria-hidden="true" />{:else}<LocateFixed class="h-4 w-4" aria-hidden="true" />{/if}
-				Find me
+				{gpsBusy ? 'Finding you…' : 'Find me'}
 			</button>
 		{/if}
 		{#if loading}
@@ -285,7 +300,15 @@
 	</div>
 
 	<div class="sheet flex-col gap-3 border-t px-4 pb-5 pt-4 {typing ? 'hidden' : 'flex'}">
-		<p class="text-xs text-muted-foreground" role="status" aria-live="polite">{note}</p>
+		{#if problem}
+			{#key tries}
+				<p class="problem rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground" role="alert" data-testid="find-me-problem">
+					{problem}
+				</p>
+			{/key}
+		{:else}
+			<p class="text-xs text-muted-foreground" role="status" aria-live="polite">{note}</p>
+		{/if}
 		<p class="min-h-10 text-sm font-medium text-foreground" aria-live="polite">
 			{#if looking}<span class="text-muted-foreground">Finding the address…</span>{:else}{preview || 'The address under the pin shows here.'}{/if}
 		</p>
@@ -357,8 +380,19 @@
 		}
 	}
 	.typed,
-	.pin-edit {
+	.pin-edit,
+	.problem {
 		animation: swap-in 200ms ease-out;
+	}
+	/* Find me found the phone: the pin drops onto the spot. */
+	.drop {
+		animation: pin-drop 300ms cubic-bezier(0.3, 1.4, 0.6, 1);
+	}
+	@keyframes pin-drop {
+		from {
+			opacity: 0.4;
+			transform: translateY(-14px);
+		}
 	}
 	@keyframes swap-in {
 		from {
@@ -392,7 +426,9 @@
 	@media (prefers-reduced-motion: reduce) {
 		.picker,
 		.typed,
-		.pin-edit {
+		.pin-edit,
+		.problem,
+		.drop {
 			animation: none;
 		}
 		.field {
