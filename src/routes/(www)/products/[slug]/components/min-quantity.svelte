@@ -3,6 +3,7 @@
 	// and never under it. A product priced by quantity (D566) shows it too, from 1.
 	import { Minus, Plus } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
+	import { fade } from '$lib/motion'
 	import { MAX_QTY, typedStep } from '$lib/utils/qty'
 
 	let { qty = $bindable(), min, title }: { qty: number; min: number; title: string } = $props()
@@ -54,5 +55,9 @@
 			<Plus class="size-4" />
 		</Button>
 	</div>
-	{#if min > 1}<p class="text-sm text-muted-foreground" data-testid="pdp-min-qty">Minimum order: {min}</p>{/if}
+	<!-- Keyed on the number: a variant with its own minimum (D592) changes it, and the line fades in
+	     anew so the shopper sees why the quantity moved. -->
+	{#key min}
+		{#if min > 1}<p class="text-sm text-muted-foreground" data-testid="pdp-min-qty" in:fade>Minimum order: {min}</p>{/if}
+	{/key}
 </div>

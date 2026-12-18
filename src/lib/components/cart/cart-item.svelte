@@ -15,7 +15,7 @@
 	import LineSize from './line-size.svelte'
 	import LineGiftWrap from './line-gift-wrap.svelte'
 	import { toast } from 'svelte-sonner'
-	import { MAX_QTY, lineFloor, minQtyOf, parseQty } from '$lib/utils/qty'
+	import { MAX_QTY, lineFloor, lineMinLabel, parseQty } from '$lib/utils/qty'
 
 	const cartState = getCartState()
 	const userState = getUserState()
@@ -32,8 +32,9 @@
 	let totalPrice = $derived((cartProduct?.price || 0) * (cartProduct?.qty || 0))
 	const picture = $derived(linePicture(cartProduct))
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
-	// A product sold in a minimum (D436) steps down only as far as the rest of the bag allows.
-	const minQty = $derived(minQtyOf(cartProduct))
+	// A product sold in a minimum (D436) steps down only as far as the rest of the bag allows, and a
+	// variant with its own minimum (D592) no further than that.
+	const minLabel = $derived(lineMinLabel(cartProduct))
 	const floor = $derived(lineFloor(cartProduct, cartState?.cart?.lineItems ?? []))
 
 	// The store flips `updatingItem[lineId]` around every mutation, so a change started from the
@@ -103,7 +104,7 @@
 		}
 		if (next === before) return
 		if (next < floor) {
-			toast.error(`Minimum order: ${minQty}`)
+			toast.error(minLabel || `Minimum order: ${floor}`)
 			return
 		}
 		const lineId = cartProduct.id
@@ -158,10 +159,8 @@
 				{#if shipsFromLabel(cartProduct)}
 					<p class="mt-0.5 text-xs font-medium text-foreground">{shipsFromLabel(cartProduct)}</p>
 				{/if}
-				{#if minQty > 1}
-					<p class="mt-0.5 text-xs text-muted-foreground" data-testid="line-min-qty">
-						Minimum order: {minQty}{(cartProduct as { minQuantityMixed?: boolean })?.minQuantityMixed ? ', in any mix' : ''}
-					</p>
+				{#if minLabel}
+					<p class="mt-0.5 text-xs text-muted-foreground" data-testid="line-min-qty">{minLabel}</p>
 				{/if}
 			</div>
 
