@@ -30,7 +30,7 @@
 	--radius: 14px;
 	--font-body: 'Inter', system-ui, sans-serif;
 	--font-primary: var(--font-body);
-	--font-heading: Georgia, serif;
+	--font-heading: var(--font-body);
 	--ed-surface: hsl(var(--card));
 	--ed-ink: hsl(var(--foreground));
 	--ed-soft: hsl(var(--muted-foreground));
@@ -450,3 +450,68 @@ header .primary a:hover::after, header .primary a[aria-current]::after { backgro
   .gb-shop .dots button,
   .gb-shop .railActions button:not(.railToggle) { display: none; }
 }
+
+/* Shared storefront styling. Keep the homepage and its isolated header/footer
+   under their own .gb-shop scope. No store-specific content or currency. */
+[data-theme='garden-bazaar'][data-theme][data-theme] {
+  --gb-pine: #123f30;
+  --gb-green: #176747;
+  --gb-line: #dce9dd;
+  --gb-mint: #e9f6e5;
+}
+[data-theme='garden-bazaar'] :is(.page-heading,.section-heading,.edp-title) {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  color: var(--gb-pine);
+  overflow-wrap: anywhere;
+}
+[data-theme='garden-bazaar'] :is(.page-heading,.edp-title) {font-size:clamp(1.6rem,2.8vw,2.65rem)}
+[data-theme='garden-bazaar'] .section-heading {font-size:clamp(1.25rem,2vw,1.85rem)}
+[data-theme='garden-bazaar'] .ed-btn-base.bg-primary {background:var(--gb-green);color:#fff;font-weight:700}
+[data-theme='garden-bazaar'] .ed-btn-base.bg-primary:hover:not(:disabled) {background:var(--gb-pine)}
+[data-theme='garden-bazaar'] :where(main, [role='dialog']) :where(input[type='text'],input[type='email'],input[type='tel'],input[type='password'],input[type='search'],textarea,select):not(.gb-shop *, .sr-only) {
+  border-radius:12px; accent-color:var(--gb-green);
+}
+[data-theme='garden-bazaar'] :where(main, [role='dialog']) :is(input,textarea,select):focus-visible:not(.gb-shop *, .sr-only) {
+  outline:2px solid var(--gb-green); outline-offset:2px;
+}
+[data-theme='garden-bazaar'] :where(main) :is(.cat-card,.cat-media,.cart-thumb,.ed-plp__aside>div) {
+  border-color:var(--gb-line);border-radius:17px;
+}
+[data-theme='garden-bazaar'] main .rounded-radius.divide-y:not(button,a,input,select,textarea,.gb-shop *) {background-color:white}
+[data-theme='garden-bazaar'] nav[aria-label='Account'] {background:#f4fbf0;border-radius:18px;margin-block:1.5rem;padding:1rem}
+[data-theme='garden-bazaar'] nav[aria-label='Account'] .ed-btn-base:not(.bg-primary):hover {background:var(--gb-mint)}
+[data-theme='garden-bazaar'] .gb-checkout>header {border-top:5px solid var(--gb-pine);background:#f4fbf0}
+[data-theme='garden-bazaar'] .gb-checkout>footer {background:var(--gb-mint)}
+[data-theme='garden-bazaar'] .gb-checkout .cart-thumb {border:1px solid var(--gb-line);background:white}
+[data-theme='garden-bazaar'] main :where(.prose,article:not(.gb-shop *)) :where(h1,h2,h3) {color:var(--gb-pine);font-family:var(--font-body);letter-spacing:-.025em}
+[data-theme='garden-bazaar'] main .prose a {color:var(--gb-green);text-underline-offset:.2em}
+[data-theme='garden-bazaar'] .cat-card .cat-media {border:1px solid var(--gb-line);border-radius:17px}
+[data-theme='garden-bazaar'] .cat-card:hover .cat-media {border-color:var(--gb-green)}
+
+/* Catalogue, search, related and recommended products share the renderer. */
+[data-theme='garden-bazaar'] .ed-lh__count {background:var(--gb-mint);color:var(--gb-pine);border-radius:99px;padding:4px 10px;font-weight:650}
+[data-theme='garden-bazaar'] .ed-plp__chips a {background:var(--gb-mint);border-color:var(--gb-line);border-radius:24px}
+[data-theme='garden-bazaar'] .ed-plp .ed-grid {gap:clamp(10px,1.35vw,20px)}
+[data-theme='garden-bazaar'] .product-card {min-width:0;border:1px solid var(--gb-line);border-radius:17px;background:#fff}
+[data-theme='garden-bazaar'] .product-card:is(:hover,:focus-within) {border-color:#87b793}
+[data-theme='garden-bazaar'] .product-card figure {background:#f2f7ef}
+[data-theme='garden-bazaar'] .product-card figure img {object-fit:contain;object-position:center}
+[data-theme='garden-bazaar'] .product-card [data-testid='product-card-info-wrapper'] {flex:1;height:auto;padding:clamp(10px,1.15vw,17px);gap:8px}
+[data-theme='garden-bazaar'] .product-card [data-testid='product-title'] {width:100%;font-size:clamp(.9rem,1.1vw,1.12rem);line-height:1.28;font-weight:700;color:var(--gb-pine);overflow-wrap:anywhere}
+[data-theme='garden-bazaar'] .product-card [data-testid='product-card-price-container'] {flex-wrap:wrap;row-gap:2px}
+[data-theme='garden-bazaar'] .product-card [data-testid='product-card-selling-price'] {font-size:1.06rem;font-weight:800;color:var(--gb-green)}
+[data-theme='garden-bazaar'] .gb-options {display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px;border-radius:10px;border:1px solid var(--gb-green);color:var(--gb-green);font-size:.875rem;font-weight:700;text-align:center}
+[data-theme='garden-bazaar'] .gb-options:hover {background:var(--gb-mint)}
+
+/* Keep the native gallery, variant state, quantity rules and sticky mobile controls. */
+[data-theme='garden-bazaar'] .edp-grid>div:first-child {min-width:0;border:1px solid var(--gb-line);border-radius:21px;background:white;padding:clamp(6px,1vw,14px)}
+[data-theme='garden-bazaar'] .edp-buybox {min-width:0;gap:clamp(14px,1.4vw,22px)}
+[data-theme='garden-bazaar'] .edp-price {font-size:clamp(1.5rem,2vw,2rem);color:var(--gb-green);font-weight:800}
+[data-theme='garden-bazaar'] .edp-cat {width:fit-content;padding:6px 12px;background:var(--gb-mint);border-radius:24px;color:var(--gb-green);margin-bottom:12px}
+[data-theme='garden-bazaar'] .edp-buybox :is(.edp-pill,.pack-choice) {min-height:44px;height:auto;border-radius:12px;padding:10px 14px;font-weight:650}
+[data-theme='garden-bazaar'] .edp-buybox :is(.edp-pill.edp-on,.pack-choice:has(:checked)) {color:var(--gb-pine);background:var(--gb-mint);border-color:var(--gb-green)}
+[data-theme='garden-bazaar'] .edp-mobilebar {border-color:var(--gb-line);background:white}
+[data-theme='garden-bazaar'] .edp-atc {border-radius:12px;font-weight:700}

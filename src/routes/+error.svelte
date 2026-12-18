@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GardenNotFound from '$lib/theme/garden-bazaar/GardenNotFound.svelte'
 	import { taxonomy } from '$lib/core/connectors/taxonomy'
 	import { page } from '$app/state'
 	import Button from '$lib/components/ui/button/button.svelte'
@@ -21,6 +22,9 @@
 
 <SeoHeader metaTitle={`Error ${page.status}`} noindex={true} />
 
+{#if page.status === 404 && page.data?.theme?.name === 'garden-bazaar'}
+	<GardenNotFound />
+{:else}
 <div class="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-16">
 	<div class="w-full max-w-2xl text-center">
 		<div class="mb-6 flex justify-center">
@@ -91,3 +95,5 @@
 		</div>
 	</div>
 </div>
+
+{/if}
