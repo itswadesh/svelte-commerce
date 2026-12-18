@@ -442,3 +442,11 @@ header .primary a:hover::after, header .primary a[aria-current]::after { backgro
 
 }
 .gb-shop .layout .categories h2 { line-height:1.45; font-family:Inter,Arial,sans-serif;letter-spacing:normal }
+
+/* Phones swipe: no arrows and no numbered dots. The pause buttons stay, because the slides and
+   rails still move by themselves (WCAG 2.2.2). */
+@media (max-width: 620px) {
+  .gb-shop .arrow,
+  .gb-shop .dots button:not(.pause),
+  .gb-shop .railActions button:not(.railToggle) { display: none; }
+}

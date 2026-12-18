@@ -14,7 +14,8 @@
 	{variant}
 	{size}
 	class={cn(
-		'absolute bg-background size-8 touch-manipulation border-muted !rounded-full',
+		// Phones swipe: the arrows are for a pointer, from the md breakpoint up.
+		'absolute bg-background size-8 touch-manipulation border-muted !rounded-full max-md:hidden',
 		emblaCtx.orientation === 'horizontal' ? '-left-12 top-1/2 -translate-y-1/2' : '-top-12 left-1/2 -translate-x-1/2 rotate-90',
 		className
 	)}
