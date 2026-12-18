@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { cartDrawerHold } from './cart-drawer-hold.svelte'
+	import { shouldRefocusDrawer } from './cart-stray-key'
 	import CartItem from '$lib/components/cart/cart-item.svelte'
 	import { X, ShoppingBag } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -37,9 +38,9 @@
 	// the drawer, where the dialog's own Escape and Tab trap no longer hear a key. Catch the key there:
 	// Escape still closes, and any other key puts focus back in the drawer first.
 	function onStrayKey(e: KeyboardEvent) {
-		if (!cartState?.isOpen || !panel || panel.contains(document.activeElement)) return
+		if (!cartState?.isOpen || !shouldRefocusDrawer(document.activeElement, panel)) return
 		if (e.key === 'Escape') closeCart()
-		else panel.focus()
+		else panel?.focus()
 	}
 	// Focus goes back to what opened the drawer. The dialog action remembers whatever had focus as it
 	// mounts, but Add to bag disables itself while it adds, so by then focus is on the page and the
