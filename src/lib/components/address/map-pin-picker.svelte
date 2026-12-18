@@ -212,7 +212,7 @@
 
 <div
 	bind:this={dialog}
-	class="picker fixed inset-0 z-[60] m-auto flex flex-col sm:max-h-[720px] sm:max-w-lg overflow-hidden bg-background sm:rounded-lg sm:border sm:shadow-2xl"
+	class="picker fixed inset-0 z-[10000002] m-auto flex flex-col sm:max-h-[720px] sm:max-w-lg overflow-hidden bg-background sm:rounded-lg sm:border sm:shadow-2xl"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Set your delivery location"
@@ -220,9 +220,9 @@
 	{onkeydown}
 	data-testid="map-pin-picker"
 >
-	<header class="flex items-center justify-between gap-2 border-b px-4 py-3">
-		<h2 class="text-base font-semibold text-foreground">Set your delivery location</h2>
-		<button type="button" class="press inline-flex h-10 w-10 items-center justify-center rounded-full" aria-label="Close the map" onclick={onclose}>
+	<header class="relative z-10 flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3">
+		<h2 class="min-w-0 text-base font-semibold text-foreground">Set your delivery location</h2>
+		<button type="button" class="press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full" aria-label="Close the map" onclick={onclose}>
 			<X class="h-5 w-5" aria-hidden="true" />
 		</button>
 	</header>
@@ -372,6 +372,13 @@
 <style>
 	.picker {
 		animation: picker-in 220ms ease-out;
+		height: 100%;
+		height: 100dvh;
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+	.picker > header {
+		padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+		padding-inline: calc(1rem + env(safe-area-inset-left, 0px)) calc(1rem + env(safe-area-inset-right, 0px));
 	}
 	@keyframes picker-in {
 		from {
