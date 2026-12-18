@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
+	import { footerColumns } from '$lib/composer/site-chrome.js'
 	import { gardenIdentity } from './garden.js'
 	import './garden.css'
 
@@ -7,9 +8,11 @@
 	const id = $derived(gardenIdentity(page.data?.store))
 	const legal = $derived(!!(id.legalName || id.taxId))
 	const year = new Date().getFullYear()
+	// The shop's own footer menu (Site › Footer); without one, only the help links show.
+	const columns = $derived(footerColumns(page.data?.store?.menu?.find((m: { menuId?: string }) => m?.menuId === 'footer')?.items))
 </script>
 
-<div class="gb-shop"><footer class="shopFooter"><div class="footerInner"><div><a aria-label={id.name ? `${id.name} home` : 'Home'} class="brand" href="/"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="M12 20v-8M12 14c-5 0-7-2-7-6 4 0 7 2 7 6Zm0-3c0-5 3-7 7-7 0 4-2 7-7 7Z"></path></svg>{id.mark[0]}{#if id.mark[1]}<span>{id.mark[1]}</span>{/if}</a>{#if id.tagline}<p>{id.tagline}</p>{/if}</div><nav aria-label="Shop planters"><h2>Shop planters</h2><ul><li><a href="/gb-hanging-pots">Hanging Pots</a></li><li><a href="/gb-deluxe-pots">Deluxe Pots</a></li><li><a href="/gb-tower-pots">Tower Pots</a></li><li><a href="/gb-planters-with-trays">Planters with Trays</a></li></ul></nav><nav aria-label="Shop by space"><h2>Shop by space</h2><ul><li><a href="/gb-indoor-planters">Indoor Planters</a></li><li><a href="/gb-outdoor-planters">Outdoor Planters</a></li><li><a href="/gb-railing-planters">Railing Planters</a></li><li><a href="/gb-rectangular-troughs">Rectangular Troughs</a></li></ul></nav><nav aria-label="Customer help"><h2>Customer help</h2><ul><li><a href="/contact-us">Contact us</a></li><li><a href="/my/profile">My account</a></li><li><a href="/my/orders">My orders</a></li><li><a href="/checkout/cart">Cart</a></li></ul></nav></div>
+<div class="gb-shop"><footer class="shopFooter"><div class="footerInner"><div><a aria-label={id.name ? `${id.name} home` : 'Home'} class="brand" href="/"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewBox="0 0 24 24" width="22"><path d="M12 20v-8M12 14c-5 0-7-2-7-6 4 0 7 2 7 6Zm0-3c0-5 3-7 7-7 0 4-2 7-7 7Z"></path></svg>{id.mark[0]}{#if id.mark[1]}<span>{id.mark[1]}</span>{/if}</a>{#if id.tagline}<p>{id.tagline}</p>{/if}</div>{#each columns as col}<nav aria-label={col.name || 'Shop'}>{#if col.name}<h2>{col.name}</h2>{/if}<ul>{#each col.items as item}<li><a href={item.link || '/products'}>{item.name}</a></li>{/each}</ul></nav>{/each}<nav aria-label="Customer help"><h2>Customer help</h2><ul><li><a href="/contact-us">Contact us</a></li><li><a href="/my/profile">My account</a></li><li><a href="/my/orders">My orders</a></li><li><a href="/checkout/cart">Cart</a></li></ul></nav></div>
 <div class="storePolicyFooter" style="max-width:1760px;margin:0 auto;padding:12px clamp(16px,3vw,50px) 28px;text-align:center">
 <nav aria-label="Store policies" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px">
 <a href="/refund-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Returns, Refunds &amp; Cancellations</a>

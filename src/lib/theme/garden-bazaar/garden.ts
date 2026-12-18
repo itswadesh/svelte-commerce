@@ -1,3 +1,4 @@
+import { safeHref } from '$lib/composer/helpers.js'
 import { addressLines, inIndia, phoneLink } from '$lib/components/contact/contact-facts.js'
 
 export type Choice = {
@@ -77,5 +78,30 @@ export function choiceLabel(v: Choice) {
 		v.title ||
 		v.id
 	)
+}
+
+
+export type GardenLink = { name: string; href: string }
+
+/** A store menu's top-level links that go somewhere on this site or the web. */
+export function menuLinks(store: Record<string, any> | null | undefined, menuId: 'header' | 'footer'): GardenLink[] {
+	const menu = (Array.isArray(store?.menu) ? store.menu : []).find((m: any) => m?.menuId === menuId)
+	const out: GardenLink[] = []
+	for (const item of Array.isArray(menu?.items) ? menu.items : []) {
+		const name = text(item?.name)
+		const href = safeHref(item?.link)
+		if (name && href) out.push({ name, href })
+	}
+	return out
+}
+
+/**
+ * The header's main links: Home and the category shelf, the store's own header menu, then New
+ * Arrivals and Contact Us. A link the menu already has is not repeated.
+ */
+export function primaryLinks(store: Record<string, any> | null | undefined): GardenLink[] {
+	const links = [{ name: 'Shop by Category', href: '/#shop-categories' }, ...menuLinks(store, 'header'), { name: 'New Arrivals', href: '/products?sort=updatedAt%3Adesc' }, { name: 'Contact Us', href: '/contact-us' }]
+	const seen = new Set(['/'])
+	return links.filter((l) => !seen.has(l.href) && !!seen.add(l.href))
 }
 

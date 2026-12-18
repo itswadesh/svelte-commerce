@@ -249,7 +249,7 @@ svg{display:inline;flex:none;vertical-align:middle} input::placeholder{color:#75
 @media(max-width:350px) { .right a {grid-template-columns:36px minmax(0,1fr);} }
 .greenBand { background:#185339; color:#fff; }
 .greenBand nav { max-width:1920px; margin:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:18px clamp(14px,3vw,56px); gap:10px; }
-.greenBand a { display:flex; gap:clamp(8px,1.2vw,17px); align-items:center; padding:8px; border-radius:14px; min-width:0; }
+.greenBand a,.greenBand .guide { display:flex; gap:clamp(8px,1.2vw,17px); align-items:center; padding:8px; border-radius:14px; min-width:0; }
 .greenBand a:hover { background:#236743; }
 .greenBand .mark { background:#d7edb3; color:#143c29; border-radius:50%; width:clamp(25px,3.5vw,53px); aspect-ratio:1; display:grid; place-items:center; flex:none; }
 .greenBand strong,.greenBand small { display:block; }

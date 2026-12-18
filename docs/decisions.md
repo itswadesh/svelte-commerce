@@ -3,6 +3,15 @@
 Owner decisions for the storefront, newest first. Read before proposing a change; changing a settled
 decision needs the owner.
 
+## 2026-12-18: Garden Bazaar's home page is the store's own data, in the same design
+
+The owner, via Telegram: "In garden bazaar theme the homepage content is static, make it dynamic",
+then "The design is exactly how we want, don't change it". The markup, classes and CSS stay; every
+word, picture and link now comes from the store (`garden-bazaar/garden-home.ts` lists which section
+feeds which part). A part with no data is not drawn, never Gamla Bazaar's copy. The header strip is
+the store's announcement, the main links add its header menu, the footer columns are its footer menu.
+Shop by Budget's title needs the slideshow heading and subtitle (engine D601).
+
 ## 2026-12-15: Phone sign-in works the way bewakoof's does
 
 The owner, via Telegram: after the phone and the code, a new shopper was asked "Already have an
