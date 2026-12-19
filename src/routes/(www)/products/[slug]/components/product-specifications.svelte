@@ -6,6 +6,7 @@
 	import { ChevronDown } from '@lucide/svelte'
 	import { slide } from '$lib/motion'
 	import { themeOptions } from '$lib/composer/theme-options.js'
+	import { measureLabel } from '$lib/product/measure.js'
 
 	const productState = useProductState()
 	const settingState = getSettingState()
@@ -104,7 +105,7 @@
 
 					{#if weight}
 						<div class="edp-spec-row">
-							<dt class="edp-spec-key">Weight</dt>
+							<dt class="edp-spec-key">{measureLabel(weightUnit)}</dt>
 							<dd class="edp-spec-val">{weight} {weightUnit}</dd>
 						</div>
 					{/if}
