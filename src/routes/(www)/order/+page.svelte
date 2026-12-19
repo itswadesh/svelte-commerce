@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	// The quick-order page (GoCommerce D255, owner's choice of layout: a menu list, 2026-11-12):
 	// every product on one page, a row per size with Add and − / +, and a pinned bar with the order
 	// so far. It is the link a shop puts in its WhatsApp status and prints as a QR code.
@@ -104,11 +105,11 @@
 					{@const single = item.rows.length === 1 && !item.rows[0].label}
 					<li class="py-3">
 						<div class="flex items-center gap-3">
-							<a href="/products/{item.slug}" class="size-12 shrink-0 overflow-hidden rounded-md bg-muted" tabindex="-1" aria-hidden="true">
+							<a href={productHref(item.slug)} class="size-12 shrink-0 overflow-hidden rounded-md bg-muted" tabindex="-1" aria-hidden="true">
 								{#if item.image}<LazyImg src={item.image} alt="" class="h-full w-full object-cover" />{/if}
 							</a>
 							<div class="min-w-0 flex-1">
-								<a href="/products/{item.slug}" class="line-clamp-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+								<a href={productHref(item.slug)} class="line-clamp-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
 									>{item.title}</a
 								>
 								{#if single}

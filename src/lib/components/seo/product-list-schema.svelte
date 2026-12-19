@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { page } from '$app/state'
 	import StructuredData from './structured-data.svelte'
 
@@ -22,7 +23,7 @@
 			itemListElement: listed.map((p: any, index: number) => ({
 				'@type': 'ListItem',
 				position: index + 1,
-				url: `${origin}/products/${p.slug}`
+				url: `${origin}${productHref(p.slug)}`
 			}))
 		}
 	})

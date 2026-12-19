@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { addedTax, formatPrice } from '$lib/utils/price'
@@ -312,7 +313,7 @@
 									<div class="flex flex-1 flex-col">
 										<div class="flex justify-between text-base font-semibold text-foreground">
 											<h3 class="transition-colors">
-												<a href={`/products/${item.slug}`}>
+												<a href={productHref(item.slug)}>
 													{item.title}
 												</a>
 											</h3>

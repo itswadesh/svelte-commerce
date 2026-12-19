@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { page as sveltePage } from '$app/state'
 	import { fly } from '$lib/motion'
 	import { X } from '@lucide/svelte'
@@ -253,7 +254,7 @@
 {#if homepageModule.showRecentOrderPopup}
 	<div transition:fly={{ x: 24 }} class="fixed bottom-20 right-4 z-50">
 		<div class="flex max-w-[320px] gap-3 border border-l-4 border-primary bg-card p-3.5">
-			<a href="/products/{homepageModule.selectedRecentOrder?.slug || ''}" class="flex gap-3 text-foreground">
+			<a href={productHref(homepageModule.selectedRecentOrder?.slug || '')} class="flex gap-3 text-foreground">
 				<img
 					src={homepageModule.selectedRecentOrder?.image || homepageModule.selectedRecentOrder?.img || homepageModule.selectedRecentOrder?.thumbnail}
 					alt={homepageModule.selectedRecentOrder?.title || 'Product'}

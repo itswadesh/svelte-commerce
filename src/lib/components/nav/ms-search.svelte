@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { Clock, ImageOff, Search, Tag } from '@lucide/svelte'
 	import * as Command from '$lib/components/ui/command/index.js'
 	import * as Dialog from '$lib/components/ui/dialog/index.js'
@@ -205,7 +206,7 @@
 											<!-- Real anchors, so a shopper comparing two suggestions can middle-click or
 										     long-press them into background tabs and a screen reader can list them. -->
 											<Command.LinkItem
-												href={`/products/${result?.slug}`}
+												href={productHref(result?.slug)}
 												value={`product-${result?.slug}`}
 												class="min-h-14 items-start gap-3 rounded-radius border-l-2 border-transparent px-2.5 py-2 aria-selected:border-l-primary aria-selected:bg-muted/60 aria-selected:text-foreground"
 												onclick={() => {

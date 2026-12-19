@@ -1,3 +1,4 @@
+import { productHref } from '$lib/product/href'
 // Lightweight Klaviyo onsite helper.
 //
 // The Klaviyo loader (klaviyo-plugin.svelte, driven by the store's `klaviyo` plugin or
@@ -52,7 +53,7 @@ function toItem(p: AnyRec, currency?: string): AnyRec {
 		ItemPrice: p?.price,
 		Quantity: p?.qty ?? 1,
 		ImageURL: p?.thumbnail ?? p?.img,
-		URL: typeof location !== 'undefined' && p?.slug ? `${location.origin}/products/${p.slug}` : undefined,
+		URL: typeof location !== 'undefined' && p?.slug ? `${location.origin}${productHref(p.slug)}` : undefined,
 		Brand: p?.brandName ?? p?.brand?.name,
 		Categories: [p?.category?.name ?? (typeof p?.category === 'string' ? p.category : undefined)].filter(Boolean),
 		...(currency ? { Currency: currency } : {})

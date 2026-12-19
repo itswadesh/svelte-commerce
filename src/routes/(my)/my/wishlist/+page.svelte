@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { Button } from '$lib/components/ui/button'
 	import { MyWishlistRenderer } from '$lib/core/composables/index.js'
 	import { Heart, ArrowRight, LoaderCircle, Trash2, ShoppingBag } from '@lucide/svelte'
@@ -72,7 +73,7 @@
 						>
 							<!-- Product Image -->
 							<a
-								href="/products/{item?.product?.slug}?variant_id={item.variantId}"
+								href={productHref(item?.product?.slug, `?variant_id=${item.variantId ?? ''}`)}
 								class="relative block w-full overflow-hidden"
 							>
 								<LazyImg
@@ -85,7 +86,7 @@
 
 							<!-- Product Info -->
 							<div class="flex flex-1 flex-col pt-4">
-								<a href="/products/{item?.product?.slug}?variant_id={item.variantId}" class="block overflow-hidden">
+								<a href={productHref(item?.product?.slug, `?variant_id=${item.variantId ?? ''}`)} class="block overflow-hidden">
 									<span class="block w-[95%] truncate text-sm font-medium text-foreground lg:text-sm" title={item?.product?.title}>
 										{item?.product?.title}
 									</span>
@@ -125,7 +126,7 @@
 										<Button
 											variant="default"
 											class="min-w-0 flex-1 max-md:px-2"
-											href="/products/{item?.product?.slug}?variant_id={item.variantId}"
+											href={productHref(item?.product?.slug, `?variant_id=${item.variantId ?? ''}`)}
 											aria-label="Design yours: {item?.product?.title}"
 										>
 											Design yours

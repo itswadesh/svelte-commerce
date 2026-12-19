@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { page } from '$app/state'
 	import { cartService } from '$lib/core/services'
 	import { formatPrice } from '$lib/utils/price'
@@ -56,7 +57,7 @@
 		<ul class="ccs-rail -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
 			{#each products as p (p.id)}
 				<li class="w-32 shrink-0 snap-start sm:w-36 overflow-hidden rounded-radius border border-border bg-background" in:fade>
-					<a href={`/products/${p.slug}`} class="relative block aspect-square bg-muted" aria-label={p.title}>
+					<a href={productHref(p.slug)} class="relative block aspect-square bg-muted" aria-label={p.title}>
 						<LazyImg src={p.thumbnail} alt={p.title} class="h-full w-full object-contain" />
 					</a>
 					<div class="flex items-end gap-2 p-2">
@@ -89,7 +90,7 @@
 					</div>
 					{#if madeToDesign(p)}
 						<a
-							href={`/products/${p.slug}`}
+							href={productHref(p.slug)}
 							class="ccs-add mx-2 mb-2 flex h-11 items-center justify-center rounded-md border border-border text-xs font-semibold text-foreground hover:bg-muted sm:h-9"
 							aria-label={`Design yours: ${p.title}`}
 							data-testid="cart-cross-sell-design">Design yours</a

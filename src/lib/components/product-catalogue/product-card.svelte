@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { page } from '$app/state'
 	import { Plus, Minus, Heart } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -93,7 +94,7 @@
 			     `?variant_id={first variant id or ''}`, so every product was linked from two
 			     distinct URLs per card (and from a literal `?variant_id=` when it had no
 			     variants). The PDP resolves the default variant itself. -->
-				<a data-testid="product-card-link" class="w-full cursor-pointer" href="/products/{product.slug}" aria-label="View details of {displayName}">
+				<a data-testid="product-card-link" class="w-full cursor-pointer" href={productHref(product.slug)} aria-label="View details of {displayName}">
 					<figure title={displayName} data-testid="product-card-image-container" class="relative">
 						{#if imageSrc && !imageFailed}
 							<div data-vt-product-media={product.slug} onloadcapture={() => (imageFailed = false)} onerrorcapture={() => (imageFailed = true)}>
@@ -175,7 +176,7 @@
 				</a>
 
 				<div data-testid="product-card-info-wrapper" class="flex h-full flex-col justify-between pt-[7.5px] lg:pt-3">
-					<a href="/products/{product.slug}" class="block flex-1 overflow-hidden">
+					<a href={productHref(product.slug)} class="block flex-1 overflow-hidden">
 						<span class="block w-[80%] text-xs text-muted-foreground lg:text-sm" data-testid="product-title" title={displayName}>
 							{displayName}
 						</span>
@@ -199,13 +200,13 @@
 					</div>
 
 					{#if activeTheme === 'garden-bazaar' && (hideCartControls || (!madeToDesign(product) && !sellable.outOfStock && (product.variants?.length ?? 0) > 1))}
-						<a class="gb-options" href="/products/{product.slug}" aria-label="View details of {displayName}">
+						<a class="gb-options" href={productHref(product.slug)} aria-label="View details of {displayName}">
 							{(product.variants?.length ?? 0) > 1 ? 'View options' : 'View details'} →
 						</a>
 					{:else if !hideCartControls}
 						<div class="mt-3">
 							{#if madeToDesign(product)}
-								<Button href="/products/{product.slug}" variant="default" class="w-full py-5" aria-label="Design yours: {displayName}">Design yours</Button>
+								<Button href={productHref(product.slug)} variant="default" class="w-full py-5" aria-label="Design yours: {displayName}">Design yours</Button>
 							{:else if cartState?.cart?.lineItems?.some((item: CartLineItem) => item.productId === product.id)}
 								<div class="flex items-center justify-between rounded-md border border-border p-1">
 									<Button
