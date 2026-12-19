@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import type { CartProduct } from '$lib/core/types/index.js'
 	import { getCartState, getUserState } from '$lib/core/stores/index.js'
@@ -135,7 +136,7 @@
 	     one is a layout defect, so the thumbnail keeps its dimensions either way. -->
 	<!-- The store's picture shape, as on the cards, and the photo fills it (.cart-thumb in app.css). -->
 	<a
-		href="/products/{cartProduct?.slug}"
+		href={productHref(cartProduct?.slug)}
 		class="cart-thumb block w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-muted"
 		style="aspect-ratio: var(--product-image-ratio, 3 / 4)"
 		onclick={closeDrawer}
@@ -146,7 +147,7 @@
 	<div class="flex min-w-0 flex-1 flex-col gap-2">
 		<div class="flex items-start justify-between gap-2">
 			<div class="min-w-0 flex-1">
-				<a href="/products/{cartProduct?.slug}" onclick={closeDrawer} class="block">
+				<a href={productHref(cartProduct?.slug)} onclick={closeDrawer} class="block">
 					<h4 class="line-clamp-2 text-sm font-medium text-foreground">{cartProduct?.title}</h4>
 				</a>
 				{#if cartProduct?.variantTitle}

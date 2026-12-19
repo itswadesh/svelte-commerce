@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
@@ -146,14 +147,14 @@
 										{@const picture = linePicture(item)}
 										<div class="p-3 transition-colors hover:bg-muted/30 sm:p-6">
 											<div class="flex gap-6">
-												<a href="/products/{item.slug}" class="relative shrink-0 overflow-hidden">
+												<a href={productHref(item.slug)} class="relative shrink-0 overflow-hidden">
 													<LazyImg src={picture.src} alt={picture.alt} class="aspect-[3/4] w-24 object-contain sm:w-24" />
 												</a>
 
 												<div class="flex flex-1 flex-col">
 													<div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-start sm:gap-4">
 														<div class="flex-1">
-															<a href="/products/{item.slug}" class="group">
+															<a href={productHref(item.slug)} class="group">
 																<h4 class="text-base font-semibold text-foreground transition-colors">
 																	{item.title}
 																</h4>
@@ -203,7 +204,7 @@
 													<div class="mt-auto flex items-center justify-between pt-4">
 														<div class="flex flex-wrap gap-2">
 															{#if item?.status === 'delivered'}
-																<Button variant="ghost" size="sm" href="/products/{item?.slug}#review" class="h-8 gap-2 text-xs font-bold">
+																<Button variant="ghost" size="sm" href={productHref(item?.slug, '#review')} class="h-8 gap-2 text-xs font-bold">
 																	Rate & review
 																</Button>
 															{/if}

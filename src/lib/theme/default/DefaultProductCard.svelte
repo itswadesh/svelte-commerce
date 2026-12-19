@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { page } from '$app/state'
 	import { Plus, Minus, Heart, ImageOff } from '@lucide/svelte'
 	import LoadingDots from '$lib/core/components/common/loading-dots.svelte'
@@ -136,7 +137,7 @@
 			<a
 				data-testid="product-card-link"
 				class="dpc__media-link"
-				href="/products/{product.slug}"
+				href={productHref(product.slug)}
 				aria-label="View details of {displayName}"
 				onpointerenter={(e) => {
 					if (secondSrc && e.pointerType === 'mouse') wantsSecond = true
@@ -201,7 +202,7 @@
 				<!-- Name (with the brand above it when the store shows one) and the heart on one row,
 				     under the picture rather than over it, so it is on screen on a phone too. -->
 				<div class="dpc__head">
-					<a href="/products/{product.slug}" class="dpc__title-link">
+					<a href={productHref(product.slug)} class="dpc__title-link">
 						{#if vendor}
 							<span class="dpc__vendor" data-testid="product-card-vendor">{vendor}</span>
 						{/if}
@@ -279,7 +280,7 @@
 				{#if showCart}
 					<div class="dpc__cart">
 						{#if madeToDesign(product)}
-							<a class="dpc__add" href="/products/{product.slug}" data-testid="product-card-design" aria-label="Design yours: {displayName}">Design yours</a>
+							<a class="dpc__add" href={productHref(product.slug)} data-testid="product-card-design" aria-label="Design yours: {displayName}">Design yours</a>
 						{:else if cartState?.cart?.lineItems?.some((item: CartLineItem) => item.productId === product.id)}
 							<div class="dpc__qty">
 								<button

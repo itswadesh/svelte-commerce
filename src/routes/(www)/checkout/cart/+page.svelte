@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { AlertCircle, Check, ChevronDown, LockKeyhole, ShoppingBag, Tag, Trash2, X } from '@lucide/svelte'
@@ -438,7 +439,7 @@
 									{/if}
 
 									<a
-										href={`/products/${item.slug}`}
+										href={productHref(item.slug)}
 										class="cart-thumb block w-[4.5rem] shrink-0 self-start overflow-hidden rounded-md bg-muted sm:w-28"
 										style="aspect-ratio: var(--product-image-ratio, 3 / 4)"
 										aria-label="View {item.title}"
@@ -449,7 +450,7 @@
 									<div class="flex min-w-0 flex-1 flex-col gap-1 sm:gap-2">
 										<div class="flex items-start justify-between gap-3">
 											<div class="min-w-0 flex-1">
-												<a href={`/products/${item.slug}`} class="block">
+												<a href={productHref(item.slug)} class="block">
 													<h3 class="line-clamp-2 text-sm font-medium text-foreground sm:text-base">{item.title}</h3>
 												</a>
 												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { page } from '$app/state'
 	import { replaceState } from '$app/navigation'
 	import { ArrowRight } from '@lucide/svelte'
@@ -130,7 +131,7 @@
 				<ul class="side-list__grid m-0 list-none p-0">
 					{#each shelf?.items ?? [] as p (p.id ?? p.slug)}
 						<li>
-							<a href="/products/{p.slug}" class="side-list__product">
+							<a href={productHref(p.slug)} class="side-list__product">
 								<span class="side-list__photo">
 									{#if p.thumbnail || p.image_url}
 										<img src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" />

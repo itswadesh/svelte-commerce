@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	// Local copy of the vendored MsSearchRenderer with the fixes that cannot be made from the
 	// call site:
 	//   1. Enter submits to the route that actually renders a term, /products?search=<term>.
@@ -254,7 +255,7 @@
 	}
 
 	function handleResultClick(result: any) {
-		goto(`/products/${result?.slug}`)
+		goto(productHref(result?.slug))
 		closeSearch()
 	}
 

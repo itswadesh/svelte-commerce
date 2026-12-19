@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { getCartState } from '$lib/core/stores/index.js'
 	import { Button } from '$lib/components/ui/button/index.js'
 	import { appendOneTimeCartId } from '$lib/core/utils/index.js'
@@ -89,7 +90,7 @@
 							{@const picture = linePicture(item)}
 							<li class="flex gap-3 py-3 text-sm">
 								<a
-									href={`/products/${item.slug}${item.variant?.id ? `?variant_id=${item.variant.id}` : ''}`}
+									href={productHref(item.slug, item.variant?.id ? `?variant_id=${item.variant.id}` : '')}
 									class="size-16 shrink-0 overflow-hidden rounded-radius border border-border bg-muted/20 p-1"
 								>
 									<!-- The shared lazy image already draws its own fallback; the raw <img> here pointed
@@ -99,7 +100,7 @@
 								</a>
 								<div class="flex min-w-0 flex-1 flex-col justify-between py-0.5">
 									<div>
-										<a href={`/products/${item.slug}`} class="line-clamp-2 font-medium text-foreground underline-offset-4 hover:underline">
+										<a href={productHref(item.slug)} class="line-clamp-2 font-medium text-foreground underline-offset-4 hover:underline">
 											{item.title}
 										</a>
 										{#if item.variantTitle}

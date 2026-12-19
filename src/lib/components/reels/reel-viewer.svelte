@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { onMount } from 'svelte'
 	import { X, Volume2, VolumeX, ShoppingBag, Check } from '@lucide/svelte'
 	import { page } from '$app/state'
@@ -183,7 +184,7 @@
 					     the video was lost where the video has text or light of its own there (owner, 10 Dec 2026). -->
 					<div class="reels__foot absolute inset-x-0 bottom-0 z-10 px-3">
 						<div class="reels__product rounded-xl bg-white p-3 text-black shadow-2xl ring-1 ring-black/15" data-testid="reel-product">
-							<a class="flex items-center gap-3" href="/products/{p.slug}">
+							<a class="flex items-center gap-3" href={productHref(p.slug)}>
 								{#if p.thumbnail || p.image_url}
 									<img class="size-12 shrink-0 rounded-lg object-cover" src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" />
 								{/if}

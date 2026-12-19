@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import { onMount } from 'svelte'
 	import { page } from '$app/state'
 	import { Play } from '@lucide/svelte'
@@ -78,7 +79,7 @@
 							{/if}
 							<span class="svx__play" aria-hidden="true"><Play class="size-4 fill-current" /></span>
 						</button>
-						<a class="svx__title" href="/products/{p.slug}">{p.title || p.name}</a>
+						<a class="svx__title" href={productHref(p.slug)}>{p.title || p.name}</a>
 						<span class="svx__price">{formatPrice(priceOf(p), currency)}</span>
 					</li>
 				{/each}

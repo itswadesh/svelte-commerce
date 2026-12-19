@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { page } from '$app/state'
 	import { onMount } from 'svelte'
@@ -151,13 +152,13 @@
 									{@const picture = linePicture(item)}
 									{#if item}
 										<div class="flex gap-2 p-5 lg:gap-5">
-											<a href={`/products/${item.slug}`} aria-label="Click to view the product details" class="shrink-0">
+											<a href={productHref(item.slug)} aria-label="Click to view the product details" class="shrink-0">
 												<LazyImg src={picture.src} alt={picture.alt} width="56" class="h-auto w-14 object-contain object-top" />
 											</a>
 
 											<div class="flex w-full flex-1 flex-col gap-0.5 xl:pr-4">
 												<div class="flex justify-between gap-2 sm:gap-4">
-													<a href={`/products/${item.slug}`} aria-label="Click to view the product details" class="flex-1 hover:underline">
+													<a href={productHref(item.slug)} aria-label="Click to view the product details" class="flex-1 hover:underline">
 														<p>
 															{item.name}
 														</p>
@@ -291,7 +292,7 @@
 												{#if item?.status === 'delivered'}
 													<div class="mt-2 xl:mt-0 xl:w-1/3">
 														<a
-															href="/products/{item?.slug}#review"
+															href={productHref(item?.slug, '#review')}
 															aria-label="Click to visit rate & review product"
 															class="max-w-max whitespace-nowrap font-semibold text-primary hover:underline focus:outline-none"
 														>
