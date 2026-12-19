@@ -35,7 +35,10 @@
 								{c.name!.trim().charAt(0).toUpperCase()}
 							</span>
 						{/if}
-						<span class="line-clamp-2 text-xs font-medium leading-tight text-foreground">{c.name}</span>
+						<!-- w-full: a centred flex item is sized to its text, and Chrome sizes a line-clamped
+						     box at its one-line width, so a long name ran over the next tile (19 Dec 2026). Three
+						     lines fit a three-word name such as "Avenger Corporate Edition" in full. -->
+						<span class="line-clamp-3 w-full hyphens-auto break-words text-xs font-medium leading-tight text-foreground">{c.name}</span>
 					</a>
 				</li>
 			{/each}
@@ -52,7 +55,9 @@
 		display: none;
 	}
 	.tile {
-		transition: transform 150ms ease, opacity 150ms ease;
+		transition:
+			transform 150ms ease,
+			opacity 150ms ease;
 		-webkit-tap-highlight-color: transparent;
 	}
 	.tile:active {
