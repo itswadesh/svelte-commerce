@@ -18,6 +18,20 @@
 	// Built up front it hydrated a closed bits-ui Dialog on every page, ~15 ms of a phone's
 	// start-up for a panel most visits never open.
 	let opened = $state(false)
+
+	// A link in the panel closes it on the next task, never inside its own click. Closing clears
+	// the query, so the list swaps to the recommended products straight away, and the unkeyed
+	// rows are reused: the anchor that was clicked becomes the first recommendation. The browser
+	// flushes Svelte's update between click listeners, so by the time SvelteKit's router (on the
+	// document, last in line) read the anchor, its href was another product's. Clicking
+	// "Boroline Antiseptic Cream" opened Neeraj Mango Pickle (20 Dec 2026). Waiting one task lets
+	// every listener see the link the shopper clicked.
+	function closeAfterClick(closeSearch: () => void) {
+		setTimeout(() => {
+			closeSearch()
+			handleCloseSearch()
+		})
+	}
 </script>
 
 <MsSearchRenderer bind:search>
@@ -186,10 +200,7 @@
 												href={category.href}
 												value={`category-${category.href}`}
 												class="h-12 gap-3 rounded-radius border-l-2 border-transparent px-2.5 text-sm aria-selected:border-l-primary aria-selected:bg-muted/60 aria-selected:text-foreground"
-												onclick={() => {
-													closeSearch()
-													handleCloseSearch()
-												}}
+												onclick={() => closeAfterClick(closeSearch)}
 											>
 												<Tag class="size-4 shrink-0 text-muted-foreground" />
 												<span class="truncate capitalize">{category.name}</span>
@@ -209,10 +220,7 @@
 												href={productHref(result?.slug)}
 												value={`product-${result?.slug}`}
 												class="min-h-14 items-start gap-3 rounded-radius border-l-2 border-transparent px-2.5 py-2 aria-selected:border-l-primary aria-selected:bg-muted/60 aria-selected:text-foreground"
-												onclick={() => {
-													closeSearch()
-													handleCloseSearch()
-												}}
+												onclick={() => closeAfterClick(closeSearch)}
 											>
 												<!-- 40px, down from 56px. The fallback is the same ImageOff mark the product
 											     card and the product page use for a product with no photograph — NOT the
@@ -250,15 +258,7 @@
 									<div class="px-3 py-8 text-center">
 										<p class="text-sm font-medium text-foreground">No suggestions for “{search.trim()}”</p>
 										<p class="mt-1 text-sm text-muted-foreground">Check the spelling, or try a shorter word.</p>
-										<Button
-											variant="outline"
-											href="/products"
-											class="mt-4 h-10 text-sm"
-											onclick={() => {
-												closeSearch()
-												handleCloseSearch()
-											}}
-										>
+										<Button variant="outline" href="/products" class="mt-4 h-10 text-sm" onclick={() => closeAfterClick(closeSearch)}>
 											Browse all products
 										</Button>
 									</div>
