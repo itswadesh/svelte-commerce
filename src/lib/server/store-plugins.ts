@@ -27,8 +27,7 @@ export async function membersSeePrices(
 	locals: { storeDetails?: object | null },
 	read: () => Promise<StoreSwitches> = storeSwitches
 ): Promise<boolean> {
-	if (locals.storeDetails)
-		return (locals.storeDetails as { plugins?: StoreSwitches }).plugins?.pricesForMembers?.active === true
+	if (locals.storeDetails) return (locals.storeDetails as { plugins?: StoreSwitches }).plugins?.pricesForMembers?.active === true
 	let timer: ReturnType<typeof setTimeout> | undefined
 	// A finished read settles in microtasks, before a zero timer fires; one in flight does not.
 	const late = new Promise<StoreSwitches>((done) => (timer = setTimeout(() => done({}), 0)))
@@ -78,7 +77,12 @@ const CHECK_MS = 2500
 // shopper's bearer token, and the engine's `GET /x/identity/me` answers for it under the store's
 // X-Store, which the connector sets from the request's host. Fails closed: no token, no connector to
 // ask, an error or no answer within 2.5 s all read as signed out. Only the engine's own 401 clears
-// the cookie; a slow or failing engine leaves a real shopper's cookie for the next page.
+// the cookies; a slow or failing engine leaves a real shopper's cookies for the next page.
+//
+// The 401 clears `me` with `connect.sid`. `me` is what the header reads to show the account menu and
+// Sign out, and the connector renews it for a year, so clearing the session alone left a shopper whose
+// session the engine had ended (a password reset, a block, expiry) shown as signed in, with no prices
+// on any page and nothing asking them to sign in again (All In One Store, 20 Dec).
 export async function liveSession(cookies: Cookies): Promise<boolean> {
 	const token = cookies.get('connect.sid')
 	if (!token || token === MARKER) return false
@@ -93,9 +97,23 @@ export async function liveSession(cookies: Cookies): Promise<boolean> {
 		])
 		return true
 	} catch (err) {
-		if ((err as { status?: unknown } | null)?.status === 401) cookies.delete('connect.sid', { path: '/' })
+		if ((err as { status?: unknown } | null)?.status === 401) {
+			cookies.delete('connect.sid', { path: '/' })
+			cookies.delete('me', { path: '/' })
+		}
 		return false
 	} finally {
 		clearTimeout(timer)
 	}
+}
+
+// In a store that shows prices only to members (GoCommerce D449) a shopper the header shows as signed
+// in must have a session the engine accepts, or every page says "Sign in to see prices" beside their
+// Sign out. So, for a shopper the `me` cookie calls signed in: with no session cookie left (one an
+// earlier check cleared before it also cleared `me`), `me` goes; with one, the engine is asked, and
+// its 401 clears both. A slow engine or the connector's sign-in marker changes nothing.
+export async function dropDeadSession(cookies: Cookies): Promise<void> {
+	if (!cookies.get('me')) return
+	if (!cookies.get('connect.sid')) return cookies.delete('me', { path: '/' })
+	await liveSession(cookies)
 }
