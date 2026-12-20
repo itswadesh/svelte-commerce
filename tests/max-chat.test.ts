@@ -23,6 +23,12 @@ describe('Max chat', () => {
 		expect(maxChatSettings({ active: true }, add)).not.toHaveProperty('base')
 	})
 
+	it("passes the store's chat ID only when its settings carry one", () => {
+		expect(maxChatSettings({ active: true, bot: 'mx_abc123' }, add)?.bot).toBe('mx_abc123')
+		expect(maxChatSettings({ active: true }, add)).not.toHaveProperty('bot')
+		expect(maxChatSettings({ active: true, bot: '' }, add)).not.toHaveProperty('bot')
+	})
+
 	it('loads its script once, with its settings in place first', () => {
 		const settings = maxChatSettings({ active: true }, add)!
 		expect(loadMax(settings)).toBe(true)

@@ -7,7 +7,7 @@
 export const MAX_WIDGET_SRC = 'https://chat.shopnx.in/widget.js'
 const SCRIPT_ID = 'max-chat-widget'
 
-export type MaxChatPlugin = { active?: boolean; welcome?: string; whatsapp?: string; phone?: string; email?: string }
+export type MaxChatPlugin = { active?: boolean; welcome?: string; whatsapp?: string; phone?: string; email?: string; bot?: string }
 
 export type MaxChatSettings = {
 	platform: 'shopnx'
@@ -15,6 +15,8 @@ export type MaxChatSettings = {
 	whatsapp?: string
 	phone?: string
 	email?: string
+	/** The store's chat ID, from its plugin settings. */
+	bot?: string
 	/** Where the widget reaches the store's engine on this origin: the connector's /backend pass-through. */
 	base?: string
 	addToBag: (variantId: string | number, product: { id?: string | number }) => Promise<void>
@@ -26,7 +28,7 @@ export function maxChatSettings(plugin: MaxChatPlugin | undefined, addToBag: Max
 	const out: MaxChatSettings = { platform: 'shopnx', addToBag }
 	// The storefront answers its own /api/* with pages, so without the pass-through every call 404s.
 	if (base) out.base = base
-	for (const k of ['welcome', 'whatsapp', 'phone', 'email'] as const) if (plugin[k]) out[k] = plugin[k]
+	for (const k of ['welcome', 'whatsapp', 'phone', 'email', 'bot'] as const) if (plugin[k]) out[k] = plugin[k]
 	return out
 }
 
