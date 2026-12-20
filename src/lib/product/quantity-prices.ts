@@ -13,6 +13,28 @@ export function quantityPricesOf(product: unknown): QuantityPrice[] {
 	return raw.filter((s): s is QuantityPrice => Number(s?.from) >= 1 && Number(s?.price) > 0)
 }
 
+type Priced = { id?: unknown; quantityPriced?: boolean } | null | undefined
+
+/**
+ * The slabs that price this variant (D608): the merchant can leave some variants out, and the
+ * connector says so as `quantityPriced: false`; such a variant keeps its own price at any quantity,
+ * so it gets no table. With no variant chosen yet, the table shows while any variant takes it.
+ * A connector that predates D608 sends no flag, which reads as priced, as before.
+ */
+export function quantityPricesFor(product: unknown, variant: Priced): QuantityPrice[] {
+	const slabs = quantityPricesOf(product)
+	if (!slabs.length) return slabs
+	if (variant?.id) return variant.quantityPriced === false ? [] : slabs
+	const variants = ((product as { variants?: Priced[] } | null | undefined)?.variants ?? []).filter(Boolean)
+	return variants.length && variants.every((v) => v?.quantityPriced === false) ? [] : slabs
+}
+
+/** True when the merchant left at least one of the product's variants out of its slabs (D608). */
+export function quantityPricesPartial(product: unknown): boolean {
+	const variants = (product as { variants?: Priced[] } | null | undefined)?.variants ?? []
+	return variants.some((v) => v?.quantityPriced === false)
+}
+
 /** The slab a quantity reaches, or null below the first, where the product's own price applies. */
 export function slabFor(slabs: QuantityPrice[], qty: number): QuantityPrice | null {
 	let hit: QuantityPrice | null = null
