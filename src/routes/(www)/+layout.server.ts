@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit'
 import type { LayoutServerLoad } from './$types'
 import { isCheckoutStep, isOpenPage, signInFirst, signInScreen } from '$lib/sign-in-first'
-import { hasSession, liveSession, pluginOn, shopAssistantOn, storeSwitches } from '$lib/server/store-plugins'
+import { dropDeadSession, hasSession, liveSession, pluginOn, shopAssistantOn, storeSwitches } from '$lib/server/store-plugins'
 
 // Account surfaces that live in (www) instead of (my), so they never got the
 // (my) group's session guard. Same redirect shape the core (my) layout uses.
@@ -58,6 +58,12 @@ export const load: LayoutServerLoad = async ({ cookies, setHeaders, url }) => {
 		})
 	}
 
-	const [shopAssistant, bagDrawer] = await Promise.all([shopAssistantOn(), pluginOn('bag-drawer')])
+	// A members-only-prices shop (GoCommerce D449): a shopper shown as signed in whose session the engine
+	// has ended is shown as signed out, so the page's "Sign in to see prices" can be acted on.
+	const [shopAssistant, bagDrawer] = await Promise.all([
+		shopAssistantOn(),
+		pluginOn('bag-drawer'),
+		switches.pricesForMembers?.active === true ? dropDeadSession(cookies) : undefined
+	])
 	return { shopAssistant, bagDrawer }
 }
