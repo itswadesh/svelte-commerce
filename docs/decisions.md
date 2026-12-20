@@ -3,6 +3,15 @@
 Owner decisions for the storefront, newest first. Read before proposing a change; changing a settled
 decision needs the owner.
 
+## 2026-12-20: Quantity pricing can apply to some variants only
+
+The owner, via Telegram, on All In One Store's request: "Variant qty pricing: build, free" (engine
+D608, free for every store). A merchant can leave variants out of a product's quantity pricing; the
+connector says so as `quantityPriced: false` on the variant. The "Buy more, pay less" table shows
+only on a variant the slabs price, and the add-to-bag price follows it. Before a shopper picks an
+option it shows while any variant takes it, with "On some options only." The engine prices the bag,
+so the page only shows what the bag will charge.
+
 ## 2026-12-18: Garden Bazaar's home page is the store's own data, in the same design
 
 The owner, via Telegram: "In garden bazaar theme the homepage content is static, make it dynamic",
