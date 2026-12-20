@@ -26,7 +26,7 @@
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
 	import { minQtyOf, mixVariants, variantCap, variantMinOf } from '$lib/utils/qty'
 	import MinQuantity from './min-quantity.svelte'
-	import { quantityPricesOf, slabFor } from '$lib/product/quantity-prices'
+	import { quantityPricesFor, slabFor } from '$lib/product/quantity-prices'
 	import MixQuantity from './mix-quantity.svelte'
 	import { clearMix, mixCount, mixLines, mixQty } from '$lib/product/mix-picks.svelte'
 
@@ -97,7 +97,7 @@
 	const picked = $derived(addOnPicks.productId === productId ? addOnPicks.items : [])
 	// Quantity pricing (D566): a single unit costs the slab its quantity reaches; the engine prices
 	// the bag line the same way. A pack keeps its own price.
-	const slabs = $derived(quantityPricesOf(page.data?.product))
+	const slabs = $derived(quantityPricesFor(page.data?.product, productState.selectedVariant))
 	const slabPrice = $derived(pack ? null : (slabFor(slabs, Number(productState.qty) || 1)?.price ?? null))
 	const unitPrice = $derived(Number(slabPrice || pack?.price || productState.selectedVariant?.price || page.data?.product?.price) || 0)
 	const mixUnits = $derived(mix.length ? mixCount(productId) : 0)

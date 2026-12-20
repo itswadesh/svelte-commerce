@@ -5,10 +5,12 @@
 	import { useProductState } from '$lib/core/composables/index.js'
 	import { formatPrice } from '$lib/utils/price'
 	import { fade } from '$lib/motion'
-	import { quantityPricesOf, slabFor, slabRange } from '$lib/product/quantity-prices'
+	import { quantityPricesFor, quantityPricesPartial, slabFor, slabRange } from '$lib/product/quantity-prices'
 
 	const productState = useProductState()
-	const slabs = $derived(quantityPricesOf(page.data?.product))
+	const slabs = $derived(quantityPricesFor(page.data?.product, productState.selectedVariant))
+	// Some options keep their own price (D608): say so until the shopper picks one.
+	const partial = $derived(!productState.selectedVariant?.id && quantityPricesPartial(page.data?.product))
 	const currency = $derived(page.data?.store?.currency?.code)
 	const qty = $derived(Number(productState.qty) || 1)
 	const active = $derived(slabFor(slabs, qty))
@@ -36,6 +38,9 @@
 				{/each}
 			</tbody>
 		</table>
+		{#if partial}
+			<p class="mt-2 text-xs text-muted-foreground" data-testid="qp-partial">On some options only.</p>
+		{/if}
 		<p class="mt-2 text-sm text-foreground" aria-live="polite" data-testid="qp-unit">
 			{#key unit}<span in:fade>{qty} at {formatPrice(unit, currency)} each</span>{/key}
 		</p>

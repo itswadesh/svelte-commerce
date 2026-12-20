@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { quantityPricesOf, slabFor, slabRange } from '../src/lib/product/quantity-prices'
+import { quantityPricesFor, quantityPricesOf, quantityPricesPartial, slabFor, slabRange } from '../src/lib/product/quantity-prices'
 
 const slabs = [
 	{ from: 1, to: 1, price: 30 },
@@ -22,5 +22,28 @@ describe('quantity pricing (D566)', () => {
 
 	it('names each range as a shopper reads it', () => {
 		expect(slabs.map(slabRange)).toEqual(['1', '2–4', '5+'])
+	})
+})
+
+describe('quantity pricing on chosen variants (D608)', () => {
+	const six = { id: '1', quantityPriced: true }
+	const twenty = { id: '2', quantityPriced: false }
+	const product = { quantityPrices: slabs, variants: [six, twenty] }
+
+	it('prices the chosen variant only when the merchant kept it in', () => {
+		expect(quantityPricesFor(product, six)).toEqual(slabs)
+		expect(quantityPricesFor(product, twenty)).toEqual([])
+	})
+
+	it('shows the table before a choice while any variant takes it, and says it is partial', () => {
+		expect(quantityPricesFor(product, null)).toEqual(slabs)
+		expect(quantityPricesPartial(product)).toBe(true)
+		expect(quantityPricesFor({ quantityPrices: slabs, variants: [twenty] }, null)).toEqual([])
+	})
+
+	it('reads a connector without the flag as priced, as before', () => {
+		const old = { quantityPrices: slabs, variants: [{ id: '1' }] }
+		expect(quantityPricesFor(old, { id: '1' })).toEqual(slabs)
+		expect(quantityPricesPartial(old)).toBe(false)
 	})
 })
