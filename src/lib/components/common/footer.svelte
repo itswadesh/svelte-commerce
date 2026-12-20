@@ -169,8 +169,8 @@
 				{/if}
 
 				<div id="footer-collapsible" class="overflow-hidden {shouldCollapseOnMobile ? (isExpanded ? '' : 'hidden md:block') : ''}">
-					<div class="flex flex-col gap-8 py-8 md:gap-12 md:py-12 lg:flex-row lg:justify-between">
-						<div class="flex max-w-xs flex-col gap-3 sm:gap-4">
+					<div class="foot-top flex flex-col gap-8 py-8 md:gap-12 md:py-12 lg:flex-row lg:justify-between">
+						<div class="foot-brand flex max-w-xs flex-col gap-3 sm:gap-4">
 							<!-- No `variant="light"`: this footer has no dark background on any theme that
 							     uses it, so white text was invisible on wine/organic (only the default
 							     theme recolored it back). Logo's default renders text-foreground. -->
@@ -267,7 +267,7 @@
 							{/if}
 						</div>
 
-						<div class="flex flex-1 flex-col gap-10 lg:flex-row lg:justify-end lg:gap-20">
+						<div class="foot-cols flex flex-1 flex-col gap-10 lg:flex-row lg:justify-end lg:gap-20">
 							{#if newsletterShown}
 								<Newsletter />
 							{/if}
@@ -287,7 +287,7 @@
 						</nav>
 					{/if}
 
-					<div class="flex flex-col gap-6 border-t py-6 md:gap-8 md:py-8 lg:flex-row lg:items-center lg:justify-between">
+					<div class="foot-bottom flex flex-col gap-6 border-t py-6 md:gap-8 md:py-8 lg:flex-row lg:items-center lg:justify-between">
 						<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
 							<!-- One sentence, sentence case. The uppercase treatment plus a line break before the full
 							     stop rendered as "© 2026 TEST . ALL RIGHTS RESERVED."; the build stamp that used to sit

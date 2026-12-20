@@ -2,6 +2,8 @@
 	import '../app.css'
 	import { Toaster } from '$lib/components/ui/sonner/index.js'
 	import '$lib/theme/garden-bazaar/garden.css'
+	import '$lib/theme/layouts/heirloom.css'
+	import { themeLayout } from '$lib/theme/layouts/index.js'
 	import { getThemeFontsUrl, preloadsInter } from '$lib/theme/index.js'
 	import interLatin from '$lib/assets/fonts/inter-latin.woff2?url'
 	import { setUserState } from '$lib/core/stores/index.js'
@@ -170,6 +172,13 @@
 		return css ? STYLE_OPEN.replace('theme-css', 'theme-tokens') + css + STYLE_CLOSE : ''
 	})
 	const tokenFontsUrl = $derived(themeFontsHref(publishedTokens))
+	// A premium theme's whole look (src/lib/theme/layouts): from the tokens on show, a home preview's
+	// draft included, and only over the default theme, whose components carry the layout's hooks.
+	const shownLayout = $derived.by(() => {
+		if (themeName !== 'default') return null
+		const layout = (page.data as { layout?: { preview?: boolean; page?: string; themeSettings?: Record<string, unknown> } } | undefined)?.layout
+		return themeLayout(layout?.preview && (layout.page ?? 'home') === 'home' ? (layout.themeSettings ?? null) : (data?.themeSettings ?? null))
+	})
 	// The same stylesheet, fetched by the server (font-css.ts), so the first paint waits on no third
 	// origin. Only while it is the one this page wants: a preview's tokens keep the <link>.
 	const tokenFontsTag = $derived(
@@ -398,7 +407,7 @@
 
 <!-- <ThemeProvider /> -->
 
-<div bind:this={shell} class="light min-h-screen theme-{themeName}" data-theme={themeName} data-theme-source={data?.theme?.source || 'default'}>
+<div bind:this={shell} class="light min-h-screen theme-{themeName}" data-theme={themeName} data-layout={shownLayout || undefined} data-theme-source={data?.theme?.source || 'default'}>
 	<!-- Background/min-height wrapper only. NOT a <main>: every group layout renders its own
 	     <main>, and nesting them ships duplicate main landmarks on all 55 routes. -->
 	<div class="min-h-screen bg-background">

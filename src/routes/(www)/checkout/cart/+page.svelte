@@ -347,7 +347,7 @@
 	<title>Cart - {page?.data?.store?.name || ''}</title>
 </svelte:head>
 
-<div class="py-3 sm:py-8">
+<div class="cart-page py-3 sm:py-8">
 	<div class="page-width">
 		<CheckoutHeader step={1} />
 
@@ -382,7 +382,7 @@
 					<Button href="/" class="h-11 px-6">Start shopping</Button>
 				</div>
 			{:else}
-				<div class="grid gap-3 sm:gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
+				<div class="cart-grid grid gap-3 sm:gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
 					<!-- Left column. `min-w-0` keeps a wide min-content child from stretching the column
 					     past the viewport and scrolling the page sideways on a phone. -->
 					<div class="min-w-0">
@@ -394,7 +394,7 @@
 						/>
 
 						<div
-							class="h-fit divide-y divide-border overflow-hidden rounded-radius sm:border {cartModule.partialCheckoutEnabled
+							class="cart-lines h-fit divide-y divide-border overflow-hidden rounded-radius sm:border {cartModule.partialCheckoutEnabled
 								? '[&>div:nth-child(2)]:max-sm:!border-t-0'
 								: ''}"
 						>
@@ -535,7 +535,7 @@
 					<!-- Right column - order summary. It spans both rows on desktop so the suggestions can
 					     sit under the items there and under the summary on a phone, where the total comes
 					     straight after the bag. -->
-					<div class="flex flex-col gap-3 lg:sticky lg:top-24 lg:row-span-2">
+					<div class="cart-side flex flex-col gap-3 lg:sticky lg:top-24 lg:row-span-2">
 						<!-- coupon applied-->
 						{#if cartState.cart?.couponCode}
 							<div class="flex items-center justify-between gap-3 rounded-radius border border-border bg-background px-3 py-2">
@@ -572,7 +572,7 @@
 							<CouponsDrawer />
 						{/if}
 
-						<div class="rounded-radius border border-border bg-background p-3 shadow-xs sm:p-4 md:p-5">
+						<div class="cart-summary rounded-radius border border-border bg-background p-3 shadow-xs sm:p-4 md:p-5">
 							<h2 class="mb-2 text-sm font-semibold text-foreground sm:mb-4">Price summary</h2>
 
 							<!-- The four hand-written copies of this block had drifted; this is the shared one, and
