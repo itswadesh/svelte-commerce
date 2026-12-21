@@ -39,6 +39,7 @@
 	import { guardStorePalette } from '$lib/components/common/store-palette-guard.js'
 	import { startRouteTransition } from '$lib/motion/route-transition'
 	import ChromeEditorBridge from '$lib/composer/ChromeEditorBridge.svelte'
+	import ThemePreviewBar from '$lib/components/common/theme-preview-bar.svelte'
 	import { allowEarlyPictures } from '$lib/core/components/image/lazy-img.svelte'
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 
@@ -55,6 +56,8 @@
 		fontCss?: { href: string; css: string } | null
 		/** The theme editor framing a preview of the header or footer (GoCommerce D131), or null. */
 		chromeEditor?: { origin: string; part: 'header' | 'footer' } | null
+		/** A theme preview the panel opened in its own tab, for this browser alone (theme-preview.ts). */
+		themePreview?: boolean
 		error?: string
 	}
 	let { children, data }: { children: Snippet; data: LayoutData } = $props()
@@ -418,6 +421,7 @@
 	<!-- Background/min-height wrapper only. NOT a <main>: every group layout renders its own
 	     <main>, and nesting them ships duplicate main landmarks on all 55 routes. -->
 	<div class="min-h-screen bg-background">
+		{#if data?.themePreview}<ThemePreviewBar />{/if}
 		<!-- Cross-route only. Filter, sort and pagination changes navigate to the same route, and this
 		     overlay blurred the whole page behind a modal spinner for them, which said nothing about
 		     which region was updating and blocked the controls the shopper had just used. Those

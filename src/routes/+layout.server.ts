@@ -11,6 +11,7 @@ import { googleFontCss } from '$lib/server/font-css'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
 import { withLayoutOptions } from '$lib/theme/layouts/index.js'
 import { services } from 'kitcommerce.config'
+import { endThemePreview, previewThemeSettings, themePreviewFrom } from '$lib/server/theme-preview'
 
 const NO_TRADE = { companies: false, dealers: false }
 
@@ -30,11 +31,14 @@ export async function load(event: any) {
 	// whole visit, which is what a preview of every page's header wants.
 	const host = event.request?.headers?.get('host') ?? ''
 	const preview = event.request?.url ? chromePreview(new URL(event.request.url)) : null
+	// A theme preview the panel opened in its own tab (theme-preview.ts): its key, from this browser's
+	// cookie, stands in for the published theme settings on every page of the visit.
+	const themeKey = event.cookies ? themePreviewFrom(event.cookies) : null
 	// Everything this load asks the engine for goes out at once: each is remembered per host for
 	// half a minute or a minute, so a quiet store's visitor mostly meets them all cold, and awaiting
 	// the page list and the trade offer after the rest put two more engine round trips in front of
 	// every page's first byte.
-	const [data, themeSettings, chrome, cmsPages, trade] = await Promise.all([
+	const [data, previewedSettings, chrome, cmsPages, trade] = await Promise.all([
 		layoutServer(event).catch((e: unknown) => {
 			const message = (e as { message?: string } | null | undefined)?.message || ''
 			if (/not found|404/i.test(message)) throw error(404, 'Store not found')
@@ -42,7 +46,7 @@ export async function load(event: any) {
 		}),
 		// The store's colours, fonts and rounding from the theme editor, for every page. Keyed on the
 		// Host header rather than event.url, which would make this load re-run on every query change.
-		publishedThemeSettings(services as object, host),
+		themeKey ? previewThemeSettings(services as object, themeKey) : publishedThemeSettings(services as object, host),
 		// The header and footer the shop set in the theme editor (GoCommerce D131), for every page.
 		fetchChrome(services as object, host, preview),
 		// Which CMS-backed policy pages this store actually publishes, so the footer never links one
@@ -53,6 +57,21 @@ export async function load(event: any) {
 		// B2B switched on (GoCommerce D580), so a retail shop never shows a trade link.
 		pluginOn('b2b').then((on) => (on ? tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))) : NO_TRADE))
 	])
+	// A key the engine refused (expired, unknown) ends the preview: the visit is the published store.
+	let themeSettings = previewedSettings
+	const themePreview = !!themeKey && previewedSettings !== null
+	if (themeKey && !themePreview) {
+		endThemePreview(event)
+		themeSettings = await publishedThemeSettings(services as object, host)
+	}
+	if (themePreview) {
+		try {
+			// Only this visitor's: never kept by a cache, never indexed.
+			event.setHeaders({ 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' })
+		} catch {
+			// Already set by the page's own load.
+		}
+	}
 	// The editor's origin, when this is a preview of the header or footer the engine accepted: it
 	// may frame the page, and only it, and its drafts redraw the part (ChromeEditorBridge).
 	// The theme editor's fonts, written into the page rather than linked (font-css.ts). Remembered
@@ -79,6 +98,7 @@ export async function load(event: any) {
 		theme,
 		// A premium layout draws over the default theme only, and decides a few options for itself.
 		themeSettings: theme.name === 'default' ? withLayoutOptions(themeSettings) : themeSettings,
+		themePreview,
 		fontCss,
 		cmsPages,
 		trade

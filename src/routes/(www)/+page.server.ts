@@ -7,6 +7,7 @@ import type { ComposerLayout } from '$lib/composer/helpers.js'
 import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
 import { allowEditorFrame } from '$lib/composer/page-layout.js'
 import { imageShape } from '$lib/composer/image-shape.js'
+import { themePreviewFrom } from '$lib/server/theme-preview'
 import type { PageServerLoad } from './$types'
 
 // The home page the merchant composed in the panel (GoCommerce's ext/layouts), when the connector
@@ -91,7 +92,8 @@ export const load: PageServerLoad = async (event) => {
 			.fetchFeaturedCategories({ limit: 18 })
 			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
 			.catch(() => []),
-		homeLayout(event.fetch, event.url.searchParams.get('preview'))
+		// The editor's key, else a theme preview the panel opened in its own tab (theme-preview.ts).
+		homeLayout(event.fetch, event.url.searchParams.get('preview') || themePreviewFrom(event.cookies))
 	])
 	const base = await homePage(event)
 

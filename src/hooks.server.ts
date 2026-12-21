@@ -10,6 +10,7 @@ import { frameAncestors, withNoindex, withSecurityHeaders } from '$lib/server/se
 import { guardClosedStore } from '$lib/server/store-lock'
 import { cachedPage } from '$lib/server/html-cache'
 import { captureRef } from '$lib/server/affiliate'
+import { startThemePreview } from '$lib/server/theme-preview'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
 import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
 import { membersSeePrices } from '$lib/server/store-plugins'
@@ -84,6 +85,10 @@ const app: Handle = async ({ event, resolve }) => {
 	if (url.protocol === 'http:' && !isLocalOrIP) {
 		event.url.protocol = 'https:'
 	}
+
+	// The panel's theme preview, kept for the whole visit in this browser alone (theme-preview.ts).
+	const themePreview = startThemePreview(event)
+	if (themePreview) return themePreview
 
 	const storeId = env.PUBLIC_LITEKART_STORE_ID
 	const storeIdFromCookie = event.cookies.get('litekart_store_id')
