@@ -5,6 +5,7 @@
 	import '$lib/theme/layouts/heirloom.css'
 	import '$lib/theme/layouts/runway.css'
 	import '$lib/theme/layouts/market-day.css'
+	import '$lib/theme/layouts/glow.css'
 	import { themeLayout } from '$lib/theme/layouts/index.js'
 	import { getThemeFontsUrl, preloadsInter } from '$lib/theme/index.js'
 	import interLatin from '$lib/assets/fonts/inter-latin.woff2?url'
