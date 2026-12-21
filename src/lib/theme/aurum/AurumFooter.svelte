@@ -1,29 +1,67 @@
 <script lang="ts">
 	import { page } from '$app/state'
-	import { footerColumns } from '$lib/composer/site-chrome.js'
+	import { footerColumns, footerView } from '$lib/composer/site-chrome.js'
+	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
+	import Newsletter from '$lib/components/common/newsletter.svelte'
 	import { gardenIdentity } from '../garden-bazaar/garden.js'
 
-
 	// The active store's own details only; a part it has not set is not drawn.
-	const id = $derived(gardenIdentity(page.data?.store))
+	const store = $derived(page.data?.store)
+	const id = $derived(gardenIdentity(store))
 	const legal = $derived(!!(id.legalName || id.taxId))
 	const year = new Date().getFullYear()
 	// The shop's own footer menu (Site › Footer); without one, only the help links show.
-	const columns = $derived(footerColumns(page.data?.store?.menu?.find((m: { menuId?: string }) => m?.menuId === 'footer')?.items))
+	const columns = $derived(footerColumns(store?.menu?.find((m: { menuId?: string }) => m?.menuId === 'footer')?.items))
+	const chromeFooter = $derived.by(() => {
+		const settings = chromeSettings('footer', page.data)
+		return settings ? footerView(settings) : null
+	})
+	const newsletterShown = $derived(!!store?.plugins?.newsletter?.active && (chromeFooter?.newsletter ?? true))
+	const help = [
+		{ name: 'Contact us', href: '/contact-us' },
+		{ name: 'Shipping & delivery', href: '/shipping-policy' },
+		{ name: 'Returns & refunds', href: '/refund-policy' },
+		{ name: 'Track your order', href: '/my/orders' },
+		{ name: 'Your account', href: '/my/profile' }
+	]
 </script>
 
-<div class="au-footer"><footer class="shopFooter"><div class="footerInner"><div><a aria-label={id.name ? `${id.name} home` : 'Home'} class="brand" href="/">{id.name}</a>{#if id.tagline}<p>{id.tagline}</p>{/if}</div>{#each columns as col}<nav aria-label={col.name || 'Shop'}>{#if col.name}<h2>{col.name}</h2>{/if}<ul>{#each col.items as item}<li><a href={item.link || '/products'}>{item.name}</a></li>{/each}</ul></nav>{/each}<nav aria-label="Customer help"><h2>Customer help</h2><ul><li><a href="/contact-us">Contact us</a></li><li><a href="/my/profile">My account</a></li><li><a href="/my/orders">My orders</a></li><li><a href="/checkout/cart">Cart</a></li></ul></nav></div>
-<div class="storePolicyFooter" style="max-width:1760px;margin:0 auto;padding:12px clamp(16px,3vw,50px) 28px;text-align:center">
-<nav aria-label="Store policies" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px">
-<a href="/refund-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Returns, Refunds &amp; Cancellations</a>
-<a href="/shipping-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Shipping &amp; Delivery</a>
-<a href="/terms-and-conditions" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Terms &amp; Conditions</a>
-<a href="/privacy-policy" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Privacy Policy</a>
-<a href="/contact-us" style="color:inherit;text-decoration:underline;text-underline-offset:4px">Contact Us</a>
-<a href="/about-us" style="color:inherit;text-decoration:underline;text-underline-offset:4px">About Us</a>
-</nav>
-{#if legal || id.address.length || id.email || id.phone}
-<p style="margin:14px 0 0;font-size:.86rem;line-height:1.65">{#if id.legalName}<strong>{id.legalName}</strong>{/if}{#if id.legalName && id.taxId}{' · '}{/if}{#if id.taxId}GSTIN {id.taxId}{/if}{#if legal}<br/>{/if}{#if id.address.length}{id.address.join(', ')}<br/>{/if}{#if id.email}<a href="mailto:{id.email}" style="color:inherit;text-decoration:underline">{id.email}</a>{/if}{#if id.email && id.phone}{' · '}{/if}{#if id.phone}<a href={id.phone.href} style="color:inherit;text-decoration:underline">{id.phone.label}</a>{/if}</p>
-{/if}
+<div class="au-footer">
+	<footer class="shopFooter">
+		<div class="au-foot-top">
+			<div class="au-foot-note">
+				<a class="au-foot-logo" href="/" aria-label={id.name ? `${id.name} home` : 'Home'}>
+					{#if store?.logo}<img src={store.logo} alt={id.name} />{:else}{id.name}{/if}
+				</a>
+				{#if id.tagline}<p class="au-foot-line">{id.tagline}</p>{/if}
+				{#if id.address.length || id.email || id.phone}
+					<p class="au-foot-contact">
+						{#if id.address.length}{id.address.join(', ')}<br />{/if}
+						{#if id.email}<a href="mailto:{id.email}">{id.email}</a>{/if}{#if id.email && id.phone}{' · '}{/if}{#if id.phone}<a href={id.phone.href}>{id.phone.label}</a>{/if}
+					</p>
+				{/if}
+			</div>
+			{#each columns as col}
+				<nav aria-label={col.name || 'Shop'}>
+					{#if col.name}<h3>{col.name}</h3>{/if}
+					<ul>{#each col.items as item}<li><a href={item.link || '/products'}>{item.name}</a></li>{/each}</ul>
+				</nav>
+			{/each}
+			<nav aria-label="Customer help">
+				<h3>Customer help</h3>
+				<ul>{#each help as link}<li><a href={link.href}>{link.name}</a></li>{/each}</ul>
+			</nav>
+			{#if newsletterShown}<div class="au-foot-letter"><Newsletter /></div>{/if}
+		</div>
+		<div class="au-foot-bottom">
+			<span>© {year}{#if id.name}{' '}{id.name}{/if}{#if legal}{' · '}{#if id.legalName}{id.legalName}{/if}{#if id.legalName && id.taxId}{' · '}{/if}{#if id.taxId}GSTIN {id.taxId}{/if}{/if}</span>
+			<nav aria-label="Store policies">
+				<a href="/privacy-policy">Privacy</a>
+				<a href="/terms-and-conditions">Terms</a>
+				<a href="/refund-policy">Returns</a>
+				<a href="/shipping-policy">Shipping</a>
+				<a href="/about-us">About</a>
+			</nav>
+		</div>
+	</footer>
 </div>
-<div class="footerTail">© {year}{#if id.name}{' '}<a href="/">{id.name}</a>{/if}. All rights reserved.</div></footer></div>
