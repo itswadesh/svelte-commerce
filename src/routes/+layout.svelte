@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css'
 	import { Toaster } from '$lib/components/ui/sonner/index.js'
+	import '$lib/theme/aurum/aurum.css'
 	import '$lib/theme/garden-bazaar/garden.css'
 	import '$lib/theme/layouts/heirloom.css'
 	import '$lib/theme/layouts/runway.css'
@@ -217,7 +218,7 @@
 	// merchant override when there is one so a custom palette moves the chrome with it, and fall back
 	// to the theme value. Only the default theme is in scope; the others own their own backgrounds.
 	// The same colour the installed app's manifest names (manifest.webmanifest).
-	const themeColor = $derived(themeName === 'garden-bazaar' ? '#123f30' : storeThemeColor(data?.theme?.name, publishedTokens, data?.store?.cssVariables))
+	const themeColor = $derived(themeName === 'aurum' ? '#292720' : themeName === 'garden-bazaar' ? '#123f30' : storeThemeColor(data?.theme?.name, publishedTokens, data?.store?.cssVariables))
 
 	// Installable from the browser: the worker gives an offline page instead of the browser's error
 	// (src/service-worker.ts). Not inside the store's Android app, which is already installed and

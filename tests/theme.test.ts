@@ -4,6 +4,12 @@ import { resolveStorefrontTheme } from '$lib/theme/index.js'
 vi.mock('$lib/theme/homepage-content.js', () => ({}))
 
 describe('resolveStorefrontTheme', () => {
+	it('uses Aurum only when activated for this store', () => {
+		expect(resolveStorefrontTheme({ theme: 'aurum' }).name).toBe('default')
+		expect(resolveStorefrontTheme({}, 'shop.gamlabazaar.com', { store_theme: 'aurum', storefront_style: 'garden' }))
+			.toMatchObject({ name: 'aurum', source: 'admin' })
+	})
+
 	it('wears Garden Bazaar on any host the engine activated it for', () => {
 		// The engine sends store_theme only after it checked the grant or the domain (ext/layouts
 		// gardenEligible), so the storefront does not check the host again (demo.shopnx.in, 18 Dec 2026).

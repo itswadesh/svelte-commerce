@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AurumNotFound from '$lib/theme/aurum/AurumNotFound.svelte'
 	import GardenNotFound from '$lib/theme/garden-bazaar/GardenNotFound.svelte'
 	import { page } from '$app/state'
 	import Button from '$lib/components/ui/button/button.svelte'
@@ -9,7 +10,9 @@
 
 <SeoHeader metaTitle={`Error ${page.status}`} noindex={true} />
 
-{#if page.status === 404 && page.data?.theme?.name === 'garden-bazaar'}
+{#if page.status === 404 && page.data?.theme?.name === 'aurum'}
+	<AurumNotFound />
+{:else if page.status === 404 && page.data?.theme?.name === 'garden-bazaar'}
 	<GardenNotFound />
 {:else}
 <div class="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4">

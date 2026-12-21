@@ -15,6 +15,7 @@
 	import Logo from '$lib/components/common/logo.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { resolveThemeContent } from '$lib/theme/index.js'
+	import AurumFooter from '$lib/theme/aurum/AurumFooter.svelte'
 	import GardenFooter from '$lib/theme/garden-bazaar/GardenFooter.svelte'
 	import LimeFooter from '$lib/theme/lime/LimeFooter.svelte'
 	import NoorFooter from '$lib/theme/noor/NoorFooter.svelte'
@@ -132,7 +133,9 @@
 </script>
 
 <div class="ed-footer-gap mt-5">
-	{#if activeThemeName === 'garden-bazaar'}
+	{#if activeThemeName === 'aurum'}
+		<AurumFooter />
+	{:else if activeThemeName === 'garden-bazaar'}
 		<GardenFooter />
 	{:else if activeThemeName === 'lime'}
 		<!-- The store's own name wins over the theme's demo brand name. -->

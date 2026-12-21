@@ -2,7 +2,7 @@ import { setsBothFonts, type ThemeSettings } from '$lib/composer/theme-tokens.js
 
 export { getThemeHomepageContent, resolveThemeContent, type ThemeHomepageContent } from './homepage-content.js'
 
-export type StorefrontThemeName = 'default' | 'wine' | 'organic' | 'lime' | 'garden-bazaar' | string
+export type StorefrontThemeName = 'default' | 'wine' | 'organic' | 'lime' | 'garden-bazaar' | 'aurum' | string
 
 export interface StorefrontTheme {
 	name: StorefrontThemeName
@@ -15,11 +15,12 @@ export interface StorefrontTheme {
  * catalogue comes from the API (`GET /api/themes`), which may list themes a given storefront
  * build does not have. This list is what the frontend ships.
  */
-const AVAILABLE_THEMES = ['default', 'wine', 'organic', 'lime', 'noor', 'garden-bazaar']
+const AVAILABLE_THEMES = ['default', 'wine', 'organic', 'lime', 'noor', 'garden-bazaar', 'aurum']
 const DEFAULT_THEME = 'default'
 
 // The default theme's Inter is self-hosted (src/app.css), so it has no entry here.
 const THEME_FONTS: Record<string, string> = {
+	aurum: 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Prata&display=swap',
 	wine:
 		'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap',
 	organic:
@@ -65,11 +66,12 @@ export function resolveStorefrontTheme(store: any, host = '', settings?: Record<
 	const ownDomain = host.toLowerCase().split(':')[0] === 'shop.gamlabazaar.com'
 	const garden =
 		settings?.store_theme === 'garden-bazaar' || (ownDomain && !settings?.store_theme && settings?.storefront_style === 'garden')
-	const name = garden ? 'garden-bazaar' : requested === 'garden-bazaar' ? DEFAULT_THEME : normalizeThemeName(requested)
+	const dedicated = settings?.store_theme === 'aurum' ? 'aurum' : garden ? 'garden-bazaar' : null
+	const name = dedicated ?? (['garden-bazaar', 'aurum'].includes(requested) ? DEFAULT_THEME : normalizeThemeName(requested))
 
 	return {
 		name,
-		source: garden || name === requested ? 'admin' : 'default',
+		source: dedicated || name === requested ? 'admin' : 'default',
 		available: AVAILABLE_THEMES
 	}
 }

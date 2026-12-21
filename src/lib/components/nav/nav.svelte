@@ -35,6 +35,7 @@
 	import { Button } from '$lib/components/ui/button/index.js'
 	import { onDestroy, onMount, tick } from 'svelte'
 	import { drawerLevels, kids, type MenuNode } from './mega-menu-columns'
+	import AurumNav from '$lib/theme/aurum/AurumNav.svelte'
 	import GardenNav from '$lib/theme/garden-bazaar/GardenNav.svelte'
 	import NoorNav from '$lib/theme/noor/NoorNav.svelte'
 	import LimeNav from '$lib/theme/lime/LimeNav.svelte'
@@ -247,7 +248,9 @@
 
 <svelte:window bind:scrollY={navModule.scrollY} />
 
-{#if activeThemeName === 'garden-bazaar'}
+{#if activeThemeName === 'aurum'}
+	<AurumNav />
+{:else if activeThemeName === 'garden-bazaar'}
 	<GardenNav />
 {:else if activeThemeName === 'lime'}
 	<LimeNav {accountOnBar} {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
