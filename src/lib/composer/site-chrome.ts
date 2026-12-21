@@ -46,6 +46,18 @@ export function headerView(settings: Record<string, unknown> | null | undefined)
 	return { announcement: { text, link: safeHref(s.announcement_link) || null, everyPage: s.announcement_pages !== 'home' }, menu }
 }
 
+/**
+ * Whether the strip draws on this page. The default look keeps it to the home page whatever the
+ * "every page" choice (owner, 21 Dec 2026); premium layouts keep the store's choice.
+ */
+export function announcementOnPage(
+	announcement: HeaderView['announcement'],
+	{ home, defaultLook }: { home: boolean; defaultLook: boolean }
+): boolean {
+	if (!announcement) return false
+	return home || (announcement.everyPage && !defaultLook)
+}
+
 /** The networks a footer links to, by the key the footer's marks are drawn under. */
 const NETWORK_KEYS: Record<string, string> = {
 	instagram: 'instagram',

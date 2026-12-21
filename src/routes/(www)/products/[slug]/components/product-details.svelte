@@ -526,7 +526,7 @@
 				<ProductGallerySection />
 			</div>
 
-			<div class="block md:hidden">
+			<div class="edp-crumbs-phone block md:hidden">
 				<Breadcrumb categoryHierarchy={data?.product?.categoryHierarchy} />
 			</div>
 

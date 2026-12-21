@@ -328,6 +328,23 @@ components, render exactly as before. Everything stays the store's: colours, fac
 and listing options. The footer stays light because a store's logo image is usually drawn for a
 light ground.
 
+Second pass (owner, 21 Dec 2026: "Make default theme exactly same as bewakoof.com"): the
+reference's measured sizes and weights, in Montserrat (SIL OFL) for stores that set no font
+(`street-faces.ts`, through the theme editor's font path); a 60px header with LOGIN in words after
+a hairline and the search field first; phones show search, wishlist and bag (the account is in the
+menu drawer); 8px picture corners; the sort as one "Sort by : <order>" box; the product name in
+grey under a brand line; the delivery check as one field with Check inside it; a dark footer
+(the store's ink) with the logo image shown light; on phones, home product grids, picture tiles
+and related products swipe sideways. Not copied: the reference's logo, name, yellow, pictures,
+illustrations, icons and words.
+
+Phone listing pass (owner, 21 Dec 2026): the theme announcement line shows on the home page only,
+whatever its "every page" choice (`announcementOnPage`; premium layouts keep the choice); the
+product count sits under the title in the top bar; the grid is 8px from the edges; chips use 12px
+labels; cards show name and price only (sizes and colour dots wait for the product page); the Sort /
+Filter bar is 52px with a short divider. The whole product name
+stays (card_title_lines, 12 Nov 2026 decision); the store can choose one line.
+
 ## Build order
 
 1. Heirloom - done (PR on gov2). The pattern: detection, hooks, one CSS file.

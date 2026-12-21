@@ -15,9 +15,11 @@
  * store's tokens throughout. Motion: transform and opacity, 150-300 ms, none under reduced motion.
  */
 div.theme-default:not([data-layout]) {
-	/* Bold sans headings in the face the page already loads (Inter, variable 100-900): no new file,
-	   no swap. A store's heading_font / heading_weight setting replaces both. */
-	--font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	/* Montserrat for headings and body, loaded through the theme fonts path for stores that set no
+	   font (street-faces.ts); these stacks only show where that did not run, such as an editor
+	   preview, and fall back to the Inter the page already has. */
+	--font-heading: 'Montserrat', 'Montserrat Fallback', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	--font-body: 'Montserrat', 'Montserrat Fallback', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 	--weight-heading: 700;
 	--st-ease: cubic-bezier(0.2, 0, 0, 1);
 	--st-chip-radius: min(var(--radius), 6px);
@@ -79,7 +81,7 @@ div.theme-default:not([data-layout]) header .ed-nav-link:hover {
 
 /* ---------- Home sections: bold section heads, tighter tiles ---------- */
 div.theme-default:not([data-layout]) .cmp-head__title {
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: -0.01em;
 }
 div.theme-default:not([data-layout]) .cmp-head__eyebrow {
@@ -132,7 +134,7 @@ div.theme-default:not([data-layout]) .dpc__price {
 	column-gap: 6px;
 }
 div.theme-default:not([data-layout]) .dpc__price-now {
-	font-weight: 800;
+	font-weight: 700;
 }
 div.theme-default:not([data-layout]) .dpc__price-off {
 	text-transform: uppercase;
@@ -149,7 +151,7 @@ div.theme-default:not([data-layout]) .dpc__price-off {
 
 /* ---------- Listing: bold title with the count beside it, boxed sort, pill quick filters ---------- */
 div.theme-default:not([data-layout]) .ed-lh__title {
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: -0.015em;
 }
 div.theme-default:not([data-layout]) .ed-lh__count {
@@ -250,7 +252,7 @@ div.theme-default:not([data-layout]) .edp-gallery__frame {
 }
 div.theme-default:not([data-layout]) .edp-vendor {
 	font-size: 1rem;
-	font-weight: 800;
+	font-weight: 700;
 }
 div.theme-default:not([data-layout]) .edp-title {
 	font-weight: 600;
@@ -262,7 +264,7 @@ div.theme-default:not([data-layout]) .edp-cat {
 }
 div.theme-default:not([data-layout]) .edp-price {
 	font-size: 1.5rem;
-	font-weight: 800;
+	font-weight: 700;
 }
 div.theme-default:not([data-layout]) .edp-mrp {
 	font-size: 1rem;
@@ -291,7 +293,7 @@ div.theme-default:not([data-layout]) .edp-pill:active:not(:disabled) {
 }
 div.theme-default:not([data-layout]) .edp-atc {
 	font-size: 0.9375rem;
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	transition:
@@ -312,7 +314,7 @@ div.theme-default:not([data-layout]) .cart-summary {
 }
 div.theme-default:not([data-layout]) .cart-summary :where(h2, h3) {
 	font-size: 0.8125rem;
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
@@ -328,7 +330,7 @@ div.theme-default:not([data-layout]) footer.ed {
 }
 div.theme-default:not([data-layout]) footer.ed .foot-cols :where(h2, h3, p.font-semibold, p.font-bold) {
 	font-size: 0.8125rem;
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: hsl(var(--foreground));
@@ -351,7 +353,7 @@ div.theme-default:not([data-layout]) .nf__mark svg {
 }
 div.theme-default:not([data-layout]) .nf__code {
 	font-size: clamp(3.5rem, 14vw, 6rem);
-	font-weight: 900;
+	font-weight: 700;
 	line-height: 1;
 	letter-spacing: -0.04em;
 }
@@ -381,7 +383,7 @@ div.theme-default:not([data-layout]) .nf__actions :is(a, button):active {
 
 /* ---------- Phone bar: a bold label under the current page ---------- */
 div.theme-default:not([data-layout]) .bottom-bar__link[aria-current='page'] {
-	font-weight: 800;
+	font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -396,6 +398,505 @@ div.theme-default:not([data-layout]) .bottom-bar__link[aria-current='page'] {
 
 /* ---------- Hero and spotlight titles: heavy, like a sale banner ---------- */
 div.theme-default:not([data-layout]) :is(.cmp-slide__title, .cmp-spot__title) {
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: -0.02em;
+}
+
+/* ---------- Phones: home rows swipe sideways, like a shopping app ----------
+ * A product grid on the home page, a row of picture tiles (Shop by category and the like) and the
+ * product page's related products become one swipeable row each, the next card peeking in at the
+ * edge, instead of a long stack. Tablets and computers keep their grids. */
+@media (max-width: 639.98px) {
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .cmp-mc:has(.cmp-mc__media img), .edp-related-grid) {
+		display: grid;
+		grid-auto-flow: column;
+		grid-template-columns: none;
+		gap: 10px;
+		margin-inline: calc(var(--container-gutter, 16px) * -1);
+		padding-inline: var(--container-gutter, 16px);
+		padding-bottom: 4px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: var(--container-gutter, 16px);
+		scrollbar-width: none;
+	}
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .cmp-mc:has(.cmp-mc__media img), .edp-related-grid)::-webkit-scrollbar {
+		display: none;
+	}
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .edp-related-grid) {
+		grid-auto-columns: 44%;
+	}
+	div.theme-default:not([data-layout]) .cmp-mc:has(.cmp-mc__media img) {
+		grid-auto-columns: 31%;
+	}
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .cmp-mc:has(.cmp-mc__media img), .edp-related-grid) > * {
+		min-width: 0;
+		scroll-snap-align: start;
+	}
+	/* The showcase picture shortens to a banner over its row. */
+	div.theme-default:not([data-layout]) .cmp-show__picture {
+		min-height: clamp(200px, 58vw, 260px);
+	}
+	div.theme-default:not([data-layout]) .cmp-mc:has(.cmp-mc__media img) .cmp-mc__media {
+		aspect-ratio: 1 / 1;
+	}
+	div.theme-default:not([data-layout]) .cmp-mc:has(.cmp-mc__media img) .cmp-mc__title {
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-align: center;
+	}
+}
+div.theme-default:not([data-layout]) .cmp-mc__media img {
+	transition: transform 300ms var(--st-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+	div.theme-default:not([data-layout]) .cmp-mc__col:hover .cmp-mc__media img {
+		transform: scale(1.04);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	div.theme-default:not([data-layout]) .cmp-mc__media img {
+		transform: none !important;
+	}
+}
+
+/* =====================================================================================
+ * Close match pass (owner, 21 Dec 2026: match the reference store's design as closely as
+ * possible, with the store's own logo, catalogue, banners and colours). Sizes and weights
+ * below are the reference's measured ones; colours stay the store's tokens.
+ * ===================================================================================== */
+
+/* ---------- Header ---------- */
+@media (min-width: 768px) {
+	div.theme-default:not([data-layout]) header .ed-row {
+		height: 3.75rem;
+	}
+	div.theme-default:not([data-layout]) header .ed-nav-link {
+		font-size: 0.9375rem;
+		font-weight: 500;
+		letter-spacing: 0;
+	}
+	div.theme-default:not([data-layout]) header .site-menu > * + * {
+		margin-left: 1rem !important;
+	}
+	div.theme-default:not([data-layout]) header .head-search button[aria-haspopup='dialog'] {
+		width: clamp(14rem, 20vw, 18rem);
+		border-radius: 4px;
+		margin-right: 1.5rem;
+	}
+	div.theme-default:not([data-layout]) header .head-search__hint {
+		font-size: 0.8125rem;
+		font-weight: 400;
+	}
+	/* A hairline, then LOGIN in words where the glyph was. */
+	div.theme-default:not([data-layout]) header .head-account {
+		position: relative;
+		order: -1;
+		margin-right: 0.5rem;
+		padding-left: 1rem;
+	}
+	div.theme-default:not([data-layout]) header .head-search button[aria-haspopup='dialog'] {
+		order: -2;
+	}
+	div.theme-default:not([data-layout]) header .head-account::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: 1px;
+		height: 1.25rem;
+		background: hsl(var(--border-strong));
+		transform: translateY(-50%);
+	}
+	div.theme-default:not([data-layout]) header .head-account:has(.head-account__label) .ed-action {
+		display: none;
+	}
+	div.theme-default:not([data-layout]) header .head-account__label {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding-inline: 0.5rem;
+		color: hsl(var(--foreground));
+		font-size: 0.8125rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		transition: opacity 180ms var(--st-ease);
+	}
+	div.theme-default:not([data-layout]) header .head-account__label:hover {
+		opacity: 0.7;
+	}
+	div.theme-default:not([data-layout]) header .ed-action {
+		color: hsl(var(--foreground));
+	}
+}
+/* Phones: menu, logo, then search, wishlist and bag. The account lives in the menu drawer
+   ("Login / Register"), so it leaves the bar only where the menu button is there to reach it. */
+@media (max-width: 767.98px) {
+	div.theme-default:not([data-layout]) header:has(.menu-btn) .head-account {
+		display: none;
+	}
+	div.theme-default:not([data-layout]) header:has(.menu-btn) .head-wish {
+		display: block;
+	}
+	div.theme-default:not([data-layout]) header .ed-action {
+		color: hsl(var(--foreground));
+	}
+}
+
+/* ---------- Product card ---------- */
+div.theme-default:not([data-layout]) .dpc__media {
+	border-radius: 8px;
+}
+div.theme-default:not([data-layout]) .dpc__tag span {
+	padding: 2px 5px;
+	border-radius: 2px;
+	font-size: 0.5625rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+div.theme-default:not([data-layout]) .dpc__rating {
+	padding: 2px 6px;
+	border-radius: 999px;
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .dpc__head {
+	padding-top: 8px;
+}
+div.theme-default:not([data-layout]) .dpc__vendor {
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .dpc__title {
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+div.theme-default:not([data-layout]) .dpc__title.has-vendor {
+	font-size: 0.75rem;
+	font-weight: 400;
+}
+div.theme-default:not([data-layout]) .dpc__price-now {
+	font-size: 1rem;
+	font-weight: 700;
+}
+div.theme-default:not([data-layout]) .dpc__price-mrp {
+	font-size: 0.75rem;
+}
+div.theme-default:not([data-layout]) .dpc__price-off {
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+@media (max-width: 639.98px) {
+	div.theme-default:not([data-layout]) [data-testid='product-grid'] {
+		column-gap: 8px;
+	}
+}
+
+/* ---------- Listing ---------- */
+div.theme-default:not([data-layout]) .ed-lh__title {
+	font-size: 1.375rem;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+div.theme-default:not([data-layout]) .ed-lh__count {
+	font-size: 1rem;
+	font-weight: 400;
+	color: hsl(var(--muted-foreground));
+}
+/* Sort: one bordered box reading "Sort by : <order>". */
+@media (min-width: 768px) {
+	div.theme-default:not([data-layout]) .ed-lh__sort:not(:has(.ed-lh__filters)) {
+		gap: 0;
+		height: 3rem;
+		padding-left: 1rem;
+		border: 1px solid hsl(var(--border));
+		border-radius: 4px;
+	}
+	div.theme-default:not([data-layout]) .ed-lh__sort:not(:has(.ed-lh__filters)) .ed-lh__sortlabel {
+		font-size: 0.875rem;
+		font-weight: 400;
+		color: hsl(var(--muted-foreground));
+	}
+	div.theme-default:not([data-layout]) .ed-lh__sort:not(:has(.ed-lh__filters)) .ed-lh__sortlabel::after {
+		content: ' :';
+	}
+	div.theme-default:not([data-layout]) .ed-lh__sort:not(:has(.ed-lh__filters)) .ed-lh__select {
+		height: 100%;
+		border: 0;
+		box-shadow: none;
+		background: transparent;
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+}
+div.theme-default:not([data-layout]) .ed-df__title {
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+}
+div.theme-default:not([data-layout]) .ed-df__label {
+	font-size: 1rem;
+	font-weight: 500;
+}
+
+/* ---------- Product page ---------- */
+@media (max-width: 767.98px) {
+	/* The picture leads straight into the name, as on the shopping apps; the trail stays in the
+	   page's structured data. */
+	div.theme-default:not([data-layout]) .edp-crumbs-phone {
+		display: none;
+	}
+}
+div.theme-default:not([data-layout]) .edp-vendor {
+	font-size: 1rem;
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .edp-title {
+	font-size: 1rem;
+	font-weight: 500;
+}
+/* Under a brand line the name steps back to the supporting grey, as on the cards. */
+div.theme-default:not([data-layout]) .edp-buybox:has(.edp-vendor) .edp-title {
+	font-weight: 400;
+	color: hsl(var(--muted-foreground));
+}
+@media (min-width: 640px) {
+	div.theme-default:not([data-layout]) .edp-title {
+		font-size: 1.125rem;
+	}
+}
+div.theme-default:not([data-layout]) .edp-price {
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .edp-mrp {
+	font-size: 0.875rem;
+}
+div.theme-default:not([data-layout]) .edp-off {
+	font-size: 1rem;
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .edp-tax {
+	font-size: 0.75rem;
+}
+div.theme-default:not([data-layout]) .edp-opt-label {
+	font-size: 1rem;
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .edp-pill {
+	min-width: 3rem;
+	height: 2.75rem;
+	border-radius: 4px;
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+div.theme-default:not([data-layout]) .edp-atc {
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	border-radius: 8px;
+}
+div.theme-default:not([data-layout]) .edp-wish {
+	border-radius: 8px;
+}
+@media (min-width: 640px) {
+	div.theme-default:not([data-layout]) .edp-buybox :has(> .edp-atc),
+	div.theme-default:not([data-layout]) .edp-buybox :has(> .edp-wish) {
+		min-height: 3.5rem;
+	}
+	div.theme-default:not([data-layout]) .edp-wish {
+		width: 4rem;
+	}
+}
+/* Delivery check: one rounded field with the Check action written inside it. */
+div.theme-default:not([data-layout]) [data-testid='pdp-delivery-check'] form {
+	position: relative;
+	gap: 0;
+}
+div.theme-default:not([data-layout]) [data-testid='pdp-delivery-check'] form input {
+	min-height: 3rem;
+	padding-right: 6rem;
+	border-color: hsl(var(--border-strong));
+	border-radius: 8px;
+}
+div.theme-default:not([data-layout]) [data-testid='pdp-delivery-check'] form button[type='submit'] {
+	position: absolute;
+	top: 50%;
+	right: 0.25rem;
+	min-width: 0;
+	height: 2.5rem;
+	min-height: 0;
+	padding-inline: 0.75rem;
+	transform: translateY(-50%);
+	border: 0;
+	background: transparent;
+	color: hsl(var(--primary-ink));
+	font-size: 1rem;
+	font-weight: 600;
+	box-shadow: none;
+}
+div.theme-default:not([data-layout]) [data-testid='pdp-delivery-check'] form button[type='submit']:active:not(:disabled) {
+	transform: translateY(-50%) scale(0.97);
+}
+div.theme-default:not([data-layout]) [data-testid='pdp-delivery-check'] form button[type='submit']:disabled {
+	color: hsl(var(--muted-foreground));
+	opacity: 1;
+}
+
+/* ---------- Footer: the dark block, uppercase heads, small light links ---------- */
+div.theme-default:not([data-layout]) footer.ed {
+	background: hsl(var(--foreground));
+	color: hsl(var(--background));
+	--st-foot-soft: hsl(var(--background) / 0.72);
+}
+div.theme-default:not([data-layout]) footer.ed :is(.text-foreground, .text-muted-foreground, .prose, .prose *, a, p, span, li, label) {
+	color: inherit;
+}
+div.theme-default:not([data-layout]) footer.ed :is(.text-muted-foreground, .prose, .ed-legal) {
+	color: var(--st-foot-soft);
+}
+div.theme-default:not([data-layout]) footer.ed a:hover {
+	color: hsl(var(--background));
+	opacity: 0.8;
+}
+div.theme-default:not([data-layout]) footer.ed .foot-cols :where(h2, h3, p.font-semibold, p.font-bold) {
+	color: hsl(var(--background));
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+div.theme-default:not([data-layout]) footer.ed .foot-cols a {
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+div.theme-default:not([data-layout]) footer.ed :is(.border-t, .border-b, .foot-bottom) {
+	border-color: hsl(var(--background) / 0.2);
+}
+/* The store's logo image is drawn for a light ground; on the dark block it shows as a light mark. */
+div.theme-default:not([data-layout]) footer.ed .foot-brand img {
+	filter: brightness(0) invert(1);
+}
+div.theme-default:not([data-layout]) footer.ed input {
+	border-color: hsl(var(--background) / 0.4);
+	background: transparent;
+	color: hsl(var(--background));
+}
+div.theme-default:not([data-layout]) footer.ed input::placeholder {
+	color: hsl(var(--background) / 0.6);
+}
+div.theme-default:not([data-layout]) footer.ed button[type='submit'] {
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	transition: opacity 180ms var(--st-ease), transform 150ms var(--st-ease);
+}
+div.theme-default:not([data-layout]) footer.ed button[type='submit']:active {
+	transform: scale(0.98);
+}
+div.theme-default:not([data-layout]) footer.ed :focus-visible {
+	outline-color: hsl(var(--background));
+}
+
+/* ---------- Bag and empty states: uppercase actions ---------- */
+div.theme-default:not([data-layout]) .cart-page :is(a, button).bg-primary,
+div.theme-default:not([data-layout]) .cart-summary button.bg-primary {
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	border-radius: 8px;
+}
+
+/* ---------- Phone listing, element by element against the reference (owner, 21 Dec 2026) ---------- */
+@media (max-width: 767.98px) {
+	/* Top bar: back, then the title with the product count under it, then search, wishlist and bag. */
+	div.theme-default:not([data-layout]) header .app-head__count {
+		display: block;
+		font-size: 0.6875rem;
+		font-weight: 400;
+		line-height: 1.2;
+		color: hsl(var(--muted-foreground));
+	}
+	div.theme-default:not([data-layout]) header .app-head__title {
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	/* The count now lives in the top bar, so the line above the grid goes (the h1 stays for readers). */
+	div.theme-default:not([data-layout]):has(header .app-head__count) .ed-lh__count {
+		display: none;
+	}
+	div.theme-default:not([data-layout]):has(header .app-head__count) .ed-lh:not(:has(.ed-lh__desc)) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+	/* Grid: 8px from the screen edges and between cards. */
+	div.theme-default:not([data-layout]) .ed-plp__row {
+		margin-inline: 0;
+		padding-inline: 8px;
+	}
+	div.theme-default:not([data-layout]) [data-testid='product-grid'] {
+		row-gap: 20px;
+	}
+	/* Chips: light 12px labels in a white box. */
+	div.theme-default:not([data-layout]) :is(.ed-plp__chips a, .ed-plp__chips button, .qf__chip) {
+		font-size: 0.75rem;
+		font-weight: 400;
+		background: hsl(var(--card, var(--background)));
+	}
+	/* Card: brand, name and price only; the sizes and colours wait on the product page. */
+	div.theme-default:not([data-layout]) :is(.dpc__choices, .dpc__colours) {
+		display: none;
+	}
+	div.theme-default:not([data-layout]) .dpc__title.has-vendor {
+		color: hsl(var(--muted-foreground));
+	}
+	div.theme-default:not([data-layout]) .dpc__price {
+		gap: 4px;
+	}
+	div.theme-default:not([data-layout]) .dpc__price-now {
+		font-size: 0.875rem;
+	}
+	div.theme-default:not([data-layout]) .dpc__price-off {
+		font-size: 0.75rem;
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+	/* Bottom bar: 52px, no shadow, a short divider, dark 18px icons, Sort over its order. */
+	div.theme-default:not([data-layout]) .ed-mf__bar {
+		height: 52px;
+		box-shadow: none;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar > .border-r {
+		position: relative;
+		border-right: 0;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar > .border-r::after {
+		content: '';
+		position: absolute;
+		top: 12px;
+		bottom: 12px;
+		right: 0;
+		width: 2px;
+		background: hsl(var(--foreground));
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar :is(button, [role='button']) {
+		font-size: 0.875rem;
+		gap: 10px;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar svg {
+		width: 18px;
+		height: 18px;
+		color: hsl(var(--foreground));
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar .text-xs {
+		font-size: 0.6875rem;
+	}
 }
