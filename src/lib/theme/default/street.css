@@ -399,3 +399,62 @@ div.theme-default:not([data-layout]) :is(.cmp-slide__title, .cmp-spot__title) {
 	font-weight: 800;
 	letter-spacing: -0.02em;
 }
+
+/* ---------- Phones: home rows swipe sideways, like a shopping app ----------
+ * A product grid on the home page, a row of picture tiles (Shop by category and the like) and the
+ * product page's related products become one swipeable row each, the next card peeking in at the
+ * edge, instead of a long stack. Tablets and computers keep their grids. */
+@media (max-width: 639.98px) {
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .cmp-mc:has(.cmp-mc__media img), .edp-related-grid) {
+		display: grid;
+		grid-auto-flow: column;
+		grid-template-columns: none;
+		gap: 10px;
+		margin-inline: calc(var(--container-gutter, 16px) * -1);
+		padding-inline: var(--container-gutter, 16px);
+		padding-bottom: 4px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: var(--container-gutter, 16px);
+		scrollbar-width: none;
+	}
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .cmp-mc:has(.cmp-mc__media img), .edp-related-grid)::-webkit-scrollbar {
+		display: none;
+	}
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .edp-related-grid) {
+		grid-auto-columns: 44%;
+	}
+	div.theme-default:not([data-layout]) .cmp-mc:has(.cmp-mc__media img) {
+		grid-auto-columns: 31%;
+	}
+	div.theme-default:not([data-layout]) :is(.cmp-band .product-grid, .cmp-mc:has(.cmp-mc__media img), .edp-related-grid) > * {
+		min-width: 0;
+		scroll-snap-align: start;
+	}
+	/* The showcase picture shortens to a banner over its row. */
+	div.theme-default:not([data-layout]) .cmp-show__picture {
+		min-height: clamp(200px, 58vw, 260px);
+	}
+	div.theme-default:not([data-layout]) .cmp-mc:has(.cmp-mc__media img) .cmp-mc__media {
+		aspect-ratio: 1 / 1;
+	}
+	div.theme-default:not([data-layout]) .cmp-mc:has(.cmp-mc__media img) .cmp-mc__title {
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-align: center;
+	}
+}
+div.theme-default:not([data-layout]) .cmp-mc__media img {
+	transition: transform 300ms var(--st-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+	div.theme-default:not([data-layout]) .cmp-mc__col:hover .cmp-mc__media img {
+		transform: scale(1.04);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	div.theme-default:not([data-layout]) .cmp-mc__media img {
+		transform: none !important;
+	}
+}
