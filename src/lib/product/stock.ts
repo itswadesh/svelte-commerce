@@ -44,6 +44,22 @@ export function withVariant<P extends { variants?: unknown }>(product: P, varian
 	return { ...product, variants: [variant, ...variants.filter((v) => v !== variant)] }
 }
 
+/**
+ * What a saved wishlist line can do. The saved variant is the shopper's choice, so another one is
+ * never put in the bag for it: 'choose' sends them to the product page while something else is left,
+ * and 'out' is the card's own rule, nothing at all can be bought.
+ */
+export function wishlistStock(product: CardProduct, variantId?: unknown): { state: 'add' | 'choose' | 'out'; variantId: string | null } {
+	const { variant, outOfStock } = cardVariant(product)
+	if (outOfStock) return { state: 'out', variantId: null }
+	if (!variantId) return { state: 'add', variantId: variant?.id == null ? null : String(variant.id) }
+	const id = String(variantId)
+	const all = (Array.isArray(product?.variants) ? product.variants : []) as CardVariant[]
+	const saved = all.find((v) => String(v?.id) === id)
+	const gone = saved ? saved.active === false || isOutOfStock(saved) : all.length > 0
+	return { state: gone ? 'choose' : 'add', variantId: id }
+}
+
 /** Sellable only as a backorder: tracked stock with none left, backorders allowed. */
 export const isBackorder = (source: StockSource): boolean =>
 	!!source && source.manageInventory !== false && !!source.allowBackorder && Number(source.stock ?? 0) <= 0
