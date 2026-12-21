@@ -47,7 +47,9 @@ rearranges the shared components through hook classes they carry:
 - existing: `ed-lh*`, `ed-plp*`, `ed-df*` (listing), `dpc*` (cards), `edp-*` (product page),
   `cmp-*` (home sections), `bottom-bar*`
 
-A component is swapped only where CSS cannot reach (none needed for Heirloom).
+A component is swapped only where CSS cannot reach (none needed for Heirloom or Runway). Where a
+layout needs markup that a theme option picks, `LAYOUT_OPTIONS` sets that option for the layout
+(applied in `src/routes/+layout.server.ts`, over the default theme only).
 
 Which layout: the engine's `store_theme` when it names one; until the engine sends it, the theme's
 signature in the published tokens (heading face, body face, background, accent, exactly as the
@@ -104,9 +106,12 @@ The jeweller's vitrine: a centred, spaced wordmark, gold hairlines instead of bo
   links on a ruled row; legal line centred.
 - Phone bar: quiet panel, a gold mark over the current page.
 
-### 2. Runway (fashion)
+### 2. Runway (fashion) - built
 
-Editorial black and white; the picture is the page.
+Editorial black and white; the picture is the page. Two of its parts need markup an option picks
+(the filter drawer, the stacked gallery), so `LAYOUT_OPTIONS` in `src/lib/theme/layouts/index.ts`
+sets `list_filters_desktop: 'drawer'` and `pdp_gallery: 'grid'` for it; the header gets `on-home` and
+`is-scrolled`, and the footer `data-wordmark`. The size guide link shows only where the store set one.
 
 ```
  SHOP NAME   WOMEN MEN NEW SALE                [Q][♡][⊡]

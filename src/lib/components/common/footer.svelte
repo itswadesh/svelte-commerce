@@ -153,7 +153,7 @@
 		{/if}
 		<!-- The footer used to re-declare the rail formula in its own <style> block, giving the single
 		     content rail two definitions that could drift. `.page-width` from app.css is the one. -->
-		<footer class={whatsappShown ? 'max-sm:pb-36' : ''} class:ed={activeThemeName === 'default'} aria-label="Site footer" data-build={version}>
+		<footer class={whatsappShown ? 'max-sm:pb-36' : ''} class:ed={activeThemeName === 'default'} aria-label="Site footer" data-build={version} data-wordmark={storeData?.name || undefined} style:--wordmark-chars={storeData?.name ? String(storeData.name).length : undefined}>
 			<div class="page-width w-full xl:pb-2">
 				{#if shouldCollapseOnMobile}
 					<Button

@@ -30,7 +30,23 @@ const SIGNATURES: Record<string, Signature> = {
 }
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
-export const BUILT_LAYOUTS: readonly string[] = ['heirloom']
+export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway']
+
+/**
+ * Theme options a layout decides for itself, because its look depends on markup the option picks
+ * and CSS cannot redraw: Runway keeps its filters in a drawer on every width and stacks the
+ * product's pictures, whatever the store's own choice for those two is.
+ */
+const LAYOUT_OPTIONS: Record<string, Record<string, unknown>> = {
+	runway: { list_filters_desktop: 'drawer', pdp_gallery: 'grid' }
+}
+
+/** These theme settings with the options their layout decides laid over them. */
+export function withLayoutOptions<T extends Record<string, unknown> | null | undefined>(settings: T): T {
+	const layout = themeLayout(settings)
+	const over = layout ? LAYOUT_OPTIONS[layout] : undefined
+	return over && settings ? ({ ...settings, ...over } as T) : settings
+}
 
 const same = (a: unknown, b: string) => typeof a === 'string' && a.trim().toLowerCase() === b
 
