@@ -1,0 +1,373 @@
+/*
+ * Market Day (premium theme, grocery): quick lists and big add buttons. The shop name and the bag
+ * on one line, a full-width search field under them, the categories as a strip, compact cards with
+ * a full-width add button that turns into minus and plus, pack sizes as chips, the quantity prices
+ * as a small table, and a compact footer with contact first. docs/theme-layouts.md has the spec.
+ *
+ * Structure rides on the hook classes the shared components carry (site-brand, site-menu, head-*,
+ * foot-*, cart-*, loc-bar, and the existing ed-*, edp-*, dpc*, cmp-* names), so every feature they
+ * draw (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is untouched.
+ * The options it needs from markup are set in src/lib/theme/layouts/index.ts. Colours come from the
+ * store's tokens: --primary is the green, --muted the pale leaf panel.
+ * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
+ */
+[data-layout='market-day'] {
+	--md-ease: cubic-bezier(0.2, 0, 0, 1);
+	--md-line: hsl(var(--primary) / 0.16);
+}
+
+/* ---------- Header: name and tools on one line, the search field under them, a category strip ---------- */
+[data-layout='market-day'] header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid var(--md-line);
+}
+[data-layout='market-day'] header .ed-row {
+	height: auto;
+	min-height: 3.5rem;
+	flex-wrap: wrap;
+	row-gap: 0;
+	padding-bottom: 0.625rem;
+}
+[data-layout='market-day'] header .brand-wrap,
+[data-layout='market-day'] header .brand-inner,
+[data-layout='market-day'] header .head-actions {
+	display: contents;
+}
+@media (max-width: 767.98px) {
+	[data-layout='market-day'] header:not(.has-app-head) .head-start {
+		display: contents;
+	}
+}
+@media (min-width: 768px) {
+	html:not(.in-app) [data-layout='market-day'] header .head-start {
+		display: contents;
+	}
+}
+[data-layout='market-day'] header .product-back,
+[data-layout='market-day'] header .menu-btn {
+	order: 0;
+}
+[data-layout='market-day'] header .site-brand {
+	order: 1;
+	margin-right: auto;
+	min-height: 3.5rem;
+	min-width: 0;
+	font-family: var(--font-heading);
+	font-weight: 700;
+	font-size: 1.125rem;
+	color: hsl(var(--foreground));
+	white-space: nowrap;
+}
+[data-layout='market-day'] header .site-brand > span {
+	font-weight: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+[data-layout='market-day'] header .head-wish {
+	order: 3;
+}
+[data-layout='market-day'] header .head-cart {
+	order: 4;
+}
+[data-layout='market-day'] header .head-account {
+	order: 5;
+}
+/* The search trigger is drawn as the field it opens: the whole row, its own words in it. */
+[data-layout='market-day'] header .head-search {
+	display: flex;
+	order: 6;
+	flex-basis: 100%;
+}
+[data-layout='market-day'] header .head-search button[aria-label='Open search'] {
+	width: 100%;
+	height: 2.75rem;
+	justify-content: flex-start;
+	gap: 0.625rem;
+	padding-inline: 0.875rem;
+	border-radius: var(--radius, 0.5rem);
+	border: 1px solid var(--md-line);
+	background: hsl(var(--muted));
+	color: hsl(var(--muted-foreground));
+	transition:
+		transform 150ms var(--md-ease),
+		opacity 150ms var(--md-ease);
+}
+[data-layout='market-day'] header .head-search button[aria-label='Open search']::after {
+	content: 'Search products';
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+[data-layout='market-day'] header .head-search button[aria-label='Open search']:active {
+	transform: scale(0.99);
+}
+[data-layout='market-day'] header .site-menu,
+[data-layout='market-day'] header nav[aria-label='Main navigation'].web-head {
+	order: 7;
+	flex-basis: 100%;
+	margin: 0.5rem 0 -0.625rem;
+	min-height: 2.75rem;
+	column-gap: 1.75rem;
+	border-top: 1px solid var(--md-line);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+[data-layout='market-day'] header .site-menu > * + * {
+	margin-left: 0 !important;
+}
+[data-layout='market-day'] header .site-menu .ed-nav-link {
+	position: relative;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.75rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+[data-layout='market-day'] header .site-menu .ed-nav-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -2px;
+	height: 2px;
+	border-radius: 2px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transition: transform 200ms var(--md-ease);
+}
+[data-layout='market-day'] header .site-menu .ed-nav-link:is(:hover, :focus-visible, [data-current='true'])::after {
+	transform: scaleX(1);
+}
+@media (min-width: 1024px) {
+	/* On a computer the field sits between the name and the tools, and the strip runs under them. */
+	[data-layout='market-day'] header .site-brand {
+		margin-right: 2rem;
+		font-size: 1.375rem;
+	}
+	[data-layout='market-day'] header .head-search {
+		order: 2;
+		flex: 1 1 0;
+		max-width: 44rem;
+		margin-right: auto;
+	}
+	[data-layout='market-day'] header .ed-row {
+		padding-bottom: 0;
+		column-gap: 0.25rem;
+	}
+	[data-layout='market-day'] header :is(.head-cart, .head-account, .head-wish) {
+		display: flex;
+		align-items: center;
+		min-height: 4rem;
+	}
+	[data-layout='market-day'] header .site-menu,
+	[data-layout='market-day'] header nav[aria-label='Main navigation'].web-head {
+		margin: 0;
+	}
+}
+
+/* The delivery spot (home page, when the store has it on) reads as part of the header. */
+[data-layout='market-day'] .loc-bar {
+	background: hsl(var(--muted));
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] .loc-bar button {
+	height: 3rem;
+}
+
+/* ---------- Home: a compact inset hero, plain section heads, product rows ---------- */
+[data-layout='market-day'] .cmp-spot__frame {
+	border-radius: calc(var(--radius, 0.5rem) * 2);
+	overflow: hidden;
+}
+[data-layout='market-day'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
+	font-weight: 700;
+}
+[data-layout='market-day'] .cmp-benefits-band,
+[data-layout='market-day'] .cmp-marquee-band {
+	background: hsl(var(--muted));
+	border-block: 1px solid var(--md-line);
+}
+
+/* ---------- Product cards: compact, on a white tile, with a full-width add button ---------- */
+[data-layout='market-day'] .dpc {
+	padding: 0.5rem 0.5rem 0.625rem;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	transition: transform 200ms var(--md-ease);
+}
+@media (hover: hover) {
+	[data-layout='market-day'] .dpc:hover {
+		transform: translateY(-2px);
+	}
+}
+[data-layout='market-day'] .dpc__media-link {
+	border-radius: calc(var(--radius, 0.5rem) - 2px);
+	overflow: hidden;
+}
+[data-layout='market-day'] .dpc__title,
+[data-layout='market-day'] .dpc__title-link {
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+[data-layout='market-day'] .dpc__buy {
+	margin-top: auto;
+	padding-top: 0.625rem;
+}
+[data-layout='market-day'] .dpc__buy > :is(button, a) {
+	min-height: 2.75rem;
+	font-weight: 700;
+	transition: transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .dpc__buy > :is(button, a):active {
+	transform: scale(0.97);
+}
+[data-layout='market-day'] .dpc__step {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='market-day'] .dpc__step button {
+	color: inherit;
+}
+
+/* ---------- Listing: plain title and a ruled count, filters in quiet panels ---------- */
+[data-layout='market-day'] .ed-lh__title {
+	font-weight: 700;
+}
+[data-layout='market-day'] .ed-grid {
+	gap: 0.5rem;
+}
+@media (min-width: 768px) {
+	[data-layout='market-day'] .ed-grid {
+		gap: 0.75rem;
+	}
+}
+[data-layout='market-day'] .ed-df__panel {
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	border: 1px solid var(--md-line);
+	padding: 0.75rem;
+}
+
+/* ---------- Product page: picture and buy box side by side from tablets; packs as chips ---------- */
+@media (min-width: 768px) {
+	[data-layout='market-day'] .edp-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	[data-layout='market-day'] .edp-buybox {
+		position: sticky;
+		top: 8rem;
+		align-self: start;
+	}
+}
+[data-layout='market-day'] .edp-title {
+	font-weight: 700;
+}
+[data-layout='market-day'] .pack-choice {
+	border-radius: 999px;
+	transition: transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .pack-choice:active {
+	transform: scale(0.96);
+}
+[data-layout='market-day'] [data-testid='quantity-prices'] {
+	padding: 0;
+	overflow: hidden;
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] [data-testid='quantity-prices'] > h2 {
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+}
+[data-layout='market-day'] [data-testid='quantity-prices'] > :is(table, p) {
+	margin-inline: 0;
+}
+[data-layout='market-day'] [data-testid='quantity-prices'] > p {
+	padding: 0 0.75rem 0.625rem;
+}
+[data-layout='market-day'] [data-testid='quantity-prices'] .qp-row[aria-current='true'] {
+	background: hsl(var(--primary) / 0.1);
+	color: hsl(var(--primary));
+}
+
+/* ---------- Bag: lines on white tiles, the pinned total bar in green on phones ---------- */
+[data-layout='market-day'] .cart-lines > * {
+	background: #fff;
+	border-radius: var(--radius, 0.5rem);
+}
+[data-layout='market-day'] .cart-summary {
+	border-color: var(--md-line);
+	box-shadow: none;
+}
+@media (max-width: 639.98px) {
+	[data-layout='market-day'] .cart-page .checkout-bar {
+		border-top: 1px solid var(--md-line);
+		background: hsl(var(--muted));
+	}
+}
+
+/* ---------- Footer: compact, contact and links first, on the leaf panel ---------- */
+[data-layout='market-day'] footer.ed {
+	background: hsl(var(--muted));
+	border-top: 1px solid var(--md-line);
+}
+[data-layout='market-day'] footer .foot-top {
+	padding-block: 1.5rem;
+	gap: 1.5rem;
+}
+@media (max-width: 1023.98px) {
+	[data-layout='market-day'] footer .foot-cols {
+		order: -1;
+		gap: 1.5rem;
+	}
+}
+[data-layout='market-day'] footer .foot-bottom {
+	padding-block: 1rem;
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] footer :is(h2, h3) {
+	font-weight: 700;
+	color: hsl(var(--primary));
+}
+
+/* ---------- Phone bottom bar (on for this layout): a green pill behind the page being shown ---------- */
+[data-layout='market-day'] .bottom-bar {
+	border-top-color: var(--md-line);
+}
+[data-layout='market-day'] .bottom-bar__link {
+	position: relative;
+}
+[data-layout='market-day'] .bottom-bar__link > span:first-child::before {
+	content: '';
+	position: absolute;
+	inset: -0.25rem -0.875rem;
+	border-radius: 999px;
+	background: hsl(var(--primary) / 0.14);
+	opacity: 0;
+	transform: scaleX(0.6);
+	transition:
+		opacity 200ms var(--md-ease),
+		transform 200ms var(--md-ease);
+	z-index: -1;
+}
+[data-layout='market-day'] .bottom-bar__link[aria-current='page'] {
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .bottom-bar__link[aria-current='page'] > span:first-child::before {
+	opacity: 1;
+	transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='market-day'] :is(.site-menu .ed-nav-link)::after,
+	[data-layout='market-day'] .bottom-bar__link > span:first-child::before,
+	[data-layout='market-day'] :is(.dpc, .dpc__buy > *, .pack-choice, .head-search button) {
+		transition: none;
+	}
+	[data-layout='market-day'] :is(.dpc:hover, .dpc__buy > :active, .pack-choice:active, .head-search button:active) {
+		transform: none;
+	}
+}

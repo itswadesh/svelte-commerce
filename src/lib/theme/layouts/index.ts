@@ -30,7 +30,7 @@ const SIGNATURES: Record<string, Signature> = {
 }
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
-export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway']
+export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day']
 
 /**
  * Theme options a layout decides for itself, because its look depends on markup the option picks
@@ -38,7 +38,16 @@ export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway']
  * product's pictures, whatever the store's own choice for those two is.
  */
 const LAYOUT_OPTIONS: Record<string, Record<string, unknown>> = {
-	runway: { list_filters_desktop: 'drawer', pdp_gallery: 'grid' }
+	runway: { list_filters_desktop: 'drawer', pdp_gallery: 'grid' },
+	// Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a
+	// side list with round pictures on phones.
+	'market-day': {
+		card_add_to_cart: true,
+		card_add_style: 'filled',
+		mobile_bottom_bar: true,
+		categories_layout_mobile: 'sidebar',
+		categories_picture_shape: 'circle'
+	}
 }
 
 /** These theme settings with the options their layout decides laid over them. */

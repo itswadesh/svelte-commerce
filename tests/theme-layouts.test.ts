@@ -35,6 +35,11 @@ describe('withLayoutOptions', () => {
 		const out = withLayoutOptions({ ...runway, list_filters_desktop: 'sidebar', pdp_gallery: 'carousel', radius: 'none' })
 		expect(out).toMatchObject({ list_filters_desktop: 'drawer', pdp_gallery: 'grid', radius: 'none' })
 	})
+	it('gives Market Day its add buttons, phone bar and side list', () => {
+		const marketDay = { heading_font: 'poppins', body_font: 'open-sans', background: '#fbfdf8', accent: '#1f7a3a', card_add_to_cart: false }
+		expect(themeLayout(marketDay)).toBe('market-day')
+		expect(withLayoutOptions(marketDay)).toMatchObject({ card_add_to_cart: true, mobile_bottom_bar: true, categories_layout_mobile: 'sidebar' })
+	})
 	it('leaves other settings as they are', () => {
 		const plain = { heading_font: 'inter', list_filters_desktop: 'sidebar' }
 		expect(withLayoutOptions(plain)).toBe(plain)

@@ -204,11 +204,11 @@
 							{(product.variants?.length ?? 0) > 1 ? 'View options' : 'View details'} →
 						</a>
 					{:else if !hideCartControls}
-						<div class="mt-3">
+						<div class="dpc__buy mt-3">
 							{#if madeToDesign(product)}
 								<Button href={productHref(product.slug)} variant="default" class="w-full py-5" aria-label="Design yours: {displayName}">Design yours</Button>
 							{:else if cartState?.cart?.lineItems?.some((item: CartLineItem) => item.productId === product.id)}
-								<div class="flex items-center justify-between rounded-md border border-border p-1">
+								<div class="dpc__step flex items-center justify-between rounded-md border border-border p-1">
 									<Button
 										class="size-11 md:size-9"
 										disabled={!!cartState.isUpdatingCart}
