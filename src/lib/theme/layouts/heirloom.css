@@ -289,6 +289,10 @@
 		top: 8.5rem;
 		align-self: start;
 	}
+	/* A piece with one picture filled half the gallery and left the rest empty; it takes the column. */
+	[data-layout='heirloom'] .edp-gallery-grid > .edp-gallery__frame:only-child {
+		grid-column: 1 / -1;
+	}
 }
 [data-layout='heirloom'] .edp-cat {
 	text-transform: uppercase;
