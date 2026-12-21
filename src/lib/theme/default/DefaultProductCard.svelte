@@ -697,11 +697,14 @@
 		margin-top: 8px;
 	}
 
+	/* A light 36px box (owner, 21 Dec 2026: "Cart buttons are too big"); ::after keeps the tap area
+	   44px tall, so a thumb still lands on it. */
 	.dpc__add {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 100%;
-		height: 44px;
+		height: 36px;
 		border: 1px solid var(--ed-line-strong);
 		border-radius: var(--ed-radius);
 		background: transparent;
@@ -710,6 +713,12 @@
 		font-size: var(--type-label);
 		font-weight: 600;
 		cursor: pointer;
+	}
+
+	.dpc__add::after {
+		content: '';
+		position: absolute;
+		inset: -4px 0;
 	}
 
 	.dpc__add:hover:not(:disabled) {
@@ -740,7 +749,7 @@
 		display: grid;
 		place-items: center;
 		width: 100%;
-		height: 44px;
+		height: 36px;
 		margin: 0;
 		border: 1px dashed var(--ed-line-strong);
 		border-radius: var(--ed-radius);

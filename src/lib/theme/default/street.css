@@ -693,10 +693,13 @@ div.theme-default:not([data-layout]) .edp-pill {
 	font-size: 0.875rem;
 	font-weight: 500;
 }
+/* Compact add-to-bag (owner, 21 Dec 2026: "Cart buttons are too big"): 13px label, 44px on
+   phones and 48px on wider screens, the wishlist square beside it. The !important beats the
+   product page's own default-theme size. */
 div.theme-default:not([data-layout]) .edp-atc {
-	font-size: 1rem;
+	font-size: 0.8125rem !important;
 	font-weight: 600;
-	letter-spacing: 0.02em;
+	letter-spacing: 0.04em;
 	border-radius: 8px;
 }
 div.theme-default:not([data-layout]) .edp-wish {
@@ -705,10 +708,10 @@ div.theme-default:not([data-layout]) .edp-wish {
 @media (min-width: 640px) {
 	div.theme-default:not([data-layout]) .edp-buybox :has(> .edp-atc),
 	div.theme-default:not([data-layout]) .edp-buybox :has(> .edp-wish) {
-		min-height: 3.5rem;
+		min-height: 3rem;
 	}
 	div.theme-default:not([data-layout]) .edp-wish {
-		width: 4rem;
+		width: 3rem;
 	}
 }
 /* Delivery check: one rounded field with the Check action written inside it. */
@@ -810,6 +813,12 @@ div.theme-default:not([data-layout]) .cart-summary button.bg-primary {
 	text-transform: uppercase;
 	border-radius: 8px;
 }
+/* The bag's checkout action: 44px and a 13px label, not the 50px block (owner, 21 Dec 2026). */
+div.theme-default:not([data-layout]) [data-testid='checkout-button'] {
+	height: 44px;
+	padding-block: 0;
+	font-size: 0.8125rem;
+}
 
 /* ---------- Phone listing, element by element against the reference (owner, 21 Dec 2026) ---------- */
 @media (max-width: 767.98px) {
@@ -837,8 +846,10 @@ div.theme-default:not([data-layout]) .cart-summary button.bg-primary {
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 	}
-	/* Grid: 8px from the screen edges and between cards. */
+	/* Grid: 8px from the screen edges and between cards. Full width too: .page-width keeps its
+	   100% - 32px width, which with the margins gone left a 40px strip on the right. */
 	div.theme-default:not([data-layout]) .ed-plp__row {
+		width: 100%;
 		margin-inline: 0;
 		padding-inline: 8px;
 	}
