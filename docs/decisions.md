@@ -955,3 +955,19 @@ heading weight, type scale or density; each of those settings still replaces its
    8 px. A store's rounding setting sets both.
 
 The accent colour stays each merchant's own, and the starter layout is unchanged.
+
+
+## 2026-12-21: The default theme follows India's big youth-fashion stores
+
+Owner (Telegram): learn from a large Indian youth-fashion store and match the default theme to it.
+Taken: its patterns and information design, none of its assets, copy or brand colour.
+
+1. Headings are bold Inter (weight 700), replacing the device serif of 2026-12-12 (item 1). Inter
+   is already loaded, so there is no new file and no swap.
+2. The add-to-bag button is uppercase and heavy (800), replacing the 500 label of 2026-12-12
+   for that one button; other buttons keep theirs.
+3. The rest (uppercase menu, search field, card marks, price row, size chips, bag summary, footer
+   heads, not-found page) is in `docs/theme-layouts.md` under Default.
+
+Only the default theme with no premium layout changes (`div.theme-default:not([data-layout])`).
+A store's own settings still win over all of it.

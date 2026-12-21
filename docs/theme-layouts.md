@@ -317,7 +317,16 @@ boutique: deep wine (#520d12), cream (#fbf4e6) and a gold focus mark; Oswald cap
 
 ### Default
 
-Stays as it is: the editorial default layout the store tunes with its own settings.
+Owner, 21 Dec 2026 (Telegram): the default theme follows India's big youth-fashion stores. A quick,
+phone-first shop: bold sans headings, the menu in uppercase beside the logo, a filled search field
+from md up (the same search dialog), the card tag over the picture's top corner and the rating over
+its bottom one, price, MRP and an uppercase saving, square size chips, a heavy uppercase add-to-bag,
+a framed bag summary, uppercase footer column heads on the store's quiet panel, and a large-number
+not-found page. `src/lib/theme/default/street.css`, scoped to
+`div.theme-default:not([data-layout])`, so the premium layouts above, which draw over the same
+components, render exactly as before. Everything stays the store's: colours, faces, radius, card
+and listing options. The footer stays light because a store's logo image is usually drawn for a
+light ground.
 
 ## Build order
 
