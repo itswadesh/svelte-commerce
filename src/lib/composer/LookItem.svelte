@@ -64,7 +64,7 @@
 </script>
 
 <li class="sli" class:sli--asked={asked && !choice}>
-	<a class="sli__thumb" {href} tabindex="-1" aria-hidden="true">
+	<a class="sli__thumb" {href} tabindex="-1" aria-hidden="true" data-vt-product-media={image ? product?.slug : undefined}>
 		{#if image}
 			<LazyImg src={image} alt="" width={80} height={100} sizes="56px" class="sli__img" />
 		{/if}

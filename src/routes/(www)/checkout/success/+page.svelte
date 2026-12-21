@@ -308,7 +308,7 @@
 								{@const picture = linePicture(item)}
 								<div class="group flex items-start gap-6 py-6 first:pt-0 last:pb-0">
 									<div class="relative flex-shrink-0 overflow-hidden">
-										<LazyImg src={picture.src} alt={picture.alt} class="aspect-[3/4] w-16 object-contain sm:w-16" />
+										<LazyImg src={picture.src} alt={picture.alt} class="aspect-[3/4] w-16 object-contain sm:w-16" data-vt-product-media={item.slug} />
 									</div>
 									<div class="flex flex-1 flex-col">
 										<div class="flex justify-between text-base font-semibold text-foreground">

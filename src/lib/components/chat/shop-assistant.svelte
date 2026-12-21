@@ -214,6 +214,7 @@
 								height="80"
 								class="h-20 w-20 flex-shrink-0 rounded object-cover"
 								loading="lazy"
+								data-vt-product-media={card.slug}
 							/>
 						{/if}
 						<div class="min-w-0 flex-1">

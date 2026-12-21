@@ -105,7 +105,7 @@
 					{@const single = item.rows.length === 1 && !item.rows[0].label}
 					<li class="py-3">
 						<div class="flex items-center gap-3">
-							<a href={productHref(item.slug)} class="size-12 shrink-0 overflow-hidden rounded-md bg-muted" tabindex="-1" aria-hidden="true">
+							<a href={productHref(item.slug)} data-vt-product-media={item.image ? item.slug : undefined} class="size-12 shrink-0 overflow-hidden rounded-md bg-muted" tabindex="-1" aria-hidden="true">
 								{#if item.image}<LazyImg src={item.image} alt="" class="h-full w-full object-cover" />{/if}
 							</a>
 							<div class="min-w-0 flex-1">

@@ -33,7 +33,7 @@
 		<article class="noor-card" data-testid="product-card-{product.id}" style="--noor-media-ratio: {mediaRatio};">
 			<a class="noor-card-media" href="/products/{product.slug}" aria-label="View {title}">
 				{#if image}
-					<img src={image} alt={title} loading="lazy" />
+					<img src={image} alt={title} loading="lazy" data-vt-product-media={product.slug} />
 				{/if}
 				{#if discount > 0}
 					<span class="noor-sale">-{discount}%</span>

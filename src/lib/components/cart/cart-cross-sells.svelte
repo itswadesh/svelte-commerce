@@ -57,7 +57,7 @@
 		<ul class="ccs-rail -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
 			{#each products as p (p.id)}
 				<li class="w-32 shrink-0 snap-start sm:w-36 overflow-hidden rounded-radius border border-border bg-background" in:fade>
-					<a href={productHref(p.slug)} class="relative block aspect-square bg-muted" aria-label={p.title}>
+					<a href={productHref(p.slug)} class="relative block aspect-square bg-muted" aria-label={p.title} data-vt-product-media={p.slug}>
 						<LazyImg src={p.thumbnail} alt={p.title} class="h-full w-full object-contain" />
 					</a>
 					<div class="flex items-end gap-2 p-2">

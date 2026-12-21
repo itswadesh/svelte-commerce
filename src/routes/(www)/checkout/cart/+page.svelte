@@ -446,6 +446,7 @@
 
 									<a
 										href={productHref(item.slug)}
+										data-vt-product-media={item.slug}
 										class="cart-thumb block w-[4.5rem] shrink-0 self-start overflow-hidden rounded-md bg-muted sm:w-28"
 										style="aspect-ratio: var(--product-image-ratio, 3 / 4)"
 										aria-label="View {item.title}"
