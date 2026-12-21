@@ -342,7 +342,7 @@ Phone listing pass (owner, 21 Dec 2026): the theme announcement line shows on th
 whatever its "every page" choice (`announcementOnPage`; premium layouts keep the choice); the
 product count sits under the title in the top bar; the grid is 8px from the edges; chips use 12px
 labels; cards show name and price only (sizes and colour dots wait for the product page); the Sort /
-Filter bar is 52px with a short divider; the chat bubble sits above that bar. The whole product name
+Filter bar is 52px with a short divider. The whole product name
 stays (card_title_lines, 12 Nov 2026 decision); the store can choose one line.
 
 ## Build order

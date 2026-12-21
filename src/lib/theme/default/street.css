@@ -899,8 +899,4 @@ div.theme-default:not([data-layout]) .cart-summary button.bg-primary {
 	div.theme-default:not([data-layout]) .ed-mf__bar .text-xs {
 		font-size: 0.6875rem;
 	}
-	/* The store's chat bubble sits above the Sort / Filter bar, not on the Filter button. */
-	html:has(div.theme-default:not([data-layout]) .ed-mf__bar.fixed) .max-root {
-		bottom: calc(52px + 12px + var(--bottom-bar-space, 0px)) !important;
-	}
 }
