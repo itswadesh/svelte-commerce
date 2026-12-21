@@ -417,12 +417,34 @@
 	text-align: center;
 	letter-spacing: 0.02em;
 }
-/* The success green (free delivery, "Free") was dark on the night background; it reads in gold. */
-[data-layout='heirloom'] .cart-page .text-success {
+/* The success green (free delivery, "Free", the product's Key highlights ticks, "In stock") was dark
+   on the night background on every page, not only the bag; it reads in gold. */
+[data-layout='heirloom'] .text-success {
 	color: hsl(var(--primary));
 }
-[data-layout='heirloom'] .cart-page .bg-success\/10 {
+[data-layout='heirloom'] .bg-success\/10 {
 	background: hsl(var(--primary) / 0.12);
+}
+
+/* Colour dots and swatches: a black or navy colour vanished into the night background, so each
+   carries a faint light ring. */
+[data-layout='heirloom'] .dpc__dot,
+[data-layout='heirloom'] .edp-swatch > span:first-child {
+	box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.4);
+}
+
+/* Shop by collection: two or four collections in a row of three left a hole at the right; a
+   short row sits centred instead. */
+@media (min-width: 768px) {
+	[data-layout='heirloom'] .cmp-cols.cmp-cols--3 {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+	[data-layout='heirloom'] .cmp-cols.cmp-cols--3 > li {
+		flex: 0 0 calc((100% - 40px) / 3);
+		min-width: 0;
+	}
 }
 
 /* ---------- Footer: everything centred under the wordmark ---------- */
