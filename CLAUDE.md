@@ -11,7 +11,8 @@ component, and audit before redesigning:
 
 @UX_SYSTEM.md
 
-The current repository-level audit and priorities are in `docs/UX_AUDIT.md`.
+Owner decisions that still bind are one line each in `docs/decisions.md`; read it before proposing
+a change. Finished plans, audits and reports are not kept in the tree: git history is the archive.
 
 ## Facts worth not rediscovering
 
@@ -30,12 +31,9 @@ the relevant ones in their prompts so each does not re-derive them.
   engine at or after D449 on `MEMBERS_FLOW_ENGINE` (default `http://127.0.0.1:8090`, admin token
   `dev-token`) and this app built and served against it on `MEMBERS_FLOW_STORE` (default
   `http://127.0.0.1:4173`). It turns switches on and adds a product and a shopper, so it refuses
-  any engine that is not on loopback: never point it at a live store or demo. Before it, fixes
-  to this flow (#505, #507, #509) were checked by hand, one screen at a time.
-- `bun run check` is **broken**: it shells out to `sync-connector-types.js`, which is not in the
-  repo, and exits before type-checking. Use `bunx svelte-check --tsconfig ./tsconfig.json` instead.
-- svelte-check baseline on 2026-09-03 is **150 errors, 102 warnings, 66 files**, all pre-existing.
-  Compare against that number; do not treat it as your regression.
+  any engine that is not on loopback: never point it at a live store or demo.
+- Types: `bun run check`. Baseline on 2026-12-21 is **95 errors, 80 warnings, 45 files**, all
+  pre-existing. Compare against that number; do not treat it as your regression.
 - Unit tests: `bunx vitest run`. Playwright specs expect the app on `http://localhost:3000`.
 - Playwright: launch with `chromium.launch({ channel: 'chrome' })`. The bundled browser build is
   not installed. From Git Bash, prefix a route argument with `MSYS_NO_PATHCONV=1` or `/products`
@@ -50,10 +48,8 @@ the relevant ones in their prompts so each does not re-derive them.
   Litekart reads store identity, menus and plugin toggles live from that API, so
   `src/lib/core/connectors/default-store.json` and `static-store.ts` are out of the picture here —
   they serve the connectors that have no store record of their own.
-- The notes that used to live here about a three-product store with no images, no accounts and
-  inactive `search` / `isWishlist` / `isDiscountCoupons` toggles were specific to the local
-  GoCommerce backend, which has been removed. Re-verify against the live backend before treating
-  any absent control as configuration rather than a bug.
+- Re-verify against the live backend before treating any absent control as configuration rather
+  than a bug.
 - A missing product image is demo data, not a defect. A component that collapses to zero height
   because the image is missing is a defect.
 
@@ -80,5 +76,5 @@ the relevant ones in their prompts so each does not re-derive them.
 - Primitives: `src/lib/components/ui/*` (shadcn-svelte). Do not add another UI library.
 - Svelte 5 only: `$props`, `$state`, `$derived`, snippets. No `<svelte:component>`, no legacy stores in new code.
 - Formatting: Prettier (tabs, single quotes, no semicolons) — `bun run format`.
-- Verify: `bun run check` for types, `bun run test:unit` for vitest, `bun run test` for Playwright
-  (expects the app on `http://localhost:3000`).
+- Verify: `bun run check` for types, `bunx vitest run` for unit tests, `bun run test:e2e` for
+  Playwright (expects the app on `http://localhost:3000`).
