@@ -19,7 +19,6 @@
 	import { getYoutubeId } from '$lib/core/logic/index.js'
 	import { page } from '$app/state'
 	import { themeOptions } from '$lib/composer/theme-options.js'
-	import { themeLayout } from '$lib/theme/layouts/index.js'
 	import { productBadge } from '$lib/product/badge.js'
 	import { dialog } from '$lib/actions/dialog'
 	import { slideVideo } from '$lib/actions/slide-video'
@@ -45,7 +44,7 @@
 	const options = $derived(themeOptions(page.data?.themeSettings))
 	// The grid's pictures are a quarter of the screen each, except where a layout widens them:
 	// Runway stacks them one per row, and Heirloom gives a lone picture the whole column.
-	const gridLayout = $derived(themeLayout(page.data?.themeSettings))
+	const gridLayout = $derived(page.data?.theme?.layout ?? null)
 	const gridSizes = $derived(
 		gridLayout === 'runway' || (gridLayout === 'heirloom' && images.length === 1) ? '(min-width: 1024px) 55vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'
 	)
