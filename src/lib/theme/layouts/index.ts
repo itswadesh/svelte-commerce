@@ -30,7 +30,7 @@ const SIGNATURES: Record<string, Signature> = {
 }
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
-export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth']
+export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth', 'playground']
 
 /**
  * Theme options a layout decides for itself, because its look depends on markup the option picks
@@ -51,7 +51,9 @@ const LAYOUT_OPTIONS: Record<string, Record<string, unknown>> = {
 	// Electronics: the filters stay open beside the listing on computers.
 	circuit: { list_filters_desktop: 'sidebar' },
 	// Home decor: landscape cards three across, and one wide picture at a time on the product page.
-	hearth: { list_columns_desktop: 'three', pdp_gallery: 'carousel' }
+	hearth: { list_columns_desktop: 'three', pdp_gallery: 'carousel' },
+	// Kids: every card has a bold, filled add button.
+	playground: { card_add_to_cart: true, card_add_style: 'filled' }
 }
 
 /** These theme settings with the options their layout decides laid over them. */
