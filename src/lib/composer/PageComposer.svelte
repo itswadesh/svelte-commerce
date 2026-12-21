@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page as route } from '$app/state'
+	import AurumHome from '$lib/theme/aurum/AurumHome.svelte'
 	import GardenHome from '$lib/theme/garden-bazaar/GardenHome.svelte'
 	import type { Snippet } from 'svelte'
 	import { SECTIONS, SECTION_TYPES, loadSections } from './registry.js'
@@ -147,7 +148,9 @@
 	{/if}
 {/snippet}
 
-{#if garden}
+{#if home && route.data.theme?.name === 'aurum'}
+	<AurumHome {sections} categories={route.data.featuredCategories ?? []} fallback={route.data.featuredProducts ?? []} />
+{:else if garden}
 	<GardenHome {sections} categories={route.data.featuredCategories ?? []} preview={editing || !!layout.preview} currency={route.data.store?.currency?.code || 'INR'} />
 {:else}
 <div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing} data-cmp-types={[...new Set(types)].join(' ')}>

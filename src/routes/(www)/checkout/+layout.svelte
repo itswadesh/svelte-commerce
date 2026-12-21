@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AurumNav from '$lib/theme/aurum/AurumNav.svelte'
 	import { page } from '$app/state'
 	import Logo from '$lib/components/common/logo.svelte'
 	import { LockKeyhole } from '@lucide/svelte'
@@ -37,6 +38,9 @@
 </svelte:head>
 
 <div class="gb-checkout flex min-h-screen flex-col">
+	{#if page.data?.theme?.name === 'aurum' && page.url.pathname.replace(/\/$/, '') === '/checkout/cart'}
+		<AurumNav />
+	{:else}
 	<header class="border-b border-border bg-background">
 		<div class="page-width flex h-14 items-center justify-between gap-4">
 			<Logo />
@@ -46,6 +50,7 @@
 			</p>
 		</div>
 	</header>
+	{/if}
 
 	<main id="main" class="flex-1">
 		<CompanyCheckout>

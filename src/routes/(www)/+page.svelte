@@ -215,7 +215,7 @@
 
 {#if composedLayout?.sections?.length || composedLayout?.preview}
 	<HomeComposer layout={composedLayout} {brandName} aspectRatio="{aspectWidth} / {aspectHeight}" editorOrigin={data?.editorOrigin ?? null} />
-{:else if themeLayout?.sections?.length}
+{:else if activeTheme !== 'aurum' && themeLayout?.sections?.length}
 	<ThemeSections layout={themeLayout} ctx={sectionContext} />
 {:else}
 	<svelte:component

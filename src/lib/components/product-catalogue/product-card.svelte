@@ -58,6 +58,9 @@
 	const ratingCount = $derived(ratingList.length || Number(product?.ratingCount) || 0)
 
 	const imageSrc = $derived(product.thumbnail || product?.image_url)
+	const alternate = $derived(activeTheme === 'aurum' ? String(product?.images || '')
+		.split(',').map(src => src.trim()).find(src => src !== imageSrc && /^(https?:\/\/|\/(?!\/))/i.test(src) && /\.(webp|png|jpe?g|avif)([?#]|$)/i.test(src)) : '')
+	let alternateReady = $state(false)
 
 	// A 404 image left LazyImg pulsing forever below the fold and showed the browser's broken
 	// glyph above it. Both events are caught in the capture phase (neither bubbles) so the card
@@ -106,6 +109,12 @@
 									{priority}
 								/>
 							</div>
+							{#if alternate}
+								{#key alternate}
+									<img src={alternate} alt="" loading="lazy" class="au-alt" class:ready={alternateReady}
+										onload={() => alternateReady = true} onerror={() => alternateReady = false} />
+								{/key}
+							{/if}
 						{:else}
 							<EmptyImage class="w-full object-cover" />
 						{/if}

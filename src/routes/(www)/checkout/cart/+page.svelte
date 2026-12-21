@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BagHeading from '$lib/theme/aurum/BagHeading.svelte'
 	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -349,12 +350,17 @@
 
 <div class="cart-page py-3 sm:py-8">
 	<div class="page-width">
-		<CheckoutHeader step={1} />
+		{#if page.data?.theme?.name === 'aurum'}
+			<!-- `any`: the connector's CartLineItem type resolves without its fields here (see isUpdating). -->
+			<BagHeading count={(cartState.cart?.lineItems ?? []).reduce((total: number, item: any) => total + (Number(item?.qty) || 0), 0)} />
+		{:else}
+			<CheckoutHeader step={1} />
 
-		<!-- The page had no h1 at all: the step indicator above is a progress control, not a heading,
-		     so a screen-reader user landed on a page with nothing naming it and the document outline
-		     started at h2. Visually hidden because the step indicator already says Cart on screen. -->
-		<h1 class="sr-only">Your bag</h1>
+			<!-- The page had no h1 at all: the step indicator above is a progress control, not a heading,
+			     so a screen-reader user landed on a page with nothing naming it and the document outline
+			     started at h2. Visually hidden because the step indicator already says Cart on screen. -->
+			<h1 class="sr-only">Your bag</h1>
+		{/if}
 
 		{#await cartState.hasLoaded}
 			{@render loadingSkeleton()}

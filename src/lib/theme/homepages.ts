@@ -3,6 +3,7 @@ import type { HomepageModule } from '$lib/core/composables/index.js'
 import type { Banner, Category, Product } from '$lib/core/types/index.js'
 import type { ThemeHomepageContent } from './types.js'
 import type { PageSection } from './default/page-inheritance.js'
+import AurumHomepage from './aurum/AurumHomepage.svelte'
 import GardenHomepage from './garden-bazaar/GardenHomepage.svelte'
 import DefaultHomepage from './default/DefaultHomepage.svelte'
 import WineHomepage from './wine/WineHomepage.svelte'
@@ -52,6 +53,7 @@ export interface ThemeHomepageProps {
  */
 export const themeHomepages: Record<string, Component<ThemeHomepageProps>> = {
 	default: DefaultHomepage,
+	aurum: AurumHomepage,
 	'garden-bazaar': GardenHomepage,
 	wine: WineHomepage,
 	organic: OrganicHomepage,
