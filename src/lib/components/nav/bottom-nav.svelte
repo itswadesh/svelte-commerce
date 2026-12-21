@@ -69,8 +69,8 @@
 </nav>
 
 <style>
-	/* app.html's viewport-fit=cover gives the inset a value on phones with a home indicator, the
-	   store's Android app among them. */
+	/* 0 while no page sets viewport-fit=cover (see the (www) layout); kept so the bar still clears a
+	   home indicator if one ever does. */
 	.bottom-bar {
 		padding-bottom: env(safe-area-inset-bottom, 0px);
 		animation: bottom-bar-in 260ms ease-out;

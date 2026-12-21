@@ -40,12 +40,13 @@ describe('the bottom bar', () => {
 	})
 
 	it('clears the phone’s home indicator, with a reduced-motion path', () => {
-		// Edge to edge only with the bar on: app.html stays as it was for every other store.
+		// Never edge to edge: viewport-fit=cover made the store's Android app draw the page under the
+		// status bar (Capacitor 8 passes the insets through only when the page asks for cover).
 		expect(readFileSync('src/app.html', 'utf8')).not.toMatch(/viewport-fit/)
 		const layout = readFileSync('src/routes/(www)/+layout.svelte', 'utf8')
 		expect(layout).toMatch(/\{#if showBottomBar\}\s*\{@html BOTTOM_BAR_SPACE\}/)
-		expect(layout).toMatch(/BOTTOM_BAR_SPACE =\s*'<meta name="viewport" content="[^"]*viewport-fit=cover/)
-		expect(layout).toMatch(/safe-area-inset-left/)
+		expect(layout).toMatch(/BOTTOM_BAR_SPACE =\s*'<style>[^']*--bottom-bar-space/)
+		expect(layout).not.toMatch(/viewport-fit=cover/)
 		const src = readFileSync('src/lib/components/nav/bottom-nav.svelte', 'utf8')
 		expect(src).toMatch(/md:hidden/)
 		expect(src).toMatch(/env\(safe-area-inset-bottom/)
