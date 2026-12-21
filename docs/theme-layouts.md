@@ -246,7 +246,12 @@ bag (the shared one stays).
 - Footer: coloured top edge with a wave, simple centred links.
 - Phone bar: large icons with labels, orange active pill behind the icon.
 
-### 8. Ribbon (gifts)
+### 8. Ribbon (gifts) - built
+
+Not built, for want of markup or data: occasion and price-band chips (the menu and quick filters
+are the store's own), a separate framed card for the gift message and delivery date (the buy box
+is framed as a whole instead), the gift message on each bag line (lines carry none), and a "send
+a gift" panel in the footer (no such store field).
 
 Occasion-led, a gift-box feel.
 

@@ -42,6 +42,10 @@ describe('themeLayout', () => {
 		expect(themeLayout(playground)).toBe('playground')
 		expect(withLayoutOptions(playground)).toMatchObject({ card_add_to_cart: true, card_add_style: 'filled' })
 	})
+	it('names Ribbon from its signature', () => {
+		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBe('ribbon')
+		expect(themeLayout({ store_theme: 'ribbon' })).toBe('ribbon')
+	})
 	it('names Runway from its signature', () => {
 		expect(themeLayout(runway)).toBe('runway')
 		expect(themeLayout({ ...runway, background: '#fafafa' })).toBeNull()
