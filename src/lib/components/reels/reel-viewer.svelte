@@ -186,7 +186,7 @@
 						<div class="reels__product rounded-xl bg-white p-3 text-black shadow-2xl ring-1 ring-black/15" data-testid="reel-product">
 							<a class="flex items-center gap-3" href={productHref(p.slug)}>
 								{#if p.thumbnail || p.image_url}
-									<img class="size-12 shrink-0 rounded-lg object-cover" src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" />
+									<img class="size-12 shrink-0 rounded-lg object-cover" src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" data-vt-product-media={p.slug} />
 								{/if}
 								<span class="min-w-0">
 									<span class="line-clamp-2 text-sm font-semibold leading-snug">{p.title || p.name}</span>

@@ -29,7 +29,7 @@
 </script>
 <article class="productCard liveProduct">
  <div class="cardPackThumbnail">
-  <a {href} tabindex="-1" aria-hidden="true"><img src={cover || selected?.image || product.thumbnail || product.image_url} loading="lazy" alt=""/></a>
+  <a {href} tabindex="-1" aria-hidden="true"><img src={cover || selected?.image || product.thumbnail || product.image_url} loading="lazy" alt="" data-vt-product-media={product.slug}/></a>
   {#if cover && selected && choiceLabel(selected)!=='Pack of 6'}<span class="cardPackLabel">Pack of 6 shown</span>{/if}
  </div>
  <div class="productBody">

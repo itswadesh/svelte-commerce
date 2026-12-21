@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { startRouteTransition, shouldTransition, productSlugOf } from '$lib/motion/route-transition'
+import { rememberTaps, startRouteTransition, shouldTransition, productSlugOf } from '$lib/motion/route-transition'
 
 type Call = { named: string[]; finish: () => void; done: Promise<unknown> }
 
@@ -192,5 +192,44 @@ describe('startRouteTransition, visibility of both ends', () => {
 		startRouteTransition(navigation('/products', '/products/ring-a', PDP()))
 		await calls[0].done
 		expect(calls[0].named).toEqual([])
+	})
+})
+
+describe('startRouteTransition, the same product twice on a page', () => {
+	// A grid card and the bag drawer line (or a reel over its poster) for one product.
+	const TWICE = `
+		<section id="grid"><div id="grid-a" data-vt-product-media="ring-a" data-place="100"></div></section>
+		<aside id="drawer">
+			<div class="line">
+				<a id="drawer-thumb" data-vt-product-media="ring-a" data-place="400"></a>
+				<a id="drawer-title" data-place="400">Ring A</a>
+			</div>
+		</aside>`
+
+	let stop: () => void
+	beforeEach(() => (stop = rememberTaps()))
+	afterEach(() => stop())
+
+	it('morphs the picture the shopper tapped, not the first in the document', async () => {
+		render(TWICE)
+		document.getElementById('drawer-thumb')!.click()
+		startRouteTransition(navigation('/products', '/products/ring-a', PDP()))
+		await calls[0].done
+		expect(calls[0].named).toEqual(['drawer-thumb'])
+	})
+
+	it('a tap on a title link morphs the picture in its own row', async () => {
+		render(TWICE)
+		document.getElementById('drawer-title')!.click()
+		startRouteTransition(navigation('/products', '/products/ring-a', PDP()))
+		await calls[0].done
+		expect(calls[0].named).toEqual(['drawer-thumb'])
+	})
+
+	it('names exactly one element even with two matches on screen', async () => {
+		render(TWICE)
+		startRouteTransition(navigation('/products', '/products/ring-a', PDP()))
+		await calls[0].done
+		expect(calls[0].named).toEqual(['grid-a'])
 	})
 })

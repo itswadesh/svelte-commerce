@@ -137,6 +137,7 @@
 	<!-- The store's picture shape, as on the cards, and the photo fills it (.cart-thumb in app.css). -->
 	<a
 		href={productHref(cartProduct?.slug)}
+		data-vt-product-media={cartProduct?.slug}
 		class="cart-thumb block w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-muted"
 		style="aspect-ratio: var(--product-image-ratio, 3 / 4)"
 		onclick={closeDrawer}

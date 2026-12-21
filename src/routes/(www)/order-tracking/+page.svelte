@@ -153,7 +153,7 @@
 									{#if item}
 										<div class="flex gap-2 p-5 lg:gap-5">
 											<a href={productHref(item.slug)} aria-label="Click to view the product details" class="shrink-0">
-												<LazyImg src={picture.src} alt={picture.alt} width="56" class="h-auto w-14 object-contain object-top" />
+												<LazyImg src={picture.src} alt={picture.alt} width="56" class="h-auto w-14 object-contain object-top" data-vt-product-media={item.slug} />
 											</a>
 
 											<div class="flex w-full flex-1 flex-col gap-0.5 xl:pr-4">

@@ -99,6 +99,7 @@
 									alt={item?.product?.title}
 									class="w-full rounded-md object-cover transition-transform duration-emphasis"
 									style="aspect-ratio: 4 / 5; border-radius: 8px;"
+									data-vt-product-media={item?.product?.slug}
 								/>
 							</a>
 

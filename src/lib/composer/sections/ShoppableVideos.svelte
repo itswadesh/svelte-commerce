@@ -68,6 +68,7 @@
 									src={p.thumbnail || p.image_url}
 									alt=""
 									class="svx__poster"
+									data-vt-product-media={p.slug}
 									sizes="(min-width: 1024px) 200px, 42vw"
 									priority={priority && i === 0}
 								/>

@@ -148,7 +148,7 @@
 										<div class="p-3 transition-colors hover:bg-muted/30 sm:p-6">
 											<div class="flex gap-6">
 												<a href={productHref(item.slug)} class="relative shrink-0 overflow-hidden">
-													<LazyImg src={picture.src} alt={picture.alt} class="aspect-[3/4] w-24 object-contain sm:w-24" />
+													<LazyImg src={picture.src} alt={picture.alt} class="aspect-[3/4] w-24 object-contain sm:w-24" data-vt-product-media={item.slug} />
 												</a>
 
 												<div class="flex flex-1 flex-col">

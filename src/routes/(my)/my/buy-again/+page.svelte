@@ -114,7 +114,7 @@
 					<!-- Desktop View -->
 					<div class="hidden gap-2 p-5 md:flex lg:gap-5">
 						<a href={productHref(item.slug, `?variant_id=${item.variantId || ''}`)} aria-label="Click to view the product details" class="shrink-0">
-							<LazyImg src={item.img} alt={item.title} width="56" class="h-auto w-14 object-contain object-top" />
+							<LazyImg src={item.img} alt={item.title} width="56" class="h-auto w-14 object-contain object-top" data-vt-product-media={item.slug} />
 						</a>
 
 						<div class="ml-4 flex w-full flex-1 flex-col gap-0.5 pl-4 pr-4">
@@ -159,7 +159,7 @@
 										aria-label="Click to view the product details"
 										class="shrink-0"
 									>
-										<LazyImg src={item.img} alt={item.title} width="56" class="h-auto w-14 object-contain object-top" />
+										<LazyImg src={item.img} alt={item.title} width="56" class="h-auto w-14 object-contain object-top" data-vt-product-media={item.slug} />
 									</a>
 								</div>
 								<div class="mt-2 flex w-full flex-1 flex-col items-center justify-between gap-0.5 pt-1 xl:pl-4 xl:pr-4">
