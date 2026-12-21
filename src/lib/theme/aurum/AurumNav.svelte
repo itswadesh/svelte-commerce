@@ -43,7 +43,7 @@
 			</button>
 			{#if store?.plugins?.isWishlist?.active}<a href="/my/wishlist" aria-label="Wishlist"><Heart /></a>{/if}
 			<a class="au-account" href="/my/profile" aria-label="My account"><UserRound /></a>
-			<a href="/checkout/cart" aria-label="Shopping bag"><ShoppingBag /></a>
+			<a href="/checkout/cart" aria-label="Shopping bag" data-testid="cart-icon"><ShoppingBag /></a>
 		</div>
 	</div>
 	<nav aria-label="Shop">{#each links as link}<a href={link.href}>{link.name}</a>{/each}</nav>
