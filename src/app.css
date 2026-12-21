@@ -1044,6 +1044,39 @@ html.no-shop-chat .max-root {
 	display: none !important;
 }
 
+/* ShopNx Chat (Max) on phones (owner, 21 Dec 2026: "Fix chat bubble"). Its bubble sat on the right
+   end of the product page's Add to bag bar and the listing's Sort / Filter bar. It rises above
+   whichever bar shows (the product page measures its bar into --pdp-bar-space), and comes back
+   down for an open panel or the keyboard, which the widget places itself. */
+@media (max-width: 767.98px) {
+	html .max-root {
+		--max-lift: var(--pdp-bar-space, 0px);
+		transform: translateY(calc(-1 * var(--max-lift)));
+		transition: transform 200ms var(--motion-ease, ease-out);
+	}
+	html:has(.ed-mf__bar.fixed) .max-root {
+		--max-lift: 3.5rem;
+	}
+	html .max-root.max-kb,
+	html .max-root:has(.max-panel:not([hidden])) {
+		transform: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	html .max-root {
+		transition: none;
+	}
+}
+/* The store's chat colour can be as dark as a night theme's page; a ring in the page's own text
+   colour keeps the bubble visible on any background, light or dark. */
+html .max-root .max-bubble,
+html .max-root .max-bubble:hover {
+	box-shadow:
+		0 0 0 2px hsl(var(--background)),
+		0 0 0 3.5px hsl(var(--foreground) / 0.45),
+		0 8px 24px rgb(0 0 0 / 0.2);
+}
+
 /* Intercom, Zoho SalesIQ and Zendesk (GoCommerce D461), the same way. */
 html.no-shop-chat #intercom-container,
 html.no-shop-chat .intercom-lightweight-app,

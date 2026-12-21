@@ -12,7 +12,6 @@
 		Heart,
 		Home,
 		Tag,
-		Layers,
 		Package,
 		MapPin,
 		KeyRound,
@@ -35,6 +34,7 @@
 	import { Button } from '$lib/components/ui/button/index.js'
 	import { onDestroy, onMount, tick } from 'svelte'
 	import { drawerLevels, kids, type MenuNode } from './mega-menu-columns'
+	import { quickLinks } from './quick-links'
 	import AurumNav from '$lib/theme/aurum/AurumNav.svelte'
 	import GardenNav from '$lib/theme/garden-bazaar/GardenNav.svelte'
 	import NoorNav from '$lib/theme/noor/NoorNav.svelte'
@@ -179,6 +179,8 @@
 	const menuLevels = $derived(drawerLevels(navModule.navMenu ?? [], menuPath))
 	const menuRowId = (path: number[]) => `mnav-row-${path.join('-')}`
 	const menuLink = (node: MenuNode) => node?.link || ((node as { slug?: string })?.slug ? '/' + (node as { slug?: string }).slug : '')
+	// Quick links without the Home and All products rows the drawer already shows.
+	const quick = $derived(quickLinks(navModule.navMenu, menuLink, (row) => kids(row).length > 0))
 	function openMenuLevel(path: number[]) {
 		menuPath = path
 		// Focus the new panel's back row, as Dawn moves focus into its submenu.
@@ -409,7 +411,6 @@
 			aria-controls={open ? `${menuRowId(path)}-panel` : undefined}
 			onclick={() => openMenuLevel(path)}
 		>
-			{#if top}<Layers class="h-4 w-4 text-muted-foreground" />{/if}
 			<span class="flex-1">{row.name}</span>
 			<ChevronRight class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
 		</button>
@@ -419,7 +420,6 @@
 			class="ed-drawer-link ed-drawer-row flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-foreground transition-[background-color,color,transform] duration-fast ease-standard hover:bg-muted hover:text-primary active:bg-muted motion-safe:active:scale-[0.98]"
 			onclick={closeMenu}
 		>
-			{#if top}<Layers class="h-4 w-4 text-muted-foreground" />{/if}
 			<span>{row.name}</span>
 		</a>
 	{/if}
@@ -560,12 +560,12 @@
 						</div>
 
 						<!-- NavMenu Section -->
-						{#if navModule.navMenu?.length}
+						{#if quick.length}
 							<div>
 								<span class="ed-drawer-label mb-1 block px-3 text-[10px] font-bold text-muted-foreground">Quick links</span>
 								<ul class="m-0 flex w-full list-none flex-col p-0 text-sm">
-									{#each navModule.navMenu as menuItem, i}
-										<li>{@render menuRow(menuItem, [i], true)}</li>
+									{#each quick as { row, index } (index)}
+										<li>{@render menuRow(row, [index], true)}</li>
 									{/each}
 								</ul>
 							</div>
