@@ -201,9 +201,13 @@ footer (no such store field).
 - Footer: five columns with support hours and service contacts first.
 - Phone bar: square icons, blue active underline.
 
-### 6. Hearth (home decor)
+### 6. Hearth (home decor) - built
 
-Warm, room-led, landscape pictures.
+Warm, room-led, landscape pictures. `LAYOUT_OPTIONS` keeps cards three across and one picture at
+a time on the product page. Not built, for want of markup or data: "shop the room" banner rows in
+the listing (no room data), the details under the gallery split into story and buy columns (the
+buy box is one column; it sits centred under the picture), care notes in the bag (products carry
+none) and a story band with a picture in the footer (no such store field).
 
 ```
  SHOP NAME                          [Q] [♡] [⊡]

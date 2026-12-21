@@ -32,6 +32,11 @@ describe('themeLayout', () => {
 		expect(themeLayout(circuit)).toBe('circuit')
 		expect(withLayoutOptions(circuit)).toMatchObject({ list_filters_desktop: 'sidebar' })
 	})
+	it('names Hearth from its signature and keeps its cards three across', () => {
+		const hearth = { heading_font: 'libre-baskerville', body_font: 'work-sans', background: '#f6f1ea', accent: '#a4532c', list_columns_desktop: 'five' }
+		expect(themeLayout(hearth)).toBe('hearth')
+		expect(withLayoutOptions(hearth)).toMatchObject({ list_columns_desktop: 'three', pdp_gallery: 'carousel' })
+	})
 	it('names Runway from its signature', () => {
 		expect(themeLayout(runway)).toBe('runway')
 		expect(themeLayout({ ...runway, background: '#fafafa' })).toBeNull()

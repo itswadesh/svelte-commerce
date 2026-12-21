@@ -1,0 +1,193 @@
+/*
+ * Hearth (premium theme, home decor): warm and room-led, landscape pictures. The shop name on the
+ * left with the menu in a serif beside it and a thin warm rule under the header; magazine-like
+ * image-with-text pairs; landscape cards three across with room around them; the product's
+ * pictures wide across the page with the details under them; a warm story band in the footer and
+ * a terracotta current page in the phone bar. docs/theme-layouts.md has the spec.
+ *
+ * Structure rides on the shared hook classes (site-brand, site-menu, head-*, foot-*, cart-*, ed-*,
+ * edp-*, dpc*, cmp-*), so every feature those components draw is untouched. Colours come from the
+ * store's tokens: --primary is the terracotta, --muted the warm sand panel.
+ * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
+ */
+[data-layout='hearth'] {
+	--he-ease: cubic-bezier(0.2, 0, 0, 1);
+	--he-rule: hsl(var(--primary) / 0.35);
+}
+
+/* ---------- Header: name left, the menu in a serif beside it, a thin warm rule under it ---------- */
+[data-layout='hearth'] header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid var(--he-rule);
+}
+[data-layout='hearth'] header .site-brand {
+	font-family: var(--font-heading);
+	font-weight: 500;
+	letter-spacing: 0.01em;
+}
+[data-layout='hearth'] header .site-menu .ed-nav-link {
+	position: relative;
+	font-family: var(--font-heading);
+	font-size: 0.9375rem;
+	letter-spacing: 0.02em;
+}
+[data-layout='hearth'] header .site-menu .ed-nav-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -0.25rem;
+	height: 1px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 250ms var(--he-ease);
+}
+[data-layout='hearth'] header .site-menu .ed-nav-link:is(:hover, :focus-visible, [data-current='true'])::after {
+	transform: scaleX(1);
+}
+[data-layout='hearth'] header :is(.head-search, .head-wish, .head-cart, .head-account) :is(button, a) {
+	transition: transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] header :is(.head-search, .head-wish, .head-cart, .head-account) :is(button, a):active {
+	transform: scale(0.94);
+}
+
+/* ---------- Home: image-with-text as a magazine spread, serif section heads ---------- */
+[data-layout='hearth'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
+	font-weight: 500;
+	letter-spacing: 0.005em;
+}
+[data-layout='hearth'] .cmp-iwt__media {
+	border-radius: 0;
+	overflow: hidden;
+}
+[data-layout='hearth'] .cmp-iwt__media img {
+	transition: transform 300ms var(--he-ease);
+}
+@media (hover: hover) {
+	[data-layout='hearth'] .cmp-iwt:hover .cmp-iwt__media img {
+		transform: scale(1.02);
+	}
+}
+[data-layout='hearth'] .cmp-benefits-band {
+	background: hsl(var(--muted));
+}
+
+/* ---------- Product cards: landscape pictures with room around them ---------- */
+[data-layout='hearth'] .dpc {
+	gap: 0.75rem;
+}
+[data-layout='hearth'] .dpc__media,
+[data-layout='hearth'] .dpc__img-wrap {
+	overflow: hidden;
+}
+[data-layout='hearth'] .dpc__media img {
+	transition: transform 300ms var(--he-ease);
+}
+@media (hover: hover) {
+	[data-layout='hearth'] .dpc:hover .dpc__media img {
+		transform: scale(1.03);
+	}
+}
+[data-layout='hearth'] .dpc__title,
+[data-layout='hearth'] .dpc__title-link {
+	font-family: var(--font-heading);
+	font-size: 0.9375rem;
+	line-height: 1.35;
+}
+[data-layout='hearth'] .dpc__buy > :is(button, a) {
+	transition: transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .dpc__buy > :is(button, a):active {
+	transform: scale(0.97);
+}
+
+/* ---------- Listing: three across with generous room ---------- */
+@media (min-width: 1024px) {
+	[data-layout='hearth'] .ed-grid {
+		column-gap: 2rem;
+		row-gap: 2.5rem;
+	}
+}
+[data-layout='hearth'] .ed-lh__title {
+	font-weight: 500;
+}
+
+/* ---------- Product page: the pictures wide across the page, the details under them ---------- */
+@media (min-width: 1024px) {
+	[data-layout='hearth'] .edp-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* A wide landscape frame; the whole picture shows inside it on the sand panel, uncropped. */
+	[data-layout='hearth'] .edp-gallery .edp-gallery__frame {
+		aspect-ratio: 16 / 9 !important;
+		background: hsl(var(--muted));
+	}
+	[data-layout='hearth'] .edp-gallery .edp-gallery__frame img {
+		object-fit: contain !important;
+	}
+	[data-layout='hearth'] .edp-buybox {
+		width: min(100%, 46rem);
+		margin-inline: auto;
+		padding-left: 0;
+	}
+}
+[data-layout='hearth'] .edp-title {
+	font-weight: 500;
+}
+[data-layout='hearth'] .edp-acc {
+	border-color: var(--he-rule);
+}
+
+/* ---------- Bag: wide rows with the picture on the left ---------- */
+[data-layout='hearth'] .cart-lines {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .cart-thumb {
+	aspect-ratio: 4 / 3 !important;
+}
+@media (min-width: 640px) {
+	[data-layout='hearth'] .cart-thumb {
+		width: 10rem;
+	}
+}
+[data-layout='hearth'] .cart-summary h2 {
+	font-family: var(--font-heading);
+	font-weight: 500;
+}
+
+/* ---------- Footer: a warm sand band with a terracotta rule ---------- */
+[data-layout='hearth'] footer.ed {
+	--ed-line: var(--he-rule);
+	background: hsl(var(--muted));
+	border-top: 1px solid var(--he-rule);
+}
+[data-layout='hearth'] footer .foot-brand :is(h2, a, span) {
+	font-family: var(--font-heading);
+}
+
+/* ---------- Phone bottom bar, when the store has it on: warm panel, terracotta current page ---------- */
+[data-layout='hearth'] .bottom-bar {
+	background: hsl(var(--muted));
+	border-top-color: var(--he-rule);
+}
+[data-layout='hearth'] .bottom-bar__link[aria-current='page'] {
+	color: hsl(var(--primary));
+}
+[data-layout='hearth'] .bottom-bar__link > span:first-child {
+	transition: transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .bottom-bar__link:active > span:first-child {
+	transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='hearth'] .site-menu .ed-nav-link::after,
+	[data-layout='hearth'] :is(.cmp-iwt__media img, .dpc__media img, .dpc__buy > *, .bottom-bar__link > span, header button, header a) {
+		transition: none;
+	}
+	[data-layout='hearth'] :is(.cmp-iwt:hover .cmp-iwt__media img, .dpc:hover .dpc__media img, .dpc__buy > :active, .bottom-bar__link:active > span, header :active) {
+		transform: none;
+	}
+}
