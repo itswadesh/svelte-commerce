@@ -21,8 +21,8 @@ describe('themeLayout', () => {
 		expect(themeLayout({ ...heirloom, store_theme: 'garden-bazaar' })).toBeNull()
 	})
 	it('leaves a premium theme without a built layout as it is today', () => {
-		expect(themeLayout({ store_theme: 'ribbon' })).toBeNull()
-		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBeNull()
+		expect(themeLayout({ store_theme: 'a-theme-with-no-layout' })).toBeNull()
+		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#ffffff', accent: '#000000' })).toBeNull()
 	})
 	it('names Glow from its signature', () => {
 		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBe('glow')
@@ -41,6 +41,10 @@ describe('themeLayout', () => {
 		const playground = { heading_font: 'nunito', body_font: 'nunito', background: '#fffdf6', accent: '#d6461f', card_add_to_cart: false }
 		expect(themeLayout(playground)).toBe('playground')
 		expect(withLayoutOptions(playground)).toMatchObject({ card_add_to_cart: true, card_add_style: 'filled' })
+	})
+	it('names Ribbon from its signature', () => {
+		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBe('ribbon')
+		expect(themeLayout({ store_theme: 'ribbon' })).toBe('ribbon')
 	})
 	it('names Runway from its signature', () => {
 		expect(themeLayout(runway)).toBe('runway')

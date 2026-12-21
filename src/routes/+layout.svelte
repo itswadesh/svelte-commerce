@@ -9,6 +9,7 @@
 	import '$lib/theme/layouts/circuit.css'
 	import '$lib/theme/layouts/hearth.css'
 	import '$lib/theme/layouts/playground.css'
+	import '$lib/theme/layouts/ribbon.css'
 	import { themeLayout } from '$lib/theme/layouts/index.js'
 	import { getThemeFontsUrl, preloadsInter } from '$lib/theme/index.js'
 	import interLatin from '$lib/assets/fonts/inter-latin.woff2?url'

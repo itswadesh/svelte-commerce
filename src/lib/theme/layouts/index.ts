@@ -30,7 +30,7 @@ const SIGNATURES: Record<string, Signature> = {
 }
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
-export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth', 'playground']
+export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth', 'playground', 'ribbon']
 
 /**
  * Theme options a layout decides for itself, because its look depends on markup the option picks
