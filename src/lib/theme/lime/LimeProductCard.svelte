@@ -3,6 +3,7 @@
 	import { page } from '$app/state'
 	import { Heart } from '@lucide/svelte'
 	import { ProductCardRenderer } from '$lib/core/composables/index.js'
+	import { cardVariant, withVariant } from '$lib/product/stock'
 	import { LlImage, LlPrice, LlRating, LlButton } from './ui/index.js'
 
 	/**
@@ -23,6 +24,8 @@
 
 	const currencyCode = $derived(page?.data?.store?.currency?.code || '')
 	const wishlistPlugin = $derived(page?.data?.store?.plugins?.isWishlist)
+	// The variant the add button puts in the bag, or "Out of stock" in its place (src/lib/product/stock.ts).
+	const sellable = $derived(cardVariant(product))
 
 	const rating = $derived(
 		typeof product?.rating === 'number'
@@ -75,11 +78,13 @@
 				</div>
 			</a>
 
-			{#if !hideCartControls}
+			{#if !hideCartControls && sellable.outOfStock}
+				<p class="ll-card-oos" data-testid="product-card-out-of-stock">Out of stock</p>
+			{:else if !hideCartControls}
 				<div class="ll-card-actions">
 					<!-- LlButton already renders an inline spinner for `loading`; without it the
 					     button stayed clickable in flight and a second tap added the item twice. -->
-					<LlButton variant="outline" full loading={loadingForCart} disabled={loadingForCart} onclick={() => addToCart(product)}>
+					<LlButton variant="outline" full loading={loadingForCart} disabled={loadingForCart} onclick={() => addToCart(withVariant(product, sellable.variant))}>
 						{labels.addToBag || 'Add to Bag'}
 					</LlButton>
 				</div>
@@ -172,6 +177,20 @@
 
 	.ll-card-price {
 		margin-top: 8px;
+	}
+
+	.ll-card-actions :global(button),
+	.ll-card-oos {
+		min-height: 44px;
+	}
+
+	/* Out of stock: the button's box, always shown (no hover reveal), with nothing to press. */
+	.ll-card-oos {
+		display: grid;
+		place-items: center;
+		margin: 14px 0 0;
+		border: 1px dashed currentColor;
+		font-size: 13px;
 	}
 
 	.ll-card-actions {

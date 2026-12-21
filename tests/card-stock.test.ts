@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/svelte'
-import { cardVariant, withVariant } from '../src/lib/product/stock'
+import { cardVariant, wishlistStock, withVariant } from '../src/lib/product/stock'
 
 // Owner, 16 Dec 2026: "When there is no stock it must display Out of stock and no add to Cart".
 // A listing card offered Add to bag for a sold-out product, and added the first variant even
@@ -44,6 +44,30 @@ describe('cardVariant', () => {
 	})
 })
 
+describe('wishlistStock', () => {
+	const p = { variants: [v('1', 0), v('2', 3)] }
+
+	it('adds the saved variant while it can be bought', () => {
+		expect(wishlistStock(p, '2')).toEqual({ state: 'add', variantId: '2' })
+		expect(wishlistStock({ variants: [v('1', 0, { allowBackorder: true })] }, '1').state).toBe('add')
+	})
+
+	it('never swaps a sold-out or removed choice for another', () => {
+		expect(wishlistStock(p, '1').state).toBe('choose')
+		expect(wishlistStock(p, '9').state).toBe('choose')
+	})
+
+	it('is out only when nothing can be bought', () => {
+		expect(wishlistStock({ variants: [v('1', 0), v('2', 0)] }, '1').state).toBe('out')
+		expect(wishlistStock({ hasStock: false }).state).toBe('out')
+	})
+
+	it('takes the buyable variant when none was saved', () => {
+		expect(wishlistStock(p, null)).toEqual({ state: 'add', variantId: '2' })
+		expect(wishlistStock({}, null)).toEqual({ state: 'add', variantId: null })
+	})
+})
+
 describe('withVariant', () => {
 	it('puts the buyable variant first and leaves the product alone otherwise', () => {
 		const p = { id: 'p', variants: [v('1', 0), v('2', 3)] }
@@ -61,6 +85,8 @@ vi.mock('$lib/core/composables/index.js', async () => ({
 
 const { page } = await import('$app/state')
 const { default: DefaultProductCard } = await import('../src/lib/theme/default/DefaultProductCard.svelte')
+const { default: LimeProductCard } = await import('../src/lib/theme/lime/LimeProductCard.svelte')
+const { default: NoorProductCard } = await import('../src/lib/theme/noor/NoorProductCard.svelte')
 
 describe('the default product card', () => {
 	page.data = { store: { currency: { code: 'INR' }, plugins: {} }, themeSettings: { card_add_to_cart: true } }
@@ -78,6 +104,28 @@ describe('the default product card', () => {
 		render(DefaultProductCard, { props: { product: card([v('1', 0), v('2', 4)]), hideCartControls: false } })
 		expect(screen.queryByTestId('product-card-out-of-stock')).toBeNull()
 		await fireEvent.click(screen.getByRole('button', { name: 'Add Mango pickle to bag' }))
+		expect((globalThis as any).__cardAdds).toEqual([{ productId: 'p1', variantId: '2' }])
+		cleanup()
+	})
+})
+
+describe.each([
+	['lime', LimeProductCard, /Add to Bag/],
+	['noor', NoorProductCard, /Add to Cart/]
+])('the %s product card', (_name, Card, addName) => {
+	const card = (variants: unknown[]) => ({ id: 'p1', slug: 'pickle', title: 'Mango pickle', price: 99, variants })
+
+	it('says Out of stock and has no add button when nothing is left', () => {
+		render(Card, { props: { product: card([v('1', 0)]) } })
+		expect(screen.getByTestId('product-card-out-of-stock')).toHaveTextContent('Out of stock')
+		expect(screen.queryByRole('button', { name: addName })).toBeNull()
+		cleanup()
+	})
+
+	it('adds the variant that is left', async () => {
+		;(globalThis as any).__cardAdds.length = 0
+		render(Card, { props: { product: card([v('1', 0), v('2', 4)]) } })
+		await fireEvent.click(screen.getByRole('button', { name: addName }))
 		expect((globalThis as any).__cardAdds).toEqual([{ productId: 'p1', variantId: '2' }])
 		cleanup()
 	})

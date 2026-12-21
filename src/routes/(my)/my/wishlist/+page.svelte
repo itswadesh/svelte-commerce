@@ -9,10 +9,27 @@
 	import { formatPrice } from '$lib/utils/price'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { madeToDesign } from '$lib/product/designable'
+	import { wishlistStock } from '$lib/product/stock'
+	import { getCartState } from '$lib/core/stores/index.js'
 	import * as Dialog from '$lib/components/ui/dialog'
 
 	let showRemoveConfirmation = $state(false)
 	let itemToRemove = $state<any>(null)
+
+	// The cart is asked directly: the renderer's moveToCart drops the answer, so the page claimed
+	// "added" after a refusal. A refusal already shows its own error toast.
+	const cartState = getCartState()
+	let adding = $state<string | null>(null)
+
+	async function addToBag(item: any, variantId: string | null) {
+		adding = item.productId
+		try {
+			const added = await cartState.addOrUpdate({ productId: item.productId, variantId: variantId as string, qty: 1 })
+			if (added) toast('Item added to cart', 'success')
+		} finally {
+			adding = null
+		}
+	}
 
 	function confirmRemove(item: any) {
 		itemToRemove = item
@@ -25,7 +42,7 @@
 </svelte:head>
 
 <MyWishlistRenderer>
-	{#snippet content({ loading, wishlistItems, moveToCart, removeFromWishlist })}
+	{#snippet content({ loading, wishlistItems, removeFromWishlist })}
 		<div class="mx-auto max-w-7xl px-0 md:py-8 md:py-12">
 			<!-- Header -->
 			<div class="mb-10 flex items-center justify-between">
@@ -67,6 +84,7 @@
 			{:else}
 				<div class="grid grid-cols-2 gap-3 md:gap-8 lg:grid-cols-3 lg:gap-10">
 					{#each wishlistItems as item, i}
+						{@const stock = wishlistStock(item?.product, item?.variantId)}
 						<div
 							in:fly={{ y: 12, delay: Math.min(i, 5) * 40 }}
 							class="group relative flex h-full w-full flex-col overflow-hidden bg-card transition-[transform,box-shadow] duration-fast"
@@ -131,18 +149,40 @@
 										>
 											Design yours
 										</Button>
+									{:else if stock.state === 'out'}
+										<p
+											class="m-0 flex h-9 min-w-0 flex-1 items-center justify-center rounded-md border border-dashed text-sm font-semibold text-muted-foreground max-md:h-11"
+											data-testid="wishlist-out-of-stock"
+										>
+											Out of stock
+										</p>
+									{:else if stock.state === 'choose'}
+										<Button
+											variant="outline"
+											class="min-w-0 flex-1 max-md:px-1 max-md:text-xs"
+											href={productHref(item?.product?.slug)}
+											aria-label="Choose options: {item?.product?.title}"
+										>
+											Choose options
+										</Button>
 									{:else}
 										<Button
 											variant="default"
 											class="min-w-0 flex-1 max-md:px-2"
+											disabled={adding !== null}
+											aria-busy={adding === item.productId}
+											aria-label="Add to cart: {item?.product?.title}"
 											onclick={async (e) => {
 												e.preventDefault()
 												e.stopPropagation()
-												await moveToCart(item)
-												if (!madeToDesign(item?.product)) toast('Item added to cart', 'success')
+												await addToBag(item, stock.variantId)
 											}}
 										>
-											Add to cart
+											{#if adding === item.productId}
+												<LoaderCircle class="animate-spin motion-reduce:animate-none" />
+											{:else}
+												Add to cart
+											{/if}
 										</Button>
 									{/if}
 								</div>

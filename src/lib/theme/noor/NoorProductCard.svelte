@@ -3,6 +3,7 @@
 	import { page } from '$app/state'
 	import { Heart, Loader2, ShoppingBag } from '@lucide/svelte'
 	import { ProductCardRenderer } from '$lib/core/composables/index.js'
+	import { cardVariant, withVariant } from '$lib/product/stock'
 	import { formatPrice } from '$lib/utils/price'
 
 	let { product, aspectRatio, hideCartControls = false, themeContent }: any = $props()
@@ -12,6 +13,8 @@
 
 	const currencyCode = $derived(page?.data?.store?.currency?.code || '')
 	const wishlistPlugin = $derived(page?.data?.store?.plugins?.isWishlist)
+	// The variant the add button puts in the bag, or "Out of stock" in its place (src/lib/product/stock.ts).
+	const sellable = $derived(cardVariant(product))
 	const title = $derived(
 		product?.title || product?.name || labels.productFallbackTitle || 'Product'
 	)
@@ -68,7 +71,9 @@
 					{/if}
 				</p>
 			</a>
-			{#if !hideCartControls}
+			{#if !hideCartControls && sellable.outOfStock}
+				<p class="noor-oos" data-testid="product-card-out-of-stock">Out of stock</p>
+			{:else if !hideCartControls}
 				<!-- Disabled + spinner while the add is in flight; without it the button gave no
 				     feedback and an impatient second tap added the item twice. -->
 				<button
@@ -76,7 +81,7 @@
 					type="button"
 					disabled={loadingForCart}
 					aria-busy={loadingForCart}
-					onclick={() => addToCart(product)}
+					onclick={() => addToCart(withVariant(product, sellable.variant))}
 				>
 					{#if loadingForCart}
 						<Loader2 class="noor-add-spin h-4 w-4" />
@@ -219,6 +224,7 @@
 		border: 1px solid #111;
 		background: #111;
 		color: #fff;
+		min-height: 44px;
 		padding: 11px 12px;
 		font-size: 11px;
 		font-weight: 600;
@@ -231,6 +237,20 @@
 			transform 0.2s ease,
 			background 0.2s ease,
 			color 0.2s ease;
+	}
+
+	/* Out of stock: the button's box, always shown (no hover reveal), with nothing to press. */
+	.noor-oos {
+		display: grid;
+		place-items: center;
+		min-height: 44px;
+		margin: 14px 0 0;
+		border: 1px dashed #8a8a8a;
+		color: #555;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 	}
 
 	.noor-add:hover {
