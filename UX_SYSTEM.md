@@ -144,9 +144,9 @@ structure incrementally.
 
 - Colours: `canvas`, `surface`, `surface-muted`, `text`, `text-muted`, `border`, `primary`,
   `primary-hover`, `accent`, `success`, `warning`, `danger`, `focus` (mapped in section 2).
-- Typography: on the default theme, headings are the device's own serif (`--font-heading`) and
-  body text is Inter (`--font-body`) (owner, 2026-12-12, `docs/decisions.md`). A store's chosen
-  font replaces either. `font-serif` is the heading face.
+- Typography: on the default theme, headings are bold Inter (`--font-heading`, weight 700) and
+  body text is Inter (`--font-body`) (owner, 2026-12-21, `docs/decisions.md`; replaces the serif of
+  2026-12-12). A store's chosen font or heading weight replaces either. `font-serif` is the heading face.
 - Spacing: a 4px base scale of 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 (Tailwind 1–16). Live in the
   4–24 range; 32 and above separate page regions, not elements. The page-level steps are tokens in
   `src/app.css`: `--space-section` (24–40px) between page sections, inside a full-bleed band and

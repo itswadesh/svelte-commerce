@@ -66,6 +66,9 @@
 				}}
 			>
 				<Search class="h-5 w-5" />
+				<!-- Shown only by the default theme's own look (theme/default/street.css), which draws the
+				     button as a search field from md up; hidden everywhere else. -->
+				<span class="head-search__hint hidden" aria-hidden="true">Search products</span>
 			</Button>
 		{/if}
 

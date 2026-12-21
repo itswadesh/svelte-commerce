@@ -1,0 +1,342 @@
+/*
+ * The default theme's look (owner, 21 Dec 2026: the default theme should follow India's big
+ * youth-fashion stores): a quick, phone-first shop. Bold sans headings, an uppercase menu beside the
+ * logo, a filled search field on wider screens, picture-led cards with the tag over the top corner,
+ * the rating over the bottom corner and the price row as price, MRP and an uppercase saving, square
+ * size chips, a heavy uppercase add-to-bag, rounded quick filters and uppercase footer heads.
+ *
+ * Scope: the shell of the default theme with no premium layout. The premium layouts
+ * (src/lib/theme/layouts, `data-layout` on the same shell) draw over the default theme's
+ * components, so every rule here stops at `:not([data-layout])` and they render exactly as before.
+ * `div` because the <html> element carries `data-theme` too and has no `data-layout`.
+ *
+ * The store's own choices win: published theme settings arrive as `!important` tokens
+ * (theme-tokens.ts), so the defaults below only fill what the store left unset. Colours are the
+ * store's tokens throughout. Motion: transform and opacity, 150-300 ms, none under reduced motion.
+ */
+div.theme-default:not([data-layout]) {
+	/* Bold sans headings in the face the page already loads (Inter, variable 100-900): no new file,
+	   no swap. A store's heading_font / heading_weight setting replaces both. */
+	--font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+	--weight-heading: 700;
+	--st-ease: cubic-bezier(0.2, 0, 0, 1);
+	--st-chip-radius: min(var(--radius), 6px);
+}
+div.theme-default:not([data-layout]) :where(h1, h2, h3, .page-heading, .section-heading) {
+	letter-spacing: -0.01em;
+}
+
+/* ---------- Header: hairline, uppercase menu, a search field from md up ---------- */
+div.theme-default:not([data-layout]) header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid hsl(var(--border));
+}
+div.theme-default:not([data-layout]) header .site-menu {
+	margin-left: 1.75rem;
+}
+div.theme-default:not([data-layout]) header .site-menu > * + * {
+	margin-left: 1.25rem !important;
+}
+div.theme-default:not([data-layout]) header .ed-nav-link {
+	color: hsl(var(--foreground));
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+div.theme-default:not([data-layout]) header .ed-nav-link:hover {
+	color: hsl(var(--primary-ink));
+}
+@media (min-width: 768px) {
+	/* The icon button becomes a quiet filled field that opens the same search dialog. */
+	div.theme-default:not([data-layout]) header .head-search button[aria-haspopup='dialog'] {
+		width: clamp(13rem, 22vw, 20rem);
+		height: 2.5rem;
+		margin-right: 0.75rem;
+		justify-content: flex-start;
+		gap: 0.625rem;
+		padding: 0 0.875rem;
+		border-radius: var(--st-chip-radius);
+		background: hsl(var(--muted));
+		color: hsl(var(--muted-foreground));
+		transition:
+			background-color 180ms var(--st-ease),
+			transform 150ms var(--st-ease);
+	}
+	div.theme-default:not([data-layout]) header .head-search button[aria-haspopup='dialog']:hover {
+		background: hsl(var(--foreground) / 0.08);
+		color: hsl(var(--foreground));
+	}
+	div.theme-default:not([data-layout]) header .head-search button[aria-haspopup='dialog']:active {
+		transform: scale(0.98);
+	}
+	div.theme-default:not([data-layout]) header .head-search__hint {
+		display: inline;
+		font-size: 0.8125rem;
+		font-weight: 500;
+	}
+}
+
+/* ---------- Home sections: bold section heads, tighter tiles ---------- */
+div.theme-default:not([data-layout]) .cmp-head__title {
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+div.theme-default:not([data-layout]) .cmp-head__eyebrow {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-weight: 700;
+}
+div.theme-default:not([data-layout]) .cmp-head__link {
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: 0.75rem;
+}
+
+/* ---------- Product card ---------- */
+div.theme-default:not([data-layout]) .dpc__media {
+	border-radius: var(--st-chip-radius);
+}
+/* The marks span the picture: the tag pinned to the top corner, the rating to the bottom one. */
+div.theme-default:not([data-layout]) .dpc__marks {
+	top: 8px;
+	bottom: 8px;
+	pointer-events: none;
+}
+div.theme-default:not([data-layout]) .dpc__rating {
+	margin-top: auto;
+	padding: 2px 6px;
+	border-radius: 4px;
+}
+div.theme-default:not([data-layout]) .dpc__tag span {
+	padding: 3px 6px;
+	border-radius: 3px;
+	background: hsl(var(--card));
+	font-size: 0.625rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+div.theme-default:not([data-layout]) .dpc__head {
+	padding-top: 10px;
+}
+div.theme-default:not([data-layout]) .dpc__vendor {
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+div.theme-default:not([data-layout]) .dpc__title.has-vendor {
+	font-size: 0.8125rem;
+}
+div.theme-default:not([data-layout]) .dpc__price {
+	column-gap: 6px;
+}
+div.theme-default:not([data-layout]) .dpc__price-now {
+	font-weight: 800;
+}
+div.theme-default:not([data-layout]) .dpc__price-off {
+	text-transform: uppercase;
+	letter-spacing: 0.01em;
+}
+@media (hover: hover) and (pointer: fine) {
+	div.theme-default:not([data-layout]) .dpc__frame {
+		transition: transform 300ms var(--st-ease);
+	}
+	div.theme-default:not([data-layout]) .dpc__media-link:hover .dpc__frame {
+		transform: scale(1.03);
+	}
+}
+
+/* ---------- Listing: bold title with the count beside it, boxed sort, pill quick filters ---------- */
+div.theme-default:not([data-layout]) .ed-lh__title {
+	font-weight: 800;
+	letter-spacing: -0.015em;
+}
+div.theme-default:not([data-layout]) .ed-lh__count {
+	font-weight: 500;
+}
+div.theme-default:not([data-layout]) .ed-lh__select {
+	border-radius: var(--st-chip-radius);
+	font-weight: 600;
+}
+div.theme-default:not([data-layout]) .ed-plp__chips :is(a, button) {
+	border-radius: 999px;
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--st-ease),
+		border-color 180ms var(--st-ease),
+		transform 150ms var(--st-ease);
+}
+div.theme-default:not([data-layout]) .qf__chip {
+	border-radius: 8px;
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--st-ease),
+		border-color 180ms var(--st-ease),
+		transform 150ms var(--st-ease);
+}
+div.theme-default:not([data-layout]) :is(.ed-plp__chips a, .ed-plp__chips button, .qf__chip):active {
+	transform: scale(0.96);
+}
+div.theme-default:not([data-layout]) .ed-df__title {
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* ---------- Product page ---------- */
+div.theme-default:not([data-layout]) .edp-gallery__frame {
+	border-radius: var(--st-chip-radius);
+}
+div.theme-default:not([data-layout]) .edp-vendor {
+	font-size: 1rem;
+	font-weight: 800;
+}
+div.theme-default:not([data-layout]) .edp-title {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+div.theme-default:not([data-layout]) .edp-cat {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+div.theme-default:not([data-layout]) .edp-price {
+	font-size: 1.5rem;
+	font-weight: 800;
+}
+div.theme-default:not([data-layout]) .edp-mrp {
+	font-size: 1rem;
+}
+div.theme-default:not([data-layout]) .edp-off {
+	font-size: 1rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+div.theme-default:not([data-layout]) .edp-opt-label {
+	font-size: 0.9375rem;
+	font-weight: 700;
+}
+div.theme-default:not([data-layout]) .edp-pill {
+	min-width: 3.25rem;
+	border-radius: var(--st-chip-radius);
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--st-ease),
+		border-color 180ms var(--st-ease),
+		color 180ms var(--st-ease),
+		transform 150ms var(--st-ease);
+}
+div.theme-default:not([data-layout]) .edp-pill:active:not(:disabled) {
+	transform: scale(0.94);
+}
+div.theme-default:not([data-layout]) .edp-atc {
+	font-size: 0.9375rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--st-ease),
+		transform 150ms var(--st-ease);
+}
+div.theme-default:not([data-layout]) .edp-atc:active {
+	transform: scale(0.98);
+}
+div.theme-default:not([data-layout]) .edp-acc-label {
+	font-size: 0.9375rem;
+	font-weight: 700;
+}
+
+/* ---------- Bag: the price summary as a framed panel with a bold head ---------- */
+div.theme-default:not([data-layout]) .cart-summary {
+	border-radius: var(--st-chip-radius);
+}
+div.theme-default:not([data-layout]) .cart-summary :where(h2, h3) {
+	font-size: 0.8125rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+div.theme-default:not([data-layout]) .cart-thumb {
+	border-radius: var(--st-chip-radius);
+}
+
+/* ---------- Footer: quiet panel, uppercase column heads, compact link rows ---------- */
+/* The panel, not a dark block: a store's logo image is usually drawn for a light ground. */
+div.theme-default:not([data-layout]) footer.ed {
+	background: hsl(var(--muted));
+	border-top: 0;
+}
+div.theme-default:not([data-layout]) footer.ed .foot-cols :where(h2, h3, p.font-semibold, p.font-bold) {
+	font-size: 0.8125rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: hsl(var(--foreground));
+}
+
+/* ---------- Not found ---------- */
+div.theme-default:not([data-layout]) .nf__mark {
+	display: grid;
+	place-items: center;
+	width: 8rem;
+	height: 8rem;
+	margin-inline: auto;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+}
+div.theme-default:not([data-layout]) .nf__mark svg {
+	width: 3.5rem;
+	height: 3.5rem;
+	animation: st-float 2.4s var(--st-ease) infinite alternate;
+}
+div.theme-default:not([data-layout]) .nf__code {
+	font-size: clamp(3.5rem, 14vw, 6rem);
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.04em;
+}
+div.theme-default:not([data-layout]) .nf__title {
+	color: hsl(var(--foreground));
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+div.theme-default:not([data-layout]) .nf__actions :is(a, button) {
+	min-width: 11rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	transition: transform 150ms var(--st-ease);
+}
+div.theme-default:not([data-layout]) .nf__actions :is(a, button):active {
+	transform: scale(0.97);
+}
+@keyframes st-float {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-6px);
+	}
+}
+
+/* ---------- Phone bar: a bold label under the current page ---------- */
+div.theme-default:not([data-layout]) .bottom-bar__link[aria-current='page'] {
+	font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	div.theme-default:not([data-layout]) :is(.dpc__frame, .edp-pill, .edp-atc, .ed-plp__chips a, .ed-plp__chips button, .qf__chip, .nf__actions a, .nf__actions button, header .head-search button) {
+		transform: none !important;
+		transition-property: background-color, border-color, color, opacity !important;
+	}
+	div.theme-default:not([data-layout]) .nf__mark svg {
+		animation: none;
+	}
+}
+
+/* ---------- Hero and spotlight titles: heavy, like a sale banner ---------- */
+div.theme-default:not([data-layout]) :is(.cmp-slide__title, .cmp-spot__title) {
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
