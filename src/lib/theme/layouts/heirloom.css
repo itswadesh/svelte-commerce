@@ -1,0 +1,469 @@
+/*
+ * Heirloom (premium theme, jewellery): the jeweller's vitrine. A centred, spaced wordmark over a
+ * ruled menu line, gold hairlines instead of boxes, centred listings with framed pictures, a
+ * gallery-led product page and a receipt-style bag. docs/theme-layouts.md has the spec.
+ *
+ * Structure only rides on the hook classes the shared components carry (site-brand, site-menu,
+ * head-*, foot-*, cart-*, and the existing ed-*, edp-*, dpc* names), so every feature they draw
+ * (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is untouched.
+ * Colours come from the store's tokens: --primary is the gold accent, --muted the quiet panel.
+ * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
+ */
+[data-layout='heirloom'] {
+	--hl-line: hsl(var(--primary) / 0.28);
+	--hl-line-strong: hsl(var(--primary) / 0.55);
+	--hl-ease: cubic-bezier(0.2, 0, 0, 1);
+	--hl-track: 0.16em;
+}
+
+/* ---------- Announcement: a quiet engraved line, not a gold slab ---------- */
+[data-layout='heirloom'] .announce-strip {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	border-bottom: 1px solid var(--hl-line);
+	letter-spacing: var(--hl-track);
+	text-transform: uppercase;
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+
+/* ---------- Header: wordmark centred, tools at both edges, the menu on its own ruled line ---------- */
+[data-layout='heirloom'] header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] header .ed-row {
+	position: relative;
+	height: auto;
+	min-height: 3.5rem;
+	flex-wrap: wrap;
+	row-gap: 0;
+}
+[data-layout='heirloom'] header .brand-wrap,
+[data-layout='heirloom'] header .brand-inner,
+[data-layout='heirloom'] header .head-actions {
+	display: contents;
+}
+@media (max-width: 767.98px) {
+	[data-layout='heirloom'] header:not(.has-app-head) .head-start {
+		display: contents;
+	}
+}
+@media (min-width: 768px) {
+	html:not(.in-app) [data-layout='heirloom'] header .head-start {
+		display: contents;
+	}
+}
+/* Left edge: back or menu, then search. Right edge: wishlist, bag, account. */
+[data-layout='heirloom'] header .product-back,
+[data-layout='heirloom'] header .menu-btn {
+	order: 1;
+}
+[data-layout='heirloom'] header .head-search {
+	display: flex;
+	align-items: center;
+	order: 2;
+	margin-right: auto;
+}
+[data-layout='heirloom'] header .head-wish {
+	order: 3;
+}
+[data-layout='heirloom'] header .head-cart {
+	order: 4;
+}
+[data-layout='heirloom'] header .head-account {
+	order: 5;
+}
+/* The wordmark sits on the row's centre line whatever the edges hold. */
+[data-layout='heirloom'] header .site-brand {
+	position: absolute;
+	left: 50%;
+	top: 0;
+	height: 3.5rem;
+	max-width: calc(100% - 12rem);
+	transform: translateX(-50%);
+	justify-content: center;
+	font-family: var(--font-heading);
+	font-size: 1.375rem;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	white-space: nowrap;
+	overflow: hidden;
+	color: hsl(var(--foreground));
+}
+[data-layout='heirloom'] header .site-brand > span {
+	font-weight: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+[data-layout='heirloom'] header .site-brand img {
+	height: 2.25rem;
+}
+@media (max-width: 767.98px) {
+	/* On a phone the edges hold two 44px tools each, so the wordmark gets the 11rem between them. */
+	[data-layout='heirloom'] header .site-brand {
+		max-width: calc(100% - 11.5rem);
+		font-size: 1.125rem;
+		letter-spacing: 0.02em;
+	}
+	[data-layout='heirloom'] .announce-strip {
+		letter-spacing: 0.08em;
+	}
+}
+/* The menu line: centred capitals under a hairline, on computers. */
+[data-layout='heirloom'] header .site-menu,
+[data-layout='heirloom'] header nav[aria-label='Main navigation'].web-head {
+	order: 6;
+	flex-basis: 100%;
+	justify-content: center;
+	margin: 0;
+	min-height: 2.75rem;
+	border-top: 1px solid var(--hl-line);
+	column-gap: 2.25rem;
+}
+[data-layout='heirloom'] header .site-menu > * + * {
+	margin-left: 0 !important;
+}
+[data-layout='heirloom'] header .site-menu .ed-nav-link {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: hsl(var(--foreground) / 0.8);
+}
+@media (min-width: 1024px) {
+	[data-layout='heirloom'] header .ed-row {
+		min-height: 4.5rem;
+	}
+	[data-layout='heirloom'] header .site-brand {
+		height: 4.5rem;
+		font-size: 1.875rem;
+		letter-spacing: 0.1em;
+	}
+	[data-layout='heirloom'] header .site-brand img {
+		height: 2.75rem;
+	}
+	/* The top row keeps its height for the wordmark; the menu line follows under it. */
+	[data-layout='heirloom'] header :is(.head-search, .head-cart, .head-account) {
+		min-height: 4.5rem;
+		display: flex;
+		align-items: center;
+	}
+	[data-layout='heirloom'] header .head-wish {
+		display: flex;
+		align-items: center;
+		min-height: 4.5rem;
+	}
+}
+/* A gold rule draws in under the menu link being pointed at. */
+[data-layout='heirloom'] header .site-menu .ed-nav-link {
+	position: relative;
+}
+[data-layout='heirloom'] header .site-menu .ed-nav-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 2px;
+	height: 1px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transition: transform 220ms var(--hl-ease);
+}
+[data-layout='heirloom'] header .site-menu .ed-nav-link:is(:hover, :focus-visible, [data-current='true'])::after {
+	transform: scaleX(1);
+}
+
+/* ---------- Home: centred section heads with a small gold rule ---------- */
+[data-layout='heirloom'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
+	text-align: center;
+}
+[data-layout='heirloom'] .cmp-band {
+	border-block: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] .cmp-benefits-band {
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	border-block: 1px solid var(--hl-line);
+}
+
+/* ---------- Listing: a centred title over a ruled tool line ---------- */
+[data-layout='heirloom'] .ed-lh {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	row-gap: 0.75rem;
+}
+[data-layout='heirloom'] .ed-lh__group {
+	display: contents;
+}
+[data-layout='heirloom'] .ed-lh__title {
+	order: 1;
+	flex-basis: 100%;
+	text-align: center;
+	font-family: var(--font-heading);
+	font-weight: 500;
+	font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+	letter-spacing: 0.02em;
+}
+[data-layout='heirloom'] .ed-lh__title::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 1px;
+	margin: 0.75rem auto 0;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] .ed-lh__desc {
+	order: 2;
+	flex-basis: 100%;
+	text-align: center;
+}
+[data-layout='heirloom'] .ed-lh__count {
+	order: 3;
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] .ed-lh__sort {
+	order: 4;
+	margin-left: auto;
+}
+[data-layout='heirloom'] .ed-lh::before {
+	content: '';
+	order: 2;
+	flex-basis: 100%;
+	height: 1px;
+	background: var(--hl-line);
+}
+[data-layout='heirloom'] .ed-df__label,
+[data-layout='heirloom'] .ed-df__title {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] .ed-df__rule {
+	background: var(--hl-line);
+}
+
+/* ---------- Product cards: serif captions, a gold frame on the picture when pointed at ---------- */
+[data-layout='heirloom'] .dpc__title,
+[data-layout='heirloom'] .dpc__title-link {
+	font-family: var(--font-heading);
+	font-size: 1.0625rem;
+	font-weight: 500;
+	letter-spacing: 0.01em;
+}
+[data-layout='heirloom'] .dpc__price-now {
+	color: hsl(var(--primary));
+}
+[data-layout='heirloom'] .dpc__media-link {
+	position: relative;
+}
+[data-layout='heirloom'] .dpc__media-link::after {
+	content: '';
+	position: absolute;
+	inset: 0.5rem;
+	border: 1px solid hsl(var(--primary) / 0.8);
+	opacity: 0;
+	transform: scale(1.02);
+	transition:
+		opacity 240ms var(--hl-ease),
+		transform 240ms var(--hl-ease);
+	pointer-events: none;
+	z-index: 1;
+}
+[data-layout='heirloom'] .dpc:is(:hover, :focus-within) .dpc__media-link::after {
+	opacity: 1;
+	transform: none;
+}
+
+/* ---------- Product page: the gallery leads, the details read as a ruled card ---------- */
+@media (min-width: 1024px) {
+	[data-layout='heirloom'] .edp-grid {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+	[data-layout='heirloom'] .edp-buybox {
+		position: sticky;
+		top: 8.5rem;
+		align-self: start;
+	}
+	/* A piece with one picture filled half the gallery and left the rest empty; it takes the column. */
+	[data-layout='heirloom'] .edp-gallery-grid > .edp-gallery__frame:only-child {
+		grid-column: 1 / -1;
+	}
+}
+[data-layout='heirloom'] .edp-cat {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	color: hsl(var(--primary));
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] .edp-title {
+	font-weight: 500;
+	font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+	line-height: 1.15;
+}
+[data-layout='heirloom'] .edp-pricewrap {
+	padding-block: 0.75rem;
+	border-block: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] .edp-price {
+	color: hsl(var(--primary));
+	font-family: var(--font-heading);
+	font-weight: 500;
+	font-size: 1.875rem;
+}
+/* The stock line drew dark green on the night background; it reads in the store's own text here. */
+[data-layout='heirloom'] .edp-avail > span {
+	background: transparent;
+	border: 1px solid var(--hl-line-strong);
+	color: hsl(var(--foreground));
+}
+[data-layout='heirloom'] .edp-variation :is(label, legend, p):first-child {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] .edp-gallery__frame {
+	border: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] [data-testid='product-highlights'] {
+	border-color: var(--hl-line);
+	background: hsl(var(--muted));
+}
+[data-layout='heirloom'] :is(.edp-rev-title, .edp-related-title) {
+	text-align: center;
+	font-weight: 500;
+}
+[data-layout='heirloom'] .edp-related-head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+/* "Only N left" drew in the warning brown, unreadable on the night background. */
+[data-layout='heirloom'] :is([data-testid='variant-low-stock'], [data-testid='pack-left']) {
+	color: hsl(var(--primary));
+}
+[data-layout='heirloom'] .edp-related-eyebrow {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	color: hsl(var(--primary));
+}
+
+/* ---------- Bag: lines on hairlines, the total as a framed receipt ---------- */
+[data-layout='heirloom'] .cart-lines {
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] .cart-lines > * {
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] .cart-summary {
+	border: 1px solid var(--hl-line-strong);
+	background: hsl(var(--muted));
+	box-shadow: none;
+	outline: 1px solid var(--hl-line);
+	outline-offset: 4px;
+}
+[data-layout='heirloom'] .cart-summary h2 {
+	font-family: var(--font-heading);
+	font-size: 1.25rem;
+	font-weight: 500;
+	text-align: center;
+	letter-spacing: 0.02em;
+}
+/* The success green (free delivery, "Free") was dark on the night background; it reads in gold. */
+[data-layout='heirloom'] .cart-page .text-success {
+	color: hsl(var(--primary));
+}
+[data-layout='heirloom'] .cart-page .bg-success\/10 {
+	background: hsl(var(--primary) / 0.12);
+}
+
+/* ---------- Footer: everything centred under the wordmark ---------- */
+[data-layout='heirloom'] footer.ed {
+	background: hsl(var(--muted));
+	border-top: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] footer .foot-top {
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+[data-layout='heirloom'] footer .foot-brand {
+	align-items: center;
+	max-width: 34rem;
+}
+[data-layout='heirloom'] footer .foot-brand > a {
+	font-family: var(--font-heading);
+	font-size: 1.75rem;
+	letter-spacing: 0.08em;
+}
+[data-layout='heirloom'] footer .foot-brand .-ml-2\.5 {
+	margin-left: 0;
+	justify-content: center;
+}
+[data-layout='heirloom'] footer .foot-cols {
+	width: 100%;
+	justify-content: center;
+	align-items: center;
+	border-top: 1px solid var(--hl-line);
+	padding-top: 2rem;
+}
+@media (min-width: 1024px) {
+	[data-layout='heirloom'] footer .foot-cols {
+		align-items: flex-start;
+		text-align: left;
+		column-gap: 6rem;
+	}
+	[data-layout='heirloom'] footer .foot-cols > * {
+		flex: 0 1 auto;
+	}
+}
+[data-layout='heirloom'] footer :is(h2, h3) {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	font-size: 0.6875rem;
+	color: hsl(var(--primary));
+}
+[data-layout='heirloom'] footer .foot-bottom {
+	justify-content: center;
+	text-align: center;
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] footer .foot-bottom > * {
+	justify-content: center;
+}
+
+/* ---------- Phone bottom bar, when the store has it on: a gold mark over the page being shown ---------- */
+[data-layout='heirloom'] .bottom-bar {
+	background: hsl(var(--muted));
+	border-top-color: var(--hl-line);
+}
+[data-layout='heirloom'] .bottom-bar__link {
+	position: relative;
+	letter-spacing: 0.04em;
+}
+[data-layout='heirloom'] .bottom-bar__link::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 30%;
+	right: 30%;
+	height: 2px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transition: transform 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] .bottom-bar__link[aria-current='page']::before {
+	transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='heirloom'] :is(.site-menu .ed-nav-link, .dpc__media-link, .bottom-bar__link)::after,
+	[data-layout='heirloom'] .bottom-bar__link::before {
+		transition: none;
+	}
+}

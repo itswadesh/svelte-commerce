@@ -1,0 +1,256 @@
+# Theme layouts: a whole look for each premium theme
+
+Owner, 20 Dec 2026 (Telegram): "Similar to garden bazaar theme, we must do the same redesign for all
+other themes where changing the theme, changes the entire look and layout."
+
+## What Garden Bazaar does, and what the others do today
+
+**Garden Bazaar** (`src/lib/theme/garden-bazaar`, engine `ext/layouts/store_theme.go`) is a real
+storefront theme. The engine sends `store_theme: 'garden-bazaar'` in the published theme settings,
+`resolveStorefrontTheme` sets `data-theme='garden-bazaar'`, and the shared components swap whole
+parts by name: `nav.svelte` draws `GardenNav`, `footer.svelte` draws `GardenFooter`, `PageComposer`
+draws `GardenHome` (category sidebar, hero slider, side cards, benefits), `product-card.svelte`
+changes its buttons, and the three `+error.svelte` pages draw `GardenNotFound`. `garden.css` restyles
+the product page, listing, bag and checkout through tokens under `[data-theme='garden-bazaar']`.
+Only stores granted it, or served at its own domain, can activate it.
+
+**The eight premium themes** (engine `ext/layouts/premium.go`, D417): Heirloom (jewellery),
+Runway (fashion), Glow (beauty), Market Day (grocery), Circuit (electronics), Hearth (home decor),
+Playground (kids), Ribbon (gifts). Each is only a home page document: a set of theme settings
+(colours, faces, radius, density, card and listing options, PDP gallery) and its look's five home
+sections in its own order. "Use" copies that into the home draft. The header, footer, listing,
+product page, bag and phone bar are the default theme's for all eight, so they differ in colour,
+type and card options, not in layout. The engine keeps no record of which one a store used: the
+published document's `theme` stays `default`.
+
+**Default** is the default theme with whatever tokens the store set.
+
+**wine, organic, lime, noor** are legacy Litekart themes. The GoCommerce admin cannot select them
+(`layout_store_theme` allows only `default` and `garden-bazaar`), and this repo's CLAUDE.md puts
+them out of design scope. Not part of this work.
+
+How many stores use each: not knowable from the code. A premium theme needs a grant from the owner
+(D427), so likely few; the engine's `layout_premium_requests` table (granted_at) is where to count.
+
+## The mechanism for the eight
+
+A layout is structural CSS, not a component swap. The store stays on `data-theme='default'`, so its
+tokens, palette, members-only prices, location bar, quantity pricing, bottom bar, chat buttons and
+every plugin keep working with no second copy of their markup. The shell gets
+`data-layout='<id>'` (`src/lib/theme/layouts/index.ts`), and `src/lib/theme/layouts/<id>.css`
+rearranges the shared components through hook classes they carry:
+
+- header: `site-brand`, `site-menu`, `brand-wrap`, `brand-inner`, `head-start`, `head-search`,
+  `head-wish`, `head-cart`, `head-account` (flattened with `display: contents` and reordered)
+- footer: `foot-top`, `foot-brand`, `foot-cols`, `foot-bottom`
+- bag: `cart-page`, `cart-grid`, `cart-lines`, `cart-side`, `cart-summary`
+- existing: `ed-lh*`, `ed-plp*`, `ed-df*` (listing), `dpc*` (cards), `edp-*` (product page),
+  `cmp-*` (home sections), `bottom-bar*`
+
+A component is swapped only where CSS cannot reach (none needed for Heirloom).
+
+Which layout: the engine's `store_theme` when it names one; until the engine sends it, the theme's
+signature in the published tokens (heading face, body face, background, accent, exactly as the
+theme set them). A store that changed any of those four has made the look its own and keeps the
+plain layout. Only built layouts are returned (`BUILT_LAYOUTS`), so an unbuilt theme looks as it
+does today. A home preview uses the draft's tokens, so the admin's Preview shows the layout.
+
+**Engine step (next, small):** `PremiumDoc` sets the document's `theme` to the premium id and the
+public theme endpoint adds `store_theme` for it, as it does for Garden Bazaar; `Themes` in
+`registry.go` lists the eight so `Validate` accepts them. Then the signature fallback only serves
+stores that applied a theme before.
+
+## The layouts
+
+Every layout keeps: the announcement and hello bars, location bar, members-only prices and
+sign-in prompt, quantity price tiers, the phone bottom bar when on, WhatsApp and chat buttons,
+search, wishlist, cart drawer, the listing's phone app header, the product back arrow, and the
+sticky buy bar. Motion: transform and opacity, 150-300 ms, removed under reduced motion.
+
+### 1. Heirloom (jewellery) - built, the pattern
+
+The jeweller's vitrine: a centred, spaced wordmark, gold hairlines instead of boxes.
+
+```
+ ----------- ENGRAVED ANNOUNCEMENT LINE -----------
+ [Q]               S H O P   N A M E          [♡][⊡][o]
+ ------------------------------------------------------
+        HOME   RINGS v   NECKLACES v   CONTACT
+```
+
+- Header: search at the left edge, wordmark centred in the heading face, wishlist, bag and
+  account at the right; the menu on its own ruled line in spaced capitals, with a gold rule that
+  draws in under the link pointed at. Phone: menu and search left, wordmark centred, bag and
+  account right.
+- Home: the theme's sections as the engine arranges them; bands get gold hairlines, the benefits
+  band sits on the quiet panel.
+- Listing: centred title with a short gold rule, then a ruled line with the count left and sort
+  right; filter headings in spaced capitals; cards with serif names, gold prices and a gold frame
+  that fades in over the picture on hover.
+
+```
+              All products
+                 ----
+ 11 PRODUCTS ------------------------- Sort [Recommended]
+ [img] [img] [img] [img] [img]
+```
+
+- Product page: the gallery takes 7 of 12 columns and the details column sticks beside it;
+  category in gold capitals, a large serif title, the price in gold between two hairlines, the
+  stock and "only N left" lines readable on the dark ground.
+- Bag: lines on hairlines; the price summary is a framed receipt with a double gold line and a
+  centred serif heading; free delivery in gold.
+- Footer: everything centred under the wordmark, description and social marks; newsletter and
+  links on a ruled row; legal line centred.
+- Phone bar: quiet panel, a gold mark over the current page.
+
+### 2. Runway (fashion)
+
+Editorial black and white; the picture is the page.
+
+```
+ SHOP NAME   WOMEN MEN NEW SALE                [Q][♡][⊡]
+ [ full-bleed picture, title bottom-left in heavy capitals ]
+```
+
+- Header: transparent over the home hero, solid white once scrolled; heavy capitals wordmark left,
+  menu beside it, tools right; phone: wordmark left, menu button right.
+- Home: hero full screen, product grid edge to edge with no gaps between pictures.
+- Listing: filters in a drawer behind a "Filter" button on every width; tall pictures, four across,
+  names on one line under them, no card boxes.
+- Product page: pictures stacked full height on the left, details sticky on the right, sizes as a
+  row of square buttons, size guide link beside them.
+- Bag: a single column with large pictures; the total in a black band fixed at the foot on phones.
+- Footer: black, four columns of small capitals, giant wordmark across the bottom.
+- Phone bar: black, white icons, no labels; a white dot under the current page.
+
+### 3. Glow (beauty)
+
+Soft and rounded, made for routines.
+
+```
+ (  search products, routines, concerns  )   ( ⊡ 2 )
+   SHOP NAME (serif, centred, blush ground)
+```
+
+- Header: wordmark centred over a wide pill search field; tools in round chips.
+- Home: rounded inset hero, benefits as a gentle marquee, products in rounded cards.
+- Listing: concern and skin-type chips above the grid; rounded cards with quick add.
+- Product page: one rounded picture at a time with dots; "How to use" and ingredients as
+  rounded tabs; quantity pricing shown as pill steps.
+- Bag: rounded cards, a progress pill towards free delivery at the top.
+- Footer: blush panel with rounded corners inset from the page edges.
+- Phone bar: floating pill bar above the page edge, plum active icon.
+
+### 4. Market Day (grocery)
+
+Quick lists and big add buttons.
+
+```
+ [≡] SHOP NAME        [ deliver to 751001 v ]    [⊡ 3]
+ [ search groceries............................ ][Q]
+ FRUITS  VEG  DAIRY  STAPLES  SNACKS  >
+```
+
+- Header: location bar promoted into the header beside the logo; full-width search under it; a
+  scrolling category strip.
+- Home: compact inset hero, round category pictures three across on phones, product rows.
+- Listing: category list down the left on phones (side list layout), compact cards with weight
+  chips and a full-width add button that turns into minus/plus.
+- Product page: picture and buy box side by side even on tablets; pack sizes as chips;
+  quantity price tiers as a small table.
+- Bag: grouped by delivery slot when the store has slots; sticky total bar on phones.
+- Footer: compact, app-style links and contact first.
+- Phone bar: on by default for this layout, with the bag count badge.
+
+### 5. Circuit (electronics)
+
+Spec-first and dense.
+
+```
+ SHOP NAME [ search products ................ ] [⇄][⊡]
+ ALL CATEGORIES v | LAPTOPS | PHONES | AUDIO | DEALS
+```
+
+- Header: logo, a wide search, compare and bag; an "All categories" mega menu button starts the
+  menu row.
+- Home: inset hero with a deals strip; products five across.
+- Listing: sidebar filters always open on computers; cards show key specs as a short list; a
+  compare tick on each card.
+- Product page: gallery left, buy box right, a full-width specification table below with
+  sticky section tabs (Overview, Specs, Reviews).
+- Bag: a table layout on computers (item, price, quantity, total); warranty line under each item.
+- Footer: five columns with support hours and service contacts first.
+- Phone bar: square icons, blue active underline.
+
+### 6. Hearth (home decor)
+
+Warm, room-led, landscape pictures.
+
+```
+ SHOP NAME                          [Q] [♡] [⊡]
+ LIVING   BEDROOM   KITCHEN   LIGHTING   STORIES
+```
+
+- Header: logo left, menu right of centre in a serif; a thin warm rule under it.
+- Home: hero then image-with-text pairs alternating sides like a magazine spread.
+- Listing: landscape pictures three across with generous room, "shop the room" banner rows
+  between every nine products.
+- Product page: a wide landscape gallery across the page first, details and buy box below in
+  two columns (story left, buy right).
+- Bag: items as wide rows with pictures left; care notes under each.
+- Footer: a band of the store's story with a picture, then columns.
+- Phone bar: warm panel, terracotta active icon.
+
+### 7. Playground (kids)
+
+Bold, friendly, chunky targets.
+
+```
+ (≡)  SHOP NAME (rounded, bold)            (Q) (⊡ 1)
+ ( Age 0-2 )( 3-5 )( 6-8 )( 9-12 )( Toys )( Clothes )
+```
+
+- Header: rounded bold wordmark, round tool buttons; age chips as the menu row.
+- Home: inset hero with a wavy edge, colourful category tiles two across on phones.
+- Listing: age and type chips sticky at the top; rounded cards with a bold add button.
+- Product page: picture in a rounded frame with a soft colour backdrop; age range badge by the
+  title; sizes as big round buttons.
+- Bag: cheerful empty state, rounded line cards, gift-wrap line kept where the store offers it.
+- Footer: coloured top edge with a wave, simple centred links.
+- Phone bar: large icons with labels, orange active pill behind the icon.
+
+### 8. Ribbon (gifts)
+
+Occasion-led, a gift-box feel.
+
+```
+ ~~~~~~~~ SHOP NAME (serif, centred) ~~~~~~~~
+ BIRTHDAY  ANNIVERSARY  FOR HER  FOR HIM  UNDER ₹999
+```
+
+- Header: centred serif wordmark between two thin ribbon lines; occasions as the menu.
+- Home: full hero, products then occasion collections as tall overlay tiles.
+- Listing: occasion and price-band chips; portrait cards with a small ribbon badge.
+- Product page: gallery left with the gift message and delivery date fields given their own
+  framed card in the buy box when the store collects them.
+- Bag: each line shows its gift message; the summary framed like a gift tag.
+- Footer: a centred "send a gift" panel, then columns.
+- Phone bar: burgundy active icon on a cream panel.
+
+### Default
+
+Stays as it is: the editorial default layout the store tunes with its own settings.
+
+## Build order
+
+1. Heirloom - done (PR on gov2). The pattern: detection, hooks, one CSS file.
+2. Engine: name the premium id (`store_theme`) so detection does not rely on the signature.
+3. Runway - header over the hero needs one more hook.
+4. Market Day - the location bar in the header and the side-list listing.
+5. Circuit - spec table tabs and compare tick (small component additions).
+6. Glow, 7. Hearth, 8. Ribbon, 9. Playground - mostly CSS over the same hooks.
+
+Each: screenshots at 360 and 1440 before and after through a local proxy that swaps the demo
+store's tokens (nothing published), unit tests for detection, build, and the members flow on a
+local engine before merging.

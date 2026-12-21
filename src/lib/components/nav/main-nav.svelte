@@ -111,10 +111,10 @@
 	}}
 />
 
-<div class="mr-4 md:flex">
-	<div class="flex gap-3">
+<div class="brand-wrap mr-4 md:flex">
+	<div class="brand-inner flex gap-3">
 		{#if page?.data?.store?.logo}
-			<a href="/" class="flex min-h-11 min-w-11 items-center">
+			<a href="/" class="site-brand flex min-h-11 min-w-11 items-center">
 				<!-- Renders 40px tall; serve a sized, format=auto asset rather than the raw upload. -->
 				<img
 					src={getImageCDNUrl(page?.data?.store?.logo, 300, 0)}
@@ -125,7 +125,7 @@
 				/>
 			</a>
 		{:else}
-			<a href="/" class="flex items-center space-x-2">
+			<a href="/" class="site-brand flex items-center space-x-2">
 				<span class="font-bold"> {page?.data?.store?.name || ''} </span>
 			</a>
 		{/if}
@@ -138,7 +138,7 @@
 		     navigation" region either way. Before this the header exposed no landmark at all. -->
 		{#if menu && !page?.data?.store?.plugins?.megamenu?.active}
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-			<nav aria-label="Main navigation" class="ml-6 hidden items-center space-x-6 lg:flex" bind:this={navEl} onkeydown={escape}>
+			<nav aria-label="Main navigation" class="site-menu ml-6 hidden items-center space-x-6 lg:flex" bind:this={navEl} onkeydown={escape}>
 				<!-- The 32px box is deliberate: these are standalone navigation targets, not links inside a
 				     sentence, so WCAG 2.2's inline exception does not cover them and a bare 20px text link
 				     misses the 24px minimum. -->

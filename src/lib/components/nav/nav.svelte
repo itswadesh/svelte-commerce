@@ -342,13 +342,13 @@
 			<!-- Touching 44px targets, so the three icons sit close, 24px apart, as on the big Indian
 			     shopping apps, without shrinking what a thumb has to hit. -->
 			<div class="head-actions -mr-3 flex items-center gap-0 md:-mr-2 md:gap-1">
-				<MsSearch />
+				<div class="head-search contents"><MsSearch /></div>
 
 				{#if wishlistPlugin?.active}
 					<!-- No `role="navigation"` here: it wrapped a single link, so assistive tech
 					     announced a navigation landmark containing one item. The wrapper stays only
 					     because the count badge is positioned against it. -->
-					<div class="web-head relative hidden sm:block">
+					<div class="head-wish web-head relative hidden sm:block">
 						<a
 							href="/my/wishlist"
 							class="ed-action flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-md:h-11 max-md:w-11"
@@ -367,12 +367,12 @@
 				{/if}
 
 				{#if !page.url.pathname.startsWith('/checkout')}
-					<div class="">
+					<div class="head-cart">
 						<CartSidebar onClose={navModule.closeCartSidebar} onRemoveCartItem={navModule.removeCartItem} />
 					</div>
 				{/if}
 
-				<div class="web-head flex h-full items-center font-sans {accountOnBar ? 'max-md:hidden' : ''}" data-testid="header-account">
+				<div class="head-account web-head flex h-full items-center font-sans {accountOnBar ? 'max-md:hidden' : ''}" data-testid="header-account">
 					{#if userState?.user?.role}
 						<ProfileDropdown onSignOut={navModule.handleSignOut} />
 					{:else}
