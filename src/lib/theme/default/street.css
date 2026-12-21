@@ -178,6 +178,65 @@ div.theme-default:not([data-layout]) .qf__chip {
 div.theme-default:not([data-layout]) :is(.ed-plp__chips a, .ed-plp__chips button, .qf__chip):active {
 	transform: scale(0.96);
 }
+
+/* Compact filter controls: 34px chips at 13px type, a 44px tap area kept by a ::before that reaches
+   5px past the chip. The row's own padding-block (cancelled by a negative margin) gives that
+   overhang room inside the scroller, so it is not clipped and the layout does not move. One
+   scrollable row, never wrapping; the page never scrolls sideways. */
+div.theme-default:not([data-layout]) :is(.qf, .ed-plp__chips) {
+	flex-wrap: nowrap;
+	gap: 6px;
+	padding-block: 5px;
+	margin-block: -5px;
+	-webkit-overflow-scrolling: touch;
+}
+div.theme-default:not([data-layout]) :is(.ed-plp__chips a, .ed-plp__chips button, .qf__chip) {
+	position: relative;
+	height: 34px;
+	padding-inline: 12px;
+	gap: 4px;
+	font-size: 0.8125rem;
+	line-height: 1;
+	white-space: nowrap;
+}
+div.theme-default:not([data-layout]) :is(.ed-plp__chips a, .ed-plp__chips button, .qf__chip)::before {
+	content: '';
+	position: absolute;
+	inset: -5px -2px;
+}
+div.theme-default:not([data-layout]) :is(.qf__chip, .ed-plp__chips a) :is(svg, .lucide) {
+	width: 14px;
+	height: 14px;
+}
+@media (min-width: 768px) {
+	div.theme-default:not([data-layout]) .qf__chip {
+		height: 32px;
+	}
+	div.theme-default:not([data-layout]) .ed-plp__chips a {
+		height: 28px;
+		padding-inline: 10px;
+	}
+	div.theme-default:not([data-layout]) .ed-plp__chips a::before {
+		inset: 0;
+	}
+}
+
+/* Phone Sort / Filter bar: 48px instead of 56px, 13px labels. Both halves are full-width buttons,
+   so the tap area stays well over 44px. */
+@media (max-width: 767px) {
+	div.theme-default:not([data-layout]) .ed-mf__bar {
+		height: 48px;
+		font-size: 0.8125rem;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar :is(button, [role='button']) {
+		font-size: 0.8125rem;
+		gap: 6px;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar svg {
+		width: 15px;
+		height: 15px;
+	}
+}
 div.theme-default:not([data-layout]) .ed-df__title {
 	font-size: 0.8125rem;
 	font-weight: 700;
