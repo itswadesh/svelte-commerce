@@ -26,11 +26,12 @@ const SIGNATURES: Record<string, Signature> = {
 	circuit: { heading_font: 'dm-sans', body_font: 'inter', background: '#f4f6f9', accent: '#2353d9' },
 	hearth: { heading_font: 'libre-baskerville', body_font: 'work-sans', background: '#f6f1ea', accent: '#a4532c' },
 	playground: { heading_font: 'nunito', body_font: 'nunito', background: '#fffdf6', accent: '#d6461f' },
-	ribbon: { heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' }
+	ribbon: { heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' },
+	garnet: { heading_font: 'oswald', body_font: 'dm-sans', background: '#ffffff', accent: '#520d12' }
 }
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
-export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth', 'playground', 'ribbon']
+export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth', 'playground', 'ribbon', 'garnet']
 
 /**
  * Theme options a layout decides for itself, because its look depends on markup the option picks

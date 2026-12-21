@@ -1,0 +1,504 @@
+/*
+ * Garnet (premium theme, jewellery): a bold boutique. A wine announcement strip, a white bar with
+ * the wordmark left and the menu in spaced capitals beside it, condensed capitals for every
+ * heading, square wine buttons, edge-to-edge picture tiles, a cream "made for you" panel and a wine
+ * footer. Built from the owner's Garnet design preview (21 Dec 2026). docs/theme-layouts.md has
+ * the spec.
+ *
+ * Structure only rides on the hook classes the shared components carry (site-brand, site-menu,
+ * head-*, foot-*, cart-*, and the existing ed-*, edp-*, dpc*, cmp-* names), so every feature they
+ * draw (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is
+ * untouched. Colours come from the store's tokens: --primary is the wine accent, --muted the cream
+ * panel. The gold is the theme's own focus and hover mark. Motion: transform and opacity only,
+ * 150-300 ms, and none of it under reduced motion.
+ */
+[data-layout='garnet'] {
+	--gn-gold: #e2b13c;
+	--gn-line: #eadfcb;
+	--gn-wine-deep: color-mix(in srgb, hsl(var(--primary)) 70%, black);
+	--gn-ease: cubic-bezier(0.2, 0, 0, 1);
+	--gn-track: 0.14em;
+}
+
+/* Every focus ring is the gold mark, thick enough to read on wine and on white. */
+[data-layout='garnet'] :focus-visible {
+	outline: 3px solid var(--gn-gold);
+	outline-offset: 2px;
+}
+
+/* ---------- Type: condensed capitals for headings ---------- */
+[data-layout='garnet'] :is(.page-heading, .section-heading, .cmp-head__title, .edp-title, .ed-lh__title, .prose h1, .prose h2) {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.015em;
+	line-height: 1.08;
+}
+[data-layout='garnet'] :is(.section-heading, .cmp-head__title, .prose h2) {
+	font-size: clamp(1.4375rem, 1rem + 1.2vw, 1.875rem);
+}
+
+/* ---------- Buttons: square wine blocks in spaced capitals ---------- */
+[data-layout='garnet'] :is(.cmp-btn--primary, .edp-atc, .ed-btn-base.bg-primary) {
+	border-radius: 0;
+	min-height: 3.125rem;
+	padding-inline: 1.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--gn-ease),
+		transform 180ms var(--gn-ease);
+}
+[data-layout='garnet'] :is(.cmp-btn--primary, .edp-atc, .ed-btn-base.bg-primary):hover:not(:disabled) {
+	background: var(--gn-wine-deep);
+}
+[data-layout='garnet'] :is(.cmp-btn, .edp-atc, .ed-btn-base):active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-layout='garnet'] :is(.cmp-btn--secondary, .cmp-btn--outline) {
+	border-radius: 0;
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+/* ---------- Announcement: the wine strip in cream capitals ---------- */
+[data-layout='garnet'] .announce-strip {
+	background: hsl(var(--primary));
+	color: hsl(var(--muted));
+	font-family: var(--font-heading);
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* ---------- Header: wordmark left, menu beside it in spaced capitals, tools right ---------- */
+[data-layout='garnet'] header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid var(--gn-line);
+	background: hsl(var(--background));
+}
+[data-layout='garnet'] header .site-brand {
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 1.3125rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: hsl(var(--foreground));
+	white-space: nowrap;
+	max-width: 46vw;
+	overflow: hidden;
+}
+[data-layout='garnet'] header .site-brand > span {
+	font-weight: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+[data-layout='garnet'] header .site-menu .ed-nav-link {
+	position: relative;
+	text-transform: uppercase;
+	letter-spacing: 0.11em;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	color: hsl(var(--foreground));
+}
+/* A gold rule slides in under the menu link pointed at, and stays under the current one. */
+[data-layout='garnet'] header .site-menu .ed-nav-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 2px;
+	height: 2px;
+	background: var(--gn-gold);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 220ms var(--gn-ease);
+}
+[data-layout='garnet'] header .site-menu .ed-nav-link:is(:hover, :focus-visible, [data-current='true'])::after {
+	transform: scaleX(1);
+}
+@media (min-width: 1024px) {
+	[data-layout='garnet'] header .ed-row {
+		min-height: 5.75rem;
+	}
+	[data-layout='garnet'] header .site-brand {
+		font-size: 1.625rem;
+		max-width: 20vw;
+	}
+	[data-layout='garnet'] header .site-brand img {
+		height: 3.5rem;
+		width: auto;
+	}
+	[data-layout='garnet'] header .site-menu {
+		margin-left: clamp(1rem, 3vw, 2.625rem);
+		column-gap: 1.125rem;
+	}
+}
+[data-layout='garnet'] header .head-actions :is(a, button) {
+	transition:
+		color 180ms var(--gn-ease),
+		transform 180ms var(--gn-ease);
+}
+[data-layout='garnet'] header .head-actions :is(a, button):hover {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] header .head-actions :is(a, button):active {
+	transform: scale(0.94);
+}
+
+/* ---------- Home: the spotlight as the hero, capitals over a dark wash ---------- */
+[data-layout='garnet'] .cmp-spot__title {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	text-transform: uppercase;
+	font-size: clamp(2.25rem, 1rem + 5.4vw, 5.75rem);
+	line-height: 0.99;
+	letter-spacing: 0.01em;
+	max-width: 12ch;
+	text-wrap: balance;
+}
+[data-layout='garnet'] .cmp-spot__actions .cmp-btn--primary {
+	min-height: 3.375rem;
+	padding-inline: 2.25rem;
+	letter-spacing: 0.2em;
+}
+/* On the picture, the button turns white with wine text when pointed at, as in the design. */
+[data-layout='garnet'] .cmp-spot .cmp-btn--primary:hover {
+	background: #fff;
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .cmp-spot__img {
+	transition: transform 300ms var(--gn-ease);
+}
+
+/* Section heads: the title left, "View all" right as underlined capitals. */
+[data-layout='garnet'] .cmp-head {
+	text-align: left;
+}
+[data-layout='garnet'] .cmp-head__eyebrow {
+	color: hsl(var(--primary));
+	letter-spacing: var(--gn-track);
+	font-weight: 600;
+}
+[data-layout='garnet'] .cmp-head__link {
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 5px;
+	text-decoration-color: currentColor;
+	color: hsl(var(--foreground));
+	transition: text-decoration-color 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .cmp-head__link:hover {
+	text-decoration-color: var(--gn-gold);
+}
+[data-layout='garnet'] .cmp-band {
+	border: 0;
+}
+
+/* Collection tiles: tight 4px gaps, tall pictures, capitals on a dark fade at the foot. */
+[data-layout='garnet'] .cmp-cols {
+	gap: 4px;
+}
+[data-layout='garnet'] .cmp-col-card {
+	border-radius: 0;
+	overflow: hidden;
+}
+[data-layout='garnet'] .cmp-col-card__media {
+	border-radius: 0;
+}
+[data-layout='garnet'] .cmp-col-card__media img {
+	transition: transform 300ms var(--gn-ease);
+}
+[data-layout='garnet'] .cmp-col-card:hover .cmp-col-card__media img {
+	transform: scale(1.04);
+}
+[data-layout='garnet'] .cmp-col-card__title {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	font-size: clamp(1.125rem, 0.8rem + 1vw, 1.625rem);
+	line-height: 1.12;
+}
+
+/* The story band: the cream "made for you" panel, picture and words side by side. */
+[data-layout='garnet'] .cmp-iwt {
+	background: hsl(var(--muted));
+}
+[data-layout='garnet'] .cmp-iwt__media,
+[data-layout='garnet'] .cmp-iwt__media img {
+	border-radius: 0;
+}
+[data-layout='garnet'] .cmp-iwt .cmp-eyebrow {
+	color: hsl(var(--primary));
+	letter-spacing: var(--gn-track);
+	font-weight: 600;
+}
+[data-layout='garnet'] .cmp-iwt .cmp-head__title {
+	color: hsl(var(--primary));
+}
+
+/* Benefits, when the store keeps them: the cream band with wine marks. */
+[data-layout='garnet'] .cmp-benefits-band {
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+}
+[data-layout='garnet'] .cmp-benefit__icon {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .cmp-benefit__title {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+/* ---------- Product cards: no boxes, a warm picture ground, wine prices ---------- */
+[data-layout='garnet'] .dpc {
+	border-radius: 0;
+	min-width: 0;
+}
+[data-layout='garnet'] .dpc__media,
+[data-layout='garnet'] .dpc__frame {
+	border-radius: 0;
+	background: #f8f6f2;
+}
+[data-layout='garnet'] .dpc__img {
+	transition: transform 300ms var(--gn-ease);
+}
+[data-layout='garnet'] .dpc:is(:hover, :focus-within) .dpc__img {
+	transform: scale(1.03);
+}
+[data-layout='garnet'] :is(.dpc__title, .dpc__title-link) {
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+[data-layout='garnet'] .dpc__price-now {
+	color: hsl(var(--primary));
+	font-weight: 600;
+}
+[data-layout='garnet'] :is(.dpc__add, .dpc__cart) {
+	border-radius: 0;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+}
+
+/* ---------- Listing: a capitals title, a wine count, square chips ---------- */
+[data-layout='garnet'] .ed-lh__count {
+	color: hsl(var(--primary));
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+[data-layout='garnet'] :is(.ed-df__label, .ed-df__title) {
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+[data-layout='garnet'] :is(.ed-plp__chips a, .ed-plp__chips button) {
+	border-radius: 0;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease);
+}
+
+/* ---------- Product page: wine category and price, cream picked options ---------- */
+/* Doubled hooks: the product page's own scoped colour rules weigh two classes. */
+[data-layout='garnet'] :is(.edp-cat.edp-cat, .edp-price.edp-price, .dpc__price-now.dpc__price-now) {
+	color: hsl(var(--primary));
+	font-weight: 600;
+}
+[data-layout='garnet'] .edp-cat {
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+	font-size: 0.75rem;
+}
+[data-layout='garnet'] .edp-title {
+	font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+}
+[data-layout='garnet'] .edp-price {
+	font-family: var(--font-heading);
+	font-size: 1.75rem;
+}
+[data-layout='garnet'] .edp-buybox {
+	min-width: 0;
+}
+[data-layout='garnet'] :is(.edp-pill, .edp-swatch, .pack-choice, .edp-gallery__frame) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .edp-pill {
+	transition:
+		background-color 180ms var(--gn-ease),
+		border-color 180ms var(--gn-ease),
+		transform 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .edp-pill:active {
+	transform: scale(0.96);
+}
+[data-layout='garnet'] :is(.edp-pill.edp-on, .pack-choice:has(:checked)) {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	border-color: hsl(var(--primary));
+}
+[data-layout='garnet'] .edp-variation :is(label, legend, p):first-child {
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+[data-layout='garnet'] :is(.edp-rev-title, .edp-related-title) {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	font-weight: 600;
+}
+[data-layout='garnet'] .edp-related-eyebrow {
+	color: hsl(var(--primary));
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+}
+
+/* ---------- Bag: square lines, the summary on cream under a wine rule ---------- */
+[data-layout='garnet'] :is(.cart-lines, .cart-summary, .cart-page .rounded-radius) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .cart-summary {
+	background: hsl(var(--muted));
+	border-color: var(--gn-line);
+	border-top: 4px solid hsl(var(--primary));
+	box-shadow: none;
+}
+[data-layout='garnet'] .cart-summary h2 {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+/* ---------- Footer: the wine block, white words, ruled rows ---------- */
+[data-layout='garnet'] footer.ed {
+	background: hsl(var(--primary));
+	color: #fff;
+	border-top: 0;
+	/* The footer's own words and rules, recoloured for the wine ground (plain triplets, so a
+	   Tailwind opacity modifier on them still makes a valid colour). */
+	--foreground: 0 0% 100%;
+	--muted-foreground: 30 30% 88%;
+	--border: 356 30% 38%;
+	--ed-ink: #fff;
+	--ed-soft: #eadfd3;
+	--ed-line: rgb(255 255 255 / 0.25);
+	--primary-ink: 40 72% 94%;
+}
+[data-layout='garnet'] footer.ed :is(a, p, span, li, h2, h3, button, label) {
+	color: inherit;
+}
+[data-layout='garnet'] footer.ed a {
+	text-underline-offset: 5px;
+	text-decoration-color: var(--gn-gold);
+}
+[data-layout='garnet'] footer.ed a:hover {
+	text-decoration-line: underline;
+}
+[data-layout='garnet'] footer .foot-brand > a {
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 1.875rem;
+}
+[data-layout='garnet'] footer :is(h2, h3) {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	font-size: 1.3125rem;
+	font-weight: 600;
+}
+[data-layout='garnet'] footer :is(.foot-top, .foot-bottom) {
+	border-color: rgb(255 255 255 / 0.25);
+}
+[data-layout='garnet'] footer .foot-bottom {
+	justify-content: center;
+	text-align: center;
+}
+[data-layout='garnet'] footer :is(input, select) {
+	background: transparent;
+	color: #fff;
+	border-color: rgb(255 255 255 / 0.6);
+	border-radius: 0;
+}
+[data-layout='garnet'] footer input::placeholder {
+	color: rgb(255 255 255 / 0.7);
+}
+[data-layout='garnet'] footer button.bg-primary,
+[data-layout='garnet'] footer .ed-btn-base.bg-primary {
+	background: #fff;
+	color: hsl(var(--primary));
+}
+
+/* ---------- Not found: the cream panel with the wine heading ---------- */
+[data-layout='garnet'] main:has(> .page-heading),
+[data-layout='garnet'] .min-h-\[calc\(100vh-4rem\)\]:has(.page-heading) {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+
+/* ---------- Phone bottom bar, when the store has it on: a wine mark over the page shown ---------- */
+[data-layout='garnet'] .bottom-bar {
+	border-top-color: var(--gn-line);
+}
+[data-layout='garnet'] .bottom-bar__link {
+	position: relative;
+}
+[data-layout='garnet'] .bottom-bar__link::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 30%;
+	right: 30%;
+	height: 3px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transition: transform 200ms var(--gn-ease);
+}
+[data-layout='garnet'] .bottom-bar__link[aria-current='page']::before {
+	transform: scaleX(1);
+}
+[data-layout='garnet'] .bottom-bar__link[aria-current='page'] {
+	color: hsl(var(--primary));
+}
+
+/* Reduced motion: nothing moves; colour and the gold marks still change at once. `!important`
+   because the rules above carry more weight than one block can match for each of them. */
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='garnet'] .site-menu .ed-nav-link::after,
+	[data-layout='garnet'] .bottom-bar__link::before,
+	[data-layout='garnet']
+		:is(
+			.cmp-btn,
+			.edp-atc,
+			.ed-btn-base,
+			.edp-pill,
+			.head-actions a,
+			.head-actions button,
+			.cmp-spot__img,
+			.cmp-col-card__media img,
+			.dpc__img,
+			.cmp-head__link,
+			.ed-plp__chips a,
+			.ed-plp__chips button
+		) {
+		transition: none !important;
+	}
+	[data-layout='garnet'] :is(.cmp-btn, .edp-atc, .ed-btn-base, .edp-pill, .head-actions a, .head-actions button):active,
+	[data-layout='garnet'] .cmp-col-card:hover .cmp-col-card__media img,
+	[data-layout='garnet'] .dpc:is(:hover, :focus-within) .dpc__img {
+		transform: none !important;
+	}
+}
