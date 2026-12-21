@@ -147,9 +147,14 @@ Soft and rounded, made for routines.
 - Footer: blush panel with rounded corners inset from the page edges.
 - Phone bar: floating pill bar above the page edge, plum active icon.
 
-### 4. Market Day (grocery)
+### 4. Market Day (grocery) - built
 
-Quick lists and big add buttons.
+Quick lists and big add buttons. `LAYOUT_OPTIONS` turns on the card add button (filled), the phone
+bar, and the Categories page's side list with round pictures on phones. Not built, for want of
+markup or data: the location bar stays a strip under the header (it is a separate part, on the home
+page only) rather than inside the header row; the phone menu stays in the drawer (the menu's
+dropdowns cannot open from a scrolling strip); cards show "N sizes" rather than weight chips; the
+bag is not grouped by delivery slot (the bag has no slots).
 
 ```
  [≡] SHOP NAME        [ deliver to 751001 v ]    [⊡ 3]
