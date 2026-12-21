@@ -258,6 +258,8 @@
 		class:ed={activeThemeName === 'default'}
 		class:has-app-head={!!appHeader}
 		class:on-product={onProduct}
+		class:on-home={isHomepage}
+		class:is-scrolled={isScrolled}
 		style:top={barHeight ? `-${barHeight}px` : undefined}
 		class="{navModule.isProductListingPage
 			? 'max-sm:border-b'

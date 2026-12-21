@@ -9,6 +9,7 @@ import { tradeOffer } from '$lib/server/trade-portal'
 import { pluginOn } from '$lib/server/store-plugins'
 import { googleFontCss } from '$lib/server/font-css'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
+import { withLayoutOptions } from '$lib/theme/layouts/index.js'
 import { services } from 'kitcommerce.config'
 
 const NO_TRADE = { companies: false, dealers: false }
@@ -76,7 +77,8 @@ export async function load(event: any) {
 		chrome,
 		chromeEditor,
 		theme,
-		themeSettings,
+		// A premium layout draws over the default theme only, and decides a few options for itself.
+		themeSettings: theme.name === 'default' ? withLayoutOptions(themeSettings) : themeSettings,
 		fontCss,
 		cmsPages,
 		trade

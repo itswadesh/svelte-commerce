@@ -1,0 +1,451 @@
+/*
+ * Runway (premium theme, fashion): editorial black and white, where the picture is the page. A
+ * heavy capitals wordmark with the menu beside it, a header that sits clear over a full-bleed hero
+ * until the page scrolls, pictures edge to edge, filters in a drawer, stacked product pictures, a
+ * single-column bag with the total in a black band on phones, and a black footer under a giant
+ * wordmark. docs/theme-layouts.md has the spec.
+ *
+ * Structure rides on the hook classes the shared components carry (site-brand, site-menu, head-*,
+ * foot-*, cart-*, and the existing ed-*, edp-*, dpc*, cmp-* names), so every feature they draw
+ * (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is untouched. Two
+ * options it needs from markup, the filter drawer and the stacked gallery, are set in
+ * src/lib/theme/layouts/index.ts. Colours come from the store's tokens: --foreground is the ink,
+ * --background the paper, --muted the quiet panel.
+ * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
+ */
+[data-layout='runway'] {
+	--rw-ease: cubic-bezier(0.2, 0, 0, 1);
+	--rw-track: 0.14em;
+	--rw-row: 3.5rem;
+	--rw-ink: hsl(var(--foreground));
+	--rw-paper: hsl(var(--background));
+}
+@media (min-width: 1024px) {
+	[data-layout='runway'] {
+		--rw-row: 4rem;
+	}
+}
+
+/* ---------- Announcement: a black strip of small capitals ---------- */
+[data-layout='runway'] .announce-strip {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+	font-size: 0.6875rem;
+}
+
+/* ---------- Header: wordmark left, menu beside it, tools right; on a phone the menu button right ---------- */
+[data-layout='runway'] header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid hsl(var(--foreground) / 0.12);
+}
+[data-layout='runway'] header .ed-row {
+	height: var(--rw-row);
+}
+[data-layout='runway'] header .brand-wrap,
+[data-layout='runway'] header .brand-inner,
+[data-layout='runway'] header .head-actions {
+	display: contents;
+}
+@media (max-width: 767.98px) {
+	[data-layout='runway'] header:not(.has-app-head) .head-start {
+		display: contents;
+	}
+}
+@media (min-width: 768px) {
+	html:not(.in-app) [data-layout='runway'] header .head-start {
+		display: contents;
+	}
+}
+[data-layout='runway'] header .product-back {
+	order: 0;
+}
+[data-layout='runway'] header .site-brand {
+	order: 1;
+	margin-right: auto;
+	min-width: 0;
+	font-family: var(--font-heading);
+	font-weight: 800;
+	font-size: 1.125rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: hsl(var(--foreground));
+}
+[data-layout='runway'] header .site-brand > span {
+	font-weight: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+[data-layout='runway'] header .site-menu,
+[data-layout='runway'] header nav[aria-label='Main navigation'].web-head {
+	order: 2;
+	margin: 0 auto 0 0;
+}
+[data-layout='runway'] header .head-search {
+	display: flex;
+	align-items: center;
+	order: 3;
+}
+[data-layout='runway'] header .head-wish {
+	order: 4;
+}
+[data-layout='runway'] header .head-cart {
+	order: 5;
+}
+[data-layout='runway'] header .head-account {
+	order: 6;
+}
+[data-layout='runway'] header .menu-btn {
+	order: 7;
+	margin-left: 0;
+	margin-right: -0.75rem;
+}
+@media (min-width: 1024px) {
+	[data-layout='runway'] header .site-brand {
+		margin-right: 2.5rem;
+		font-size: 1.5rem;
+	}
+	[data-layout='runway'] header .head-account {
+		margin-right: -0.5rem;
+	}
+}
+[data-layout='runway'] header .site-menu .ed-nav-link {
+	position: relative;
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: inherit;
+}
+/* A black rule draws in under the menu link being pointed at. */
+[data-layout='runway'] header .site-menu .ed-nav-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -2px;
+	height: 2px;
+	background: currentColor;
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 220ms var(--rw-ease);
+}
+[data-layout='runway'] header .site-menu .ed-nav-link:is(:hover, :focus-visible, [data-current='true'])::after {
+	transform: scaleX(1);
+}
+
+/*
+ * Over a full-bleed hero the header is clear, with white marks on a soft shade, and turns solid
+ * once the page scrolls (the shared header sets is-scrolled). Only on the home page, and only when
+ * its first section is a full-width picture; anywhere else it is solid from the start.
+ */
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) header.ed.on-home {
+	background: linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0));
+	border-bottom: 0;
+}
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) header.ed.on-home .ed-row {
+	background: transparent;
+}
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) header.ed.on-home::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: hsl(var(--background));
+	border-bottom: 1px solid hsl(var(--foreground) / 0.12);
+	opacity: 0;
+	transition: opacity 240ms var(--rw-ease);
+}
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) header.ed.on-home.is-scrolled::before {
+	opacity: 1;
+}
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) header.ed.on-home:not(.is-scrolled) .ed-row :is(.site-brand, .ed-nav-link, .ed-action, .menu-btn, .head-search button, .head-cart > * > button, .head-cart > button) {
+	color: #fff;
+}
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) header.ed.on-home:not(.is-scrolled) .ed-row :is(.site-brand, .ed-nav-link, .ed-action, .menu-btn, .head-search button, .head-cart button) svg {
+	color: #fff;
+}
+[data-layout='runway']:has(#main > .cmp-home > :first-child:is(.cmp-slides, .cmp-spot--full)) #main {
+	margin-top: calc(-1 * var(--rw-row));
+}
+
+/* ---------- Home: the hero fills the screen, pictures run edge to edge with no gaps ---------- */
+[data-layout='runway'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+}
+[data-layout='runway'] .cmp-band > .page-width:has(> .product-grid) {
+	width: 100%;
+}
+[data-layout='runway'] .cmp-band > .page-width:has(> .product-grid) > .cmp-head {
+	width: min(var(--container-max, 1240px), 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+}
+[data-layout='runway'] .cmp-band .product-grid {
+	gap: 0;
+}
+/* The card's caption box is display: contents, so its rows take the gutter themselves. */
+[data-layout='runway'] .cmp-band .product-grid .dpc > :not(.dpc__media-link, .dpc__info),
+[data-layout='runway'] .cmp-band .product-grid .dpc__info > * {
+	padding-inline: var(--container-gutter, 16px);
+}
+[data-layout='runway'] .cmp-band .product-grid .dpc {
+	padding-bottom: 1.5rem;
+}
+[data-layout='runway'] .cmp-spot__content :is(h1, h2) {
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+}
+
+/* ---------- Product cards: no boxes, names on one line in small capitals ---------- */
+[data-layout='runway'] .dpc {
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+}
+[data-layout='runway'] .dpc__title,
+[data-layout='runway'] .dpc__title-link {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+[data-layout='runway'] .dpc__media-link {
+	overflow: hidden;
+}
+[data-layout='runway'] .dpc__frame {
+	transition: transform 300ms var(--rw-ease);
+}
+@media (hover: hover) {
+	[data-layout='runway'] .dpc:hover .dpc__frame {
+		transform: scale(1.03);
+	}
+}
+
+/* ---------- Listing: a heavy title, the Filter button, tall pictures four across ---------- */
+[data-layout='runway'] .ed-lh__title {
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+}
+[data-layout='runway'] .ed-lh__count {
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.6875rem;
+}
+[data-layout='runway'] .ed-grid {
+	column-gap: 0.25rem;
+	row-gap: 2rem;
+}
+[data-layout='runway'] .ed-df__label,
+[data-layout='runway'] .ed-df__title {
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.6875rem;
+}
+
+/* ---------- Product page: pictures stacked full height, details sticky beside them ---------- */
+@media (min-width: 1024px) {
+	[data-layout='runway'] .edp-grid {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+	[data-layout='runway'] .edp-gallery-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.25rem;
+	}
+	[data-layout='runway'] .edp-buybox {
+		position: sticky;
+		top: calc(var(--rw-row) + 1.5rem);
+		align-self: start;
+	}
+}
+[data-layout='runway'] .edp-cat {
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.6875rem;
+}
+[data-layout='runway'] .edp-title {
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1.15;
+}
+[data-layout='runway'] .edp-variation :is(label, legend, p):first-child {
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.6875rem;
+}
+[data-layout='runway'] :is(.edp-rev-title, .edp-related-title) {
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+}
+
+/* ---------- Bag: one column with large pictures; on a phone the total rides in a black band ---------- */
+@media (min-width: 1024px) {
+	[data-layout='runway'] .cart-grid {
+		grid-template-columns: minmax(0, 1fr);
+		max-width: 46rem;
+		margin-inline: auto;
+	}
+	[data-layout='runway'] .cart-side {
+		position: static;
+	}
+}
+[data-layout='runway'] .cart-page .cart-thumb {
+	width: 7.5rem;
+	height: 10rem;
+}
+@media (min-width: 640px) {
+	[data-layout='runway'] .cart-page .cart-thumb {
+		width: 9rem;
+		height: 12rem;
+	}
+}
+[data-layout='runway'] .cart-summary {
+	border: 0;
+	box-shadow: none;
+	background: hsl(var(--muted));
+}
+[data-layout='runway'] .cart-summary h2 {
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+/* The bag's pinned checkout bar (phones only, checkout-button.svelte) becomes the black band. */
+@media (max-width: 639.98px) {
+	[data-layout='runway'] .cart-page .checkout-bar {
+		background: var(--rw-ink);
+		border-top-color: transparent;
+		box-shadow: none;
+	}
+	[data-layout='runway'] .cart-page .checkout-bar > div > span {
+		color: var(--rw-paper);
+	}
+	[data-layout='runway'] .cart-page .checkout-bar > div > span:first-child {
+		color: hsl(var(--background) / 0.72);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	[data-layout='runway'] .cart-page .checkout-bar [data-testid='checkout-button']:not(:disabled) {
+		background: var(--rw-paper);
+		color: var(--rw-ink);
+		box-shadow: none;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+}
+
+/* ---------- Footer: black, four columns of small capitals, a giant wordmark across the foot ---------- */
+[data-layout='runway'] footer.ed {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+	overflow: hidden;
+	/* The shared footer reads its ink, soft text and rules from these (app.css). */
+	--ed-ink: #fff;
+	--ed-soft: hsl(0 0% 100% / 0.72);
+	--ed-line: hsl(0 0% 100% / 0.16);
+}
+[data-layout='runway'] footer.ed :is(.text-foreground, h2, h3) {
+	color: #fff;
+}
+[data-layout='runway'] footer.ed :is(.border-t, .border-b) {
+	border-color: var(--ed-line);
+}
+[data-layout='runway'] footer :is(h2, h3) {
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	font-size: 0.6875rem;
+	font-weight: 700;
+}
+[data-layout='runway'] footer .foot-cols a {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.75rem;
+}
+@media (min-width: 1024px) {
+	[data-layout='runway'] footer .foot-cols {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 2rem;
+	}
+}
+[data-layout='runway'] footer.ed[data-wordmark]::after {
+	content: attr(data-wordmark);
+	content: attr(data-wordmark) / '';
+	display: block;
+	padding: 0 var(--container-gutter, 16px) 0.5rem;
+	font-family: var(--font-heading);
+	font-weight: 800;
+	/* As wide as the page: a heavy capital is about 0.8em, so the name's length sets the size. */
+	font-size: min(13rem, calc((100vw - 2 * var(--container-gutter, 16px)) / (var(--wordmark-chars, 10) * 0.8)));
+	line-height: 0.9;
+	letter-spacing: -0.02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	text-align: center;
+	overflow: hidden;
+	text-overflow: clip;
+	color: var(--rw-paper);
+	pointer-events: none;
+	user-select: none;
+}
+
+/* ---------- Phone bottom bar, when the store has it on: black, icons only, a white dot for the page ---------- */
+[data-layout='runway'] .bottom-bar {
+	background: var(--rw-ink);
+	border-top-color: transparent;
+	color: hsl(var(--background) / 0.7);
+}
+[data-layout='runway'] .bottom-bar__link {
+	position: relative;
+	color: hsl(var(--background) / 0.7);
+}
+[data-layout='runway'] .bottom-bar__link[aria-current='page'],
+[data-layout='runway'] .bottom-bar__link:hover {
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .bottom-bar__link > span:last-child {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+[data-layout='runway'] .bottom-bar__link::after {
+	content: '';
+	position: absolute;
+	bottom: 0.625rem;
+	left: 50%;
+	width: 4px;
+	height: 4px;
+	margin-left: -2px;
+	border-radius: 50%;
+	background: var(--rw-paper);
+	transform: scale(0);
+	transition: transform 200ms var(--rw-ease);
+}
+[data-layout='runway'] .bottom-bar__link[aria-current='page']::after {
+	transform: scale(1);
+}
+[data-layout='runway'] .bottom-bar__badge {
+	background: var(--rw-paper);
+	color: var(--rw-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='runway'] :is(.site-menu .ed-nav-link, .bottom-bar__link)::after,
+	[data-layout='runway'] header.ed::before,
+	[data-layout='runway'] .dpc__frame {
+		transition: none;
+	}
+	[data-layout='runway'] .dpc:hover .dpc__frame {
+		transform: none;
+	}
+}

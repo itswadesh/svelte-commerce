@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { themeLayout } from '../src/lib/theme/layouts/index'
+import { themeLayout, withLayoutOptions } from '../src/lib/theme/layouts/index'
 
 const heirloom = { heading_font: 'cormorant-garamond', body_font: 'lato', background: '#15120E', accent: '#c9a45c', radius: 'none' }
+const runway = { heading_font: 'montserrat', body_font: 'inter', background: '#ffffff', accent: '#0b0b0b' }
 
 describe('themeLayout', () => {
 	it('is the plain layout without settings', () => {
@@ -20,7 +21,24 @@ describe('themeLayout', () => {
 		expect(themeLayout({ ...heirloom, store_theme: 'garden-bazaar' })).toBeNull()
 	})
 	it('leaves a premium theme without a built layout as it is today', () => {
-		expect(themeLayout({ store_theme: 'runway' })).toBeNull()
-		expect(themeLayout({ heading_font: 'montserrat', body_font: 'inter', background: '#ffffff', accent: '#0b0b0b' })).toBeNull()
+		expect(themeLayout({ store_theme: 'glow' })).toBeNull()
+		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBeNull()
+	})
+	it('names Runway from its signature', () => {
+		expect(themeLayout(runway)).toBe('runway')
+		expect(themeLayout({ ...runway, background: '#fafafa' })).toBeNull()
+	})
+})
+
+describe('withLayoutOptions', () => {
+	it('gives Runway its filter drawer and stacked pictures over the store choice', () => {
+		const out = withLayoutOptions({ ...runway, list_filters_desktop: 'sidebar', pdp_gallery: 'carousel', radius: 'none' })
+		expect(out).toMatchObject({ list_filters_desktop: 'drawer', pdp_gallery: 'grid', radius: 'none' })
+	})
+	it('leaves other settings as they are', () => {
+		const plain = { heading_font: 'inter', list_filters_desktop: 'sidebar' }
+		expect(withLayoutOptions(plain)).toBe(plain)
+		expect(withLayoutOptions(heirloom)).toBe(heirloom)
+		expect(withLayoutOptions(null)).toBeNull()
 	})
 })
