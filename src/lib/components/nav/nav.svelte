@@ -391,6 +391,9 @@
 							>
 								<UserCircle class="h-5 w-5" />
 							</div>
+							<!-- Shown only by the default theme's own look (theme/default/street.css) from md up,
+							     in place of the glyph; hidden everywhere else. -->
+							<span class="head-account__label hidden" aria-hidden="true">Login</span>
 						</AuthButton>
 					{/if}
 				</div>
