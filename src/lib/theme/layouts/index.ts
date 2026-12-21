@@ -47,7 +47,7 @@ const LAYOUT_OPTIONS: Record<string, Record<string, unknown>> = {
 		mobile_bottom_bar: true,
 		categories_layout_mobile: 'sidebar',
 		categories_picture_shape: 'circle'
-	}
+	},
 	// Electronics: the filters stay open beside the listing on computers.
 	circuit: { list_filters_desktop: 'sidebar' }
 }
