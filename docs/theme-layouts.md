@@ -176,9 +176,14 @@ bag is not grouped by delivery slot (the bag has no slots).
 - Footer: compact, app-style links and contact first.
 - Phone bar: on by default for this layout, with the bag count badge.
 
-### 5. Circuit (electronics)
+### 5. Circuit (electronics) - built
 
-Spec-first and dense.
+Spec-first and dense. `LAYOUT_OPTIONS` keeps the filters open beside the listing. The menu row
+starts with a "Menu" button (the existing menu drawer), not "All categories", since that is what it
+opens. Not built, for want of markup or data: compare (no compare feature), key specs on cards and
+warranty lines (products carry neither), a deals strip, sticky section tabs and a full-width spec
+table (the specification sits in the buy column), the bag as a table, and support hours in the
+footer (no such store field).
 
 ```
  SHOP NAME [ search products ................ ] [⇄][⊡]

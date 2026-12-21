@@ -30,7 +30,7 @@ const SIGNATURES: Record<string, Signature> = {
 }
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
-export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow']
+export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit']
 
 /**
  * Theme options a layout decides for itself, because its look depends on markup the option picks
@@ -47,7 +47,9 @@ const LAYOUT_OPTIONS: Record<string, Record<string, unknown>> = {
 		mobile_bottom_bar: true,
 		categories_layout_mobile: 'sidebar',
 		categories_picture_shape: 'circle'
-	}
+	},
+	// Electronics: the filters stay open beside the listing on computers.
+	circuit: { list_filters_desktop: 'sidebar' }
 }
 
 /** These theme settings with the options their layout decides laid over them. */
