@@ -10,7 +10,7 @@ on purpose so that page work never restates the rules:
 3. **Page task**: one or two lines naming the route or component to improve. See section 9.
 
 Do not repeat colours, spacing, component behaviour, accessibility rules or responsive rules in a
-page task. Those belong here. Repository-level findings live in `docs/UX_AUDIT.md`.
+page task. Those belong here.
 
 **Active scope: the default theme.** The repository ships five themes, and the theming mechanism
 must keep working, but design and audit work targets the default theme only. Do not design for
@@ -89,9 +89,7 @@ genuinely missing.
 
 Known foundation gaps to close through the design system, not inside pages: no `warning` token,
 no `primary-hover` token, no named z-index scale (arbitrary `z-[…]` values compete),
-`dark:` utilities are emitted without a dark token set, and
-`src/routes/styles.css` is an unused SvelteKit starter stylesheet. `docs/UX_AUDIT.md` holds the
-current state and priorities.
+and `dark:` utilities are emitted without a dark token set.
 
 ---
 
