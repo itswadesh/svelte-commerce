@@ -25,8 +25,8 @@ describe('themeLayout', () => {
 		expect(themeLayout(garnet)).toBe('garnet')
 		expect(themeLayout({ store_theme: 'Garnet' })).toBe('garnet')
 		expect(themeLayout({ ...garnet, accent: '#7a1520' })).toBeNull()
-		// Runway shares the white ground; only Garnet's wine and faces make it Garnet.
-		expect(themeLayout({ ...garnet, heading_font: 'montserrat', body_font: 'inter', accent: '#0b0b0b' })).toBeNull()
+		// Runway shares the white ground; only Garnet's wine and faces make it Garnet. Runway's own faces name Runway.
+		expect(themeLayout({ ...garnet, heading_font: 'montserrat', body_font: 'inter', accent: '#0b0b0b' })).toBe('runway')
 	})
 	it('leaves a premium theme without a built layout as it is today', () => {
 		expect(themeLayout({ store_theme: 'a-theme-with-no-layout' })).toBeNull()
