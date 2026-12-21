@@ -1,0 +1,360 @@
+/*
+ * Circuit (premium theme, electronics): spec-first and dense. The shop name, a wide search field
+ * and the tools on one line, a menu row that starts with a Menu button for the full menu, square
+ * tight cards five across, filters always open beside the listing, the specification as a striped
+ * table, a five-column footer and a phone bar with a blue underline. docs/theme-layouts.md has the
+ * spec.
+ *
+ * Structure rides on the hook classes the shared components carry (site-brand, site-menu, head-*,
+ * foot-*, cart-*, and the existing ed-*, edp-*, dpc*, cmp-* names), so every feature they draw
+ * (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is untouched.
+ * Colours come from the store's tokens: --primary is the blue, --muted the cool grey panel.
+ * Motion: transform and opacity only, 150-250 ms, and none of it under reduced motion.
+ */
+[data-layout='circuit'] {
+	--ci-ease: cubic-bezier(0.2, 0, 0, 1);
+	--ci-line: hsl(var(--foreground) / 0.1);
+}
+
+/* ---------- Header: name, a wide search field and the tools on one line; the menu row under it ---------- */
+[data-layout='circuit'] header.ed {
+	box-shadow: none;
+	border-bottom: 1px solid var(--ci-line);
+}
+[data-layout='circuit'] header .ed-row {
+	height: auto;
+	min-height: 3.5rem;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	row-gap: 0;
+	column-gap: 0.25rem;
+	padding-bottom: 0.625rem;
+}
+[data-layout='circuit'] header .brand-wrap,
+[data-layout='circuit'] header .brand-inner,
+[data-layout='circuit'] header .head-actions {
+	display: contents;
+}
+@media (max-width: 767.98px) {
+	[data-layout='circuit'] header:not(.has-app-head) .head-start {
+		display: contents;
+	}
+}
+@media (min-width: 768px) {
+	html:not(.in-app) [data-layout='circuit'] header .head-start {
+		display: contents;
+	}
+}
+[data-layout='circuit'] header .product-back,
+[data-layout='circuit'] header .menu-btn {
+	order: 0;
+}
+[data-layout='circuit'] header .site-brand {
+	order: 1;
+	min-height: 3.5rem;
+	min-width: 0;
+	margin-right: auto;
+	font-family: var(--font-heading);
+	font-weight: 700;
+	font-size: 1.125rem;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	color: hsl(var(--foreground));
+}
+[data-layout='circuit'] header .site-brand > span {
+	font-weight: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+[data-layout='circuit'] header .head-wish {
+	order: 3;
+}
+[data-layout='circuit'] header .head-cart {
+	order: 4;
+}
+[data-layout='circuit'] header .head-account {
+	order: 5;
+}
+/* The search trigger is drawn as the field it opens. */
+[data-layout='circuit'] header .head-search {
+	display: flex;
+	order: 6;
+	flex-basis: 100%;
+}
+[data-layout='circuit'] header .head-search button[aria-label='Open search'] {
+	width: 100%;
+	height: 2.75rem;
+	justify-content: flex-start;
+	gap: 0.625rem;
+	padding-inline: 0.875rem;
+	border-radius: 0.25rem;
+	border: 1px solid hsl(var(--foreground) / 0.18);
+	background: #fff;
+	color: hsl(var(--muted-foreground));
+	transition: transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] header .head-search button[aria-label='Open search']::after {
+	content: 'Search products';
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+[data-layout='circuit'] header .head-search button[aria-label='Open search']:active {
+	transform: scale(0.995);
+}
+[data-layout='circuit'] header .site-menu,
+[data-layout='circuit'] header nav[aria-label='Main navigation'].web-head {
+	order: 8;
+	flex: 1 1 0;
+	margin: 0;
+	min-height: 2.75rem;
+	column-gap: 1.5rem;
+}
+[data-layout='circuit'] header .site-menu > * + * {
+	margin-left: 0 !important;
+}
+[data-layout='circuit'] header .site-menu .ed-nav-link {
+	position: relative;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+[data-layout='circuit'] header .site-menu .ed-nav-link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -0.625rem;
+	height: 2px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transition: transform 200ms var(--ci-ease);
+}
+[data-layout='circuit'] header .site-menu .ed-nav-link:is(:hover, :focus-visible, [data-current='true'])::after {
+	transform: scaleX(1);
+}
+@media (min-width: 768px) {
+	/* From tablets the field sits between the name and the tools. */
+	[data-layout='circuit'] header .site-brand {
+		margin-right: 1.5rem;
+	}
+	[data-layout='circuit'] header .head-search {
+		order: 2;
+		flex: 1 1 0;
+		margin-right: 1rem;
+	}
+	[data-layout='circuit'] header .ed-row {
+		padding-bottom: 0;
+	}
+	[data-layout='circuit'] header :is(.head-cart, .head-account, .head-wish) {
+		display: flex;
+		align-items: center;
+		min-height: 4rem;
+	}
+}
+@media (min-width: 1024px) {
+	/* The menu row starts with a Menu button for the full menu, on the blue. */
+	[data-layout='circuit'] header .ed-row {
+		position: relative;
+	}
+	[data-layout='circuit'] header .menu-btn {
+		display: inline-flex;
+		order: 7;
+		width: auto;
+		height: 2.75rem;
+		margin: 0 1.5rem 0 0;
+		padding-inline: 0.875rem;
+		gap: 0.5rem;
+		border-radius: 0;
+		background: hsl(var(--primary));
+		color: hsl(var(--primary-foreground));
+	}
+	[data-layout='circuit'] header .menu-btn svg {
+		color: inherit;
+	}
+	[data-layout='circuit'] header .menu-btn::after {
+		content: 'Menu';
+		font-size: 0.875rem;
+		font-weight: 700;
+	}
+	[data-layout='circuit'] header :is(.menu-btn, .site-menu) {
+		border-top: 1px solid var(--ci-line);
+	}
+	[data-layout='circuit'] header .menu-btn + * {
+		margin-left: 0;
+	}
+	/* A zero-height break puts the Menu button and the menu on their own row under the field. */
+	[data-layout='circuit'] header .ed-row::after {
+		content: '';
+		order: 6;
+		flex-basis: 100%;
+		height: 0;
+	}
+	/* One picture fills the gallery instead of sitting in its first cell. */
+	[data-layout='circuit'] .edp-gallery-grid > .edp-gallery__frame:only-child {
+		grid-column: 1 / -1;
+	}
+}
+
+/* ---------- Home: an inset hero, dense section heads with a blue rule ---------- */
+[data-layout='circuit'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .cmp-head {
+	border-bottom: 2px solid hsl(var(--primary));
+	padding-bottom: 0.5rem;
+}
+[data-layout='circuit'] .cmp-benefits-band {
+	background: #fff;
+	border-block: 1px solid var(--ci-line);
+}
+
+/* ---------- Product cards: square tiles, tight, the picture on white ---------- */
+[data-layout='circuit'] .dpc {
+	padding: 0.625rem;
+	border: 1px solid var(--ci-line);
+	background: #fff;
+	transition: transform 200ms var(--ci-ease);
+}
+@media (hover: hover) {
+	[data-layout='circuit'] .dpc:hover {
+		transform: translateY(-2px);
+	}
+}
+[data-layout='circuit'] .dpc__title,
+[data-layout='circuit'] .dpc__title-link {
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+[data-layout='circuit'] .dpc__price-now {
+	font-weight: 700;
+}
+[data-layout='circuit'] .dpc__buy > :is(button, a) {
+	transition: transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .dpc__buy > :is(button, a):active {
+	transform: scale(0.97);
+}
+
+/* ---------- Listing: filters open beside the grid, dense tiles ---------- */
+[data-layout='circuit'] .ed-grid {
+	gap: 0.5rem;
+}
+[data-layout='circuit'] .ed-lh__title {
+	font-weight: 700;
+}
+[data-layout='circuit'] .ed-df__panel {
+	background: #fff;
+	border: 1px solid var(--ci-line);
+	padding: 0.875rem;
+}
+[data-layout='circuit'] .ed-df__label,
+[data-layout='circuit'] .ed-df__title {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+/* ---------- Product page: the specification as a striped table ---------- */
+[data-layout='circuit'] .edp-title {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .edp-spec {
+	border: 1px solid var(--ci-line);
+	background: #fff;
+}
+[data-layout='circuit'] .edp-spec-row {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: 1rem;
+	padding: 0.5rem 0.75rem;
+	border-top: 1px solid var(--ci-line);
+}
+[data-layout='circuit'] .edp-spec-row:nth-child(even) {
+	background: hsl(var(--muted) / 0.5);
+}
+[data-layout='circuit'] .edp-spec-key {
+	color: hsl(var(--muted-foreground));
+	font-weight: 500;
+}
+[data-layout='circuit'] .edp-spec-val {
+	font-weight: 600;
+}
+[data-layout='circuit'] [data-testid='quantity-prices'] {
+	border-color: var(--ci-line);
+	background: #fff;
+}
+
+/* ---------- Bag: dense lines on white, a plain summary ---------- */
+[data-layout='circuit'] .cart-lines {
+	background: #fff;
+	border-color: var(--ci-line);
+}
+[data-layout='circuit'] .cart-summary {
+	border-color: var(--ci-line);
+	box-shadow: none;
+}
+[data-layout='circuit'] .cart-summary h2 {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+/* ---------- Footer: on white, columns side by side on computers ---------- */
+[data-layout='circuit'] footer.ed {
+	background: #fff;
+	border-top: 2px solid hsl(var(--primary));
+}
+[data-layout='circuit'] footer :is(h2, h3) {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+@media (min-width: 1024px) {
+	[data-layout='circuit'] footer .foot-cols {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 2rem;
+	}
+}
+
+/* ---------- Phone bottom bar, when the store has it on: square, a blue underline for the page ---------- */
+[data-layout='circuit'] .bottom-bar {
+	border-top-color: var(--ci-line);
+	background: #fff;
+}
+[data-layout='circuit'] .bottom-bar__link {
+	position: relative;
+	border-radius: 0;
+}
+[data-layout='circuit'] .bottom-bar__link::after {
+	content: '';
+	position: absolute;
+	left: 25%;
+	right: 25%;
+	bottom: 0;
+	height: 3px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transition: transform 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .bottom-bar__link[aria-current='page'] {
+	color: hsl(var(--primary));
+}
+[data-layout='circuit'] .bottom-bar__link[aria-current='page']::after {
+	transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='circuit'] :is(.site-menu .ed-nav-link, .bottom-bar__link)::after,
+	[data-layout='circuit'] :is(.dpc, .dpc__buy > *, .head-search button) {
+		transition: none;
+	}
+	[data-layout='circuit'] :is(.dpc:hover, .dpc__buy > :active, .head-search button:active) {
+		transform: none;
+	}
+}

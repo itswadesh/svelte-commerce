@@ -27,6 +27,11 @@ describe('themeLayout', () => {
 	it('names Glow from its signature', () => {
 		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBe('glow')
 	})
+	it('names Circuit from its signature and keeps its filters open', () => {
+		const circuit = { heading_font: 'dm-sans', body_font: 'inter', background: '#f4f6f9', accent: '#2353d9', list_filters_desktop: 'drawer' }
+		expect(themeLayout(circuit)).toBe('circuit')
+		expect(withLayoutOptions(circuit)).toMatchObject({ list_filters_desktop: 'sidebar' })
+	})
 	it('names Runway from its signature', () => {
 		expect(themeLayout(runway)).toBe('runway')
 		expect(themeLayout({ ...runway, background: '#fafafa' })).toBeNull()
