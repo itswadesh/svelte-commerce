@@ -129,9 +129,12 @@ sets `list_filters_desktop: 'drawer'` and `pdp_gallery: 'grid'` for it; the head
 - Footer: black, four columns of small capitals, giant wordmark across the bottom.
 - Phone bar: black, white icons, no labels; a white dot under the current page.
 
-### 3. Glow (beauty)
+### 3. Glow (beauty) - built
 
-Soft and rounded, made for routines.
+Soft and rounded, made for routines. Not built, for want of markup: the product page's sections
+stay accordions, drawn as rounded panels, rather than tabs; the phone carousel has no dots (it
+swipes as before); the listing's chips are the store's quick filters, since there are no concern
+or skin-type fields to make chips from.
 
 ```
  (  search products, routines, concerns  )   ( ⊡ 2 )
