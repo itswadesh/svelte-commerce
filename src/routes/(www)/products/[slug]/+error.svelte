@@ -1,7 +1,6 @@
 <script lang="ts">
 	import AurumNotFound from '$lib/theme/aurum/AurumNotFound.svelte'
 	import GardenNotFound from '$lib/theme/garden-bazaar/GardenNotFound.svelte'
-	import HeirloomNotFound from '$lib/theme/layouts/HeirloomNotFound.svelte'
 	import { page } from '$app/state'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { Input } from '$lib/components/ui/input/index.js'
@@ -44,8 +43,10 @@
 	<AurumNotFound product />
 {:else if page.status === 404 && page.data?.theme?.name === 'garden-bazaar'}
 	<GardenNotFound product />
-{:else if page.status === 404 && page.data?.theme?.layout === 'heirloom'}
-	<HeirloomNotFound product />
+{:else if page.status === 404 && page.data?.themeParts?.NotFound}
+	{@const ThemeNotFound = page.data.themeParts.NotFound}
+	<!-- The active theme package's own missing page (src/themes/<id>/components.ts). -->
+	<ThemeNotFound product />
 {:else}
 <div class="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-16">
 	<div class="w-full max-w-2xl text-center">

@@ -66,7 +66,13 @@ const config = {
 		// the FCP critical path (Lighthouse, Moto G Power / Slow 4G); inlining puts those bytes in a
 		// document already in flight. Value is in UTF-16 code units, per stylesheet — anything
 		// larger than this stays a linked file.
-		inlineStyleThreshold: 262144,
+		// 128 Ki, was 256 Ki: the root stylesheet outgrew 256 Ki and has been a linked file since, which puts
+		// it after every inlined route stylesheet in the cascade. The premium themes leaving it (src/themes,
+		// docs/theme-architecture.md) brought it to about 225 KB, and inlining it again would move it before
+		// the route styles and change looks where two rules tie (the listing's "more" button turned from 500 to
+		// 600 weight). So it stays linked, as in production today, until that is checked on its own. Every
+		// route stylesheet (the largest about 70 KB) stays inlined.
+		inlineStyleThreshold: 131072,
 		csrf: {
 			trustedOrigins: ['*']
 		},

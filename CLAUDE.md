@@ -73,6 +73,9 @@ the relevant ones in their prompts so each does not re-derive them.
   semantic utilities (`bg-background`, `text-muted-foreground`, `border`, `bg-primary`, …), the
   `--radius`-derived `rounded-*` scale and `.page-width`. No hard-coded hex colours or arbitrary
   `z-[…]` values in components.
+- Themes: each premium theme is a package, `src/themes/<id>/` (theme.json, styles.css with every rule
+  under `[data-layout='<id>']`, optional components.ts). Core reaches themes only through
+  `src/lib/theme/registry.ts`; a new theme is a new folder, no core edit (`docs/theme-architecture.md`).
 - Primitives: `src/lib/components/ui/*` (shadcn-svelte). Do not add another UI library.
 - Svelte 5 only: `$props`, `$state`, `$derived`, snippets. No `<svelte:component>`, no legacy stores in new code.
 - Formatting: Prettier (tabs, single quotes, no semicolons) — `bun run format`.

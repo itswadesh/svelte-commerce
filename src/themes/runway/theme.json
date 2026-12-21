@@ -1,0 +1,20 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "runway",
+	"name": "Runway",
+	"niche": "Fashion",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "montserrat",
+		"body_font": "inter",
+		"background": "#ffffff",
+		"accent": "#0b0b0b"
+	},
+	"options": {
+		"list_filters_desktop": "drawer",
+		"pdp_gallery": "grid"
+	},
+	"components": [],
+	"notes": "Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
+}
