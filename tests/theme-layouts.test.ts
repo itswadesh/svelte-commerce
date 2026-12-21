@@ -21,8 +21,8 @@ describe('themeLayout', () => {
 		expect(themeLayout({ ...heirloom, store_theme: 'garden-bazaar' })).toBeNull()
 	})
 	it('leaves a premium theme without a built layout as it is today', () => {
-		expect(themeLayout({ store_theme: 'ribbon' })).toBeNull()
-		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBeNull()
+		expect(themeLayout({ store_theme: 'a-theme-with-no-layout' })).toBeNull()
+		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#ffffff', accent: '#000000' })).toBeNull()
 	})
 	it('names Glow from its signature', () => {
 		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBe('glow')
