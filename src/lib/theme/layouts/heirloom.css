@@ -572,7 +572,7 @@
 	font-family: var(--font-heading);
 }
 /* Loading placeholders shimmer in the quiet panel's tone rather than grey. */
-[data-layout='heirloom'] :is(.skeleton, .animate-pulse) {
+[data-layout='heirloom'] :is(.skeleton, .animate-pulse.bg-muted, .animate-pulse.bg-gray-200) {
 	background-color: hsl(var(--muted));
 }
 
