@@ -6,7 +6,8 @@
 **[Running in production](https://arialshop.com)** ·
 **[Backends](https://kitcommerce.store/svelte-commerce/backends/)** ·
 **[Themes](https://kitcommerce.store/svelte-commerce/themes/)** ·
-**[Docs](./docs/README.md)**
+**[Docs](./docs/README.md)** ·
+**[Hosted version: ShopNx](https://shopnx.in)**
 
 </div>
 
@@ -311,6 +312,8 @@ supported backends:
 - [CHANGELOG.md](./docs/CHANGELOG.md) — release history
 
 ## Deployment
+
+Don't want to run your own server? [ShopNx](https://shopnx.in) is a hosted store builder on Svelte Commerce, free to start, with Indian payments, cash on delivery and shipping built in.
 
 Click on the button to directly deploy to Netlify, Vercel or ZopDay. Zero configuration required.
 
