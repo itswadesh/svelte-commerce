@@ -224,9 +224,13 @@ none) and a story band with a picture in the footer (no such store field).
 - Footer: a band of the store's story with a picture, then columns.
 - Phone bar: warm panel, terracotta active icon.
 
-### 7. Playground (kids)
+### 7. Playground (kids) - built
 
-Bold, friendly, chunky targets.
+Bold, friendly, chunky targets. `LAYOUT_OPTIONS` gives every card a filled add button. The menu
+chips are the store's own menu links. Not built, for want of markup or data: age chips and the
+age range badge (products carry no age field), sticky chips over the listing, colourful
+category tiles on the home page (the theme's home has no category section), and a special empty
+bag (the shared one stays).
 
 ```
  (≡)  SHOP NAME (rounded, bold)            (Q) (⊡ 1)

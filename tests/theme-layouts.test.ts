@@ -37,6 +37,11 @@ describe('themeLayout', () => {
 		expect(themeLayout(hearth)).toBe('hearth')
 		expect(withLayoutOptions(hearth)).toMatchObject({ list_columns_desktop: 'three', pdp_gallery: 'carousel' })
 	})
+	it('names Playground from its signature and gives its cards a filled add button', () => {
+		const playground = { heading_font: 'nunito', body_font: 'nunito', background: '#fffdf6', accent: '#d6461f', card_add_to_cart: false }
+		expect(themeLayout(playground)).toBe('playground')
+		expect(withLayoutOptions(playground)).toMatchObject({ card_add_to_cart: true, card_add_style: 'filled' })
+	})
 	it('names Runway from its signature', () => {
 		expect(themeLayout(runway)).toBe('runway')
 		expect(themeLayout({ ...runway, background: '#fafafa' })).toBeNull()

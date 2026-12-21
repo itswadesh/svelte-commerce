@@ -1,0 +1,240 @@
+/*
+ * Playground (premium theme, kids): bold, friendly, chunky targets. A rounded bold shop name, round
+ * tool buttons and the menu as chunky chips; an inset hero with a wavy bottom edge; rounded cards
+ * with a bold add button; the product picture in a rounded frame on a soft colour backdrop, sizes
+ * as big round buttons; rounded bag lines; a footer with a wavy coloured top edge; and an orange
+ * pill behind the current page's icon in the phone bar. docs/theme-layouts.md has the spec.
+ *
+ * Structure rides on the shared hook classes (site-brand, site-menu, head-*, foot-*, cart-*, ed-*,
+ * edp-*, dpc*, cmp-*), so every feature those components draw is untouched. Colours come from the
+ * store's tokens: --primary is the orange, --muted the soft cream panel.
+ * Motion: transform and opacity only, 150-250 ms, and none of it under reduced motion.
+ */
+[data-layout='playground'] {
+	--pg-ease: cubic-bezier(0.34, 1.4, 0.64, 1);
+	--pg-round: 1.25rem;
+	/* One wave, 40 px wide, repeated along an edge by mask-image. */
+	--pg-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0h40v7c-5 0-5 7-10 7s-5-7-10-7-5 7-10 7S5 7 0 7z'/%3E%3C/svg%3E");
+}
+
+/* ---------- Header: rounded bold name, round tools, the menu as chunky chips ---------- */
+[data-layout='playground'] header.ed {
+	box-shadow: none;
+	border-bottom: 0;
+}
+[data-layout='playground'] header .site-brand {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	font-size: 1.25rem;
+	letter-spacing: -0.01em;
+	color: hsl(var(--primary));
+}
+[data-layout='playground'] header :is(.menu-btn, .head-search button, .head-wish :is(a, button), .head-cart :is(a, button), .head-account :is(a, button, .ed-action)) {
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] header :is(.menu-btn, .head-search button, .head-wish :is(a, button), .head-cart :is(a, button), .head-account :is(a, button, .ed-action)):active {
+	transform: scale(0.9);
+}
+[data-layout='playground'] header .site-menu {
+	gap: 0.5rem;
+}
+[data-layout='playground'] header .site-menu > * + * {
+	margin-left: 0 !important;
+}
+[data-layout='playground'] header .site-menu .ed-nav-link {
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	border: 2px solid hsl(var(--primary) / 0.25);
+	font-weight: 700;
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] header .site-menu .ed-nav-link:is(:hover, :focus-visible) {
+	transform: translateY(-2px);
+}
+[data-layout='playground'] header .site-menu .ed-nav-link[data-current='true'] {
+	background: hsl(var(--primary));
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+
+/* ---------- Home: an inset hero with a wavy bottom edge, rounded pictures ---------- */
+[data-layout='playground'] :is(.cmp-iwt__media, .cmp-slide__media) {
+	border-radius: var(--pg-round);
+	overflow: hidden;
+}
+[data-layout='playground'] .cmp-spot__frame {
+	border-radius: var(--pg-round) var(--pg-round) 0 0;
+	overflow: hidden;
+	-webkit-mask:
+		linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat,
+		var(--pg-wave) bottom / 40px 14px repeat-x;
+	mask:
+		linear-gradient(#000 0 0) top / 100% calc(100% - 13px) no-repeat,
+		var(--pg-wave) bottom / 40px 14px repeat-x;
+}
+[data-layout='playground'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
+	font-weight: 800;
+}
+[data-layout='playground'] .cmp-benefits-band {
+	background: hsl(var(--muted));
+}
+
+/* ---------- Product cards: rounded, a bold add button ---------- */
+[data-layout='playground'] .dpc {
+	padding: 0.5rem;
+	border-radius: var(--pg-round);
+	background: #fff;
+	border: 2px solid hsl(var(--muted));
+	transition: transform 200ms var(--pg-ease);
+}
+@media (hover: hover) {
+	[data-layout='playground'] .dpc:hover {
+		transform: translateY(-3px) rotate(-0.5deg);
+	}
+}
+[data-layout='playground'] .dpc__media,
+[data-layout='playground'] .dpc__img-wrap {
+	border-radius: calc(var(--pg-round) - 0.375rem);
+	overflow: hidden;
+}
+[data-layout='playground'] .dpc__title,
+[data-layout='playground'] .dpc__title-link {
+	font-weight: 700;
+}
+[data-layout='playground'] .dpc__price-now {
+	font-weight: 800;
+}
+[data-layout='playground'] .dpc__buy > :is(button, a) {
+	min-height: 2.75rem;
+	border-radius: 999px;
+	font-weight: 800;
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .dpc__buy > :is(button, a):active {
+	transform: scale(0.95);
+}
+[data-layout='playground'] .dpc__step {
+	border-radius: 999px;
+}
+
+/* ---------- Listing: chunky round filter buttons ---------- */
+[data-layout='playground'] .ed-lh__title {
+	font-weight: 800;
+}
+[data-layout='playground'] .ed-plp :is(button, a)[aria-haspopup],
+[data-layout='playground'] .ed-plp .ed-lh ~ * button:not(.dpc *),
+[data-layout='playground'] .ed-plp__chips a {
+	border-radius: 999px;
+	font-weight: 700;
+}
+[data-layout='playground'] .ed-df__panel {
+	border-radius: var(--pg-round);
+	background: #fff;
+	padding: 0.875rem;
+}
+
+/* ---------- Product page: a rounded frame on a soft backdrop, big round sizes ---------- */
+[data-layout='playground'] :is(.edp-gallery__frame, .edp-gallery .rounded-radius) {
+	border-radius: calc(var(--pg-round) * 1.25);
+	background: hsl(var(--muted));
+}
+[data-layout='playground'] .edp-title {
+	font-weight: 800;
+}
+[data-layout='playground'] .edp-variation button {
+	min-width: 3.25rem;
+	min-height: 3.25rem;
+	border-radius: 999px;
+	font-weight: 700;
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .edp-variation button:active,
+[data-layout='playground'] .pack-choice:active {
+	transform: scale(0.92);
+}
+[data-layout='playground'] .pack-choice {
+	border-radius: var(--pg-round);
+}
+[data-layout='playground'] .edp-atc {
+	border-radius: 999px;
+	font-weight: 800;
+}
+[data-layout='playground'] .edp-acc {
+	border: 0;
+	border-radius: var(--pg-round);
+	background: hsl(var(--muted));
+	margin-top: 0.5rem;
+	padding-inline: 1rem;
+}
+
+/* ---------- Bag: rounded line cards ---------- */
+[data-layout='playground'] .cart-lines {
+	border: 0;
+	background: transparent;
+}
+[data-layout='playground'] .cart-lines > div {
+	border: 2px solid hsl(var(--muted)) !important;
+	border-radius: var(--pg-round);
+	background: #fff;
+	margin-bottom: 0.625rem;
+	padding-inline: 0.75rem;
+}
+[data-layout='playground'] .cart-thumb {
+	border-radius: 0.875rem;
+}
+[data-layout='playground'] .cart-summary {
+	border-radius: var(--pg-round);
+}
+
+/* ---------- Footer: a wavy coloured top edge, links centred ---------- */
+[data-layout='playground'] footer.ed {
+	position: relative;
+	margin-top: 1.5rem;
+	border-top: 0;
+	background: hsl(var(--muted));
+	text-align: center;
+}
+[data-layout='playground'] footer.ed::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -13px;
+	height: 14px;
+	background: hsl(var(--muted));
+	-webkit-mask: var(--pg-wave) top / 40px 14px repeat-x;
+	mask: var(--pg-wave) top / 40px 14px repeat-x;
+	transform: scaleY(-1);
+}
+[data-layout='playground'] footer :is(.foot-top, .foot-cols, .foot-bottom) {
+	justify-content: center;
+	justify-items: center;
+}
+
+/* ---------- Phone bottom bar, when the store has it on: an orange pill behind the current icon ---------- */
+[data-layout='playground'] .bottom-bar__link > span:first-child {
+	padding: 0.25rem 1rem;
+	border-radius: 999px;
+	transition: transform 200ms var(--pg-ease);
+}
+[data-layout='playground'] .bottom-bar__link[aria-current='page'] > span:first-child {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='playground'] .bottom-bar__link:active > span:first-child {
+	transform: scale(0.9);
+}
+[data-layout='playground'] .bottom-bar__link > span:last-child {
+	font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='playground'] :is(.dpc, .dpc__buy > *, .edp-variation button, .pack-choice, .ed-nav-link, .bottom-bar__link > span, header button, header a) {
+		transition: none;
+	}
+	[data-layout='playground'] :is(.dpc:hover, .dpc__buy > :active, .edp-variation button:active, .pack-choice:active, .ed-nav-link:hover, .ed-nav-link:focus-visible, .bottom-bar__link:active > span, header :active) {
+		transform: none;
+	}
+}
