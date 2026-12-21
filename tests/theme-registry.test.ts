@@ -84,5 +84,5 @@ describe('theme packages', () => {
 		}
 		walk(path.join(root, 'src'))
 		expect(offenders).toEqual([])
-	})
+	}, 30_000) // reads every source file
 })
