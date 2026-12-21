@@ -338,6 +338,13 @@ grey under a brand line; the delivery check as one field with Check inside it; a
 and related products swipe sideways. Not copied: the reference's logo, name, yellow, pictures,
 illustrations, icons and words.
 
+Phone listing pass (owner, 21 Dec 2026): the theme announcement line shows on the home page only,
+whatever its "every page" choice (`announcementOnPage`; premium layouts keep the choice); the
+product count sits under the title in the top bar; the grid is 8px from the edges; chips use 12px
+labels; cards show name and price only (sizes and colour dots wait for the product page); the Sort /
+Filter bar is 52px with a short divider; the chat bubble sits above that bar. The whole product name
+stays (card_title_lines, 12 Nov 2026 decision); the store can choose one line.
+
 ## Build order
 
 1. Heirloom - done (PR on gov2). The pattern: detection, hooks, one CSS file.

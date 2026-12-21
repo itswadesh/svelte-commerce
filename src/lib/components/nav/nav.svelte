@@ -42,7 +42,7 @@
 	import { resolveThemeContent } from '$lib/theme/index.js'
 	import { dialog } from '$lib/actions/dialog.js'
 	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
-	import { headerView } from '$lib/composer/site-chrome.js'
+	import { announcementOnPage, headerView } from '$lib/composer/site-chrome.js'
 	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 	import { accountInBottomBar, themeOptions } from '$lib/composer/theme-options'
 	import { ArrowLeft } from '@lucide/svelte'
@@ -157,7 +157,9 @@
 				? { text: themeAnnouncement, link: themeHeader?.announcementHref || null, everyPage: false }
 				: null
 	)
-	const announcementShown = $derived(!!announcement && (announcement.everyPage || isHomepage))
+	// The default look keeps the strip to the home page; premium layouts (data-layout) keep the store's choice.
+	const defaultLook = $derived(activeThemeName === 'default' && !page.data?.theme?.layout)
+	const announcementShown = $derived(announcementOnPage(announcement, { home: isHomepage, defaultLook }))
 	// A strip pointing at a page the store has not published keeps its words and loses the link.
 	const announcementLink = $derived(resolvableHref(announcement?.link, page.data?.cmsPages ?? []))
 	// The shop can hide the header menu: then no menu row and no phone menu button, which is the
@@ -211,6 +213,17 @@
 			browser ? mainCategoryFromCookies(document.cookie) : (page.data?.mainCategory ?? null)
 		)
 	)
+
+	// The listing's product count for the app header, on the listing's own terms (listing-header.svelte):
+	// a category page leaves it out when the store asks (list_hide_count).
+	const headCount = $derived.by(() => {
+		const products = page.data?.products
+		if (!appHeader || !products || products.count == null) return null
+		const isCategory = !page.url.searchParams.get('search') && products.categoryHierarchy?.length > 0
+		if (isCategory && themeOptions(page.data?.themeSettings).list_hide_count) return null
+		const count = Number(products.count) || 0
+		return `${count > 999 ? '1000+' : count} ${count === 1 ? 'product' : 'products'}`
+	})
 
 	// On a product page, the menu button becomes a back arrow on a phone or in the app (owner,
 	// 2026-11-25). How many pages of this store are behind the current one in this tab: a move to
@@ -303,7 +316,14 @@
 					>
 						<ArrowLeft class="size-5" aria-hidden="true" />
 					</a>
-					<span class="app-head__title truncate" data-testid="header-title">{appHeader.title}</span>
+					<span class="app-head__text flex min-w-0 flex-col">
+						<span class="app-head__title truncate" data-testid="header-title">{appHeader.title}</span>
+						<!-- The listing's size under its title, shown only by the default look (street.css);
+						     the listing's own count line stays for every other theme. -->
+						{#if headCount !== null}
+							<span class="app-head__count hidden" aria-hidden="true">{headCount}</span>
+						{/if}
+					</span>
 				</div>
 			{/if}
 			<!-- An earlier listing header swapped itself for a back chevron and the title with no search,

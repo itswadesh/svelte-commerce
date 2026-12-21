@@ -810,3 +810,97 @@ div.theme-default:not([data-layout]) .cart-summary button.bg-primary {
 	text-transform: uppercase;
 	border-radius: 8px;
 }
+
+/* ---------- Phone listing, element by element against the reference (owner, 21 Dec 2026) ---------- */
+@media (max-width: 767.98px) {
+	/* Top bar: back, then the title with the product count under it, then search, wishlist and bag. */
+	div.theme-default:not([data-layout]) header .app-head__count {
+		display: block;
+		font-size: 0.6875rem;
+		font-weight: 400;
+		line-height: 1.2;
+		color: hsl(var(--muted-foreground));
+	}
+	div.theme-default:not([data-layout]) header .app-head__title {
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	/* The count now lives in the top bar, so the line above the grid goes (the h1 stays for readers). */
+	div.theme-default:not([data-layout]):has(header .app-head__count) .ed-lh__count {
+		display: none;
+	}
+	div.theme-default:not([data-layout]):has(header .app-head__count) .ed-lh:not(:has(.ed-lh__desc)) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+	/* Grid: 8px from the screen edges and between cards. */
+	div.theme-default:not([data-layout]) .ed-plp__row {
+		margin-inline: 0;
+		padding-inline: 8px;
+	}
+	div.theme-default:not([data-layout]) [data-testid='product-grid'] {
+		row-gap: 20px;
+	}
+	/* Chips: light 12px labels in a white box. */
+	div.theme-default:not([data-layout]) :is(.ed-plp__chips a, .ed-plp__chips button, .qf__chip) {
+		font-size: 0.75rem;
+		font-weight: 400;
+		background: hsl(var(--card, var(--background)));
+	}
+	/* Card: brand, name and price only; the sizes and colours wait on the product page. */
+	div.theme-default:not([data-layout]) :is(.dpc__choices, .dpc__colours) {
+		display: none;
+	}
+	div.theme-default:not([data-layout]) .dpc__title.has-vendor {
+		color: hsl(var(--muted-foreground));
+	}
+	div.theme-default:not([data-layout]) .dpc__price {
+		gap: 4px;
+	}
+	div.theme-default:not([data-layout]) .dpc__price-now {
+		font-size: 0.875rem;
+	}
+	div.theme-default:not([data-layout]) .dpc__price-off {
+		font-size: 0.75rem;
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+	/* Bottom bar: 52px, no shadow, a short divider, dark 18px icons, Sort over its order. */
+	div.theme-default:not([data-layout]) .ed-mf__bar {
+		height: 52px;
+		box-shadow: none;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar > .border-r {
+		position: relative;
+		border-right: 0;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar > .border-r::after {
+		content: '';
+		position: absolute;
+		top: 12px;
+		bottom: 12px;
+		right: 0;
+		width: 2px;
+		background: hsl(var(--foreground));
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar :is(button, [role='button']) {
+		font-size: 0.875rem;
+		gap: 10px;
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar svg {
+		width: 18px;
+		height: 18px;
+		color: hsl(var(--foreground));
+	}
+	div.theme-default:not([data-layout]) .ed-mf__bar .text-xs {
+		font-size: 0.6875rem;
+	}
+	/* The store's chat bubble sits above the Sort / Filter bar, not on the Filter button. */
+	html:has(div.theme-default:not([data-layout]) .ed-mf__bar.fixed) .max-root {
+		bottom: calc(52px + 12px + var(--bottom-bar-space, 0px)) !important;
+	}
+}

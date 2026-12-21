@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
+	announcementOnPage,
 	chromePreview,
 	draftChromeSettings,
 	fetchChrome,
@@ -193,5 +194,23 @@ describe('the contact form', () => {
 		const { canSubmitContactForm, servesStorefrontRestApi } = await import('$lib/components/common/store-capabilities')
 		expect(canSubmitContactForm([{ key: 'faq' }, { key: 'contact-form' }])).toBe(true)
 		expect(canSubmitContactForm([{ key: 'faq' }])).toBe(servesStorefrontRestApi())
+	})
+})
+
+// The default look keeps the strip to the home page (owner, 21 Dec 2026); premium layouts keep the choice.
+describe('where the announcement strip draws', () => {
+	const everyPage = { text: 'Free returns', link: null, everyPage: true }
+	const homeOnly = { text: 'Sale', link: null, everyPage: false }
+	it('draws only on the home page in the default look, even when the shop chose every page', () => {
+		expect(announcementOnPage(everyPage, { home: true, defaultLook: true })).toBe(true)
+		expect(announcementOnPage(everyPage, { home: false, defaultLook: true })).toBe(false)
+	})
+	it('keeps the shop\'s choice under a premium layout', () => {
+		expect(announcementOnPage(everyPage, { home: false, defaultLook: false })).toBe(true)
+		expect(announcementOnPage(homeOnly, { home: false, defaultLook: false })).toBe(false)
+		expect(announcementOnPage(homeOnly, { home: true, defaultLook: false })).toBe(true)
+	})
+	it('draws nothing without a strip', () => {
+		expect(announcementOnPage(null, { home: true, defaultLook: true })).toBe(false)
 	})
 })
