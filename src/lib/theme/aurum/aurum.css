@@ -51,7 +51,7 @@ body:has([data-theme=aurum]),div[data-theme=aurum],div[data-theme=aurum] :is(.bg
 .au-bag span{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;padding:0 4px;background:#92764b;color:#fff;font:10px/17px var(--font-body);text-align:center;box-shadow:0 0 0 2px #fff}
 .au-bar .au-menu{display:none}
 .au-header nav[aria-label=Shop]{position:relative;display:flex;justify-content:center;align-items:center;column-gap:24px;flex-wrap:wrap;border-block:1px solid #eeeae3;min-height:47px;padding:0 20px;font-size:14px}
-.au-item{display:flex;align-items:center;gap:5px;position:relative}
+.au-item{display:flex;align-items:center;gap:5px}
 .au-item>a{padding:15px 0;position:relative}
 .au-item>a:after{content:"";position:absolute;bottom:9px;left:0;width:0;height:1px;background:var(--au-gold);transition:width .3s}
 .au-item>a:hover:after,.au-item:has([aria-expanded=true])>a:after{width:100%}
@@ -59,9 +59,18 @@ body:has([data-theme=aurum]),div[data-theme=aurum],div[data-theme=aurum] :is(.bg
 .au-toggle{display:grid;place-items:center;padding:15px 2px}
 .au-toggle svg{transition:transform .2s}
 .au-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
-.au-drop{position:absolute;top:100%;left:0;min-width:240px;max-height:60vh;overflow:auto;background:#fff;padding:10px 0;border:1px solid #eee;box-shadow:0 10px 25px #0001;z-index:50;list-style:none;margin:0;animation:au-drop .18s ease-out}
-.au-drop a{display:block;padding:10px 16px;font-size:13px;transition:color .2s,background .2s}
-.au-drop a:hover{color:#292720;background:var(--au-paper)}
+/* The menu's second level opens as a full-width panel under the menu row: the links in columns,
+   then a framed link to the whole department, as the jeweller's mega menu. */
+.au-drop{position:absolute;left:0;right:0;top:100%;z-index:50;max-height:calc(100dvh - 190px);overflow:auto;background:#fff;border-top:1px solid #eeeae3;text-align:left;font-size:14px;box-shadow:0 0 0 100vmax #29272029;clip-path:inset(0 -100vmax -100vmax -100vmax);animation:au-drop .22s ease-out}
+.au-drop-inner{display:flex;flex-direction:column;align-items:flex-start;max-width:1440px;margin:0 auto;padding:clamp(30px,2.8vw,44px) clamp(24px,3.8vw,56px)}
+.au-drop ul{columns:170px 3;column-gap:clamp(24px,2.6vw,44px);list-style:none;margin:0;padding:0}
+.au-drop li{break-inside:avoid}
+.au-drop li a{display:inline-flex;align-items:center;padding:6px 0;font-size:14px;line-height:1.4;color:#4a443a;transition:color .25s}
+.au-drop li a:before{content:"";flex:none;width:0;height:1px;margin-right:0;background:#947d57;transition:width .3s,margin .3s}
+.au-drop li a:hover{color:#292720}
+.au-drop li a:hover:before{width:12px;margin-right:8px}
+.au-drop-all{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;margin-top:28px;padding:13px 18px 13px 20px;border:1px solid #292720;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#292720;transition:background .25s,color .25s}
+.au-drop-all:hover{background:#292720;color:#fff}
 .au-panel{position:absolute;top:100%;left:0;width:100%;background:white;border-bottom:1px solid #e5ded3;padding:10px 24px;max-height:70svh;overflow:auto;animation:au-drop .18s ease-out}
 .au-panel>a,.au-row>a{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #e5ded3}
 .au-row{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid #e5ded3}
@@ -350,6 +359,10 @@ div[data-theme=aurum] main .qf__chip.qf__chip{border-radius:999px}
 	.au-photo:after{background:radial-gradient(ellipse 90% 70% at 92% 8%,#1a120a8c,#1a120a4d 40%,#1a120a00 75%)}
 	.au-copy{position:static;transform:none;max-width:none;background:white;padding:16px 20px 48px}
 	.au-copy>div{position:absolute;z-index:3;right:20px;top:20px;max-width:min(260px,66%);text-align:right;pointer-events:none}
+	/* The block stays put on a phone, so the words keep the slide as their frame while they fade. */
+	.au-copy,.au-slide[aria-hidden=true] .au-copy{transform:none;opacity:1;transition:none}
+	.au-copy>div{transition:opacity .7s ease .3s}
+	.au-slide[aria-hidden=true] .au-copy>div{opacity:0;transition-delay:0s}
 	[data-theme=aurum] .au-copy h1{font-size:clamp(24px,6.2vw,28px);line-height:1.14}
 	.au-copy p{display:block;max-width:240px;margin-left:auto;font-size:13px;line-height:1.5;margin-top:8px}
 	[data-theme=aurum] .au-copy .au-btn{margin:0;width:100%;height:48px;border-radius:9999px;background:#292720;border-color:#292720;color:white}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
-	import { Menu, Search, X, Heart, UserRound, ShoppingBag, ChevronDown, ArrowUpRight } from '@lucide/svelte'
+	import { Menu, Search, X, Heart, UserRound, ShoppingBag, ChevronDown, ArrowRight, ArrowUpRight } from '@lucide/svelte'
 	import { headerView } from '$lib/composer/site-chrome.js'
 	import { getCartState } from '$lib/core/stores/index.js'
 	import { gardenIdentity } from '../garden-bazaar/garden.js'
@@ -62,9 +62,12 @@
 				{#if link.children.length}
 					<button class="au-toggle" aria-label={`${link.name} menu`} aria-expanded={open === i} onclick={() => open = open === i ? -1 : i}><ChevronDown size={14} /></button>
 					{#if open === i}
-						<ul class="au-drop">
-							{#each link.children as child}<li><a href={child.href}>{child.name}</a></li>{/each}
-						</ul>
+						<div class="au-drop">
+							<div class="au-drop-inner">
+								<ul>{#each link.children as child}<li><a href={child.href}>{child.name}</a></li>{/each}</ul>
+								<a class="au-drop-all" href={link.href}>{link.name} <ArrowRight size={14} /></a>
+							</div>
+						</div>
 					{/if}
 				{/if}
 			</div>
