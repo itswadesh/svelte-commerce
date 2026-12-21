@@ -178,13 +178,56 @@
 [data-layout='heirloom'] .cmp-home :is(h2.section-heading, .cmp-head h2) {
 	text-align: center;
 }
+/* The head is a centred title, its gold rule, and the "see all" link under it in spaced capitals. */
+[data-layout='heirloom'] .cmp-home .cmp-head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	text-align: center;
+}
+[data-layout='heirloom'] .cmp-home .cmp-head__words {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+[data-layout='heirloom'] .cmp-home .cmp-head__title {
+	font-family: var(--font-heading);
+	font-weight: 500;
+}
+[data-layout='heirloom'] .cmp-home .cmp-head__title::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 1px;
+	margin: 0.75rem auto 0;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] .cmp-home .cmp-head__eyebrow {
+	color: hsl(var(--primary));
+	letter-spacing: 0.3em;
+}
+[data-layout='heirloom'] .cmp-home .cmp-head__link {
+	color: hsl(var(--primary));
+	font-size: 0.6875rem;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	transition: opacity 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .cmp-home .cmp-head__link:hover {
+	opacity: 0.8;
+}
+/* One hairline between bands, not two with a gap between them. */
 [data-layout='heirloom'] .cmp-band {
-	border-block: 1px solid var(--hl-line);
+	border-top: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] .cmp-home > .cmp-band:first-child {
+	border-top: 0;
 }
 [data-layout='heirloom'] .cmp-benefits-band {
 	background: hsl(var(--muted));
 	color: hsl(var(--foreground));
-	border-block: 1px solid var(--hl-line);
+	border-top: 1px solid var(--hl-line);
 }
 
 /* ---------- Listing: a centred title over a ruled tool line ---------- */
@@ -422,6 +465,21 @@
 		flex: 0 1 auto;
 	}
 }
+/* The menu's groups sit in one centred row on computers, each centred under its heading. */
+[data-layout='heirloom'] footer .foot-cols > .flex-1 {
+	width: 100%;
+	max-width: 48rem;
+}
+[data-layout='heirloom'] footer .foot-cols > .flex-1 > .grid {
+	justify-items: center;
+	text-align: center;
+}
+[data-layout='heirloom'] footer .foot-cols > .flex-1 > .grid > * {
+	align-items: center;
+}
+[data-layout='heirloom'] footer .foot-cols > .flex-1 > .grid a {
+	align-self: center;
+}
 [data-layout='heirloom'] footer :is(h2, h3) {
 	text-transform: uppercase;
 	letter-spacing: var(--hl-track);
@@ -465,5 +523,125 @@
 	[data-layout='heirloom'] :is(.site-menu .ed-nav-link, .dpc__media-link, .bottom-bar__link)::after,
 	[data-layout='heirloom'] .bottom-bar__link::before {
 		transition: none;
+	}
+}
+
+/* ---------- Every other page: the vitrine's title, centred over a gold rule ---------- */
+/* Information pages, the account pages, the wishlist and the order pages all open with the shared
+   page heading; here it is centred in the serif face with the theme's short rule beneath. */
+[data-layout='heirloom'] main .page-heading,
+[data-layout='heirloom'] main h1.page-title {
+	font-family: var(--font-heading);
+	font-weight: 500;
+	text-align: center;
+	letter-spacing: 0.01em;
+}
+[data-layout='heirloom'] main .page-heading::after,
+[data-layout='heirloom'] main h1.page-title::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 1px;
+	margin: 0.875rem auto 0;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] main header:has(> .page-heading) {
+	margin-inline: auto;
+	text-align: center;
+}
+/* Long reads sit in a narrow centred column, links in gold. */
+[data-layout='heirloom'] main .prose {
+	margin-inline: auto;
+	--tw-prose-links: hsl(var(--primary));
+	--tw-prose-headings: hsl(var(--foreground));
+	--tw-prose-body: hsl(var(--foreground) / 0.85);
+	--tw-prose-bold: hsl(var(--foreground));
+	--tw-prose-hr: var(--hl-line);
+}
+[data-layout='heirloom'] main .prose :is(h2, h3) {
+	font-family: var(--font-heading);
+	font-weight: 500;
+}
+/* Cards and panels on these pages: hairline frames on the quiet panel, no shadows. */
+[data-layout='heirloom'] main :is(.rounded-lg, .rounded-xl, .rounded-2xl).border {
+	border-color: var(--hl-line);
+	box-shadow: none;
+}
+/* Empty states (an empty bag, wishlist or order list): the message in the serif face. */
+[data-layout='heirloom'] main :is([data-testid$='empty'], .empty-state) :is(h2, h3, p:first-of-type) {
+	font-family: var(--font-heading);
+}
+/* Loading placeholders shimmer in the quiet panel's tone rather than grey. */
+[data-layout='heirloom'] :is(.skeleton, .animate-pulse.bg-muted, .animate-pulse.bg-gray-200) {
+	background-color: hsl(var(--muted));
+}
+
+/* ---------- Overlays: the phone menu, search, the bag drawer and dialogs ---------- */
+[data-layout='heirloom'] :is([role='dialog'], dialog) {
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] :is([role='dialog'], dialog) :is(h2, h3):first-of-type {
+	font-family: var(--font-heading);
+	font-weight: 500;
+	letter-spacing: 0.01em;
+}
+/* The phone menu drawer reads as the desktop menu line: the shop name in the serif face, group labels
+   in gold spaced capitals, links in spaced capitals over hairlines, a gold mark on the one pressed. */
+[data-layout='heirloom'] .ed-drawer {
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] .ed-drawer-head {
+	border-bottom: 1px solid var(--hl-line);
+	font-family: var(--font-heading);
+}
+[data-layout='heirloom'] .ed-drawer-head :is(p, span, a):first-child {
+	font-family: var(--font-heading);
+	font-size: 1.125rem;
+	font-weight: 500;
+	letter-spacing: 0.06em;
+}
+[data-layout='heirloom'] .ed-drawer-label {
+	color: hsl(var(--primary));
+	letter-spacing: 0.28em;
+	text-transform: uppercase;
+}
+[data-layout='heirloom'] .ed-drawer-link {
+	position: relative;
+	border-radius: 0;
+	font-weight: 500;
+	letter-spacing: var(--hl-track);
+	text-transform: uppercase;
+}
+[data-layout='heirloom'] .ed-drawer-link::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 25%;
+	bottom: 25%;
+	width: 1px;
+	background: hsl(var(--primary));
+	transform: scaleY(0);
+	transition: transform 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] .ed-drawer-link:is(:hover, :focus-visible, :active)::before {
+	transform: scaleY(1);
+}
+[data-layout='heirloom'] li + li > .ed-drawer-link,
+[data-layout='heirloom'] .ed-drawer-row + .ed-drawer-row {
+	border-top: 1px solid var(--hl-line);
+}
+[data-layout='heirloom'] .ed-drawer-login {
+	border-radius: 0;
+	letter-spacing: var(--hl-track);
+	text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='heirloom'] .ed-drawer-link::before {
+		transition: opacity 200ms ease-out;
+		transform: none;
+		opacity: 0;
+	}
+	[data-layout='heirloom'] .ed-drawer-link:is(:hover, :focus-visible, :active)::before {
+		opacity: 1;
 	}
 }

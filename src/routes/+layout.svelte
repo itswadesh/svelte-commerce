@@ -51,6 +51,7 @@
 			name: string
 			source: 'admin' | 'default'
 			available: string[]
+			layout?: string | null
 		}
 		timestamp: number
 		/** The theme editor's published colours, fonts and rounding (GoCommerce D127), or null. */
@@ -186,10 +187,13 @@
 	const tokenFontsUrl = $derived(themeFontsHref(publishedTokens))
 	// A premium theme's whole look (src/lib/theme/layouts): from the tokens on show, a home preview's
 	// draft included, and only over the default theme, whose components carry the layout's hooks.
+	// The theme resolver (resolveStorefrontTheme) decides it once per visit, from what the engine names;
+	// only the editor's home draft preview, which may carry other tokens, is read here.
 	const shownLayout = $derived.by(() => {
 		if (themeName !== 'default') return null
 		const layout = (page.data as { layout?: { preview?: boolean; page?: string; themeSettings?: Record<string, unknown> } } | undefined)?.layout
-		return themeLayout(layout?.preview && (layout.page ?? 'home') === 'home' ? (layout.themeSettings ?? null) : (data?.themeSettings ?? null))
+		if (layout?.preview && (layout.page ?? 'home') === 'home' && !data?.themePreview) return themeLayout(layout.themeSettings ?? null) ?? data?.theme?.layout ?? null
+		return data?.theme?.layout ?? null
 	})
 	// The same stylesheet, fetched by the server (font-css.ts), so the first paint waits on no third
 	// origin. Only while it is the one this page wants: a preview's tokens keep the <link>.

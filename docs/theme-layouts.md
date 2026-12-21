@@ -51,16 +51,32 @@ A component is swapped only where CSS cannot reach (none needed for Heirloom or 
 layout needs markup that a theme option picks, `LAYOUT_OPTIONS` sets that option for the layout
 (applied in `src/routes/+layout.server.ts`, over the default theme only).
 
-Which layout: the engine's `store_theme` when it names one; until the engine sends it, the theme's
-signature in the published tokens (heading face, body face, background, accent, exactly as the
-theme set them). A store that changed any of those four has made the look its own and keeps the
-plain layout. Only built layouts are returned (`BUILT_LAYOUTS`), so an unbuilt theme looks as it
-does today. A home preview uses the draft's tokens, so the admin's Preview shows the layout.
+Which layout (owner, 21 Dec 2026: "selecting/previewing a theme must transform the ENTIRE storefront"):
+the engine names the theme on show as `store_theme` in the theme settings (GoCommerce
+`ext/layouts/full_theme.go`, D616). Its order: a preview key's own theme first (every premium preview
+key names its theme, and it wins over the active theme for that browser alone), then the store's
+activated theme, then none. `resolveStorefrontTheme` (`src/lib/theme/index.ts`) is the one resolver:
+Garden Bazaar and Aurum become `data-theme`; a built premium layout becomes `theme.layout` over the
+default theme, whatever the store payload says. The shell, the product gallery and the error pages read
+`theme.layout`; nothing else works a layout out.
 
-**Engine step (next, small):** `PremiumDoc` sets the document's `theme` to the premium id and the
-public theme endpoint adds `store_theme` for it, as it does for Garden Bazaar; `Themes` in
-`registry.go` lists the eight so `Validate` accepts them. Then the signature fallback only serves
-stores that applied a theme before.
+**Full themes** (`FULL_THEMES`, Heirloom first) are drawn only when the engine names them, never guessed
+from colours or faces. The engine activates them in the same store slot as Garden Bazaar and Aurum after
+a granted request, lays the theme's own tokens over the store's while it is on show, and switches back to
+Default. The other eight still fall back to their token signature for stores that copied one into their
+home page before the engine named them; each leaves `SIGNATURES` and joins `FULL_THEMES` (here and
+`fullPremium` in the engine) when its layout covers every page.
+
+**Template contract for the next full theme:** (1) its `<id>.css` covers header, phone drawer, home,
+listing, product, bag and checkout, information and account pages, overlays, empty and loading states,
+footer and phone bar, under `[data-layout='<id>']` only; (2) a `<Name>NotFound.svelte` drawn by the three
+`+error.svelte` pages on `theme.layout === '<id>'`; (3) remove it from `SIGNATURES`, add it to
+`FULL_THEMES` and to the engine's `fullPremium`; (4) screenshots of every route at 360, 390 and 1440 in
+preview over Garden Bazaar and Aurum, and activated.
+
+A preview lasts the visit through the `gc_theme_preview` cookie (`src/lib/server/theme-preview.ts`): any
+deep link works, every page says `private, no-store` and `noindex`, the page cache never serves or keeps it,
+and a key the engine refuses (expired, unknown) drops the cookie and shows the live store.
 
 ## The layouts
 

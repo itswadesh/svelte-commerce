@@ -1,4 +1,5 @@
 import { setsBothFonts, type ThemeSettings } from '$lib/composer/theme-tokens.js'
+import { themeLayout } from './layouts/index.js'
 
 export { getThemeHomepageContent, resolveThemeContent, type ThemeHomepageContent } from './homepage-content.js'
 
@@ -8,6 +9,11 @@ export interface StorefrontTheme {
 	name: StorefrontThemeName
 	source: 'admin' | 'default'
 	available: string[]
+	/**
+	 * The premium layout drawn over the default theme (src/lib/theme/layouts), or null. Set only when
+	 * `name` is 'default'. Always present, so a page never works the layout out a second way.
+	 */
+	layout: string | null
 }
 
 /**
@@ -67,12 +73,17 @@ export function resolveStorefrontTheme(store: any, host = '', settings?: Record<
 	const garden =
 		settings?.store_theme === 'garden-bazaar' || (ownDomain && !settings?.store_theme && settings?.storefront_style === 'garden')
 	const dedicated = settings?.store_theme === 'aurum' ? 'aurum' : garden ? 'garden-bazaar' : null
-	const name = dedicated ?? (['garden-bazaar', 'aurum'].includes(requested) ? DEFAULT_THEME : normalizeThemeName(requested))
+	// A premium layout the engine names (a preview key's theme, else the activated one; GoCommerce
+	// ext/layouts/full_theme.go) is drawn over the default theme, whatever the store payload says.
+	const layout = dedicated ? null : themeLayout(settings)
+	const named = typeof settings?.store_theme === 'string' && layout === settings.store_theme
+	const name = dedicated ?? (named || ['garden-bazaar', 'aurum'].includes(requested) ? DEFAULT_THEME : normalizeThemeName(requested))
 
 	return {
 		name,
-		source: dedicated || name === requested ? 'admin' : 'default',
-		available: AVAILABLE_THEMES
+		source: dedicated || named || name === requested ? 'admin' : 'default',
+		available: AVAILABLE_THEMES,
+		layout: name === DEFAULT_THEME ? layout : null
 	}
 }
 

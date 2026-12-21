@@ -42,4 +42,24 @@ describe('resolveStorefrontTheme', () => {
 	it('falls back to the default theme for a theme this build does not ship', () => {
 		expect(resolveStorefrontTheme({ theme: { name: 'aurora' } })).toMatchObject({ name: 'default', source: 'default' })
 	})
+
+	it('draws a full theme the engine names, over any active theme or store payload', () => {
+		// A preview key names its theme and the engine sends it in place of the active one (GoCommerce
+		// ext/layouts/full_theme.go): Heirloom on a Garden Bazaar store is Heirloom on every page.
+		expect(resolveStorefrontTheme({ theme: 'garden-bazaar' }, 'demo.shopnx.in', { store_theme: 'heirloom' }))
+			.toMatchObject({ name: 'default', layout: 'heirloom', source: 'admin' })
+		expect(resolveStorefrontTheme({ theme: 'wine' }, 'demo.shopnx.in', { store_theme: 'heirloom' }))
+			.toMatchObject({ name: 'default', layout: 'heirloom' })
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', { store_theme: 'garden-bazaar' }).layout).toBeNull()
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', { store_theme: 'aurum' }).layout).toBeNull()
+	})
+
+	it('never guesses Heirloom from its colours and faces', () => {
+		const tokens = { heading_font: 'cormorant-garamond', body_font: 'lato', background: '#15120e', accent: '#c9a45c' }
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', tokens)).toMatchObject({ name: 'default', layout: null })
+	})
+
+	it('falls back to the plain store for a name this build does not draw', () => {
+		expect(resolveStorefrontTheme({}, 'demo.shopnx.in', { store_theme: 'nope' })).toMatchObject({ name: 'default', layout: null })
+	})
 })

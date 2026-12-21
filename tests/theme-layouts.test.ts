@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { themeLayout, withLayoutOptions } from '../src/lib/theme/layouts/index'
+import { BUILT_LAYOUTS, FULL_THEMES, themeLayout, withLayoutOptions } from '../src/lib/theme/layouts/index'
 
 const heirloom = { heading_font: 'cormorant-garamond', body_font: 'lato', background: '#15120E', accent: '#c9a45c', radius: 'none' }
 const runway = { heading_font: 'montserrat', body_font: 'inter', background: '#ffffff', accent: '#0b0b0b' }
@@ -10,11 +10,20 @@ describe('themeLayout', () => {
 		expect(themeLayout({})).toBeNull()
 	})
 	it('names a built layout from its signature', () => {
-		expect(themeLayout(heirloom)).toBe('heirloom')
+		expect(themeLayout(runway)).toBe('runway')
 	})
 	it('drops the layout once the store changed part of the signature', () => {
-		expect(themeLayout({ ...heirloom, accent: '#b08d57' })).toBeNull()
-		expect(themeLayout({ ...heirloom, heading_font: 'playfair-display' })).toBeNull()
+		expect(themeLayout({ ...runway, accent: '#b08d57' })).toBeNull()
+		expect(themeLayout({ ...runway, heading_font: 'playfair-display' })).toBeNull()
+	})
+	it('never guesses a full theme from its colours and faces', () => {
+		for (const id of FULL_THEMES) expect(BUILT_LAYOUTS).toContain(id)
+		expect(themeLayout(heirloom)).toBeNull()
+		expect(themeLayout({ ...heirloom, store_theme: 'heirloom' })).toBe('heirloom')
+	})
+	it('lets a preview name win over the signature of another theme', () => {
+		expect(themeLayout({ ...runway, store_theme: 'heirloom' })).toBe('heirloom')
+		expect(themeLayout({ ...heirloom, store_theme: 'aurum' })).toBeNull()
 	})
 	it('follows the engine when it names the theme', () => {
 		expect(themeLayout({ store_theme: 'heirloom' })).toBe('heirloom')

@@ -7,19 +7,20 @@
  * palette, members-only prices, bars and plugins all work as before, and the layout is structural
  * CSS scoped by `[data-layout='<id>']` on the shell, over hook classes the shared components carry.
  *
- * Which layout: the engine names it as `store_theme` in the published theme settings once it sends
- * premium ids (as it does for Garden Bazaar). Until then, and for a store that used a premium theme
- * before that, the theme's own signature in the tokens it put in (both faces, background and accent)
- * names it. A store that changed any of those four has made the look its own and keeps the plain
- * default layout. Only layouts this build ships are returned, so a theme not yet built renders
- * exactly as it does today.
+ * Which layout: the engine names it as `store_theme` in the theme settings (GoCommerce
+ * ext/layouts/full_theme.go): a preview key's own theme first, then the store's activated theme, so a
+ * preview wins over the active theme on every page of the visit and the live store is untouched.
+ * A full theme (FULL_THEMES, Heirloom first) is only ever drawn when it is named: never guessed from
+ * colours or faces (owner, 21 Dec 2026). The other premium themes still fall back to their signature
+ * in the tokens (both faces, background and accent) for stores that copied one into their home page
+ * before the engine named them; each drops out of SIGNATURES when it is made full. Only layouts this
+ * build ships are returned, so a theme not yet built renders exactly as it does today.
  */
 
 type Signature = { heading_font: string; body_font: string; background: string; accent: string }
 
 /** The premium themes' signatures, from the engine's ext/layouts/premium.go. */
 const SIGNATURES: Record<string, Signature> = {
-	heirloom: { heading_font: 'cormorant-garamond', body_font: 'lato', background: '#15120e', accent: '#c9a45c' },
 	runway: { heading_font: 'montserrat', body_font: 'inter', background: '#ffffff', accent: '#0b0b0b' },
 	glow: { heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' },
 	'market-day': { heading_font: 'poppins', body_font: 'open-sans', background: '#fbfdf8', accent: '#1f7a3a' },
@@ -29,6 +30,12 @@ const SIGNATURES: Record<string, Signature> = {
 	ribbon: { heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' },
 	garnet: { heading_font: 'oswald', body_font: 'dm-sans', background: '#ffffff', accent: '#520d12' }
 }
+
+/**
+ * The full themes: premium themes the engine can activate as the store's whole theme, drawn on every
+ * page only when the engine names them. Must match `fullPremium` in GoCommerce ext/layouts/full_theme.go.
+ */
+export const FULL_THEMES: readonly string[] = ['heirloom']
 
 /** The layouts this build draws. A premium theme joins this list when its layout ships. */
 export const BUILT_LAYOUTS: readonly string[] = ['heirloom', 'runway', 'market-day', 'glow', 'circuit', 'hearth', 'playground', 'ribbon', 'garnet']
