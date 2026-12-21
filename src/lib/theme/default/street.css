@@ -778,9 +778,14 @@ div.theme-default:not([data-layout]) footer.ed .foot-cols a {
 div.theme-default:not([data-layout]) footer.ed :is(.border-t, .border-b, .foot-bottom) {
 	border-color: hsl(var(--background) / 0.2);
 }
-/* The store's logo image is drawn for a light ground; on the dark block it shows as a light mark. */
-div.theme-default:not([data-layout]) footer.ed .foot-brand img {
-	filter: brightness(0) invert(1);
+/* The store's logo image is drawn for a light ground, so on the dark block it sits on a light panel
+   in its own colours, the same mark as the header. Whitening it with a filter lost the brand's
+   colours, and turned a logo without transparency into a blank white box. */
+div.theme-default:not([data-layout]) footer.ed .foot-brand a img {
+	height: 3.25rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.25rem;
+	background: hsl(var(--background));
 }
 div.theme-default:not([data-layout]) footer.ed input {
 	border-color: hsl(var(--background) / 0.4);
