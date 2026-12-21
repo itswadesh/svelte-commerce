@@ -20,6 +20,14 @@ describe('themeLayout', () => {
 		expect(themeLayout({ store_theme: 'heirloom' })).toBe('heirloom')
 		expect(themeLayout({ ...heirloom, store_theme: 'garden-bazaar' })).toBeNull()
 	})
+	it('names Garnet from its signature or from the engine', () => {
+		const garnet = { heading_font: 'oswald', body_font: 'dm-sans', background: '#FFFFFF', accent: '#520d12', radius: 'none' }
+		expect(themeLayout(garnet)).toBe('garnet')
+		expect(themeLayout({ store_theme: 'Garnet' })).toBe('garnet')
+		expect(themeLayout({ ...garnet, accent: '#7a1520' })).toBeNull()
+		// Runway shares the white ground; only Garnet's wine and faces make it Garnet.
+		expect(themeLayout({ ...garnet, heading_font: 'montserrat', body_font: 'inter', accent: '#0b0b0b' })).toBeNull()
+	})
 	it('leaves a premium theme without a built layout as it is today', () => {
 		expect(themeLayout({ store_theme: 'a-theme-with-no-layout' })).toBeNull()
 		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#ffffff', accent: '#000000' })).toBeNull()

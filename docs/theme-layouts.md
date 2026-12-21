@@ -269,6 +269,36 @@ Occasion-led, a gift-box feel.
 - Footer: a centred "send a gift" panel, then columns.
 - Phone bar: burgundy active icon on a cream panel.
 
+### 9. Garnet (jewellery) - built
+
+Owner, 21 Dec 2026 (Telegram): "Build this new theme", with the Garnet design preview. A bold
+boutique: deep wine (#520d12), cream (#fbf4e6) and a gold focus mark; Oswald capitals over DM Sans.
+
+```
+ ======= DISCOVER OUR NEW COLLECTION (wine strip) =======
+ SHOP NAME   BRACELETS  RINGS  EARRINGS  CUSTOM     [Q][♡][⊡][o]
+ [ full-bleed picture, HUGE CAPITALS bottom-left, [SHOP NOW] ]
+ SHOP BY CATEGORY ------------------------------- VIEW ALL
+ [tile][tile][tile][tile]   (4px gaps, capitals on a dark fade)
+```
+
+- Header: white bar, wordmark left in a serif, the menu beside it in spaced capitals with a gold
+  rule that slides in under the link pointed at; tools right. Phone: menu, wordmark, search, bag.
+- Home: the spotlight as a full-screen hero with very large condensed capitals; section heads
+  left with an underlined "View all" right; collection tiles four across (two on phones) with
+  4px gaps; the story band on the cream panel; benefits on cream.
+- Buttons: square wine blocks, spaced capitals, darker wine on hover; on the hero, white.
+- Listing and cards: no boxes, a warm picture ground, a slight zoom on hover, wine prices, the
+  count in wine capitals, square chips.
+- Product page: wine category and price, the price in the heading face, picked options on cream
+  with a wine edge.
+- Bag: square lines, the summary on cream under a wine rule.
+- Footer: the wine block with white words and ruled rows.
+- Not in this pass (the preview shows them, the shared components have no hook yet): a header
+  that floats transparent over the hero (Runway needs the same hook), a "Special orders" tile
+  in the collection grid, and the "Shop by shape" row (store-specific; a store can add it as a
+  collection list).
+
 ### Default
 
 Stays as it is: the editorial default layout the store tunes with its own settings.
@@ -281,6 +311,8 @@ Stays as it is: the editorial default layout the store tunes with its own settin
 4. Market Day - the location bar in the header and the side-list listing.
 5. Circuit - spec table tabs and compare tick (small component additions).
 6. Glow, 7. Hearth, 8. Ribbon, 9. Playground - mostly CSS over the same hooks.
+10. Garnet - done (owner's design, 21 Dec 2026): a ninth premium theme, `oswald` added to the
+    font list on both sides; the engine lists it in `premium.go`.
 
 Each: screenshots at 360 and 1440 before and after through a local proxy that swaps the demo
 store's tokens (nothing published), unit tests for detection, build, and the members flow on a

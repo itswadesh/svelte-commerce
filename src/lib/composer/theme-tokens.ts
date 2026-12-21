@@ -48,6 +48,7 @@ export const FONTS: Record<string, Font> = {
 	'dm-sans': { name: 'DM Sans', weights: [400, 500, 600, 700], fallback: [104.53, 94.9, 29.66, 0] },
 	'work-sans': { name: 'Work Sans', weights: [400, 500, 600, 700], fallback: [111.93, 83.09, 21.71, 0] },
 	'source-sans-3': { name: 'Source Sans 3', weights: [400, 500, 600, 700, 800], fallback: [93.76, 109.21, 42.66, 0] },
+	oswald: { name: 'Oswald', weights: [400, 500, 600, 700], fallback: [81.43, 146.51, 35.49, 0] },
 	'playfair-display': { name: 'Playfair Display', serif: true, weights: [400, 500, 600, 700], fallback: [111.26, 97.25, 22.56, 0] },
 	lora: { name: 'Lora', serif: true, weights: [400, 500, 600, 700], fallback: [115.2, 87.33, 23.78, 0] },
 	merriweather: { name: 'Merriweather', serif: true, weights: [400, 700], fallback: [119.38, 82.42, 22.87, 0] },
