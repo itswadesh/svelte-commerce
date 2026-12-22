@@ -228,7 +228,9 @@
 	font-weight: 600;
 }
 [data-layout='runway'] .dpc__media-link {
-	overflow: hidden;
+	/* clip, not hidden: hidden makes the link a scroll container, and in Chrome a card whose
+	   subgrid has no parent grid (a collection page's <li>) then sizes the picture row to 0. */
+	overflow: clip;
 }
 [data-layout='runway'] .dpc__frame {
 	transition: transform 300ms var(--rw-ease);

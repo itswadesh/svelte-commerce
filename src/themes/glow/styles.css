@@ -216,7 +216,9 @@
 }
 [data-layout='glow'] .dpc__media-link {
 	border-radius: calc(var(--gl-round) - 0.375rem);
-	overflow: hidden;
+	/* clip, not hidden: hidden makes the link a scroll container, and in Chrome a card whose
+	   subgrid has no parent grid (a collection page's <li>) then sizes the picture row to 0. */
+	overflow: clip;
 }
 [data-layout='glow'] .dpc__buy > :is(button, a),
 [data-layout='glow'] .dpc__step {
