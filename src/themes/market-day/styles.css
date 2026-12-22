@@ -215,7 +215,9 @@
 }
 [data-layout='market-day'] .dpc__media-link {
 	border-radius: calc(var(--radius, 0.5rem) - 2px);
-	overflow: hidden;
+	/* clip, not hidden: hidden makes the link a scroll container, and in Chrome a card whose
+	   subgrid has no parent grid (a collection page's <li>) then sizes the picture row to 0. */
+	overflow: clip;
 }
 [data-layout='market-day'] .dpc__title,
 [data-layout='market-day'] .dpc__title-link {
