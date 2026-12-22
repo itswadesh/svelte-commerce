@@ -15,6 +15,19 @@
 	--he-rule: hsl(var(--primary) / 0.35);
 }
 
+/* Focus: every link, button, field and product card shows a 3 px ring in the theme's own colour, offset so
+   it reads against the page (and flips to the text colour on dark bands such as the footer). */
+[data-layout='hearth'] {
+	--he-ring: hsl(var(--primary));
+}
+[data-layout='hearth'] :is(a, button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+	outline: 3px solid var(--he-ring);
+	outline-offset: 2px;
+}
+[data-layout='hearth'] :is(footer, .announce-strip, .foot) :is(a, button, input, select, textarea, summary, [role='button']):focus-visible {
+	outline-color: currentColor;
+}
+
 /* ---------- Header: name left, the menu in a serif beside it, a thin warm rule under it ---------- */
 [data-layout='hearth'] header.ed {
 	box-shadow: none;

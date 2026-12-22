@@ -14,6 +14,19 @@
 	--rb-line: hsl(var(--primary) / 0.3);
 }
 
+/* Focus: every link, button, field and product card shows a 3 px ring in the theme's own colour, offset so
+   it reads against the page (and flips to the text colour on dark bands such as the footer). */
+[data-layout='ribbon'] {
+	--rb-ring: hsl(var(--primary));
+}
+[data-layout='ribbon'] :is(a, button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+	outline: 3px solid var(--rb-ring);
+	outline-offset: 2px;
+}
+[data-layout='ribbon'] :is(footer, .announce-strip, .foot) :is(a, button, input, select, textarea, summary, [role='button']):focus-visible {
+	outline-color: currentColor;
+}
+
 /* ---------- Header: the name centred between two thin lines, tools at the edges, the menu under it ---------- */
 [data-layout='ribbon'] header.ed {
 	box-shadow: none;
