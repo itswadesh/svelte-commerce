@@ -193,11 +193,12 @@
 }
 
 /* ---------- Footer: a wavy coloured top edge, links centred ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='playground'] footer.ed {
 	position: relative;
 	margin-top: 1.5rem;
 	border-top: 0;
-	background: hsl(var(--muted));
+	background: var(--foot-set-bg, hsl(var(--muted)));
 	text-align: center;
 }
 [data-layout='playground'] footer.ed::before {
@@ -207,7 +208,8 @@
 	right: 0;
 	top: -13px;
 	height: 14px;
-	background: hsl(var(--muted));
+	/* The wave is the footer's top edge, so it takes the footer's ground. */
+	background: var(--foot-set-bg, hsl(var(--muted)));
 	-webkit-mask: var(--pg-wave) top / 40px 14px repeat-x;
 	mask: var(--pg-wave) top / 40px 14px repeat-x;
 	transform: scaleY(-1);

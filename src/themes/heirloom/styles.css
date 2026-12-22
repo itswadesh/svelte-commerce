@@ -619,9 +619,10 @@
 }
 
 /* ---------- Footer: everything centred under the wordmark ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='heirloom'] footer.ed {
-	background: hsl(var(--muted));
-	border-top: 1px solid var(--hl-line);
+	background: var(--foot-set-bg, hsl(var(--muted)));
+	border-top: 1px solid var(--foot-set-line, var(--hl-line));
 }
 [data-layout='heirloom'] footer .foot-top {
 	flex-direction: column;
@@ -645,7 +646,7 @@
 	width: 100%;
 	justify-content: center;
 	align-items: center;
-	border-top: 1px solid var(--hl-line);
+	border-top: 1px solid var(--foot-set-line, var(--hl-line));
 	padding-top: 2rem;
 }
 @media (min-width: 1024px) {
@@ -677,12 +678,12 @@
 	text-transform: uppercase;
 	letter-spacing: var(--hl-track);
 	font-size: 0.6875rem;
-	color: hsl(var(--primary));
+	color: var(--foot-set-ink, hsl(var(--primary)));
 }
 [data-layout='heirloom'] footer .foot-bottom {
 	justify-content: center;
 	text-align: center;
-	border-color: var(--hl-line);
+	border-color: var(--foot-set-line, var(--hl-line));
 }
 [data-layout='heirloom'] footer .foot-bottom > * {
 	justify-content: center;

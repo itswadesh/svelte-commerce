@@ -379,7 +379,8 @@
 	.ed {
 		background: var(--ed-canvas);
 		border-top: 1px solid var(--ed-line);
-		color: var(--ed-ink);
+		/* --foot-set-ink: a layout theme's footer text from the theme settings (see below). */
+		color: var(--foot-set-ink, var(--ed-ink));
 		font-family: var(--ed-body);
 	}
 
@@ -415,5 +416,61 @@
 	.ed :global(a.hover\:text-foreground:hover),
 	.ed :global(a.hover\:text-primary:hover) {
 		color: hsl(var(--primary-ink));
+	}
+
+	/* The footer colours from the theme settings, on the layout themes (src/themes/<id>); the default
+	   theme reads them in street.css. theme-tokens.ts writes --footer-bg, --footer-fg, --footer-soft,
+	   --footer-btn and --footer-btn-fg only for a store that chose them, so each line here falls back to
+	   what the footer drew before, and a store that sets none sees no change.
+
+	   --foot-set-* hold a colour only while its setting exists: a var() of an undefined property with no
+	   fallback leaves them invalid, so `var(--foot-set-bg, <the theme's own>)` reads as the theme's own.
+	   Each theme's styles.css uses them on the rules it paints the footer with.
+
+	   The shared parts read tokens (--foreground, --ed-soft, --primary, ...). They are recoloured on the
+	   footer's children, not the footer: --foot-was-* take the footer's own value first (a theme sets some
+	   there, garnet and runway most), which a property cannot do for itself without a loop. */
+	:global([data-layout]) .ed {
+		--foot-set-bg: hsl(var(--footer-bg));
+		--foot-set-ink: hsl(var(--footer-fg));
+		--foot-set-line: hsl(var(--footer-fg) / 0.2);
+		--foot-set-field: hsl(var(--footer-fg) / 0.5);
+		--foot-set-hint: hsl(var(--footer-fg) / 0.7);
+		--foot-set-btn: hsl(var(--footer-btn));
+		--foot-set-btn-ink: hsl(var(--footer-btn-fg));
+		--foot-was-background: var(--background);
+		--foot-was-foreground: var(--foreground);
+		--foot-was-muted-foreground: var(--muted-foreground);
+		--foot-was-border: var(--border);
+		--foot-was-input: var(--input);
+		--foot-was-ring: var(--ring);
+		--foot-was-primary: var(--primary);
+		--foot-was-primary-foreground: var(--primary-foreground);
+		--foot-was-primary-ink: var(--primary-ink);
+		--foot-was-ed-ink: var(--ed-ink);
+		--foot-was-ed-soft: var(--ed-soft);
+		--foot-was-ed-line: var(--ed-line);
+		/* The language list is drawn by the browser: dark on a dark block, light on a light one. */
+		color-scheme: var(--footer-scheme, normal);
+	}
+	/* A store that names its footer text gets it on the captions and links too, not a lighter tint, as
+	   on the default theme; fields and the language box sit on the footer's own ground. */
+	:global([data-layout]) .ed > :global(*) {
+		--background: var(--footer-bg, var(--foot-was-background));
+		--foreground: var(--footer-fg, var(--foot-was-foreground));
+		--muted-foreground: var(--footer-fg, var(--foot-was-muted-foreground));
+		--border: var(--footer-fg, var(--foot-was-border));
+		--input: var(--footer-fg, var(--foot-was-input));
+		--ring: var(--footer-fg, var(--foot-was-ring));
+		--primary-ink: var(--footer-fg, var(--foot-was-primary-ink));
+		--ed-ink: var(--foot-set-ink, var(--foot-was-ed-ink));
+		--ed-soft: var(--footer-soft, var(--foot-was-ed-soft));
+		--ed-line: var(--foot-set-line, var(--foot-was-ed-line));
+	}
+	/* The newsletter's Subscribe button: its own colours, its hover and focus ring derived from them by
+	   the button's own classes. */
+	:global([data-layout]) .ed :global(button[type='submit']) {
+		--primary: var(--footer-btn, var(--foot-was-primary));
+		--primary-foreground: var(--footer-btn-fg, var(--foot-was-primary-foreground));
 	}
 </style>

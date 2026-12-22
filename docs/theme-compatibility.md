@@ -23,24 +23,30 @@ reads `footer_background`, `footer_text`, `footer_button`, `footer_button_text`.
 | Theme | Kind | Replaces | Checkout | Footer tokens | Settings it fixes | e2e |
 |---|---|---|---|---|---|---|
 | `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs |
-| `aurum` | store | `AurumNav`, `AurumFooter`, `AurumHome`, `AurumHomepage`, `AurumNotFound`, `BagHeading`, `CategoryRail`, `DetailTools` | no | no | `list_filters_desktop: drawer`, `pdp_gallery: grid` (`AURUM_OPTIONS`) | none (`aurum-menu.test.ts` unit) |
-| `garden-bazaar` | store | `GardenNav`, `GardenFooter`, `GardenHome`, `GardenHomepage`, `GardenNotFound`, `GamlaCard` | no | no | none | none (`garden-identity.test.ts` unit) |
-| `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | no | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
-| `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | no | none | `premium-themes.spec.ts` |
-| `glow` | layout | header, footer, NotFound (shared) via CSS | no | no | none | `premium-themes.spec.ts` |
-| `hearth` | layout | header, footer, NotFound (shared) via CSS | yes | no | `list_columns_desktop: three`, `pdp_gallery: carousel` | `premium-themes.spec.ts` |
-| `heirloom` | layout, full | header, footer, own `NotFound.svelte`, home sections | yes | no | none | `heirloom-theme.spec.ts` (not in `premium-themes.spec.ts`) |
-| `market-day` | layout | header, footer, NotFound (shared) via CSS | no | no | `card_add_to_cart`, `card_add_style: filled`, `mobile_bottom_bar`, `categories_layout_mobile: sidebar`, `categories_picture_shape: circle` | `premium-themes.spec.ts` |
-| `playground` | layout | header, footer, NotFound (shared) via CSS | yes | no | `card_add_to_cart`, `card_add_style: filled` | `premium-themes.spec.ts` |
-| `ribbon` | layout | header, footer, NotFound (shared) via CSS | yes | no | none | `premium-themes.spec.ts` |
-| `runway` | layout | header, footer, NotFound (shared) via CSS | no | no | `list_filters_desktop: drawer`, `pdp_gallery: grid` | `premium-themes.spec.ts` |
+| `aurum` | store | `AurumNav`, `AurumFooter`, `AurumHome`, `AurumHomepage`, `AurumNotFound`, `BagHeading`, `CategoryRail`, `DetailTools` | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (`AURUM_OPTIONS`) | none (`aurum-menu.test.ts` unit) |
+| `garden-bazaar` | store | `GardenNav`, `GardenFooter`, `GardenHome`, `GardenHomepage`, `GardenNotFound`, `GamlaCard` | no | yes | none | none (`garden-identity.test.ts` unit) |
+| `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
+| `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |
+| `glow` | layout | header, footer, NotFound (shared) via CSS | no | yes | none | `premium-themes.spec.ts` |
+| `hearth` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `list_columns_desktop: three`, `pdp_gallery: carousel` | `premium-themes.spec.ts` |
+| `heirloom` | layout, full | header, footer, own `NotFound.svelte`, home sections | yes | yes | none | `heirloom-theme.spec.ts` (not in `premium-themes.spec.ts`) |
+| `market-day` | layout | header, footer, NotFound (shared) via CSS | no | yes | `card_add_to_cart`, `card_add_style: filled`, `mobile_bottom_bar`, `categories_layout_mobile: sidebar`, `categories_picture_shape: circle` | `premium-themes.spec.ts` |
+| `playground` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `card_add_to_cart`, `card_add_style: filled` | `premium-themes.spec.ts` |
+| `ribbon` | layout | header, footer, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |
+| `runway` | layout | header, footer, NotFound (shared) via CSS | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` | `premium-themes.spec.ts` |
 
 Facts behind the columns:
 
-- **Footer tokens.** The four `--footer-*` variables are read only by the default footer rules in `street.css`, which
-  are scoped `div.theme-default:not([data-layout]) footer.ed`. Every layout theme paints `footer.ed` with its own
-  background (`--muted`, `--primary`, `#fff` or `--rw-ink`), and `AurumFooter` and `GardenFooter` do not mention the
-  tokens. So a store on any non-default theme that sets a footer colour sees no change. This is a gap, not a design.
+- **Footer tokens.** Every theme reads them. The default theme's footer rules in `street.css` (scoped
+  `div.theme-default:not([data-layout]) footer.ed`) read them directly. On the layout themes, `footer.svelte` turns
+  them into `--foot-set-*` colours that exist only while a setting is set, and recolours the shared parts' tokens
+  (`--foreground`, `--muted-foreground`, `--ed-ink`, `--ed-soft`, `--ed-line`, `--border`, `--input`, `--ring`,
+  `--background`) on the footer's children and `--primary`/`--primary-foreground` on the Subscribe button. Each theme's
+  `styles.css` writes its own footer colours as `var(--foot-set-…, <its own colour>)`. Circuit's and Ribbon's accent
+  rule on top of the footer takes the button colour. `aurum.css` and `garden.css` do the same with `--au-set-*` and
+  `--gb-set-*`; Garden Bazaar's light band under the footer follows too, and it has no newsletter, so no button. With
+  none set, every footer colour computes exactly as before (checked element by element against `origin/gov2` at 360
+  and 1440 px, 22 Dec 2026). Lime and Noor, which draw their own footers, were not part of this.
 - **WhatsApp button side (`chat_button_side`).** Honoured by every theme: `whatsapp-chat-button.svelte` reads the
   setting, and `footer.svelte` mounts it outside the per-theme footer branch.
 - **Colours.** Layout themes read the store's `--primary`, `--foreground`, `--background` and `--muted` (Runway reads
@@ -67,7 +73,7 @@ Facts behind the columns:
 | `store_theme` in the public theme settings (`GET /x/layouts/theme`) | every layout theme | GoCommerce `ext/layouts` (`http.go`) |
 | The theme's id in the engine's premium list, to be picked and previewed | every layout theme | GoCommerce `ext/layouts/premium.go` |
 | `fullPremium` containing the id | `heirloom` only, so far | GoCommerce `ext/layouts/full_theme.go`, from #1074 |
-| `footer_*` and `chat_button_side` in the theme-settings registry | the default footer and the chat button | GoCommerce `ext/layouts/registry.go`, from #1091 |
+| `footer_*` and `chat_button_side` in the theme-settings registry | every theme's footer and the chat button | GoCommerce `ext/layouts/registry.go`, from #1091 |
 
 Without a build of the engine that names the theme, a store never gets it: `themeLayout()` only returns ids this build
 ships, and a full theme is never guessed from colours.
@@ -89,8 +95,8 @@ A theme may rely on:
 - The store's colour, font and corner tokens as CSS variables on the shell, and `withLayoutOptions` laying its
   `options` over the store's settings.
 
-A theme may **not** rely on: the markup of shared components beyond their hook classes, the footer tokens (see the gap
-above), or any slot other than `NotFound` (Aurum's and Garden Bazaar's parts are phase 2).
+A theme may **not** rely on: the markup of shared components beyond their hook classes, the footer tokens beyond the
+`--foot-set-*` names `footer.svelte` defines, or any slot other than `NotFound` (Aurum's and Garden Bazaar's parts are phase 2).
 
 How a breaking change is handled:
 

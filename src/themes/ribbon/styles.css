@@ -284,10 +284,12 @@
 }
 
 /* ---------- Footer: a burgundy rule, centred brand ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='ribbon'] footer.ed {
 	--ed-line: var(--rb-line);
-	border-top: 3px double hsl(var(--primary));
-	background: hsl(var(--muted));
+	/* The accent rule takes the footer's button colour, the footer's own accent. */
+	border-top: 3px double hsl(var(--footer-btn, var(--primary)));
+	background: var(--foot-set-bg, hsl(var(--muted)));
 }
 [data-layout='ribbon'] footer .foot-brand :is(h2, a, span) {
 	font-family: var(--font-heading);

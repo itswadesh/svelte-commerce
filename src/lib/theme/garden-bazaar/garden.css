@@ -202,15 +202,22 @@ svg{display:inline;flex:none;vertical-align:middle} input::placeholder{color:#75
 .quickCats { display:flex; gap:10px; flex-wrap:wrap; padding:0; margin:0 0 17px; list-style:none; }
 .quickCats a { display:block; padding:9px 13px; border:1px solid var(--stroke); border-radius:999px; font-size:.84rem; font-weight:650; background:white; }
 .quickCats a:hover { background:var(--mint); }
-.shopFooter { background:var(--deep); color:white; }
+/* The footer colours from the theme settings (theme-tokens.ts writes --footer-* only for a store that
+   chose them). --gb-set-* hold a colour only while the setting exists, so each rule falls back to
+   Garden Bazaar's own and a store that sets none sees no change. */
+.shopFooter { --gb-set-bg:hsl(var(--footer-bg)); --gb-set-ink:hsl(var(--footer-fg)); --gb-set-line:hsl(var(--footer-fg) / .2); }
+.shopFooter { background:var(--gb-set-bg, var(--deep)); color:var(--gb-set-ink, white); }
 .footerInner { max-width:1920px; margin:auto; padding:32px clamp(16px,3vw,50px) 21px; display:grid; gap:23px; grid-template-columns:1.25fr repeat(3,1fr); }
 .footerInner .brand { font-size:clamp(22px,2.2vw,34px); }
+/* The leaf-green half of the name and its mark are for the deep green ground; on a store's own ground they
+   take its footer text, so the name stays readable. */
+.footerInner .brand :is(span, svg) { color:var(--gb-set-ink, var(--leaf)); }
 .footerInner h2 { font-size:1rem; margin:0 0 10px; }
-.footerInner p { color:#d8ead9; margin:13px 0 0; max-width:28ch; }
+.footerInner p { color:var(--footer-soft, #d8ead9); margin:13px 0 0; max-width:28ch; }
 .footerInner ul { display:grid; gap:8px; list-style:none; margin:0; padding:0; }
-.footerInner nav a { color:#e6f3e4; font-size:.87rem; }
+.footerInner nav a { color:var(--footer-soft, #e6f3e4); font-size:.87rem; }
 .footerInner nav a:hover { text-decoration:underline; }
-.footerTail { max-width:1920px; margin:auto; padding:14px clamp(16px,3vw,50px); border-top:1px solid #476957; font-size:.8rem; color:#d8ead9; }
+.footerTail { max-width:1920px; margin:auto; padding:14px clamp(16px,3vw,50px); border-top:1px solid var(--gb-set-line, #476957); font-size:.8rem; color:var(--footer-soft, #d8ead9); }
 @media(max-width:1050px) {
   .rail { grid-auto-columns:calc((100% - 3 * var(--gap))/4); }
   .videoRail { grid-auto-columns:calc((100% - 2 * var(--gap))/3); }
@@ -284,8 +291,9 @@ svg{display:inline;flex:none;vertical-align:middle} input::placeholder{color:#75
 .productCard .productAction { display:block; border:1px solid var(--green); border-radius:9px; padding:8px 5px; text-align:center; grid-row:6; }
 .productCard .productAction:hover { background:var(--mint); }
 .catalogGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap,16px); }
-.footerTail { background:#f7f8f1; color:#5d6b61; max-width:none; padding:32px clamp(14px,3vw,56px); border-top:1px solid #d1d3cb; text-align:start; font-size:13px; }
-.footerTail a { color:#172c22; text-decoration:underline; text-underline-offset:2px; }
+/* The light band under the footer is part of it: a store's footer colours cover both. */
+.footerTail { background:var(--gb-set-bg, #f7f8f1); color:var(--footer-soft, #5d6b61); max-width:none; padding:32px clamp(14px,3vw,56px); border-top:1px solid var(--gb-set-line, #d1d3cb); text-align:start; font-size:13px; }
+.footerTail a { color:var(--gb-set-ink, #172c22); text-decoration:underline; text-underline-offset:2px; }
 @media(max-width:1050px) { .catalogGrid {grid-template-columns:repeat(4,minmax(0,1fr));} }
 @media(max-width:740px) {
   .greenBand nav,.landscapeGrid {grid-template-columns:repeat(2,minmax(0,1fr));}

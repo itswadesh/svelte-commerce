@@ -317,9 +317,11 @@
 }
 
 /* ---------- Footer: on white, columns side by side on computers ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='circuit'] footer.ed {
-	background: #fff;
-	border-top: 2px solid hsl(var(--primary));
+	background: var(--foot-set-bg, #fff);
+	/* The accent rule takes the footer's button colour, the footer's own accent. */
+	border-top: 2px solid hsl(var(--footer-btn, var(--primary)));
 }
 [data-layout='circuit'] footer :is(h2, h3) {
 	text-transform: uppercase;
