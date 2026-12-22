@@ -355,9 +355,10 @@
 }
 
 /* ---------- Footer: black, four columns of small capitals, a giant wordmark across the foot ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='runway'] footer.ed {
-	background: var(--rw-ink);
-	color: var(--rw-paper);
+	background: var(--foot-set-bg, var(--rw-ink));
+	color: var(--foot-set-ink, var(--rw-paper));
 	overflow: hidden;
 	/* The shared footer reads its ink, soft text and rules from these (app.css). */
 	--ed-ink: #fff;
@@ -365,7 +366,7 @@
 	--ed-line: hsl(0 0% 100% / 0.16);
 }
 [data-layout='runway'] footer.ed :is(.text-foreground, h2, h3) {
-	color: #fff;
+	color: var(--foot-set-ink, #fff);
 }
 [data-layout='runway'] footer.ed :is(.border-t, .border-b) {
 	border-color: var(--ed-line);
@@ -404,7 +405,7 @@
 	text-align: center;
 	overflow: hidden;
 	text-overflow: clip;
-	color: var(--rw-paper);
+	color: var(--foot-set-ink, var(--rw-paper));
 	pointer-events: none;
 	user-select: none;
 }

@@ -323,9 +323,10 @@
 }
 
 /* ---------- Footer: compact, contact and links first, on the leaf panel ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='market-day'] footer.ed {
-	background: hsl(var(--muted));
-	border-top: 1px solid var(--md-line);
+	background: var(--foot-set-bg, hsl(var(--muted)));
+	border-top: 1px solid var(--foot-set-line, var(--md-line));
 }
 [data-layout='market-day'] footer .foot-top {
 	padding-block: 1.5rem;
@@ -339,11 +340,11 @@
 }
 [data-layout='market-day'] footer .foot-bottom {
 	padding-block: 1rem;
-	border-color: var(--md-line);
+	border-color: var(--foot-set-line, var(--md-line));
 }
 [data-layout='market-day'] footer :is(h2, h3) {
 	font-weight: 700;
-	color: hsl(var(--primary));
+	color: var(--foot-set-ink, hsl(var(--primary)));
 }
 
 /* ---------- Phone bottom bar (on for this layout): a green pill behind the page being shown ---------- */

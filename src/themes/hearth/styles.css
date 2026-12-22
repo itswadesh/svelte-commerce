@@ -171,10 +171,11 @@
 }
 
 /* ---------- Footer: a warm sand band with a terracotta rule ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='hearth'] footer.ed {
 	--ed-line: var(--he-rule);
-	background: hsl(var(--muted));
-	border-top: 1px solid var(--he-rule);
+	background: var(--foot-set-bg, hsl(var(--muted)));
+	border-top: 1px solid var(--foot-set-line, var(--he-rule));
 }
 [data-layout='hearth'] footer .foot-brand :is(h2, a, span) {
 	font-family: var(--font-heading);

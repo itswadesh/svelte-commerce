@@ -323,8 +323,9 @@
 	padding-inline: var(--container-gutter, 16px);
 	padding-bottom: var(--container-gutter, 16px);
 }
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='glow'] footer.ed {
-	background: hsl(var(--muted));
+	background: var(--foot-set-bg, hsl(var(--muted)));
 	border: 0;
 	border-radius: calc(var(--gl-round) * 1.5);
 	max-width: calc(var(--container-max, 1240px) + 4rem);
@@ -333,7 +334,7 @@
 	--ed-line: var(--gl-line);
 }
 [data-layout='glow'] footer :is(h2, h3) {
-	color: hsl(var(--primary));
+	color: var(--foot-set-ink, hsl(var(--primary)));
 }
 
 /* ---------- Phone bottom bar, when the store has it on: a floating pill, the page's icon in plum ---------- */

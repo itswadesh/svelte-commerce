@@ -385,9 +385,10 @@
 }
 
 /* ---------- Footer: the wine block, white words, ruled rows ---------- */
+/* Colours: the theme settings' footer colours where a store set them (--foot-set-*, footer.svelte), else this theme's. */
 [data-layout='garnet'] footer.ed {
-	background: hsl(var(--primary));
-	color: #fff;
+	background: var(--foot-set-bg, hsl(var(--primary)));
+	color: var(--foot-set-ink, #fff);
 	border-top: 0;
 	/* The footer's own words and rules, recoloured for the wine ground (plain triplets, so a
 	   Tailwind opacity modifier on them still makes a valid colour). */
@@ -421,7 +422,7 @@
 	font-weight: 600;
 }
 [data-layout='garnet'] footer :is(.foot-top, .foot-bottom) {
-	border-color: rgb(255 255 255 / 0.25);
+	border-color: var(--foot-set-line, rgb(255 255 255 / 0.25));
 }
 [data-layout='garnet'] footer .foot-bottom {
 	justify-content: center;
@@ -429,17 +430,18 @@
 }
 [data-layout='garnet'] footer :is(input, select) {
 	background: transparent;
-	color: #fff;
-	border-color: rgb(255 255 255 / 0.6);
+	color: var(--foot-set-ink, #fff);
+	border-color: var(--foot-set-field, rgb(255 255 255 / 0.6));
 	border-radius: 0;
 }
 [data-layout='garnet'] footer input::placeholder {
-	color: rgb(255 255 255 / 0.7);
+	color: var(--foot-set-hint, rgb(255 255 255 / 0.7));
 }
 [data-layout='garnet'] footer button.bg-primary,
 [data-layout='garnet'] footer .ed-btn-base.bg-primary {
-	background: #fff;
-	color: hsl(var(--primary));
+	background: var(--foot-set-btn, #fff);
+	/* The footer's wine, not the button's own --primary, which is the store's button colour when set. */
+	color: var(--foot-set-btn-ink, hsl(var(--foot-was-primary)));
 }
 
 /* ---------- Not found: the cream panel with the wine heading ---------- */

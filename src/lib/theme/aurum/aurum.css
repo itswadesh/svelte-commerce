@@ -165,28 +165,39 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 [data-theme=aurum] .au-products .product-card [data-testid=product-title]{font-size:16px;min-height:2lh;color:#242424}
 @media(min-width:1800px){.au-shelf{--per-view:5}}
 @media(max-width:1100px){.au-shelf{--per-view:3}}
-.au-footer{background:#fafafa;color:#37352f;padding:48px 5% 16px;margin-top:32px}
+/* The footer colours from the theme settings (theme-tokens.ts writes --footer-* only for a store that
+   chose them). --au-set-* hold a colour only while the setting exists, so each rule below falls back to
+   Aurum's own and a store that sets none sees no change. The newsletter's shared parts read tokens,
+   recoloured on the footer inside, with Aurum's values taken here first (a property cannot fall back
+   to itself). */
+.au-footer{--au-set-bg:hsl(var(--footer-bg));--au-set-ink:hsl(var(--footer-fg));--au-set-line:hsl(var(--footer-fg) / .2);--au-set-field:hsl(var(--footer-fg) / .5);--au-set-btn:hsl(var(--footer-btn));--au-set-btn-ink:hsl(var(--footer-btn-fg));--au-was-fg:var(--foreground);--au-was-muted:var(--muted-foreground)}
+.au-footer>.shopFooter{--foreground:var(--footer-fg,var(--au-was-fg));--muted-foreground:var(--footer-fg,var(--au-was-muted))}
+.au-footer{background:var(--au-set-bg,#fafafa);color:var(--au-set-ink,#37352f);padding:48px 5% 16px;margin-top:32px}
 .au-foot-top{display:grid;grid-template-columns:minmax(0,1.65fr);grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:28px}
 .au-foot-logo{display:block;width:fit-content;margin:16px 0 10px;font:clamp(26px,2vw,36px)/1.2 var(--font-heading);letter-spacing:.8px}
 .au-foot-logo img{display:block;height:104px;width:auto;max-width:100%;object-fit:contain}
-.au-foot-line,.au-foot-contact{font-size:15px;max-width:290px;line-height:1.8;color:#777268;margin-top:14px}
+.au-foot-line,.au-foot-contact{font-size:15px;max-width:290px;line-height:1.8;color:var(--footer-soft,#777268);margin-top:14px}
 .au-foot-contact{font-size:13px}
-.au-foot-contact a:hover{color:#191713;text-decoration:underline}
+.au-foot-contact a:hover{color:var(--au-set-ink,#191713);text-decoration:underline}
 [data-theme=aurum] .au-footer h3{font:11px/1.15 var(--font-heading);letter-spacing:.8px;text-transform:capitalize;margin:5px 0 25px}
 .au-footer nav ul{list-style:none;margin:0;padding:0}
-.au-footer nav li a{display:block;margin-bottom:16px;font-size:14px;line-height:1.65;color:#6b655b;transition:color .2s}
-.au-footer nav li a:hover{color:#191713;text-decoration:underline}
-.au-foot-letter h2{font:21px/1.2 var(--font-heading)!important;color:#37352f}
-.au-foot-letter p{font-size:14px;line-height:1.7;color:#777268;max-width:340px}
-.au-foot-letter input{border:0!important;border-bottom:1px solid #cfc7b8!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0}
-.au-foot-letter input:focus-visible{border-bottom-color:#37352f!important}
+.au-footer nav li a{display:block;margin-bottom:16px;font-size:14px;line-height:1.65;color:var(--footer-soft,#6b655b);transition:color .2s}
+.au-footer nav li a:hover{color:var(--au-set-ink,#191713);text-decoration:underline}
+.au-foot-letter h2{font:21px/1.2 var(--font-heading)!important;color:var(--au-set-ink,#37352f)}
+.au-foot-letter p{font-size:14px;line-height:1.7;color:var(--footer-soft,#777268);max-width:340px}
+.au-foot-letter input{border:0!important;border-bottom:1px solid var(--au-set-field,#cfc7b8)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0}
+.au-foot-letter input:focus-visible{border-bottom-color:var(--au-set-ink,#37352f)!important}
 .au-foot-letter form .flex-col{flex-direction:row;align-items:flex-end}
 .au-foot-letter button[type=submit]{width:auto;border-radius:0;background:#292720;color:#fff;transition:background .3s}
 .au-foot-letter button[type=submit]:hover{background:#78664a}
-.au-foot-bottom{margin-top:24px;border-top:1px solid #d8d1c4;padding-top:16px;display:flex;justify-content:space-between;gap:16px 25px;flex-wrap:wrap;font-size:11px;color:#777268}
+/* The Subscribe button is drawn by the shared button rule above (.ed-btn-base.bg-primary); a store's footer button
+   colours replace its fill, label and edge, and its hover keeps the same swap, label colour behind button colour. */
+[data-theme=aurum] .au-foot-letter .ed-btn-base.bg-primary{background:var(--au-set-btn,#292720);color:var(--au-set-btn-ink,white);border-color:var(--au-set-btn,#292720)}
+[data-theme=aurum] .au-foot-letter .ed-btn-base.bg-primary:hover:not(:disabled){background:var(--au-set-btn-ink,white);color:var(--au-set-btn,#292720)}
+.au-foot-bottom{margin-top:24px;border-top:1px solid var(--au-set-line,#d8d1c4);padding-top:16px;display:flex;justify-content:space-between;gap:16px 25px;flex-wrap:wrap;font-size:11px;color:var(--footer-soft,#777268)}
 .au-foot-bottom nav{display:flex;flex-wrap:wrap;gap:8px 25px}
 .au-foot-bottom a{transition:color .2s}
-.au-foot-bottom a:hover{color:#191713}
+.au-foot-bottom a:hover{color:var(--au-set-ink,#191713)}
 .au-missing{text-align:center;padding:12vh 16px;background:var(--au-paper)}
 .au-missing span{font:84px var(--font-heading)}
 .au-missing p,.au-missing form{margin:24px auto}
