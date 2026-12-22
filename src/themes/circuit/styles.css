@@ -371,3 +371,53 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Spec-sheet plain: the number set like a
+ * part code over a short blue bar, small capitals on the controls, tight square corners. */
+[data-layout='circuit'] .tnf__code {
+	position: relative;
+	padding-bottom: 0.75rem;
+	color: hsl(var(--foreground));
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.04em;
+}
+[data-layout='circuit'] .tnf__code::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	width: 3rem;
+	height: 3px;
+	margin-left: -1.5rem;
+	background: hsl(var(--primary));
+}
+[data-layout='circuit'] .tnf__title {
+	font-size: clamp(1.375rem, 3.5vw, 1.75rem);
+}
+[data-layout='circuit'] .tnf__search {
+	gap: 0;
+	border: 1px solid var(--ci-line);
+	border-radius: 0.25rem;
+	transition: border-color 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .tnf__search:focus-within {
+	border-color: var(--ci-ring);
+}
+[data-layout='circuit'] .tnf__input {
+	border: 0;
+	border-radius: 0;
+	outline: none;
+}
+[data-layout='circuit'] .tnf__btn {
+	border-radius: 0.25rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+[data-layout='circuit'] .tnf__search .tnf__btn {
+	border-radius: 0 0.1875rem 0.1875rem 0;
+}
+[data-layout='circuit'] :is(.tnf__btn, .tnf__link):focus-visible {
+	outline-color: var(--ci-ring);
+}

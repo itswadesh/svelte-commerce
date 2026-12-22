@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AurumNotFound from '$lib/theme/aurum/AurumNotFound.svelte'
 	import GardenNotFound from '$lib/theme/garden-bazaar/GardenNotFound.svelte'
+	import { taxonomy } from '$lib/core/connectors/taxonomy'
 	import { page } from '$app/state'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { ShoppingBag, Home, ArrowLeft } from '@lucide/svelte'
@@ -17,7 +18,7 @@
 {:else if page.status === 404 && page.data?.themeParts?.NotFound}
 	{@const ThemeNotFound = page.data.themeParts.NotFound}
 	<!-- The active theme package's own missing page (src/themes/<id>/components.ts). -->
-	<ThemeNotFound />
+	<ThemeNotFound categories={taxonomy.many} />
 {:else}
 <div class="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4">
 	<div class="text-center">

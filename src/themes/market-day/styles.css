@@ -384,3 +384,47 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Quick and friendly: a bold number on a
+ * pale leaf disc, a full-width search, and big green buttons that fill the width on phones. */
+[data-layout='market-day'] .tnf__code {
+	display: grid;
+	width: 8rem;
+	height: 8rem;
+	place-items: center;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	font-size: 2.5rem;
+	font-weight: 800;
+}
+[data-layout='market-day'] .tnf__title {
+	font-weight: 800;
+}
+[data-layout='market-day'] .tnf__search {
+	max-width: 32rem;
+}
+[data-layout='market-day'] :is(.tnf__input, .tnf__btn) {
+	min-height: 3rem;
+	border-radius: var(--radius, 0.5rem);
+}
+[data-layout='market-day'] .tnf__input {
+	border-color: var(--md-line);
+	background: hsl(var(--muted) / 0.5);
+}
+[data-layout='market-day'] .tnf__btn {
+	font-size: 1rem;
+	font-weight: 700;
+}
+[data-layout='market-day'] .tnf__btn--ghost {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .tnf__actions {
+	max-width: 32rem;
+}
+[data-layout='market-day'] .tnf__link {
+	font-weight: 600;
+}
+[data-layout='market-day'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
+	outline-color: var(--md-ring);
+}

@@ -15,6 +15,6 @@
 		"list_filters_desktop": "drawer",
 		"pdp_gallery": "grid"
 	},
-	"components": [],
+	"components": ["NotFound"],
 	"notes": "Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
 }
