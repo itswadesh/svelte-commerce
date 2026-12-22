@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { page } from '$app/state'
+	import { themeOptions } from '$lib/composer/theme-options'
 
 	let isMounted = $state(false)
+	// The store's theme setting picks the corner; left unless it says right.
+	const onRight = $derived(themeOptions(page.data?.themeSettings).chat_button_side === 'right')
 	let whatsappChatButton = $state({})
 
 	onMount(() => {
@@ -20,7 +23,10 @@
 {#if isMounted && page?.data?.store?.plugins?.whatsappChatButton?.active && page?.data?.store?.plugins?.whatsappChatButton?.phone}
 	<button
 		onclick={openWhatsApp}
-		class="fixed bottom-[calc(max(5rem,var(--pdp-bar-space,0px)+0.75rem)+var(--bottom-bar-space,0px))] left-4 z-overlay flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-z-10 transition-all hover:shadow-z-10 sm:bottom-[calc(1.25rem+var(--bottom-bar-space,0px))]"
+		class="fixed bottom-[calc(max(5rem,var(--pdp-bar-space,0px)+0.75rem)+var(--bottom-bar-space,0px))] z-overlay flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-z-10 transition-all hover:scale-105 active:scale-95 motion-reduce:hover:scale-100 motion-reduce:active:scale-100 sm:bottom-[calc(1.25rem+var(--bottom-bar-space,0px))]"
+		class:left-4={!onRight}
+		class:right-4={onRight}
+		data-side={onRight ? 'right' : 'left'}
 		aria-label="Chat on WhatsApp"
 	>
 		<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#fff" viewBox="0 0 256 256"
