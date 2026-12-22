@@ -524,3 +524,210 @@
 [data-layout='runway'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
 	outline-color: var(--rw-ring);
 }
+
+/* ---------- Checkout (/checkout/*): editorial ink on paper, as on the bag: square corners, spaced small capitals for headings and labels, black square buttons, a double ink edge on the chosen option and the summary on the quiet panel. ----------
+   Rides on the checkout's hook classes (gb-checkout from the checkout layout, checkout-steps and
+   checkout-step__* in checkout-header.svelte, checkout-option on the delivery and payment tiles,
+   checkout-summary on the price summary, checkout-bar and data-testid='checkout-button' from
+   checkout-button.svelte), so the flow itself is untouched. Field borders are the text colour at
+   half strength, which keeps them over 3:1 on any light background the store picks; a rejected
+   field keeps the shared aria-invalid hook and gets a thick destructive edge as well. */
+[data-layout='runway'] .gb-checkout {
+	--co-line: hsl(var(--foreground) / 0.14);
+	--co-field: hsl(var(--foreground) / 0.5);
+	--co-ink: var(--rw-ink);
+	--co-ring: var(--rw-ring);
+}
+[data-layout='runway'] .gb-checkout > :is(header, footer) {
+	border-color: var(--co-line);
+}
+
+/* Steps */
+[data-layout='runway'] .gb-checkout .checkout-step__dot {
+	border-radius: 0;
+	border-color: var(--co-field);
+	transition: transform 200ms var(--rw-ease);
+}
+[data-layout='runway'] .gb-checkout .checkout-step__dot.bg-primary {
+	border-color: var(--co-ink);
+	background: var(--co-ink);
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='runway'] .gb-checkout .checkout-steps .text-primary {
+	color: var(--co-ink);
+}
+[data-layout='runway'] .gb-checkout .checkout-steps button:not(:disabled):hover .checkout-step__dot {
+	transform: scale(1.08);
+}
+[data-layout='runway'] .gb-checkout .checkout-step__rule {
+	background: var(--co-line);
+}
+
+/* Panels and headings. The section headings carry an inline body font, so the theme's needs !important. */
+[data-layout='runway'] .gb-checkout main :is(div, section, p):is(.rounded-lg, .rounded-radius).border:not(.checkout-option, .checkout-summary, [class*='destructive'], [class*='warning'], [class*='success']) {
+	border-radius: 0;
+	border-color: var(--co-line);
+	box-shadow: none;
+}
+[data-layout='runway'] .gb-checkout main h2 {
+	font-family: var(--font-heading) !important;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+}
+[data-layout='runway'] .gb-checkout main form label {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+
+/* Fields */
+[data-layout='runway'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]) {
+	min-height: 2.75rem;
+	border-width: 1px;
+	border-radius: 0;
+	border-color: var(--co-field);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--rw-ease), box-shadow 180ms var(--rw-ease);
+}
+[data-layout='runway'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='runway'] .gb-checkout main :is(input, textarea, select, [data-select-trigger]):focus-visible {
+	border-color: var(--co-ink);
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='runway'] .gb-checkout main :is(input, textarea).border-success {
+	border-color: hsl(var(--success));
+}
+[data-layout='runway'] .gb-checkout main :is(input, textarea, [data-select-trigger])[aria-invalid='true'] {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='runway'] .gb-checkout main .text-destructive {
+	font-weight: 600;
+}
+
+/* Delivery and payment tiles: a clear chosen state, a press, and the focus ring on the whole tile. */
+[data-layout='runway'] .gb-checkout .checkout-option {
+	min-height: 3.5rem;
+	border-width: 1px;
+	border-radius: 0;
+	border-color: var(--co-line);
+	box-shadow: none;
+	transition: transform 180ms var(--rw-ease), border-color 180ms var(--rw-ease), background-color 180ms var(--rw-ease);
+}
+[data-layout='runway'] .gb-checkout .checkout-option:hover {
+	border-color: hsl(var(--foreground) / 0.55);
+}
+[data-layout='runway'] .gb-checkout .checkout-option:active {
+	transform: scale(0.99);
+}
+[data-layout='runway'] .gb-checkout .checkout-option:has(input:checked) {
+	border-color: var(--co-ink);
+	box-shadow: inset 0 0 0 1px var(--rw-ink);
+	background: transparent;
+}
+[data-layout='runway'] .gb-checkout .checkout-option:has(input:focus-visible) {
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='runway'] .gb-checkout .checkout-option input[type='radio'] {
+	border-color: var(--co-field);
+}
+[data-layout='runway'] .gb-checkout .checkout-option input[type='radio']:checked {
+	border-color: var(--co-ink);
+}
+[data-layout='runway'] .gb-checkout .checkout-option input[type='radio'] + div {
+	background: var(--co-ink);
+}
+
+/* Summary and buttons */
+[data-layout='runway'] .gb-checkout .checkout-summary {
+	border-radius: 0;
+	border-color: var(--co-line);
+	box-shadow: none;
+}
+[data-layout='runway'] .gb-checkout main .ed-btn-base {
+	border-radius: 0;
+	transition: transform 150ms var(--rw-ease), background-color 150ms var(--rw-ease), color 150ms var(--rw-ease), border-color 150ms var(--rw-ease);
+}
+[data-layout='runway'] .gb-checkout main .ed-btn-base:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='runway'] .gb-checkout [data-testid='checkout-button'] {
+	font-family: var(--font-heading);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+/* The checkout's buttons are black whatever accent the store picked, like the rest of the theme. */
+[data-layout='runway'] .gb-checkout [data-testid='checkout-button']:not(:disabled) {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .gb-checkout [data-testid='checkout-button']:not(:disabled):hover {
+	background: color-mix(in srgb, var(--rw-ink) 82%, white);
+}
+/* Keep the theme's press: the opacity dip is what remains under reduced motion. */
+[data-layout='runway'] .gb-checkout main .ed-btn-base {
+	transition: transform 160ms var(--rw-ease), opacity 160ms var(--rw-ease), background-color 160ms var(--rw-ease), color 160ms var(--rw-ease), border-color 160ms var(--rw-ease);
+}
+[data-layout='runway'] .gb-checkout .checkout-summary {
+	border-color: transparent;
+	background: hsl(var(--muted));
+}
+[data-layout='runway'] .gb-checkout .checkout-summary .h-1 {
+	display: none;
+}
+[data-layout='runway'] .gb-checkout .checkout-summary h2 {
+	padding-bottom: 0.625rem;
+	border-bottom: 1px solid var(--rw-ink);
+}
+[data-layout='runway'] .gb-checkout .checkout-step__dot {
+	font-family: var(--font-heading);
+}
+[data-layout='runway'] .gb-checkout .checkout-steps span {
+	font-family: var(--font-heading);
+	font-size: 0.6875rem;
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+}
+/* On a phone the pinned total rides in the same black band as on the bag. */
+@media (max-width: 639.98px) {
+	[data-layout='runway'] .gb-checkout .checkout-bar {
+		background: var(--rw-ink);
+		border-top-color: transparent;
+		box-shadow: none;
+	}
+	[data-layout='runway'] .gb-checkout .checkout-bar > div > span {
+		color: var(--rw-paper);
+	}
+	[data-layout='runway'] .gb-checkout .checkout-bar > div > span:first-child {
+		color: hsl(var(--background) / 0.72);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	[data-layout='runway'] .gb-checkout .checkout-bar [data-testid='checkout-button']:not(:disabled) {
+		background: var(--rw-paper);
+		color: var(--rw-ink);
+		box-shadow: none;
+	}
+	[data-layout='runway'] .gb-checkout .checkout-bar :focus-visible {
+		outline-color: var(--rw-paper);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='runway'] .gb-checkout :is(.checkout-step__dot, .checkout-option, .ed-btn-base, input, textarea, select, [data-select-trigger]) {
+		transition: none;
+	}
+	[data-layout='runway'] .gb-checkout :is(.checkout-steps button:hover .checkout-step__dot, .checkout-option:active, .ed-btn-base:active) {
+		transform: none;
+	}
+}
