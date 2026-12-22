@@ -1,6 +1,6 @@
 /*
  * The default theme's look (owner, 21 Dec 2026: the default theme should follow India's big
- * youth-fashion stores): a quick, phone-first shop. Bold sans headings, an uppercase menu beside the
+ * youth-fashion stores): a quick, phone-first shop. Bold sans headings, a menu beside the
  * logo, a filled search field on wider screens, picture-led cards with the tag over the top corner,
  * the rating over the bottom corner and the price row as price, MRP and an uppercase saving, square
  * size chips, a heavy uppercase add-to-bag, rounded quick filters and uppercase footer heads.
@@ -28,7 +28,7 @@ div.theme-default:not([data-layout]) :where(h1, h2, h3, .page-heading, .section-
 	letter-spacing: -0.01em;
 }
 
-/* ---------- Header: hairline, uppercase menu, a search field from md up ---------- */
+/* ---------- Header: hairline, a menu in the shop's own lettering, a search field from md up ---------- */
 div.theme-default:not([data-layout]) header.ed {
 	box-shadow: none;
 	border-bottom: 1px solid hsl(var(--border));
@@ -43,8 +43,7 @@ div.theme-default:not([data-layout]) header .ed-nav-link {
 	color: hsl(var(--foreground));
 	font-size: 0.8125rem;
 	font-weight: 600;
-	letter-spacing: 0.03em;
-	text-transform: uppercase;
+	/* Menu items as the shop typed them, not in capitals (owner, 22 Dec 2026). */
 }
 div.theme-default:not([data-layout]) header .ed-nav-link:hover {
 	color: hsl(var(--primary-ink));
