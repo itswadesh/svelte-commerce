@@ -1,0 +1,104 @@
+# Theme compatibility matrix and contract version
+
+What each theme replaces, which store settings it honours, and what it needs from the engine. Companion to
+[theme-architecture.md](theme-architecture.md) (the packaging decision, which stays: themes are folders in this repo,
+not separate repos yet). Every cell was read from the code on 22 Dec 2026; change a cell in the same PR as the code.
+`tests/theme-compatibility-doc.test.ts` fails when a theme in the registry has no row here.
+
+Three kinds of theme:
+
+- **default** — `src/lib/theme/default` (`street.css`, `DefaultHomepage`, `DefaultProductCard`). The base every layout
+  draws over.
+- **layout** — `src/themes/<id>` (`theme.json`, `styles.css`, `components.ts`). CSS over the default markup, scoped by
+  `[data-layout='<id>']`; the store stays on the default theme, so plugins, bars and members-only prices work as before.
+- **store** — Aurum and Garden Bazaar, still in `src/lib/theme/<id>` with their own `data-theme`, components and CSS
+  (phase 2 of the architecture moves them).
+
+## Matrix
+
+Columns: **Replaces** = shared parts the theme draws itself. **Checkout** = styles `.gb-checkout`. **Footer tokens** =
+reads `footer_background`, `footer_text`, `footer_button`, `footer_button_text`. **Settings it fixes** = `theme.json`
+`options`, laid over the store's own settings by `withLayoutOptions`. **e2e** = browser spec that visits the theme.
+
+| Theme | Kind | Replaces | Checkout | Footer tokens | Settings it fixes | e2e |
+|---|---|---|---|---|---|---|
+| `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs |
+| `aurum` | store | `AurumNav`, `AurumFooter`, `AurumHome`, `AurumHomepage`, `AurumNotFound`, `BagHeading`, `CategoryRail`, `DetailTools` | no | no | `list_filters_desktop: drawer`, `pdp_gallery: grid` (`AURUM_OPTIONS`) | none (`aurum-menu.test.ts` unit) |
+| `garden-bazaar` | store | `GardenNav`, `GardenFooter`, `GardenHome`, `GardenHomepage`, `GardenNotFound`, `GamlaCard` | no | no | none | none (`garden-identity.test.ts` unit) |
+| `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | no | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
+| `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | no | none | `premium-themes.spec.ts` |
+| `glow` | layout | header, footer, NotFound (shared) via CSS | no | no | none | `premium-themes.spec.ts` |
+| `hearth` | layout | header, footer, NotFound (shared) via CSS | yes | no | `list_columns_desktop: three`, `pdp_gallery: carousel` | `premium-themes.spec.ts` |
+| `heirloom` | layout, full | header, footer, own `NotFound.svelte`, home sections | yes | no | none | `heirloom-theme.spec.ts` (not in `premium-themes.spec.ts`) |
+| `market-day` | layout | header, footer, NotFound (shared) via CSS | no | no | `card_add_to_cart`, `card_add_style: filled`, `mobile_bottom_bar`, `categories_layout_mobile: sidebar`, `categories_picture_shape: circle` | `premium-themes.spec.ts` |
+| `playground` | layout | header, footer, NotFound (shared) via CSS | yes | no | `card_add_to_cart`, `card_add_style: filled` | `premium-themes.spec.ts` |
+| `ribbon` | layout | header, footer, NotFound (shared) via CSS | yes | no | none | `premium-themes.spec.ts` |
+| `runway` | layout | header, footer, NotFound (shared) via CSS | no | no | `list_filters_desktop: drawer`, `pdp_gallery: grid` | `premium-themes.spec.ts` |
+
+Facts behind the columns:
+
+- **Footer tokens.** The four `--footer-*` variables are read only by the default footer rules in `street.css`, which
+  are scoped `div.theme-default:not([data-layout]) footer.ed`. Every layout theme paints `footer.ed` with its own
+  background (`--muted`, `--primary`, `#fff` or `--rw-ink`), and `AurumFooter` and `GardenFooter` do not mention the
+  tokens. So a store on any non-default theme that sets a footer colour sees no change. This is a gap, not a design.
+- **WhatsApp button side (`chat_button_side`).** Honoured by every theme: `whatsapp-chat-button.svelte` reads the
+  setting, and `footer.svelte` mounts it outside the per-theme footer branch.
+- **Colours.** Layout themes read the store's `--primary`, `--foreground`, `--background` and `--muted` (Runway reads
+  everything but `--primary`). Aurum and Garden Bazaar carry their own palette in `aurum.css` and `garden.css`; whether
+  they follow the store's colour tokens was not checked.
+- **Corners.** The store's `radius` becomes `--radius`. Of the layout themes only Market Day mentions `--radius` in its
+  `styles.css`; Glow and Playground set their own (`--gl-round`, `--pg-round`).
+- **Fonts.** Layout themes use `--font-heading` / `--font-body` (Garnet and Heirloom most); a theme's `signature`
+  lists the two faces the engine's preset sets.
+- **Plugins and sections.** No layout theme removes a plugin or a section; they restyle shared hooks (`.bottom-bar`,
+  `.announce-strip`, `site-brand`, `head-*`, `foot-*`). The only plugin behaviour a theme changes is through its
+  `options` column (Market Day turns the phone bar on).
+- **Checkout.** Six themes style the checkout (`5ca94fe91`, svelte-commerce #605). Glow, Market Day and Runway pass
+  only their colours, so checkout there looks like the default.
+- **NotFound.** Every layout theme exports `NotFound` (the shared `ThemeNotFound.svelte`, except Heirloom's own).
+- **e2e.** `premium-themes.spec.ts` walks eight layout themes at 360 and 1440 px, and skips unless `THEMES_STORE`,
+  `THEMES_ENGINE` and `THEMES_TOKEN` are set, so it does not run in a plain `bun run test`. Heirloom is covered by
+  `heirloom-theme.spec.ts` (preview, activation, switch back).
+
+## What a theme needs from the engine
+
+| Need | Applies to | Where |
+|---|---|---|
+| `store_theme` in the public theme settings (`GET /x/layouts/theme`) | every layout theme | GoCommerce `ext/layouts` (`http.go`) |
+| The theme's id in the engine's premium list, to be picked and previewed | every layout theme | GoCommerce `ext/layouts/premium.go` |
+| `fullPremium` containing the id | `heirloom` only, so far | GoCommerce `ext/layouts/full_theme.go`, from #1074 |
+| `footer_*` and `chat_button_side` in the theme-settings registry | the default footer and the chat button | GoCommerce `ext/layouts/registry.go`, from #1091 |
+
+Without a build of the engine that names the theme, a store never gets it: `themeLayout()` only returns ids this build
+ships, and a full theme is never guessed from colours.
+
+## Contract version
+
+The contract is `src/lib/theme/contract.ts` plus the hook classes on the shared components. There is no version number
+in the code today. The version below is a convention kept in this file.
+
+**Contract version: 1** (22 Dec 2026).
+
+A theme may rely on:
+
+- `ThemeManifest` fields `id`, `name`, `niche`, `kind`, `full`, `signature`, `options`, `components`, `notes`, checked
+  by `theme.schema.json`.
+- The one replaceable slot, `NotFound` (`THEME_SLOTS`), with props `{ product?, categories? }`.
+- Its CSS being written into the page head after every other stylesheet, and every rule sitting under
+  `[data-layout='<id>']`.
+- The store's colour, font and corner tokens as CSS variables on the shell, and `withLayoutOptions` laying its
+  `options` over the store's settings.
+
+A theme may **not** rely on: the markup of shared components beyond their hook classes, the footer tokens (see the gap
+above), or any slot other than `NotFound` (Aurum's and Garden Bazaar's parts are phase 2).
+
+How a breaking change is handled:
+
+1. A change is breaking if it removes or renames a manifest field, a slot, a prop of a slot, or a hook class a theme's
+   `styles.css` selects.
+2. The same PR updates every theme in `src/themes` and the rows above. All themes live in this repo, so none is left on
+   the old contract.
+3. Raise the contract version above and note what changed here, in one line.
+4. Adding a field, slot or hook class is not breaking; it needs no version change.
+5. If themes move to separate packages (the deferred step in theme-architecture.md), the version becomes the package's
+   semver and the rule becomes: a major bump for anything in step 1.
