@@ -7,6 +7,21 @@
 // package, which pulls in $app/navigation and cannot be loaded under vitest.
 export const hasSessionCookie = (cookie: string) => /(^|;)\s*me=[^;]/.test(cookie)
 
+// The same test on the server, with the `me` cookie's value as event.cookies.get returns it, decoded.
+// The core UserState reads that cookie only once the page has mounted, so a server-drawn page showed
+// every signed-in shopper the guest's "Login" until the script woke and swapped it for the profile.
+// Signed in means what the header takes it to mean once mounted: the UserState keeps the cookie only
+// when it holds a userId, and the header shows the account only when that user has a role.
+export function signedInFromMeCookie(value: string | undefined): boolean {
+	if (!value) return false
+	try {
+		const me = JSON.parse(value) as { userId?: unknown; role?: unknown } | null
+		return !!me?.userId && !!me?.role
+	} catch {
+		return false
+	}
+}
+
 // The GoCommerce connector keeps the shopper's bearer token in localStorage and writes only a fixed
 // marker into `connect.sid`, so the server, which checks a store's sign-in wall with the engine
 // (liveSession), would have nothing to check. This puts the token in the cookie in place of the
