@@ -1,0 +1,19 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "circuit",
+	"name": "Circuit",
+	"niche": "Electronics",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "dm-sans",
+		"body_font": "inter",
+		"background": "#f4f6f9",
+		"accent": "#2353d9"
+	},
+	"options": {
+		"list_filters_desktop": "sidebar"
+	},
+	"components": [],
+	"notes": "Electronics: the filters stay open beside the listing on computers."
+}

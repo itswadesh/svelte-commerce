@@ -1,0 +1,23 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "market-day",
+	"name": "Market Day",
+	"niche": "Grocery",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "poppins",
+		"body_font": "open-sans",
+		"background": "#fbfdf8",
+		"accent": "#1f7a3a"
+	},
+	"options": {
+		"card_add_to_cart": true,
+		"card_add_style": "filled",
+		"mobile_bottom_bar": true,
+		"categories_layout_mobile": "sidebar",
+		"categories_picture_shape": "circle"
+	},
+	"components": [],
+	"notes": "Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
+}

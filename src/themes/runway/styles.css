@@ -9,7 +9,7 @@
  * foot-*, cart-*, and the existing ed-*, edp-*, dpc*, cmp-* names), so every feature they draw
  * (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is untouched. Two
  * options it needs from markup, the filter drawer and the stacked gallery, are set in
- * src/lib/theme/layouts/index.ts. Colours come from the store's tokens: --foreground is the ink,
+ * its theme.json. Colours come from the store's tokens: --foreground is the ink,
  * --background the paper, --muted the quiet panel.
  * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
  */

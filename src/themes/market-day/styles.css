@@ -7,7 +7,7 @@
  * Structure rides on the hook classes the shared components carry (site-brand, site-menu, head-*,
  * foot-*, cart-*, loc-bar, and the existing ed-*, edp-*, dpc*, cmp-* names), so every feature they
  * draw (location bar, members-only prices, quantity pricing, bottom bar, chat buttons) is untouched.
- * The options it needs from markup are set in src/lib/theme/layouts/index.ts. Colours come from the
+ * The options it needs from markup are set in its theme.json. Colours come from the
  * store's tokens: --primary is the green, --muted the pale leaf panel.
  * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
  */

@@ -37,7 +37,7 @@ How many stores use each: not knowable from the code. A premium theme needs a gr
 A layout is structural CSS, not a component swap. The store stays on `data-theme='default'`, so its
 tokens, palette, members-only prices, location bar, quantity pricing, bottom bar, chat buttons and
 every plugin keep working with no second copy of their markup. The shell gets
-`data-layout='<id>'` (`src/lib/theme/layouts/index.ts`), and `src/lib/theme/layouts/<id>.css`
+`data-layout='<id>'` (`src/lib/theme/layouts/index.ts`), and the theme package's `src/themes/<id>/styles.css`
 rearranges the shared components through hook classes they carry:
 
 - header: `site-brand`, `site-menu`, `brand-wrap`, `brand-inner`, `head-start`, `head-search`,
@@ -48,7 +48,7 @@ rearranges the shared components through hook classes they carry:
   `cmp-*` (home sections), `bottom-bar*`
 
 A component is swapped only where CSS cannot reach (none needed for Heirloom or Runway). Where a
-layout needs markup that a theme option picks, `LAYOUT_OPTIONS` sets that option for the layout
+layout needs markup that a theme option picks, `options` in its `theme.json` sets that option for the layout
 (applied in `src/routes/+layout.server.ts`, over the default theme only).
 
 Which layout (owner, 21 Dec 2026: "selecting/previewing a theme must transform the ENTIRE storefront"):
@@ -60,18 +60,18 @@ Garden Bazaar and Aurum become `data-theme`; a built premium layout becomes `the
 default theme, whatever the store payload says. The shell, the product gallery and the error pages read
 `theme.layout`; nothing else works a layout out.
 
-**Full themes** (`FULL_THEMES`, Heirloom first) are drawn only when the engine names them, never guessed
+**Full themes** (`full: true` in `theme.json`, Heirloom first) are drawn only when the engine names them, never guessed
 from colours or faces. The engine activates them in the same store slot as Garden Bazaar and Aurum after
 a granted request, lays the theme's own tokens over the store's while it is on show, and switches back to
 Default. The other eight still fall back to their token signature for stores that copied one into their
-home page before the engine named them; each leaves `SIGNATURES` and joins `FULL_THEMES` (here and
+home page before the engine named them; each drops its `signature` and sets `full: true` in its `theme.json` (and joins
 `fullPremium` in the engine) when its layout covers every page.
 
-**Template contract for the next full theme:** (1) its `<id>.css` covers header, phone drawer, home,
+**Template contract for the next full theme** (package layout: docs/theme-architecture.md): (1) its `styles.css` covers header, phone drawer, home,
 listing, product, bag and checkout, information and account pages, overlays, empty and loading states,
-footer and phone bar, under `[data-layout='<id>']` only; (2) a `<Name>NotFound.svelte` drawn by the three
-`+error.svelte` pages on `theme.layout === '<id>'`; (3) remove it from `SIGNATURES`, add it to
-`FULL_THEMES` and to the engine's `fullPremium`; (4) screenshots of every route at 360, 390 and 1440 in
+footer and phone bar, under `[data-layout='<id>']` only; (2) a `NotFound.svelte` exported by its `components.ts`
+and listed in `components`, which the three `+error.svelte` pages draw; (3) set `signature: null` and `full: true`,
+and add it to the engine's `fullPremium`; (4) screenshots of every route at 360, 390 and 1440 in
 preview over Garden Bazaar and Aurum, and activated.
 
 A preview lasts the visit through the `gc_theme_preview` cookie (`src/lib/server/theme-preview.ts`): any
@@ -125,7 +125,7 @@ The jeweller's vitrine: a centred, spaced wordmark, gold hairlines instead of bo
 ### 2. Runway (fashion) - built
 
 Editorial black and white; the picture is the page. Two of its parts need markup an option picks
-(the filter drawer, the stacked gallery), so `LAYOUT_OPTIONS` in `src/lib/theme/layouts/index.ts`
+(the filter drawer, the stacked gallery), so `options` in `src/themes/runway/theme.json`
 sets `list_filters_desktop: 'drawer'` and `pdp_gallery: 'grid'` for it; the header gets `on-home` and
 `is-scrolled`, and the footer `data-wordmark`. The size guide link shows only where the store set one.
 
@@ -168,7 +168,7 @@ or skin-type fields to make chips from.
 
 ### 4. Market Day (grocery) - built
 
-Quick lists and big add buttons. `LAYOUT_OPTIONS` turns on the card add button (filled), the phone
+Quick lists and big add buttons. Its `options` turns on the card add button (filled), the phone
 bar, and the Categories page's side list with round pictures on phones. Not built, for want of
 markup or data: the location bar stays a strip under the header (it is a separate part, on the home
 page only) rather than inside the header row; the phone menu stays in the drawer (the menu's
@@ -194,7 +194,7 @@ bag is not grouped by delivery slot (the bag has no slots).
 
 ### 5. Circuit (electronics) - built
 
-Spec-first and dense. `LAYOUT_OPTIONS` keeps the filters open beside the listing. The menu row
+Spec-first and dense. Its `options` keeps the filters open beside the listing. The menu row
 starts with a "Menu" button (the existing menu drawer), not "All categories", since that is what it
 opens. Not built, for want of markup or data: compare (no compare feature), key specs on cards and
 warranty lines (products carry neither), a deals strip, sticky section tabs and a full-width spec
@@ -219,7 +219,7 @@ footer (no such store field).
 
 ### 6. Hearth (home decor) - built
 
-Warm, room-led, landscape pictures. `LAYOUT_OPTIONS` keeps cards three across and one picture at
+Warm, room-led, landscape pictures. Its `options` keeps cards three across and one picture at
 a time on the product page. Not built, for want of markup or data: "shop the room" banner rows in
 the listing (no room data), the details under the gallery split into story and buy columns (the
 buy box is one column; it sits centred under the picture), care notes in the bag (products carry
@@ -242,7 +242,7 @@ none) and a story band with a picture in the footer (no such store field).
 
 ### 7. Playground (kids) - built
 
-Bold, friendly, chunky targets. `LAYOUT_OPTIONS` gives every card a filled add button. The menu
+Bold, friendly, chunky targets. Its `options` gives every card a filled add button. The menu
 chips are the store's own menu links. Not built, for want of markup or data: age chips and the
 age range badge (products carry no age field), sticky chips over the listing, colourful
 category tiles on the home page (the theme's home has no category section), and a special empty
@@ -318,7 +318,7 @@ boutique: deep wine (#520d12), cream (#fbf4e6) and a gold focus mark; Oswald cap
 ### Default
 
 Owner, 21 Dec 2026 (Telegram): the default theme follows India's big youth-fashion stores. A quick,
-phone-first shop: bold sans headings, the menu in uppercase beside the logo, a filled search field
+phone-first shop: bold sans headings, the menu beside the logo in the shop's own lettering (owner, 22 Dec 2026: not in capitals), a filled search field
 from md up (the same search dialog), the card tag over the picture's top corner and the rating over
 its bottom one, price, MRP and an uppercase saving, square size chips, a heavy uppercase add-to-bag,
 a framed bag summary, uppercase footer column heads on the store's quiet panel, and a large-number
@@ -327,6 +327,23 @@ not-found page. `src/lib/theme/default/street.css`, scoped to
 components, render exactly as before. Everything stays the store's: colours, faces, radius, card
 and listing options. The footer stays light because a store's logo image is usually drawn for a
 light ground.
+
+Second pass (owner, 21 Dec 2026: "Make default theme exactly same as bewakoof.com"): the
+reference's measured sizes and weights, in Montserrat (SIL OFL) for stores that set no font
+(`street-faces.ts`, through the theme editor's font path); a 60px header with LOGIN in words after
+a hairline and the search field first; phones show search, wishlist and bag (the account is in the
+menu drawer); 8px picture corners; the sort as one "Sort by : <order>" box; the product name in
+grey under a brand line; the delivery check as one field with Check inside it; a dark footer
+(the store's ink) with the logo image shown light; on phones, home product grids, picture tiles
+and related products swipe sideways. Not copied: the reference's logo, name, yellow, pictures,
+illustrations, icons and words.
+
+Phone listing pass (owner, 21 Dec 2026): the theme announcement line shows on the home page only,
+whatever its "every page" choice (`announcementOnPage`; premium layouts keep the choice); the
+product count sits under the title in the top bar; the grid is 8px from the edges; chips use 12px
+labels; cards show name and price only (sizes and colour dots wait for the product page); the Sort /
+Filter bar is 52px with a short divider. The whole product name
+stays (card_title_lines, 12 Nov 2026 decision); the store can choose one line.
 
 ## Build order
 

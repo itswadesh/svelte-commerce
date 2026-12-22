@@ -6,7 +6,8 @@ decision needs the owner.
 One line per decision that still binds: the date, the rule, the reason in a few words. A newer
 decision replaces the line it supersedes. The full write-ups are in git history (before 2026-12-21).
 
-- 2026-12-21: Default theme follows India's big youth-fashion stores (patterns only, no assets, copy or brand colour): bold Inter 700 headings, heavy uppercase add-to-bag, the rest in `docs/theme-layouts.md` › Default (`street.css`, scoped to `div.theme-default:not([data-layout])`). Store settings still win.
+- 2026-12-21: Themes are packages separate from core: `src/themes/<id>/` (theme.json, styles.css, components.ts), reached only through `src/lib/theme/registry.ts` and loaded only for the stores that show them; a new theme edits no core file. Same repo until the hook classes stop changing with every theme (`docs/theme-architecture.md`).
+- 2026-12-21: Default theme follows India's big youth-fashion stores (patterns only, no assets, copy or brand colour): Montserrat (when the store sets no font, `street-faces.ts`) at 400-700, heavy uppercase add-to-bag, the theme announcement line on the home page only (owner, 21 Dec 2026), the rest in `docs/theme-layouts.md` › Default (`street.css`, scoped to `div.theme-default:not([data-layout])`). Store settings still win.
 - 2026-12-20: Quantity pricing can leave variants out (`quantityPriced: false`, engine D608); the "Buy more, pay less" table and add-to-bag price follow the chosen variant.
 - 2026-12-18: Garden Bazaar's home page keeps its design exactly but every word, picture and link is the store's (`garden-bazaar/garden-home.ts`); a part with no data is not drawn.
 - 2026-12-15: Phone sign-in works like bewakoof's: one phone field, one code step, a returning shopper is signed straight in and returned to their page; a new shopper gets one "Complete your profile" step.

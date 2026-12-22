@@ -137,6 +137,7 @@
 	<!-- The store's picture shape, as on the cards, and the photo fills it (.cart-thumb in app.css). -->
 	<a
 		href={productHref(cartProduct?.slug)}
+		data-vt-product-media={cartProduct?.slug}
 		class="cart-thumb block w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-muted"
 		style="aspect-ratio: var(--product-image-ratio, 3 / 4)"
 		onclick={closeDrawer}
@@ -178,28 +179,29 @@
 			</p>
 		{/if}
 
-		<!-- The stepper and remove used to be 22px and 32px boxes 11px apart, so a mis-tap deleted the
-		     line instead of adding one. `size="icon"` is the shared 44px-on-phone / 36px-from-md box
-		     the cart page uses, and the remove button is pushed to the far end of the row. -->
+		<!-- The stepper is the size chip's twin (owner, 21 Dec 2026: "Size drop down and cart buttons
+		     doesn't match"): one 28px box, small corners, the same border and 12px figures. Each
+		     button's hit-44 area keeps the tap target 44px tall, as the chip's invisible select does.
+		     The remove button is pushed to the far end of the row, clear of both. -->
 		<div class="mt-auto flex items-center justify-between gap-3 pt-1">
 			<div class="flex flex-wrap items-center gap-2">
-				<div class="flex items-center rounded-radius border border-border bg-background">
+				<div class="flex h-7 items-center rounded-sm border border-border bg-background" data-testid="line-stepper">
 					<Button
 						variant="ghost"
 						size="icon"
 						data-testid="decrease-quantity"
 						onclick={decrease}
-						class="rounded-r-none border-0"
+						class="hit-44 h-full w-9 rounded-r-none border-0 max-md:h-full max-md:w-9"
 						aria-label="Decrease quantity of {cartProduct?.title}"
 						disabled={isBusy || cartProduct.qty <= floor}
 					>
-						<Minus class="size-4" />
+						<Minus class="size-3.5" />
 					</Button>
 
 					<!-- Typed as well as stepped: a shopper buying 15 or 50 should not tap + that often.
 					     inputmode opens the phone's number pad; text, not type=number, so a wheel or an arrow
 					     key cannot change the bag by accident. -->
-					<span class="relative flex items-center justify-center">
+					<span class="relative flex h-full items-center justify-center">
 						<input
 							data-testid="item-quantity"
 							type="text"
@@ -217,7 +219,7 @@
 								if (e.key === 'Enter') e.currentTarget.blur()
 							}}
 							onchange={(e) => typed(e.currentTarget)}
-							class="h-9 w-10 rounded-sm bg-transparent text-center text-sm font-semibold tabular-nums text-foreground transition-[background-color,opacity] duration-150 focus:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0 md:w-11"
+							class="h-full w-9 rounded-none bg-transparent text-center text-xs font-semibold tabular-nums text-foreground transition-[background-color,opacity] duration-150 focus:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-0 md:w-11"
 						/>
 						{#if isBusy}
 							<span class="absolute inset-0 flex items-center justify-center" aria-live="polite">
@@ -230,12 +232,12 @@
 						variant="ghost"
 						size="icon"
 						data-testid="increase-quantity"
-						class="rounded-l-none border-0"
+						class="hit-44 h-full w-9 rounded-l-none border-0 max-md:h-full max-md:w-9"
 						aria-label="Increase quantity of {cartProduct?.title}"
 						disabled={isBusy}
 						onclick={increase}
 					>
-						<Plus class="size-4" />
+						<Plus class="size-3.5" />
 					</Button>
 				</div>
 				<LineSize line={cartProduct} />

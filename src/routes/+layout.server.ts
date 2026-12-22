@@ -9,6 +9,7 @@ import { tradeOffer } from '$lib/server/trade-portal'
 import { pluginOn } from '$lib/server/store-plugins'
 import { googleFontCss } from '$lib/server/font-css'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
+import { withStreetFaces } from '$lib/theme/default/street-faces.js'
 import { withLayoutOptions } from '$lib/theme/layouts/index.js'
 import { withAurumOptions } from '$lib/theme/aurum/options.js'
 import { services } from 'kitcommerce.config'
@@ -77,8 +78,6 @@ export async function load(event: any) {
 	// may frame the page, and only it, and its drafts redraw the part (ChromeEditorBridge).
 	// The theme editor's fonts, written into the page rather than linked (font-css.ts). Remembered
 	// for a day per address, so only a font's first visitor waits on Google, for at most 1.5 s.
-	const fontsHref = themeFontsHref(themeSettings)
-	const fontCss = fontsHref ? { href: fontsHref, css: await googleFontCss(fontsHref) } : null
 	const chromeEditor = preview?.editor && chrome[preview.page]?.preview ? { origin: preview.editor, part: preview.page } : null
 	if (chromeEditor) {
 		try {
@@ -89,6 +88,11 @@ export async function load(event: any) {
 	}
 	const theme = resolveStorefrontTheme(data?.store, host, themeSettings)
 	event.locals.storefrontTheme = theme.name
+	// The default theme's own faces fill what the store left unset (theme/default/street-faces.ts),
+	// after the theme is resolved, so a premium layout's signature is read from the store's own choice.
+	themeSettings = withStreetFaces(themeSettings, theme)
+	const fontsHref = themeFontsHref(themeSettings)
+	const fontCss = fontsHref ? { href: fontsHref, css: await googleFontCss(fontsHref) } : null
 	return {
 		...data,
 		// A preview's draft may name another menu than the published one, which the connector put in

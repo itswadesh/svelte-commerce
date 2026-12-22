@@ -58,11 +58,41 @@ function onScreen(el: Element, win: Window | null): boolean {
 	)
 }
 
-function cardFor(slug: string, doc: Document): Element | null {
-	for (const el of doc.querySelectorAll('[data-vt-product-media]')) {
-		if ((el as HTMLElement).dataset.vtProductMedia === slug && onScreen(el, doc.defaultView)) return el
+// The last tap, so the morph starts from the picture the shopper touched. The same product can sit
+// on a page twice (a card and the bag drawer, a reel over its own poster, Shop the look beside the
+// grid); the first match in the document may be hidden under an overlay or far from the finger.
+// A tap on a title link still finds its row's picture: the search walks up from the tapped element
+// and takes the first matching picture inside the nearest ancestor that holds one.
+let lastTap: { el: Element; at: number } | null = null
+const TAP_FRESH_MS = 1500
+
+export function rememberTaps(doc: Document = document): () => void {
+	const onTap = (event: Event) => {
+		if (event.target instanceof Element) lastTap = { el: event.target, at: Date.now() }
 	}
+	doc.addEventListener('click', onTap, true)
+	return () => doc.removeEventListener('click', onTap, true)
+}
+
+function firstMatch(root: Element, slug: string, win: Window | null): Element | null {
+	const matches = (el: Element) => (el as HTMLElement).dataset.vtProductMedia === slug && onScreen(el, win)
+	if (root.matches('[data-vt-product-media]') && matches(root)) return root
+	for (const el of root.querySelectorAll('[data-vt-product-media]')) if (matches(el)) return el
 	return null
+}
+
+function cardFor(slug: string, doc: Document, origin?: Element | null): Element | null {
+	for (let node = origin?.isConnected ? origin : null; node; node = node.parentElement) {
+		const found = firstMatch(node, slug, doc.defaultView)
+		if (found) return found
+	}
+	return firstMatch(doc.documentElement, slug, doc.defaultView)
+}
+
+function tapOrigin(): Element | null {
+	const tap = lastTap
+	lastTap = null
+	return tap && Date.now() - tap.at < TAP_FRESH_MS ? tap.el : null
 }
 
 const galleryOf = (doc: Document) => {
@@ -82,8 +112,9 @@ export function startRouteTransition(nav: RouteNavigation, doc: Document = docum
 	const fromSlug = productSlugOf(nav.from?.url.pathname)
 	const morph = !isReducedMotion()
 
+	const origin = tapOrigin()
 	clearMorph(doc)
-	const hasSource = morph && (toSlug ? mark(cardFor(toSlug, doc)) : fromSlug ? mark(galleryOf(doc)) : false)
+	const hasSource = morph && (toSlug ? mark(cardFor(toSlug, doc, origin)) : fromSlug ? mark(galleryOf(doc)) : false)
 
 	return new Promise((resolve) => {
 		const transition = doc.startViewTransition!(async () => {

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import AurumNotFound from '$lib/theme/aurum/AurumNotFound.svelte'
 	import GardenNotFound from '$lib/theme/garden-bazaar/GardenNotFound.svelte'
-	import HeirloomNotFound from '$lib/theme/layouts/HeirloomNotFound.svelte'
 	import { page } from '$app/state'
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { ShoppingBag, Home, ArrowLeft } from '@lucide/svelte'
@@ -15,8 +14,10 @@
 	<AurumNotFound />
 {:else if page.status === 404 && page.data?.theme?.name === 'garden-bazaar'}
 	<GardenNotFound />
-{:else if page.status === 404 && page.data?.theme?.layout === 'heirloom'}
-	<HeirloomNotFound />
+{:else if page.status === 404 && page.data?.themeParts?.NotFound}
+	{@const ThemeNotFound = page.data.themeParts.NotFound}
+	<!-- The active theme package's own missing page (src/themes/<id>/components.ts). -->
+	<ThemeNotFound />
 {:else}
 <div class="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4">
 	<div class="text-center">

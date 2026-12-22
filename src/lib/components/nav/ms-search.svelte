@@ -233,7 +233,7 @@
 											     uniform quiet placeholder says "no photo"; digits say "broken". -->
 												<span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-radius border bg-card">
 													{#if result.thumbnail}
-														<img src={result.thumbnail} alt="" class="size-full object-cover" />
+														<img src={result.thumbnail} alt="" class="size-full object-cover" data-vt-product-media={result?.slug} />
 													{:else}
 														<ImageOff class="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
 													{/if}

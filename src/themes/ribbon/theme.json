@@ -1,0 +1,16 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "ribbon",
+	"name": "Ribbon",
+	"niche": "Gifts",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "eb-garamond",
+		"body_font": "source-sans-3",
+		"background": "#fff8f3",
+		"accent": "#8f1d33"
+	},
+	"options": {},
+	"components": []
+}
