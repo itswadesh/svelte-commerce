@@ -76,6 +76,7 @@
 		"test": "vitest run",
 		"test:e2e": "playwright test",
 		"test:members-flow": "playwright test tests/members-prices.spec.ts tests/phone-otp-signin.spec.ts --project=chromium --reporter=line",
+		"test:themes": "playwright test tests/premium-themes.spec.ts --project=chromium --reporter=line",
 		"test:ui": "playwright test --ui",
 		"test:unit": "vitest",
 		"test:coverage": "vitest --coverage",
