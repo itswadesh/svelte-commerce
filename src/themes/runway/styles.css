@@ -20,6 +20,19 @@
 	--rw-ink: hsl(var(--foreground));
 	--rw-paper: hsl(var(--background));
 }
+
+/* Focus: every link, button, field and product card shows a 3 px ring in the theme's own colour, offset so
+   it reads against the page (and flips to the text colour on dark bands such as the footer). */
+[data-layout='runway'] {
+	--rw-ring: var(--rw-ink);
+}
+[data-layout='runway'] :is(a, button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+	outline: 3px solid var(--rw-ring);
+	outline-offset: 2px;
+}
+[data-layout='runway'] :is(footer, .announce-strip, .foot) :is(a, button, input, select, textarea, summary, [role='button']):focus-visible {
+	outline-color: currentColor;
+}
 @media (min-width: 1024px) {
 	[data-layout='runway'] {
 		--rw-row: 4rem;
@@ -446,6 +459,21 @@
 		transition: none;
 	}
 	[data-layout='runway'] .dpc:hover .dpc__frame {
+		transform: none;
+	}
+}
+
+/* Press feedback: a 160 ms dip in scale and opacity so a tap is felt before the page responds. */
+[data-layout='runway'] :is(.cmp-btn, .edp-atc, .ed-btn, .ed-btn-base, .dpc__add, .edp-pill, .pack-choice, .bottom-bar__link, header .ed-action, header .menu-btn, header .head-search button, header .head-cart button) {
+	transition: transform 160ms var(--rw-ease), opacity 160ms var(--rw-ease), background-color 160ms var(--rw-ease), color 160ms var(--rw-ease);
+}
+[data-layout='runway'] :is(.cmp-btn, .edp-atc, .ed-btn, .ed-btn-base, .dpc__add, .edp-pill, .pack-choice, .bottom-bar__link, header .ed-action, header .menu-btn, header .head-search button, header .head-cart button):active:not(:disabled) {
+	transform: scale(0.97);
+	opacity: 0.78;
+}
+@media (prefers-reduced-motion: reduce) {
+	/* No movement; the opacity dip still answers the press. */
+	[data-layout='runway'] :is(.cmp-btn, .edp-atc, .ed-btn, .ed-btn-base, .dpc__add, .edp-pill, .pack-choice, .bottom-bar__link, header .ed-action, header .menu-btn, header .head-search button, header .head-cart button):active:not(:disabled) {
 		transform: none;
 	}
 }

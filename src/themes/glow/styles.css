@@ -17,6 +17,19 @@
 	--gl-line: hsl(var(--primary) / 0.14);
 }
 
+/* Focus: every link, button, field and product card shows a 3 px ring in the theme's own colour, offset so
+   it reads against the page (and flips to the text colour on dark bands such as the footer). */
+[data-layout='glow'] {
+	--gl-ring: hsl(var(--primary));
+}
+[data-layout='glow'] :is(a, button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+	outline: 3px solid var(--gl-ring);
+	outline-offset: 2px;
+}
+[data-layout='glow'] :is(footer, .announce-strip, .foot) :is(a, button, input, select, textarea, summary, [role='button']):focus-visible {
+	outline-color: currentColor;
+}
+
 /* ---------- Header: tools at the edges in round chips, the wordmark centred, a pill search under it ---------- */
 [data-layout='glow'] header.ed {
 	box-shadow: none;

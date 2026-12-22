@@ -157,6 +157,10 @@
 [data-layout='playground'] .pack-choice {
 	border-radius: var(--pg-round);
 }
+/* White on the store's orange measured 4.42:1, just under the 4.5:1 text minimum. Ink the fill a touch darker (7% lower lightness) wherever white sits on --primary; the look is unchanged. */
+[data-layout='playground'] :is(.bg-primary, .ed-btn:not(.ed-btn--ghost), .ed-news__form button, .dpc__add.is-filled, .edp-atc) {
+	background-color: hsl(from hsl(var(--primary)) h s calc(l * 0.93));
+}
 [data-layout='playground'] .edp-atc {
 	border-radius: 999px;
 	font-weight: 800;

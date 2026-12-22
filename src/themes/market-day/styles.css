@@ -16,6 +16,19 @@
 	--md-line: hsl(var(--primary) / 0.16);
 }
 
+/* Focus: every link, button, field and product card shows a 3 px ring in the theme's own colour, offset so
+   it reads against the page (and flips to the text colour on dark bands such as the footer). */
+[data-layout='market-day'] {
+	--md-ring: hsl(var(--primary));
+}
+[data-layout='market-day'] :is(a, button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+	outline: 3px solid var(--md-ring);
+	outline-offset: 2px;
+}
+[data-layout='market-day'] :is(footer, .announce-strip, .foot) :is(a, button, input, select, textarea, summary, [role='button']):focus-visible {
+	outline-color: currentColor;
+}
+
 /* ---------- Header: name and tools on one line, the search field under them, a category strip ---------- */
 [data-layout='market-day'] header.ed {
 	box-shadow: none;

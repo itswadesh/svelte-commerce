@@ -48,7 +48,7 @@ body:has([data-theme=aurum]),div[data-theme=aurum],div[data-theme=aurum] :is(.bg
 .au-bag-slot{margin-left:8px;padding-left:15px;border-left:1px solid #e4dccd}
 .au-bag{position:relative;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e0d3bc;background:#fff;transition:color .2s,border-color .2s}
 .au-bag:hover{color:#93764c;border-color:#a98e61}
-.au-bag span{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;padding:0 4px;background:#92764b;color:#fff;font:10px/17px var(--font-body);text-align:center;box-shadow:0 0 0 2px #fff}
+.au-bag span{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;padding:0 4px;background:#846a43;color:#fff;font:10px/17px var(--font-body);text-align:center;box-shadow:0 0 0 2px #fff}
 .au-bar .au-menu{display:none}
 .au-header nav[aria-label=Shop]{position:relative;display:flex;justify-content:center;align-items:center;column-gap:24px;flex-wrap:wrap;border-block:1px solid #eeeae3;min-height:47px;padding:0 20px;font-size:14px}
 .au-item{display:flex;align-items:center;gap:5px}
@@ -224,7 +224,7 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 [data-theme=aurum] .ed-lh__desc{max-width:720px;font-size:15px;line-height:1.75;color:#79756e}
 [data-theme=aurum] .ed-lh__filters{height:40px;padding:0 16px;border:1px solid #292720;border-radius:0;background:#292720;color:#fff;font-size:13px;letter-spacing:.04em;transition:background .2s,color .2s}
 [data-theme=aurum] .ed-lh__filters:hover{background:#fff;color:#292720}
-[data-theme=aurum] .ed-lh__sortlabel{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#83755f}
+[data-theme=aurum] .ed-lh__sortlabel{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#7a6c56}
 [data-theme=aurum] .ed-lh__select{height:40px;border:1px solid #e7e3dc;border-radius:0;font-size:13px;transition:border-color .2s}
 [data-theme=aurum] .ed-lh__select:hover{border-color:#a28d69}
 /* Square corners on every panel, field and button, as the jeweller's own pages; chips stay pills. */
@@ -270,18 +270,18 @@ div[data-theme=aurum] main .qf__chip.qf__chip{border-radius:999px}
 [data-theme=aurum] .page-width.edp-root{width:100%;max-width:1600px;padding:26px 5% 32px}
 @media(min-width:1024px){[data-theme=aurum] .edp-grid{grid-template-columns:minmax(0,750fr) minmax(0,500fr);gap:46px}}
 [data-theme=aurum] .edp-buybox{gap:26px}
-[data-theme=aurum] .edp-cat{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#83755f;margin-bottom:14px}
+[data-theme=aurum] .edp-cat{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#7a6c56;margin-bottom:14px}
 [data-theme=aurum] .edp-variant,[data-theme=aurum] .edp-subtitle{font-size:13px;color:#625a4c}
 [data-theme=aurum] .edp-mrp{font-size:14px;color:#a19a8e}
 [data-theme=aurum] .edp-off{font-size:14px;font-weight:400;color:#715b36}
-[data-theme=aurum] .edp-opt-label{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#83755f}
+[data-theme=aurum] .edp-opt-label{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#7a6c56}
 [data-theme=aurum] .edp-opt-value{font-size:13px;color:#292720;text-transform:none;letter-spacing:0}
 [data-theme=aurum] .edp-gallery-grid{gap:12px}
 [data-theme=aurum] .edp-gallery-grid img{background:#f5f5f5;mix-blend-mode:multiply}
 [data-theme=aurum] .edp-atc{height:48px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 [data-theme=aurum] .edp-wish{border:1px solid #e7e3dc;border-radius:0;transition:color .2s,border-color .2s}
 [data-theme=aurum] .edp-wish:hover{color:#947d57;border-color:#a28d69}
-[data-theme=aurum] .edp-acc-label,[data-theme=aurum] .edp-related-eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#83755f;font-weight:400}
+[data-theme=aurum] .edp-acc-label,[data-theme=aurum] .edp-related-eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#7a6c56;font-weight:400}
 [data-theme=aurum] .edp-related-title{font:400 26px/1.25 var(--font-body);letter-spacing:-.3px}
 [data-theme=aurum] :is(.edp-pill,.pack-choice){border:var(--au-rule);border-radius:0;min-height:48px;transition:background .2s,border-color .2s}
 [data-theme=aurum] :is(.edp-on,.pack-choice:has(:checked)){border-color:#292720;background:var(--au-paper);color:#292720}
@@ -395,3 +395,4 @@ div[data-theme=aurum] main .qf__chip.qf__chip{border-radius:999px}
 	[data-theme=aurum] :is(.au-header,.au-home,.au-footer,.au-missing,.ed-plp,.edp-root,.cart-page) :is(*,*:after),
 	[data-theme=aurum] :is(.edp-grid,.ed-plp__main,.cart-grid){animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+[data-theme=aurum] .text-success{color:hsl(142 65% 25%)}
