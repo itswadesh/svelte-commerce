@@ -21,6 +21,10 @@ export type ThemeSettings = Partial<
 		| 'accent_text'
 		| 'muted'
 		| 'sale'
+		| 'footer_background'
+		| 'footer_text'
+		| 'footer_button'
+		| 'footer_button_text'
 		| 'heading_font'
 		| 'body_font'
 		| 'heading_weight'
@@ -298,6 +302,25 @@ export function themeTokenDeclarations(settings: ThemeSettings | null | undefine
 		// The warm band behind the hero and the strips is a literal colour, not a triplet.
 		out['--ed-canvas'] = muted
 	}
+
+	// The default theme's footer (street.css) reads these with today's colours as the fallback, so a
+	// store that sets none keeps its dark block exactly. Each is the merchant's colour as given: the
+	// panel warns when a pair reads poorly, as it does for the button colours.
+	const footerBackground = colour(s.footer_background)
+	const footerText = colour(s.footer_text)
+	const footerButton = colour(s.footer_button)
+	const footerButtonText = colour(s.footer_button_text)
+	if (footerBackground) {
+		out['--footer-bg'] = hexToTriplet(footerBackground)
+		// The language list is drawn by the browser: dark on a dark block, light on a light one.
+		out['--footer-scheme'] = contrast(footerBackground, '#000000') >= contrast(footerBackground, '#ffffff') ? 'light' : 'dark'
+	}
+	if (footerText) {
+		out['--footer-fg'] = hexToTriplet(footerText)
+		out['--footer-soft'] = footerText
+	}
+	if (footerButton) out['--footer-btn'] = hexToTriplet(footerButton)
+	if (footerButtonText) out['--footer-btn-fg'] = hexToTriplet(footerButtonText)
 
 	const heading = font(s.heading_font)
 	const body = font(s.body_font)

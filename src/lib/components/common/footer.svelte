@@ -50,7 +50,7 @@
 	// had switched social links off still rendered whatever handles happened to be on the record.
 	const socialSharing = $derived(storeData?.plugins?.socialSharingButtons)
 
-	// The WhatsApp button floats over the bottom-left corner of a phone screen (80px up, 56px tall).
+	// The WhatsApp button floats over a bottom corner of a phone screen (80px up, 56px tall).
 	// The last footer links cannot scroll out from under it, so the footer reserves that corner
 	// whenever the button is shown — the same condition whatsapp-chat-button.svelte renders on.
 	const whatsappShown = $derived(!!(storeData?.plugins?.whatsappChatButton?.active && storeData?.plugins?.whatsappChatButton?.phone))

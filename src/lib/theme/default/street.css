@@ -749,11 +749,17 @@ div.theme-default:not([data-layout]) [data-testid='pdp-delivery-check'] form but
 	opacity: 1;
 }
 
-/* ---------- Footer: the dark block, uppercase heads, small light links ---------- */
+/* ---------- Footer: the dark block, uppercase heads, small light links ----------
+   A store can repaint it from the theme settings (theme-tokens.ts: --footer-bg, --footer-fg,
+   --footer-btn, --footer-btn-fg). Each falls back to the colour drawn before those existed, so a
+   store that sets none keeps this block exactly. */
 div.theme-default:not([data-layout]) footer.ed {
-	background: hsl(var(--foreground));
-	color: hsl(var(--background));
-	--st-foot-soft: hsl(var(--background) / 0.72);
+	--st-foot-bg: var(--footer-bg, var(--foreground));
+	--st-foot-fg: var(--footer-fg, var(--background));
+	background: hsl(var(--st-foot-bg));
+	color: hsl(var(--st-foot-fg));
+	/* A store that names its footer text gets that colour on the links and captions too, not a 72% tint. */
+	--st-foot-soft: var(--footer-soft, hsl(var(--st-foot-fg) / 0.72));
 }
 div.theme-default:not([data-layout]) footer.ed :is(.text-foreground, .text-muted-foreground, .prose, .prose *, a, p, span, li, label) {
 	color: inherit;
@@ -762,11 +768,11 @@ div.theme-default:not([data-layout]) footer.ed :is(.text-muted-foreground, .pros
 	color: var(--st-foot-soft);
 }
 div.theme-default:not([data-layout]) footer.ed a:hover {
-	color: hsl(var(--background));
+	color: hsl(var(--st-foot-fg));
 	opacity: 0.8;
 }
 div.theme-default:not([data-layout]) footer.ed .foot-cols :where(h2, h3, p.font-semibold, p.font-bold) {
-	color: hsl(var(--background));
+	color: hsl(var(--st-foot-fg));
 	font-size: 1rem;
 	font-weight: 600;
 	letter-spacing: 0;
@@ -776,7 +782,7 @@ div.theme-default:not([data-layout]) footer.ed .foot-cols a {
 	font-weight: 500;
 }
 div.theme-default:not([data-layout]) footer.ed :is(.border-t, .border-b, .foot-bottom) {
-	border-color: hsl(var(--background) / 0.2);
+	border-color: hsl(var(--st-foot-fg) / 0.2);
 }
 /* The store's logo image is drawn for a light ground, so on the dark block it sits on a light panel
    in its own colours, the same mark as the header. Whitening it with a filter lost the brand's
@@ -788,35 +794,37 @@ div.theme-default:not([data-layout]) footer.ed .foot-brand a img {
 	background: hsl(var(--background));
 }
 div.theme-default:not([data-layout]) footer.ed input {
-	border-color: hsl(var(--background) / 0.4);
+	border-color: hsl(var(--st-foot-fg) / 0.4);
 	background: transparent;
-	color: hsl(var(--background));
+	color: hsl(var(--st-foot-fg));
 }
 /* The language box carries .text-foreground and .bg-background. The reset above turns its text into
    the footer's light ink but leaves its fill light, so the chosen language was light on light: a
    blank white box on the site and in the app. It sits on the dark ground like the inputs do, keeping
    the label's soft ink, and color-scheme makes the native list (Android's picker included) draw dark. */
 div.theme-default:not([data-layout]) footer.ed select {
-	border-color: hsl(var(--background) / 0.4);
+	border-color: hsl(var(--st-foot-fg) / 0.4);
 	background-color: transparent;
-	color-scheme: dark;
+	color-scheme: var(--footer-scheme, dark);
 }
 div.theme-default:not([data-layout]) footer.ed select:hover {
-	border-color: hsl(var(--background));
+	border-color: hsl(var(--st-foot-fg));
 }
 div.theme-default:not([data-layout]) footer.ed select:focus-visible {
-	outline-color: hsl(var(--background));
+	outline-color: hsl(var(--st-foot-fg));
 }
 div.theme-default:not([data-layout]) footer.ed select option {
-	background-color: hsl(var(--foreground));
-	color: hsl(var(--background));
+	background-color: hsl(var(--st-foot-bg));
+	color: hsl(var(--st-foot-fg));
 }
 div.theme-default:not([data-layout]) footer.ed input::placeholder {
-	color: hsl(var(--background) / 0.6);
+	color: hsl(var(--st-foot-fg) / 0.6);
 }
 div.theme-default:not([data-layout]) footer.ed button[type='submit'] {
-	background: hsl(var(--background));
-	color: hsl(var(--foreground));
+	background: hsl(var(--footer-btn, var(--background)));
+	color: hsl(var(--footer-btn-fg, var(--foreground)));
+	/* The default buttons' hairline is the accent; a store's own button colour carries its own edge. */
+	border-color: hsl(var(--footer-btn, var(--primary)));
 	font-weight: 600;
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
@@ -826,7 +834,7 @@ div.theme-default:not([data-layout]) footer.ed button[type='submit']:active {
 	transform: scale(0.98);
 }
 div.theme-default:not([data-layout]) footer.ed :focus-visible {
-	outline-color: hsl(var(--background));
+	outline-color: hsl(var(--st-foot-fg));
 }
 
 /* ---------- Bag and empty states: uppercase actions ---------- */
