@@ -318,7 +318,7 @@ boutique: deep wine (#520d12), cream (#fbf4e6) and a gold focus mark; Oswald cap
 ### Default
 
 Owner, 21 Dec 2026 (Telegram): the default theme follows India's big youth-fashion stores. A quick,
-phone-first shop: bold sans headings, the menu in uppercase beside the logo, a filled search field
+phone-first shop: bold sans headings, the menu beside the logo in the shop's own lettering (owner, 22 Dec 2026: not in capitals), a filled search field
 from md up (the same search dialog), the card tag over the picture's top corner and the rating over
 its bottom one, price, MRP and an uppercase saving, square size chips, a heavy uppercase add-to-bag,
 a framed bag summary, uppercase footer column heads on the store's quiet panel, and a large-number
