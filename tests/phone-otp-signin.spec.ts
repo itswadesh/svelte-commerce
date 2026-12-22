@@ -104,7 +104,15 @@ test.describe('phone and code sign-in', () => {
 		const seen = await answerCodes(page, { auth })
 		await phoneAndCode(page)
 		await page.waitForURL((u) => u.pathname === `/products/${SLUG}`, { timeout: 20_000 })
-		await expect(page.locator('input[type=email]:visible')).toHaveCount(0)
+		// The address changes before the product is drawn, and the sign-in screen still showing then has
+		// no email field either, so a check made at that moment passed whatever came next. Wait for the
+		// product itself, then look for anything asked of the shopper: an open dialog, the profile step,
+		// or an email field on the page. Not the footer's: the newsletter box sits there on every page,
+		// already filled with the shopper's own address.
+		await expect(page.getByRole('heading', { level: 1, name: 'Phone flow mug' })).toBeVisible()
+		await expect(page.getByRole('dialog')).toHaveCount(0)
+		await expect(page.getByRole('heading', { name: /complete your profile/i })).toHaveCount(0)
+		await expect(page.locator('main input[type=email]:visible')).toHaveCount(0)
 		await expect(page.getByRole('button', { name: /sign up|create account|new here/i })).toHaveCount(0)
 		await expectPriced(page)
 		await page.reload()
