@@ -791,6 +791,25 @@ div.theme-default:not([data-layout]) footer.ed input {
 	background: transparent;
 	color: hsl(var(--background));
 }
+/* The language box carries .text-foreground and .bg-background. The reset above turns its text into
+   the footer's light ink but leaves its fill light, so the chosen language was light on light: a
+   blank white box on the site and in the app. It sits on the dark ground like the inputs do, keeping
+   the label's soft ink, and color-scheme makes the native list (Android's picker included) draw dark. */
+div.theme-default:not([data-layout]) footer.ed select {
+	border-color: hsl(var(--background) / 0.4);
+	background-color: transparent;
+	color-scheme: dark;
+}
+div.theme-default:not([data-layout]) footer.ed select:hover {
+	border-color: hsl(var(--background));
+}
+div.theme-default:not([data-layout]) footer.ed select:focus-visible {
+	outline-color: hsl(var(--background));
+}
+div.theme-default:not([data-layout]) footer.ed select option {
+	background-color: hsl(var(--foreground));
+	color: hsl(var(--background));
+}
 div.theme-default:not([data-layout]) footer.ed input::placeholder {
 	color: hsl(var(--background) / 0.6);
 }
