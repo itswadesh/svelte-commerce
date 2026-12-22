@@ -34,6 +34,11 @@
 	let loadingMore = $state(false)
 	let loadFailed = $state(false)
 	let previousListingQueryKey = ''
+	// The page the URL named when the list was last seeded. The listing key leaves `page` out so the
+	// phone's infinite scroll (which never changes the URL) keeps its accumulated list, but the
+	// desktop pagination does change it: Next went to ?page=2, the new products arrived in
+	// page.data, and the grid kept drawing page 1 because the key had not moved.
+	let previousUrlPage = 0
 
 	const hasMore = $derived(currentPage < (data.products?.totalPages ?? 0))
 
@@ -98,13 +103,15 @@
 	})
 
 	$effect(() => {
-		if (listingQueryKey === previousListingQueryKey) return
+		const urlPage = Number(page.url.searchParams.get('page') ?? 1)
+		const sameListing = listingQueryKey === previousListingQueryKey
+		if (sameListing && urlPage === previousUrlPage) return
 
 		const isMount = previousListingQueryKey === ''
 		previousListingQueryKey = listingQueryKey
+		previousUrlPage = urlPage
 		loadFailed = false
 
-		const urlPage = Number(page.url.searchParams.get('page') ?? 1)
 		const cached = isMount ? readScrollCache(listingQueryKey) : null
 
 		if (cached && cached.currentPage > urlPage) {
@@ -114,7 +121,7 @@
 			products = data.products?.data ?? []
 			currentPage = urlPage
 		}
-		// Once per listing (a new category, search, filter or sort), for the products the server sent.
+		// Once per listing (a new category, search, filter or sort) or numbered page, for the products the server sent.
 		const hierarchy = data.products?.categoryHierarchy ?? []
 		const listName = page.url.searchParams.get('search')
 			? 'Search results'
