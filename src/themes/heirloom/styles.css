@@ -838,3 +838,178 @@
 		opacity: 1;
 	}
 }
+
+/* ---------- Checkout (/checkout/*): the jeweller's vitrine: square corners, gold hairlines, serif headings, spaced capitals for labels and buttons, and the framed summary from the bag. ----------
+   Rides on the checkout's hook classes (gb-checkout from the checkout layout, checkout-steps and
+   checkout-step__* in checkout-header.svelte, checkout-option on the delivery and payment tiles,
+   checkout-summary on the price summary, checkout-bar and data-testid='checkout-button' from
+   checkout-button.svelte), so the flow itself is untouched. Field borders are the text colour at
+   half strength, which keeps them over 3:1 on any light background the store picks; a rejected
+   field keeps the shared aria-invalid hook and gets a thick destructive edge as well. */
+[data-layout='heirloom'] .gb-checkout {
+	--co-line: var(--hl-line);
+	--co-field: hsl(var(--foreground) / 0.5);
+	--co-ink: hsl(var(--primary));
+	--co-ring: hsl(var(--primary));
+}
+[data-layout='heirloom'] .gb-checkout > :is(header, footer) {
+	border-color: var(--co-line);
+}
+
+/* Steps */
+[data-layout='heirloom'] .gb-checkout .checkout-step__dot {
+	border-radius: 999px;
+	border-color: var(--co-field);
+	transition: transform 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-step__dot.bg-primary {
+	border-color: var(--co-ink);
+	background: var(--co-ink);
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='heirloom'] .gb-checkout .checkout-steps .text-primary {
+	color: var(--co-ink);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-steps button:not(:disabled):hover .checkout-step__dot {
+	transform: scale(1.08);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-step__rule {
+	background: var(--co-line);
+}
+
+/* Panels and headings. The section headings carry an inline body font, so the theme's needs !important. */
+[data-layout='heirloom'] .gb-checkout main :is(div, section, p):is(.rounded-lg, .rounded-radius).border:not(.checkout-option, [class*='destructive'], [class*='warning'], [class*='success']) {
+	border-radius: 0;
+	border-color: var(--co-line);
+	box-shadow: none;
+}
+[data-layout='heirloom'] .gb-checkout main h2 {
+	font-family: var(--font-heading) !important;
+	font-size: 1.1875rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+}
+[data-layout='heirloom'] .gb-checkout main form label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+}
+
+/* Fields */
+[data-layout='heirloom'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]) {
+	min-height: 2.75rem;
+	border-width: 1px;
+	border-radius: 0;
+	border-color: var(--co-field);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--hl-ease), box-shadow 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='heirloom'] .gb-checkout main :is(input, textarea, select, [data-select-trigger]):focus-visible {
+	border-color: var(--co-ink);
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='heirloom'] .gb-checkout main :is(input, textarea).border-success {
+	border-color: hsl(var(--success));
+}
+[data-layout='heirloom'] .gb-checkout main :is(input, textarea, [data-select-trigger])[aria-invalid='true'] {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='heirloom'] .gb-checkout main .text-destructive {
+	font-weight: 600;
+}
+
+/* Delivery and payment tiles: a clear chosen state, a press, and the focus ring on the whole tile. */
+[data-layout='heirloom'] .gb-checkout .checkout-option {
+	min-height: 3.5rem;
+	border-width: 1px;
+	border-radius: 0;
+	border-color: var(--co-line);
+	box-shadow: none;
+	transition: transform 180ms var(--hl-ease), border-color 180ms var(--hl-ease), background-color 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option:hover {
+	border-color: hsl(var(--foreground) / 0.55);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option:active {
+	transform: scale(0.99);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option:has(input:checked) {
+	border-color: var(--co-ink);
+	box-shadow: inset 0 0 0 1px var(--hl-line-strong);
+	background: hsl(var(--muted));
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option:has(input:focus-visible) {
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option input[type='radio'] {
+	border-color: var(--co-field);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option input[type='radio']:checked {
+	border-color: var(--co-ink);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-option input[type='radio'] + div {
+	background: var(--co-ink);
+}
+
+/* Summary and buttons */
+[data-layout='heirloom'] .gb-checkout .checkout-summary {
+	border-color: var(--co-line);
+}
+[data-layout='heirloom'] .gb-checkout main .ed-btn-base {
+	border-radius: 0;
+	transition: transform 150ms var(--hl-ease), background-color 150ms var(--hl-ease), color 150ms var(--hl-ease), border-color 150ms var(--hl-ease);
+}
+[data-layout='heirloom'] .gb-checkout main .ed-btn-base:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='heirloom'] .gb-checkout [data-testid='checkout-button'] {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+}
+/* The shared hover lightens the button, which drops white text under 4.5:1 on mid-tone accents; here it deepens. */
+[data-layout='heirloom'] .gb-checkout [data-testid='checkout-button']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='heirloom'] .gb-checkout .checkout-summary {
+	border: 1px solid var(--hl-line-strong);
+	background: hsl(var(--muted));
+	outline: 1px solid var(--hl-line);
+	outline-offset: 4px;
+}
+[data-layout='heirloom'] .gb-checkout .checkout-summary h2 {
+	text-align: center;
+}
+[data-layout='heirloom'] .gb-checkout .checkout-summary .h-1 {
+	height: 1px;
+	width: 3rem;
+	margin-inline: auto;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] .gb-checkout .checkout-step__dot {
+	font-family: var(--font-heading);
+	font-weight: 500;
+}
+[data-layout='heirloom'] .gb-checkout .checkout-steps span {
+	text-transform: uppercase;
+	letter-spacing: var(--hl-track);
+	font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='heirloom'] .gb-checkout :is(.checkout-step__dot, .checkout-option, .ed-btn-base, input, textarea, select, [data-select-trigger]) {
+		transition: none;
+	}
+	[data-layout='heirloom'] .gb-checkout :is(.checkout-steps button:hover .checkout-step__dot, .checkout-option:active, .ed-btn-base:active) {
+		transform: none;
+	}
+}

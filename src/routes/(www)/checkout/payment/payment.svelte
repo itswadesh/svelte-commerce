@@ -205,7 +205,7 @@
 				{#each methods as method}
 					{@const methodFee = paymentFee(method)}
 					<label
-						class="relative flex cursor-pointer items-center justify-between rounded-lg border bg-background px-3 py-2.5 sm:px-6 sm:py-5 {paymentModule.selectedPGCode ==
+						class="checkout-option relative flex cursor-pointer items-center justify-between rounded-lg border bg-background px-3 py-2.5 sm:px-6 sm:py-5 {paymentModule.selectedPGCode ==
 							method?.code && paymentModule.listOfPaymentMethods?.length !== 1
 							? 'border-primary ring-1 ring-primary'
 							: 'border-border'}"
@@ -274,7 +274,7 @@
 				{#each paymentModule.shippingRates?.data as rate}
 					<label
 						for={rate.id}
-						class="flex items-center justify-between rounded-lg border bg-background px-3 py-2.5 transition sm:p-5-[transform,border-color,background-color] duration-fast ease-standard motion-safe:active:scale-[0.99] {cartState
+						class="checkout-option flex items-center justify-between rounded-lg border bg-background px-3 py-2.5 transition sm:p-5-[transform,border-color,background-color] duration-fast ease-standard motion-safe:active:scale-[0.99] {cartState
 							?.cart?.shippingRateId === rate.id
 							? ''
 							: 'shadow-sm'}"
@@ -406,7 +406,7 @@
 	<GiftWrapChoice />
 
 	<div class="space-y-3 sm:space-y-4">
-		<div class="space-y-3 rounded-lg border border-border bg-background p-3 sm:space-y-4 sm:p-6">
+		<div class="checkout-summary space-y-3 rounded-lg border border-border bg-background p-3 sm:space-y-4 sm:p-6">
 			<div class="mb-1 flex flex-col gap-1 sm:mb-6">
 				<h2 class="text-base font-bold text-foreground" style="font-family: var(--font-body);">Price summary</h2>
 				<div class="h-1 w-12 bg-primary max-sm:hidden"></div>
