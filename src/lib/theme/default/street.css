@@ -41,7 +41,8 @@ div.theme-default:not([data-layout]) header .site-menu > * + * {
 }
 div.theme-default:not([data-layout]) header .ed-nav-link {
 	color: hsl(var(--foreground));
-	font-size: 0.8125rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
 	font-weight: 600;
 	/* Menu items as the shop typed them, not in capitals (owner, 22 Dec 2026). */
 }
@@ -472,7 +473,7 @@ div.theme-default:not([data-layout]) .cmp-mc__media img {
 		height: 3.75rem;
 	}
 	div.theme-default:not([data-layout]) header .ed-nav-link {
-		font-size: 0.9375rem;
+		font-size: 0.75rem; /* extra small, same as phone (owner, 22 Dec 2026) */
 		font-weight: 500;
 		letter-spacing: 0;
 	}
