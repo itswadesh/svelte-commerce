@@ -11,7 +11,7 @@
 
 <!-- Shown on mobile too: it is the only step context and the only way back to cart/address there.
      Below sm only the current step keeps its label so all four steps still fit. -->
-<div class="mb-3 sm:mb-8">
+<div class="checkout-steps mb-3 sm:mb-8">
 	<div class="flex items-center justify-center space-x-2 sm:space-x-4 md:space-x-8">
 		<!-- Step 1: Cart -->
 		<Button
@@ -25,7 +25,7 @@
 		>
 			<div
 				class={cn(
-					'flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
+					'checkout-step__dot flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
 					step === 1 ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
 				)}
 			>
@@ -34,7 +34,7 @@
 			<span class="ml-2 text-xs font-bold {step === 1 ? '' : 'hidden sm:inline'}">Cart</span>
 		</Button>
 
-		<div class="h-px w-4 bg-border sm:w-8 md:w-16"></div>
+		<div class="checkout-step__rule h-px w-4 bg-border sm:w-8 md:w-16"></div>
 
 		<!-- Step 2: Address -->
 		<Button
@@ -48,7 +48,7 @@
 		>
 			<div
 				class={cn(
-					'flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
+					'checkout-step__dot flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
 					step === 2 ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
 				)}
 			>
@@ -58,7 +58,7 @@
 		</Button>
 
 		{#if !onePage}
-		<div class="h-px w-4 bg-border sm:w-8 md:w-16"></div>
+		<div class="checkout-step__rule h-px w-4 bg-border sm:w-8 md:w-16"></div>
 
 		<!-- Step 3: Payment -->
 		<Button
@@ -71,7 +71,7 @@
 		>
 			<div
 				class={cn(
-					'flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
+					'checkout-step__dot flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
 					step === 3 ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
 				)}
 			>
@@ -81,7 +81,7 @@
 		</Button>
 		{/if}
 
-		<div class="h-px w-4 bg-border sm:w-8 md:w-16"></div>
+		<div class="checkout-step__rule h-px w-4 bg-border sm:w-8 md:w-16"></div>
 
 		<!-- Step 4: Placed -->
 		<Button
@@ -94,7 +94,7 @@
 		>
 			<div
 				class={cn(
-					'flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
+					'checkout-step__dot flex size-6 items-center justify-center rounded-full border text-xs font-bold tracking-tight sm:size-7',
 					step === 4 ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
 				)}
 			>

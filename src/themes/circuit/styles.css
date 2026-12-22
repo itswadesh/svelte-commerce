@@ -421,3 +421,165 @@
 [data-layout='circuit'] :is(.tnf__btn, .tnf__link):focus-visible {
 	outline-color: var(--ci-ring);
 }
+
+/* ---------- Checkout (/checkout/*): square, dense and spec-like: cool grey lines, 4 px corners, uppercase small headings and a blue bar on the chosen option. ----------
+   Rides on the checkout's hook classes (gb-checkout from the checkout layout, checkout-steps and
+   checkout-step__* in checkout-header.svelte, checkout-option on the delivery and payment tiles,
+   checkout-summary on the price summary, checkout-bar and data-testid='checkout-button' from
+   checkout-button.svelte), so the flow itself is untouched. Field borders are the text colour at
+   half strength, which keeps them over 3:1 on any light background the store picks; a rejected
+   field keeps the shared aria-invalid hook and gets a thick destructive edge as well. */
+[data-layout='circuit'] .gb-checkout {
+	--co-line: var(--ci-line);
+	--co-field: hsl(var(--foreground) / 0.5);
+	--co-ink: hsl(var(--primary));
+	--co-ring: var(--ci-ring);
+}
+[data-layout='circuit'] .gb-checkout > :is(header, footer) {
+	border-color: var(--co-line);
+}
+
+/* Steps */
+[data-layout='circuit'] .gb-checkout .checkout-step__dot {
+	border-radius: 0.25rem;
+	border-color: var(--co-field);
+	transition: transform 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .gb-checkout .checkout-step__dot.bg-primary {
+	border-color: var(--co-ink);
+	background: var(--co-ink);
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='circuit'] .gb-checkout .checkout-steps .text-primary {
+	color: var(--co-ink);
+}
+[data-layout='circuit'] .gb-checkout .checkout-steps button:not(:disabled):hover .checkout-step__dot {
+	transform: scale(1.08);
+}
+[data-layout='circuit'] .gb-checkout .checkout-step__rule {
+	background: var(--co-line);
+}
+
+/* Panels and headings. The section headings carry an inline body font, so the theme's needs !important. */
+[data-layout='circuit'] .gb-checkout main :is(div, section, p):is(.rounded-lg, .rounded-radius).border:not(.checkout-option, [class*='destructive'], [class*='warning'], [class*='success']) {
+	border-radius: 0.25rem;
+	border-color: var(--co-line);
+	box-shadow: none;
+}
+[data-layout='circuit'] .gb-checkout main h2 {
+	font-family: var(--font-heading) !important;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+[data-layout='circuit'] .gb-checkout main form label {
+	font-weight: 600;
+}
+
+/* Fields */
+[data-layout='circuit'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]) {
+	min-height: 2.75rem;
+	border-width: 1px;
+	border-radius: 0.25rem;
+	border-color: var(--co-field);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--ci-ease), box-shadow 180ms var(--ci-ease);
+}
+[data-layout='circuit'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='circuit'] .gb-checkout main :is(input, textarea, select, [data-select-trigger]):focus-visible {
+	border-color: var(--co-ink);
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='circuit'] .gb-checkout main :is(input, textarea).border-success {
+	border-color: hsl(var(--success));
+}
+[data-layout='circuit'] .gb-checkout main :is(input, textarea, [data-select-trigger])[aria-invalid='true'] {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='circuit'] .gb-checkout main .text-destructive {
+	font-weight: 600;
+}
+
+/* Delivery and payment tiles: a clear chosen state, a press, and the focus ring on the whole tile. */
+[data-layout='circuit'] .gb-checkout .checkout-option {
+	min-height: 3.5rem;
+	border-width: 1px;
+	border-radius: 0.25rem;
+	border-color: var(--co-line);
+	box-shadow: none;
+	transition: transform 180ms var(--ci-ease), border-color 180ms var(--ci-ease), background-color 180ms var(--ci-ease);
+}
+[data-layout='circuit'] .gb-checkout .checkout-option:hover {
+	border-color: hsl(var(--foreground) / 0.55);
+}
+[data-layout='circuit'] .gb-checkout .checkout-option:active {
+	transform: scale(0.99);
+}
+[data-layout='circuit'] .gb-checkout .checkout-option:has(input:checked) {
+	border-color: var(--co-ink);
+	box-shadow: inset 3px 0 0 hsl(var(--primary));
+	background: hsl(var(--primary) / 0.05);
+}
+[data-layout='circuit'] .gb-checkout .checkout-option:has(input:focus-visible) {
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='circuit'] .gb-checkout .checkout-option input[type='radio'] {
+	border-color: var(--co-field);
+}
+[data-layout='circuit'] .gb-checkout .checkout-option input[type='radio']:checked {
+	border-color: var(--co-ink);
+}
+[data-layout='circuit'] .gb-checkout .checkout-option input[type='radio'] + div {
+	background: var(--co-ink);
+}
+
+/* Summary and buttons */
+[data-layout='circuit'] .gb-checkout .checkout-summary {
+	border-color: var(--co-line);
+}
+[data-layout='circuit'] .gb-checkout main .ed-btn-base {
+	border-radius: 0.25rem;
+	transition: transform 150ms var(--ci-ease), background-color 150ms var(--ci-ease), color 150ms var(--ci-ease), border-color 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .gb-checkout main .ed-btn-base:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='circuit'] .gb-checkout [data-testid='checkout-button'] {
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+/* The shared hover lightens the button, which drops white text under 4.5:1 on mid-tone accents; here it deepens. */
+[data-layout='circuit'] .gb-checkout [data-testid='checkout-button']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='circuit'] .gb-checkout main :is(div, section, p):is(.rounded-lg, .rounded-radius).border:not(.checkout-option, [class*='destructive'], [class*='warning'], [class*='success']) {
+	background: #fff;
+}
+[data-layout='circuit'] .gb-checkout .checkout-summary .h-1 {
+	display: none;
+}
+[data-layout='circuit'] .gb-checkout .checkout-summary h2 {
+	padding-bottom: 0.625rem;
+	border-bottom: 1px solid var(--ci-line);
+}
+@media (max-width: 639.98px) {
+	[data-layout='circuit'] .gb-checkout .checkout-bar {
+		border-top: 2px solid hsl(var(--primary));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='circuit'] .gb-checkout :is(.checkout-step__dot, .checkout-option, .ed-btn-base, input, textarea, select, [data-select-trigger]) {
+		transition: none;
+	}
+	[data-layout='circuit'] .gb-checkout :is(.checkout-steps button:hover .checkout-step__dot, .checkout-option:active, .ed-btn-base:active) {
+		transform: none;
+	}
+}
