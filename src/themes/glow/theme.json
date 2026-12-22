@@ -12,5 +12,5 @@
 		"accent": "#a8456b"
 	},
 	"options": {},
-	"components": []
+	"components": ["NotFound"]
 }

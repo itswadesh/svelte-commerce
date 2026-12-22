@@ -368,3 +368,59 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Soft and round: the number in a blush
+ * disc, a pill search field with the button inside it, pill buttons that lift a little on hover. */
+[data-layout='glow'] .tnf__code {
+	display: grid;
+	width: 9rem;
+	height: 9rem;
+	place-items: center;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	font-size: 2.75rem;
+}
+[data-layout='glow'] .tnf__search {
+	gap: 0.25rem;
+	border: 1px solid var(--gl-line);
+	border-radius: 999px;
+	background: hsl(var(--background));
+	padding: 0.25rem;
+	transition: border-color 200ms var(--gl-ease);
+}
+[data-layout='glow'] .tnf__search:focus-within {
+	border-color: var(--gl-ring);
+}
+[data-layout='glow'] .tnf__input {
+	border: 0;
+	border-radius: 999px;
+	outline: none;
+}
+[data-layout='glow'] .tnf__btn {
+	border-radius: 999px;
+	transition:
+		transform 200ms var(--gl-ease),
+		opacity 200ms var(--gl-ease);
+}
+[data-layout='glow'] .tnf__btn--ghost {
+	border-color: var(--gl-line);
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .tnf__btn:hover {
+	transform: translateY(-1px);
+}
+[data-layout='glow'] .tnf__btn:active {
+	transform: scale(0.97);
+}
+[data-layout='glow'] .tnf__link {
+	border-radius: 999px;
+	padding: 0 0.875rem;
+}
+[data-layout='glow'] :is(.tnf__btn, .tnf__link):focus-visible {
+	outline-color: var(--gl-ring);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='glow'] :is(.tnf__btn:hover, .tnf__btn:active) {
+		transform: none;
+	}
+}

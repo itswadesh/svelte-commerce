@@ -502,3 +502,55 @@
 		transform: none !important;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). A bold boutique card: condensed capitals,
+ * a cream panel, square wine buttons and a wine focus ring (the gold is too light to read as one
+ * on cream). */
+[data-layout='garnet'] .tnf {
+	margin: 2rem auto;
+	width: min(44rem, calc(100% - 2rem));
+	min-height: 0;
+	border: 1px solid var(--gn-line);
+	background: hsl(var(--muted));
+	padding: 3.5rem 1.25rem;
+}
+[data-layout='garnet'] .tnf__code {
+	color: hsl(var(--primary));
+	font-size: clamp(4rem, 14vw, 6rem);
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .tnf__title {
+	max-width: 28ch;
+	font-size: clamp(1.25rem, 4vw, 1.75rem);
+	font-weight: 700;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .tnf__lede {
+	color: hsl(var(--foreground) / 0.78);
+}
+[data-layout='garnet'] :is(.tnf__input, .tnf__btn) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .tnf__input {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .tnf__btn {
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .tnf__btn--ghost {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .tnf__link {
+	font-size: 0.75rem;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
+	outline-color: var(--gn-wine-deep);
+}

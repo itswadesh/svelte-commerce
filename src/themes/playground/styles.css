@@ -242,3 +242,49 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Bold and bouncy: a chunky number on a soft
+ * cream blob, thick rounded fields, and fat pill buttons that hop on hover. */
+[data-layout='playground'] .tnf__code {
+	border-radius: var(--pg-round);
+	background: hsl(var(--muted));
+	padding: 1.25rem 1.75rem;
+	font-weight: 900;
+	transform: rotate(-3deg);
+}
+[data-layout='playground'] .tnf__title {
+	font-weight: 800;
+}
+[data-layout='playground'] .tnf__input {
+	min-height: 3rem;
+	border-width: 2px;
+	border-radius: 999px;
+	padding: 0 1.25rem;
+}
+[data-layout='playground'] .tnf__btn {
+	min-height: 3rem;
+	border-radius: 999px;
+	padding: 0 1.5rem;
+	font-size: 1rem;
+	font-weight: 800;
+	transition:
+		transform 200ms var(--pg-ease),
+		opacity 200ms ease-out;
+}
+[data-layout='playground'] .tnf__btn--ghost {
+	border-width: 2px;
+}
+[data-layout='playground'] .tnf__btn:hover {
+	transform: translateY(-2px);
+}
+[data-layout='playground'] .tnf__btn:active {
+	transform: scale(0.95);
+}
+[data-layout='playground'] .tnf__link {
+	font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='playground'] :is(.tnf__btn:hover, .tnf__btn:active) {
+		transform: none;
+	}
+}

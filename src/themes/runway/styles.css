@@ -477,3 +477,50 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Editorial ink on paper: a giant heavy
+ * number, the title in spaced capitals, black square buttons and an outlined one beside it. */
+[data-layout='runway'] .tnf__code {
+	color: var(--rw-ink);
+	font-size: clamp(6rem, 28vw, 12rem);
+	font-weight: 900;
+	letter-spacing: -0.04em;
+}
+[data-layout='runway'] .tnf__title {
+	max-width: none;
+	line-height: 1.3;
+	font-size: clamp(1rem, 3vw, 1.25rem);
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] :is(.tnf__input, .tnf__btn) {
+	border-radius: 0;
+}
+[data-layout='runway'] .tnf__input {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .tnf__btn {
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .tnf__btn--primary {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .tnf__btn--ghost {
+	border-color: var(--rw-ink);
+	background: var(--rw-paper);
+	color: var(--rw-ink);
+}
+[data-layout='runway'] .tnf__link {
+	font-size: 0.75rem;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+	text-decoration: underline;
+}
+[data-layout='runway'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
+	outline-color: var(--rw-ring);
+}

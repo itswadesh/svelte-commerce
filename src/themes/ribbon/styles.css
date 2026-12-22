@@ -317,3 +317,41 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Wrapped like a gift tag: a serif number
+ * between two thin ribbon lines, burgundy square buttons, small spaced capitals on the links. */
+[data-layout='ribbon'] .tnf__code {
+	display: flex;
+	width: min(20rem, 80vw);
+	align-items: center;
+	gap: 1rem;
+	font-weight: 400;
+}
+[data-layout='ribbon'] .tnf__code::before,
+[data-layout='ribbon'] .tnf__code::after {
+	content: '';
+	flex: 1;
+	border-block: 1px solid var(--rb-line);
+	height: 4px;
+}
+[data-layout='ribbon'] .tnf__title {
+	font-weight: 400;
+}
+[data-layout='ribbon'] :is(.tnf__input, .tnf__btn) {
+	border-radius: 0;
+}
+[data-layout='ribbon'] .tnf__input {
+	border-color: var(--rb-line);
+}
+[data-layout='ribbon'] .tnf__btn--ghost {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+[data-layout='ribbon'] .tnf__link {
+	font-size: 0.75rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+[data-layout='ribbon'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
+	outline-color: var(--rb-ring);
+}

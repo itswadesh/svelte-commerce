@@ -67,7 +67,23 @@ describe('theme packages', () => {
 			}
 		}
 		expect(await loadThemeComponents(null)).toEqual({})
-		expect(await loadThemeComponents('runway')).toEqual({})
+		expect(await loadThemeComponents('no-such-theme')).toEqual({})
+	})
+
+	it('gives every theme package its own missing page, the premium themes sharing one', async () => {
+		// Before, only Heirloom had one and the other premium themes fell back to the plain core 404.
+		const shared = (await import('../src/lib/theme/ThemeNotFound.svelte')).default
+		for (const t of THEMES) {
+			const { NotFound } = await loadThemeComponents(t.id)
+			expect(NotFound, t.id).toBeTruthy()
+			if (t.id === 'heirloom') continue
+			expect(NotFound, t.id).toBe(shared)
+			// The shared markup is plain; the look is the theme's, so each one dresses the hooks.
+			expect(fs.readFileSync(path.join(themesDir, t.id, 'styles.css'), 'utf8'), t.id).toContain(`[data-layout='${t.id}'] .tnf__`)
+		}
+		// A theme's parts are manual chunks and Rollup pulls their imports in with them; importing the
+		// store config through the taxonomy from here broke the server build, so the page imports nothing.
+		expect(fs.readFileSync(path.join(root, 'src/lib/theme/ThemeNotFound.svelte'), 'utf8')).not.toMatch(/^\s*import\s/m)
 	})
 
 	it('is reached by core code only through the registry', () => {

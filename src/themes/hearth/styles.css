@@ -204,3 +204,39 @@
 		transform: none;
 	}
 }
+
+/* Missing page (the shared ThemeNotFound, $lib/theme). Warm and quiet: a light serif number
+ * between terracotta rules, square corners, and links underlined like the menu. */
+[data-layout='hearth'] .tnf__code {
+	display: flex;
+	width: min(20rem, 80vw);
+	align-items: center;
+	gap: 1.25rem;
+	font-weight: 400;
+}
+[data-layout='hearth'] .tnf__code::before,
+[data-layout='hearth'] .tnf__code::after {
+	content: '';
+	height: 1px;
+	flex: 1;
+	background: var(--he-rule);
+}
+[data-layout='hearth'] .tnf__title {
+	font-weight: 400;
+	font-size: clamp(1.625rem, 4.5vw, 2.25rem);
+}
+[data-layout='hearth'] :is(.tnf__input, .tnf__btn) {
+	border-radius: 0;
+}
+[data-layout='hearth'] .tnf__input {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .tnf__btn--ghost {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .tnf__link:hover {
+	text-decoration-color: hsl(var(--primary));
+}
+[data-layout='hearth'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
+	outline-color: var(--he-ring);
+}

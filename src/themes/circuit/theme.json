@@ -14,6 +14,6 @@
 	"options": {
 		"list_filters_desktop": "sidebar"
 	},
-	"components": [],
+	"components": ["NotFound"],
 	"notes": "Electronics: the filters stay open beside the listing on computers."
 }

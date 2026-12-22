@@ -18,6 +18,6 @@
 		"categories_layout_mobile": "sidebar",
 		"categories_picture_shape": "circle"
 	},
-	"components": [],
+	"components": ["NotFound"],
 	"notes": "Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
 }

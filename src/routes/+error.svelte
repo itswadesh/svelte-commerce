@@ -30,7 +30,7 @@
 {:else if page.status === 404 && page.data?.themeParts?.NotFound}
 	{@const ThemeNotFound = page.data.themeParts.NotFound}
 	<!-- The active theme package's own missing page (src/themes/<id>/components.ts). -->
-	<ThemeNotFound />
+	<ThemeNotFound categories={taxonomy.many} />
 {:else}
 <div class="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-16">
 	<div class="w-full max-w-2xl text-center">

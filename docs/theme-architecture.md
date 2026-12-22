@@ -17,9 +17,14 @@ src/themes/
     NotFound.svelte      markup only; its styles are in styles.css
   runway/
     theme.json
-    styles.css
+    styles.css           its look, the missing page's tnf__* hooks included
+    components.ts        export default { NotFound } — the shared $lib/theme/ThemeNotFound.svelte
   ...
 ```
+
+A theme whose missing page needs only its type, colours and corners exports the shared
+`src/lib/theme/ThemeNotFound.svelte` and dresses its `tnf__*` hooks in `styles.css` (every premium theme but
+Heirloom does). A theme that needs different markup, like Heirloom's drawn vitrine, ships its own `NotFound.svelte`.
 
 Core knows themes only through one typed contract and one registry:
 

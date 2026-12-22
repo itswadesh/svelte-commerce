@@ -40,8 +40,11 @@ export interface ThemeManifest {
 
 /** The parts a theme may replace, and the props each gets. */
 export interface ThemeComponents {
-	/** The missing page, drawn by the three +error.svelte pages on a 404. */
-	NotFound?: Component<{ product?: boolean }>
+	/**
+	 * The missing page, drawn by the three +error.svelte pages on a 404. `categories` is what the
+	 * store calls its categories (taxonomy.many), passed in so a theme's part need not import it.
+	 */
+	NotFound?: Component<{ product?: boolean; categories?: string }>
 }
 
 export type ThemeSlot = keyof ThemeComponents

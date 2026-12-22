@@ -15,6 +15,6 @@
 		"list_columns_desktop": "three",
 		"pdp_gallery": "carousel"
 	},
-	"components": [],
+	"components": ["NotFound"],
 	"notes": "Home decor: landscape cards three across, and one wide picture at a time on the product page."
 }
