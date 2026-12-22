@@ -46,7 +46,7 @@
 	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 	import { accountInBottomBar, themeOptions } from '$lib/composer/theme-options'
 	import { ArrowLeft } from '@lucide/svelte'
-	import { onNavigate } from '$app/navigation'
+	import { invalidateAll, onNavigate } from '$app/navigation'
 	import ProductBack from './product-back.svelte'
 	import { browser } from '$app/environment'
 	import { appHeaderFor, mainCategoryFromCookies } from '$lib/components/common/main-category'
@@ -115,6 +115,23 @@
 			history.back()
 		}
 	})
+
+	// Signing out, from the drawer or the account menu. Closing the drawer stepped back through its
+	// history entry, and that popstate cancelled sign-out's own move home, so a members-only shop
+	// (GoCommerce D449) kept showing the member's prices to a visitor no longer signed in. The entry is
+	// dropped first, as the bag's leaveTo does, and the page is read again as a guest's once signed
+	// out, however the navigation ended.
+	async function signOut() {
+		if (typeof window !== 'undefined' && history.state?.[sidebarHistoryKey] === true) {
+			const nextState = { ...history.state }
+			delete nextState[sidebarHistoryKey]
+			history.replaceState(nextState, '', window.location.href)
+		}
+		ownsSidebarHistoryEntry = false
+		navModule.openSidebar = false
+		await navModule.handleSignOut()
+		await invalidateAll()
+	}
 
 	const menuItemsUser = $derived.by(() => {
 		const items = [
@@ -401,7 +418,7 @@
 
 				<div class="head-account web-head flex h-full items-center font-sans {accountOnBar ? 'max-md:hidden' : ''}" data-testid="header-account">
 					{#if userState?.user?.role}
-						<ProfileDropdown onSignOut={navModule.handleSignOut} />
+						<ProfileDropdown onSignOut={signOut} />
 					{:else}
 						<!-- The glyph is 20px, so the target has to come from the box around it: 44px on
 						     phones, the compact 36px from md up, matching the other header actions. -->
@@ -627,10 +644,7 @@
 									<li>
 										<button
 											class="ed-drawer-signout flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-destructive transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
-											onclick={() => {
-												navModule.openSidebar = false
-												navModule.handleSignOut()
-											}}
+											onclick={signOut}
 										>
 											<LogOut class="h-4 w-4 text-destructive/70" />
 											<span>Sign out</span>

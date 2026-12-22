@@ -274,4 +274,27 @@ for (const [who, userAgent] of [
 
 			expect(errors, 'console and page errors').toEqual([])
 		})
+
+		// Signing out from the phone menu drawer left the page drawn for the member: closing the drawer
+		// stepped back through its history entry, and that popstate cancelled sign-out's own move home,
+		// so the home page kept every price for a visitor no longer signed in.
+		test('signing out from the menu drawer takes the prices away at once', async ({ page }) => {
+			await page.goto(`${STORE}/products/${SLUG}`)
+			await signInPrompt(page).first().click()
+			await page.waitForURL(/\/sign-in/)
+			await page.getByRole('button', { name: /^Sign in$/ }).click()
+			await page.getByRole('button', { name: 'Email' }).click()
+			await page.locator('input[type=email]:visible').fill(EMAIL)
+			await page.locator('input[type=password]:visible').fill(PASSWORD)
+			await page.locator('form button[type=submit]:visible').first().click()
+			await page.waitForURL((u) => u.pathname === `/products/${SLUG}`, { timeout: 20_000 })
+			await expectPriced(page)
+
+			await page.goto(`${STORE}/`)
+			await expect(page.locator('main')).toContainText(/\$\s?14(\.00)?\b/)
+			await page.getByRole('button', { name: 'Menu' }).locator('visible=true').first().click()
+			await page.locator('.ed-drawer-signout:visible').click()
+			await expect(page.locator('main')).not.toContainText(/\$\s?14(\.00)?\b/, { timeout: 10_000 })
+			await expect(page.locator('main').getByText('Sign in to see prices').first()).toBeVisible()
+		})
 	})
