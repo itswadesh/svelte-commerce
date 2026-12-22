@@ -428,3 +428,171 @@
 [data-layout='market-day'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
 	outline-color: var(--md-ring);
 }
+
+/* ---------- Checkout (/checkout/*): quick and practical, as on the cards: white tiles on leaf lines, the store radius, bold headings, a big green button and a green bar on the chosen option. ----------
+   Rides on the checkout's hook classes (gb-checkout from the checkout layout, checkout-steps and
+   checkout-step__* in checkout-header.svelte, checkout-option on the delivery and payment tiles,
+   checkout-summary on the price summary, checkout-bar and data-testid='checkout-button' from
+   checkout-button.svelte), so the flow itself is untouched. Field borders are the text colour at
+   half strength, which keeps them over 3:1 on any light background the store picks; a rejected
+   field keeps the shared aria-invalid hook and gets a thick destructive edge as well. */
+[data-layout='market-day'] .gb-checkout {
+	--co-line: var(--md-line);
+	--co-field: hsl(var(--foreground) / 0.5);
+	--co-ink: hsl(var(--primary));
+	--co-ring: var(--md-ring);
+}
+[data-layout='market-day'] .gb-checkout > :is(header, footer) {
+	border-color: var(--co-line);
+}
+
+/* Steps */
+[data-layout='market-day'] .gb-checkout .checkout-step__dot {
+	border-radius: 999px;
+	border-color: var(--co-field);
+	transition: transform 200ms var(--md-ease);
+}
+[data-layout='market-day'] .gb-checkout .checkout-step__dot.bg-primary {
+	border-color: var(--co-ink);
+	background: var(--co-ink);
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='market-day'] .gb-checkout .checkout-steps .text-primary {
+	color: var(--co-ink);
+}
+[data-layout='market-day'] .gb-checkout .checkout-steps button:not(:disabled):hover .checkout-step__dot {
+	transform: scale(1.08);
+}
+[data-layout='market-day'] .gb-checkout .checkout-step__rule {
+	background: var(--co-line);
+}
+
+/* Panels and headings. The section headings carry an inline body font, so the theme's needs !important. */
+[data-layout='market-day'] .gb-checkout main :is(div, section, p):is(.rounded-lg, .rounded-radius).border:not(.checkout-option, .checkout-summary, [class*='destructive'], [class*='warning'], [class*='success']) {
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--co-line);
+	box-shadow: none;
+}
+[data-layout='market-day'] .gb-checkout main h2 {
+	font-family: var(--font-heading) !important;
+	font-size: 1.125rem;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+[data-layout='market-day'] .gb-checkout main form label {
+	font-weight: 600;
+}
+
+/* Fields */
+[data-layout='market-day'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]) {
+	min-height: 2.75rem;
+	border-width: 1px;
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--co-field);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--md-ease), box-shadow 180ms var(--md-ease);
+}
+[data-layout='market-day'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='market-day'] .gb-checkout main :is(input, textarea, select, [data-select-trigger]):focus-visible {
+	border-color: var(--co-ink);
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='market-day'] .gb-checkout main :is(input, textarea).border-success {
+	border-color: hsl(var(--success));
+}
+[data-layout='market-day'] .gb-checkout main :is(input, textarea, [data-select-trigger])[aria-invalid='true'] {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='market-day'] .gb-checkout main .text-destructive {
+	font-weight: 600;
+}
+
+/* Delivery and payment tiles: a clear chosen state, a press, and the focus ring on the whole tile. */
+[data-layout='market-day'] .gb-checkout .checkout-option {
+	min-height: 3.5rem;
+	border-width: 1px;
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--co-line);
+	box-shadow: none;
+	transition: transform 180ms var(--md-ease), border-color 180ms var(--md-ease), background-color 180ms var(--md-ease);
+}
+[data-layout='market-day'] .gb-checkout .checkout-option:hover {
+	border-color: hsl(var(--foreground) / 0.55);
+}
+[data-layout='market-day'] .gb-checkout .checkout-option:active {
+	transform: scale(0.99);
+}
+[data-layout='market-day'] .gb-checkout .checkout-option:has(input:checked) {
+	border-color: var(--co-ink);
+	box-shadow: inset 4px 0 0 hsl(var(--primary)), inset 0 0 0 1px hsl(var(--primary));
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .gb-checkout .checkout-option:has(input:focus-visible) {
+	outline: 3px solid var(--co-ring);
+	outline-offset: 2px;
+}
+[data-layout='market-day'] .gb-checkout .checkout-option input[type='radio'] {
+	border-color: var(--co-field);
+}
+[data-layout='market-day'] .gb-checkout .checkout-option input[type='radio']:checked {
+	border-color: var(--co-ink);
+}
+[data-layout='market-day'] .gb-checkout .checkout-option input[type='radio'] + div {
+	background: var(--co-ink);
+}
+
+/* Summary and buttons */
+[data-layout='market-day'] .gb-checkout .checkout-summary {
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--co-line);
+	box-shadow: none;
+}
+[data-layout='market-day'] .gb-checkout main .ed-btn-base {
+	border-radius: var(--radius, 0.5rem);
+	transition: transform 150ms var(--md-ease), background-color 150ms var(--md-ease), color 150ms var(--md-ease), border-color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .gb-checkout main .ed-btn-base:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='market-day'] .gb-checkout [data-testid='checkout-button'] {
+	min-height: 3rem;
+	font-size: 1rem;
+	font-weight: 700;
+}
+[data-layout='market-day'] .gb-checkout main :is(div, section, p):is(.rounded-lg, .rounded-radius).border:not(.checkout-option, .checkout-summary, [class*='destructive'], [class*='warning'], [class*='success']) {
+	background: #fff;
+}
+/* The summary sits on the leaf panel, like the quantity-price table on the product page. */
+[data-layout='market-day'] .gb-checkout .checkout-summary {
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .gb-checkout .checkout-summary .h-1 {
+	border-radius: 999px;
+}
+[data-layout='market-day'] .gb-checkout .checkout-step__dot {
+	font-weight: 700;
+}
+/* The shared hover lightens the button, which drops white text under 4.5:1 on mid-tone accents; here it deepens. */
+[data-layout='market-day'] .gb-checkout [data-testid='checkout-button']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+@media (max-width: 639.98px) {
+	[data-layout='market-day'] .gb-checkout .checkout-bar {
+		border-top: 1px solid var(--md-line);
+		background: hsl(var(--muted));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='market-day'] .gb-checkout :is(.checkout-step__dot, .checkout-option, .ed-btn-base, input, textarea, select, [data-select-trigger]) {
+		transition: none;
+	}
+	[data-layout='market-day'] .gb-checkout :is(.checkout-steps button:hover .checkout-step__dot, .checkout-option:active, .ed-btn-base:active) {
+		transform: none;
+	}
+}
