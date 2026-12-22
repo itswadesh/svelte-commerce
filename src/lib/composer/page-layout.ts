@@ -7,6 +7,7 @@
  */
 import type { ComposerLayout, ComposerSection } from './helpers.js'
 import { editorOrigin } from './editor-bridge.js'
+import { slimLayout } from '$lib/product/card-product.js'
 
 export type TemplatePage = 'product' | 'collection'
 
@@ -53,7 +54,8 @@ export async function fetchTemplate(services: object, page: TemplatePage, previe
 	const fetchIt = page === 'product' ? layouts?.getProductLayout : layouts?.getCollectionLayout
 	if (typeof fetchIt !== 'function') return null
 	try {
-		return templateLayout(await fetchIt.call(layouts, preview ? { preview } : {}), page)
+		// A template's product grids go into the page's data as cards (card-product.ts), not whole.
+		return slimLayout(templateLayout(await fetchIt.call(layouts, preview ? { preview } : {}), page))
 	} catch {
 		return null
 	}
