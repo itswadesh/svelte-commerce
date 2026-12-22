@@ -32,7 +32,7 @@
 	import StoreFont from '$lib/components/common/store-font.svelte'
 	import StorePalette from '$lib/components/common/store-palette.svelte'
 	import { guardStorePalette } from '$lib/components/common/store-palette-guard.js'
-	import { startRouteTransition } from '$lib/motion/route-transition'
+	import { rememberTaps, startRouteTransition } from '$lib/motion/route-transition'
 	import ChromeEditorBridge from '$lib/composer/ChromeEditorBridge.svelte'
 	import ThemePreviewBar from '$lib/components/common/theme-preview-bar.svelte'
 	import { allowEarlyPictures } from '$lib/core/components/image/lazy-img.svelte'
@@ -74,6 +74,7 @@
 	})
 
 	// Every page change crossfades; opening a product morphs its image. See route-transition.ts.
+	$effect(() => rememberTaps())
 	onNavigate((navigation) => {
 		// Land at the top the moment the new page is in the DOM, ahead of the crossfade's snapshot of
 		// it. The `afterNavigate` reset below waits for the product page's own `?variant_id=` reload

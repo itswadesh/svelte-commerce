@@ -246,6 +246,7 @@
 							<img
 								src={product.image || product.img || product.thumbnail}
 								alt={product.name || product.title}
+								data-vt-product-media={product.slug}
 							/>
 							{#if product.mrp && product.price && product.mrp > product.price}
 								<em>{Math.round(((product.mrp - product.price) / product.mrp) * 100)}{themeContent.menu.discountSuffix}</em>

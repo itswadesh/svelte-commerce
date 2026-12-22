@@ -96,7 +96,7 @@
 									<!-- The shared lazy image already draws its own fallback; the raw <img> here pointed
 									     at /images/placeholder.png, which does not exist, so any item without a working
 									     thumbnail rendered the browser's broken-image glyph (UX-314). -->
-									<LazyImg src={picture.src} alt={picture.alt} class="size-full object-contain" />
+									<LazyImg src={picture.src} alt={picture.alt} class="size-full object-contain" data-vt-product-media={item.slug} />
 								</a>
 								<div class="flex min-w-0 flex-1 flex-col justify-between py-0.5">
 									<div>

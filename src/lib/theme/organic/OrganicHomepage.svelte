@@ -189,6 +189,7 @@
 								<img
 									src={product.image || product.img || product.thumbnail}
 									alt={product.name || product.title}
+									data-vt-product-media={product.slug}
 								/>
 							{/if}
 							{#if product.discount}

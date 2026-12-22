@@ -134,7 +134,7 @@
 							<a href={productHref(p.slug)} class="side-list__product">
 								<span class="side-list__photo">
 									{#if p.thumbnail || p.image_url}
-										<img src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" />
+										<img src={p.thumbnail || p.image_url} alt="" loading="lazy" decoding="async" data-vt-product-media={p.slug} />
 									{/if}
 								</span>
 								<span class="side-list__pname">{p.name || p.title}</span>

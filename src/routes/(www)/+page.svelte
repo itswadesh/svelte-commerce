@@ -259,6 +259,7 @@
 					src={homepageModule.selectedRecentOrder?.image || homepageModule.selectedRecentOrder?.img || homepageModule.selectedRecentOrder?.thumbnail}
 					alt={homepageModule.selectedRecentOrder?.title || 'Product'}
 					class="h-[58px] w-[58px] object-cover"
+					data-vt-product-media={homepageModule.selectedRecentOrder?.slug || undefined}
 				/>
 				<div>
 					<p class="text-xs text-muted-foreground">
