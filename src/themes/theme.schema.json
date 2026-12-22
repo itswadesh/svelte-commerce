@@ -1,0 +1,91 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Storefront theme manifest",
+	"description": "src/themes/<id>/theme.json. The one record of a theme: the storefront registry reads it, and the engine and admin are to read the same file (docs/theme-architecture.md). Types: src/lib/theme/contract.ts.",
+	"type": "object",
+	"required": [
+		"id",
+		"name",
+		"kind",
+		"full",
+		"signature",
+		"options",
+		"components"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"id": {
+			"type": "string",
+			"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+			"description": "Same as the folder name and the engine's store_theme value."
+		},
+		"name": {
+			"type": "string"
+		},
+		"niche": {
+			"type": "string"
+		},
+		"kind": {
+			"enum": [
+				"layout"
+			],
+			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]."
+		},
+		"full": {
+			"type": "boolean",
+			"description": "Drawn on every page, and only when the engine names it (GoCommerce fullPremium)."
+		},
+		"signature": {
+			"description": "Older stores that copied the theme into their home page are recognised by these four tokens. Null for a full theme.",
+			"oneOf": [
+				{
+					"type": "null"
+				},
+				{
+					"type": "object",
+					"required": [
+						"heading_font",
+						"body_font",
+						"background",
+						"accent"
+					],
+					"additionalProperties": false,
+					"properties": {
+						"heading_font": {
+							"type": "string"
+						},
+						"body_font": {
+							"type": "string"
+						},
+						"background": {
+							"type": "string"
+						},
+						"accent": {
+							"type": "string"
+						}
+					}
+				}
+			]
+		},
+		"options": {
+			"type": "object",
+			"description": "Theme settings the theme decides for itself, laid over the store's own."
+		},
+		"components": {
+			"type": "array",
+			"items": {
+				"enum": [
+					"NotFound"
+				]
+			},
+			"uniqueItems": true,
+			"description": "Parts of the default theme this theme replaces; each is exported by components.ts."
+		},
+		"notes": {
+			"type": "string"
+		}
+	}
+}

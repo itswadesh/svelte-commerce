@@ -1,0 +1,20 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "playground",
+	"name": "Playground",
+	"niche": "Kids",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "nunito",
+		"body_font": "nunito",
+		"background": "#fffdf6",
+		"accent": "#d6461f"
+	},
+	"options": {
+		"card_add_to_cart": true,
+		"card_add_style": "filled"
+	},
+	"components": [],
+	"notes": "Kids: every card has a bold, filled add button."
+}

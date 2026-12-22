@@ -10,7 +10,7 @@ export interface StorefrontTheme {
 	source: 'admin' | 'default'
 	available: string[]
 	/**
-	 * The premium layout drawn over the default theme (src/lib/theme/layouts), or null. Set only when
+	 * The premium layout drawn over the default theme (src/themes/<id>), or null. Set only when
 	 * `name` is 'default'. Always present, so a page never works the layout out a second way.
 	 */
 	layout: string | null

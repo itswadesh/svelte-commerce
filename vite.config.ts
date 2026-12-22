@@ -111,9 +111,18 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
 					// the home page alone pulled 42 one-icon files. The ~160 the store uses are
 					// near-identical SVG arrays that compress well together, so they ship as one file. Client only; the server build
 					// has no network round trips to save.
+					// A theme package's styles and parts (src/themes/<id>, not its theme.json, which every page
+					// reads) are files of their own: the merge above folds code with no side effects into any
+					// chunk, and put Heirloom's styles into a script every page loads.
 					manualChunks: isSsrBuild
 						? undefined
-						: (id) => (id.includes('/node_modules/@lucide/svelte/') ? 'icons' : undefined)
+						: (id) => {
+								if (id.includes('/node_modules/@lucide/svelte/')) return 'icons'
+								const theme = /\/src\/themes\/([^/]+)\/(?!theme\.json)([^?]*)/.exec(id)
+								if (!theme) return undefined
+								// The styles apart from the parts: the browser takes the styles from the page itself.
+								return 'theme-' + theme[1] + (theme[2] === 'styles.css' ? '-styles' : '')
+							}
 				}
 			}
 		},

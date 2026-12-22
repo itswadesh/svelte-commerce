@@ -9,6 +9,177 @@
  * Colours come from the store's tokens: --primary is the gold accent, --muted the quiet panel.
  * Motion: transform and opacity only, 150-300 ms, and none of it under reduced motion.
  */
+
+/* Missing page (NotFound.svelte). A theme's styles live in this file, not in its components, so they are
+ * in the page on the first paint although the component is loaded only for this theme. First in
+ * the file, where the component's own styles came before the rest of Heirloom. */
+[data-layout='heirloom'] .hl-missing {
+	display: flex;
+	min-height: calc(100vh - 12rem);
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	padding: 4rem 1.25rem 5rem;
+	text-align: center;
+	color: hsl(var(--foreground));
+}
+[data-layout='heirloom'] .hl-missing__case {
+	width: 11rem;
+	height: auto;
+	margin-bottom: 1rem;
+	fill: none;
+	stroke: hsl(var(--primary));
+	stroke-width: 1.25;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+[data-layout='heirloom'] .hl-draw {
+	stroke-dasharray: 220;
+	stroke-dashoffset: 220;
+	animation: hl-draw 900ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+[data-layout='heirloom'] .hl-draw--late {
+	animation-delay: 450ms;
+}
+@keyframes hl-draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+[data-layout='heirloom'] .hl-missing__code {
+	display: flex;
+	width: min(18rem, 80vw);
+	align-items: center;
+	gap: 1rem;
+	margin: 0;
+	color: hsl(var(--primary));
+	font-family: var(--font-heading, serif);
+	font-size: 0.8125rem;
+	letter-spacing: 0.4em;
+}
+[data-layout='heirloom'] .hl-missing__code::before,
+[data-layout='heirloom'] .hl-missing__code::after {
+	content: '';
+	height: 1px;
+	flex: 1;
+	background: currentColor;
+	opacity: 0.6;
+}
+[data-layout='heirloom'] .hl-missing__title {
+	max-width: 30ch;
+	margin: 1.25rem 0 0.5rem;
+	font-family: var(--font-heading, serif);
+	font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+	font-weight: 500;
+	line-height: 1.15;
+}
+[data-layout='heirloom'] .hl-missing__lede {
+	max-width: 40ch;
+	margin: 0 0 1.75rem;
+	opacity: 0.78;
+}
+[data-layout='heirloom'] .hl-missing__search {
+	display: flex;
+	width: min(28rem, 100%);
+	border: 1px solid hsl(var(--primary) / 0.55);
+	transition: border-color 200ms ease-out;
+}
+[data-layout='heirloom'] .hl-missing__search:focus-within {
+	border-color: hsl(var(--primary));
+}
+[data-layout='heirloom'] .hl-missing__search input {
+	min-width: 0;
+	min-height: 2.875rem;
+	flex: 1;
+	border: 0;
+	background: transparent;
+	padding: 0 1rem;
+	color: inherit;
+	font-size: 1rem;
+	outline: none;
+}
+[data-layout='heirloom'] .hl-missing__search input::placeholder {
+	color: inherit;
+	opacity: 0.6;
+}
+[data-layout='heirloom'] .hl-missing__search button {
+	min-height: 2.875rem;
+	padding: 0 1.25rem;
+	border: 0;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition:
+		opacity 180ms ease-out,
+		transform 180ms ease-out;
+}
+[data-layout='heirloom'] .hl-missing__search button:hover {
+	opacity: 0.88;
+}
+[data-layout='heirloom'] .hl-missing__search button:active {
+	transform: scale(0.97);
+}
+[data-layout='heirloom'] .hl-missing__search button:focus-visible,
+[data-layout='heirloom'] .hl-missing__links a:focus-visible {
+	outline: 2px solid hsl(var(--primary));
+	outline-offset: 3px;
+}
+[data-layout='heirloom'] .hl-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+	font-size: 0.75rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+[data-layout='heirloom'] .hl-missing__links a {
+	position: relative;
+	padding: 0.5rem 0;
+	color: inherit;
+	text-decoration: none;
+}
+[data-layout='heirloom'] .hl-missing__links a::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0.25rem;
+	height: 1px;
+	background: hsl(var(--primary));
+	transform: scaleX(0);
+	transform-origin: center;
+	transition: transform 220ms ease-out;
+}
+[data-layout='heirloom'] .hl-missing__links a:hover::after,
+[data-layout='heirloom'] .hl-missing__links a:focus-visible::after {
+	transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='heirloom'] .hl-draw {
+		animation: none;
+		stroke-dashoffset: 0;
+	}
+	[data-layout='heirloom'] .hl-missing__search button:active {
+		transform: none;
+	}
+	[data-layout='heirloom'] .hl-missing__links a::after {
+		transition: opacity 200ms ease-out;
+		transform: scaleX(1);
+		opacity: 0;
+	}
+	[data-layout='heirloom'] .hl-missing__links a:hover::after,
+	[data-layout='heirloom'] .hl-missing__links a:focus-visible::after {
+		opacity: 1;
+	}
+}
+
 [data-layout='heirloom'] {
 	--hl-line: hsl(var(--primary) / 0.28);
 	--hl-line-strong: hsl(var(--primary) / 0.55);

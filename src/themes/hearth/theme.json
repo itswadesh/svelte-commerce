@@ -1,0 +1,20 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "hearth",
+	"name": "Hearth",
+	"niche": "Home décor",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "libre-baskerville",
+		"body_font": "work-sans",
+		"background": "#f6f1ea",
+		"accent": "#a4532c"
+	},
+	"options": {
+		"list_columns_desktop": "three",
+		"pdp_gallery": "carousel"
+	},
+	"components": [],
+	"notes": "Home decor: landscape cards three across, and one wide picture at a time on the product page."
+}

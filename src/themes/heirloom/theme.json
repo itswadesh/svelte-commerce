@@ -1,0 +1,14 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "heirloom",
+	"name": "Heirloom",
+	"niche": "Jewellery",
+	"kind": "layout",
+	"full": true,
+	"signature": null,
+	"options": {},
+	"components": [
+		"NotFound"
+	],
+	"notes": "The full-theme pilot: drawn only when the engine names it (store_theme), never guessed from colours or faces."
+}

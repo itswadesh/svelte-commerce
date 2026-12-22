@@ -1,0 +1,16 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "glow",
+	"name": "Glow",
+	"niche": "Beauty",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "playfair-display",
+		"body_font": "nunito",
+		"background": "#fff7f5",
+		"accent": "#a8456b"
+	},
+	"options": {},
+	"components": []
+}

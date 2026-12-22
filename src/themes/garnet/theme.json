@@ -1,0 +1,16 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "garnet",
+	"name": "Garnet",
+	"niche": "Jewellery",
+	"kind": "layout",
+	"full": false,
+	"signature": {
+		"heading_font": "oswald",
+		"body_font": "dm-sans",
+		"background": "#ffffff",
+		"accent": "#520d12"
+	},
+	"options": {},
+	"components": []
+}

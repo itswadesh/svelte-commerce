@@ -3,17 +3,9 @@
 	import { Toaster } from '$lib/components/ui/sonner/index.js'
 	import '$lib/theme/aurum/aurum.css'
 	import '$lib/theme/garden-bazaar/garden.css'
-	import '$lib/theme/layouts/heirloom.css'
-	import '$lib/theme/layouts/runway.css'
-	import '$lib/theme/layouts/market-day.css'
-	import '$lib/theme/layouts/glow.css'
-	import '$lib/theme/layouts/circuit.css'
-	import '$lib/theme/layouts/hearth.css'
-	import '$lib/theme/layouts/playground.css'
-	import '$lib/theme/layouts/ribbon.css'
-	import '$lib/theme/layouts/garnet.css'
 	import '$lib/theme/default/street.css'
 	import { themeLayout } from '$lib/theme/layouts/index.js'
+	import { loadThemeStyles, loadedThemeStyles } from '$lib/theme/registry.js'
 	import { getThemeFontsUrl, preloadsInter } from '$lib/theme/index.js'
 	import interLatin from '$lib/assets/fonts/inter-latin.woff2?url'
 	import { setUserState } from '$lib/core/stores/index.js'
@@ -187,7 +179,7 @@
 		return css ? STYLE_OPEN.replace('theme-css', 'theme-tokens') + css + STYLE_CLOSE : ''
 	})
 	const tokenFontsUrl = $derived(themeFontsHref(publishedTokens))
-	// A premium theme's whole look (src/lib/theme/layouts): from the tokens on show, a home preview's
+	// A premium theme's whole look (src/themes/<id>): from the tokens on show, a home preview's
 	// draft included, and only over the default theme, whose components carry the layout's hooks.
 	// The theme resolver (resolveStorefrontTheme) decides it once per visit, from what the engine names;
 	// only the editor's home draft preview, which may carry other tokens, is read here.
@@ -196,6 +188,18 @@
 		const layout = (page.data as { layout?: { preview?: boolean; page?: string; themeSettings?: Record<string, unknown> } } | undefined)?.layout
 		if (layout?.preview && (layout.page ?? 'home') === 'home' && !data?.themePreview) return themeLayout(layout.themeSettings ?? null) ?? data?.theme?.layout ?? null
 		return data?.theme?.layout ?? null
+	})
+	// That layout's styles (src/themes/<id>/styles.css), which +layout.ts loaded for the store's own
+	// layout. A home draft previewing another one fetches its styles here.
+	let layoutStylesLoaded = $state(0)
+	$effect(() => {
+		const id = shownLayout
+		if (id && !loadedThemeStyles(id)) void loadThemeStyles(id).then(() => layoutStylesLoaded++)
+	})
+	const layoutStyleTag = $derived.by(() => {
+		void layoutStylesLoaded
+		const css = loadedThemeStyles(shownLayout)
+		return css ? STYLE_OPEN.replace('"theme-css"', `"theme-layout" data-theme-id="${shownLayout}"`) + css + STYLE_CLOSE : ''
 	})
 	// The same stylesheet, fetched by the server (font-css.ts), so the first paint waits on no third
 	// origin. Only while it is the one this page wants: a preview's tokens keep the <link>.
@@ -425,6 +429,13 @@
 
 <!-- <ThemeProvider /> -->
 
+<!-- The premium theme's look, after every stylesheet in the head, where it sat in effect when it was
+     part of the linked root stylesheet (docs/theme-architecture.md): rules that tie with the shared
+     components' own go to the theme, as before. Not inside the shell, where it would count as a child
+     for :first-child and sibling selectors. -->
+{#if layoutStyleTag}
+	{@html layoutStyleTag}
+{/if}
 <div bind:this={shell} class="light min-h-screen theme-{themeName}" data-theme={themeName} data-layout={shownLayout || undefined} data-theme-source={data?.theme?.source || 'default'}>
 	<!-- Background/min-height wrapper only. NOT a <main>: every group layout renders its own
 	     <main>, and nesting them ships duplicate main landmarks on all 55 routes. -->

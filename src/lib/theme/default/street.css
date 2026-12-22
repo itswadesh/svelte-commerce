@@ -6,7 +6,7 @@
  * size chips, a heavy uppercase add-to-bag, rounded quick filters and uppercase footer heads.
  *
  * Scope: the shell of the default theme with no premium layout. The premium layouts
- * (src/lib/theme/layouts, `data-layout` on the same shell) draw over the default theme's
+ * (src/themes/<id>, `data-layout` on the same shell) draw over the default theme's
  * components, so every rule here stops at `:not([data-layout])` and they render exactly as before.
  * `div` because the <html> element carries `data-theme` too and has no `data-layout`.
  *
