@@ -427,10 +427,11 @@
 							     fills the form, and anyone with an account has the way in. -->
 							{#if !userState.user?.userId && guestsAllowed}
 								<p class="text-sm text-muted-foreground" data-testid="checkout-login-link">
+									<!-- before: is an invisible 44px tap area; the link keeps its one-line size. -->
 									Already have an account?
 									<button
 										type="button"
-										class="rounded-sm font-semibold text-foreground underline underline-offset-4 transition-[color,opacity] duration-fast hover:text-primary active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+										class="relative rounded-sm before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] font-semibold text-foreground underline underline-offset-4 transition-[color,opacity] duration-fast hover:text-primary active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 										onclick={() => showAuthModal('login')}
 									>
 										Log in
