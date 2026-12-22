@@ -8,6 +8,7 @@ import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
 import { allowEditorFrame } from '$lib/composer/page-layout.js'
 import { imageShape } from '$lib/composer/image-shape.js'
 import { themePreviewFrom } from '$lib/server/theme-preview'
+import { cardProducts, slimLayout } from '$lib/product/card-product.js'
 import type { PageServerLoad } from './$types'
 
 // The home page the merchant composed in the panel (GoCommerce's ext/layouts), when the connector
@@ -32,7 +33,8 @@ async function homeLayout(fetch: typeof globalThis.fetch, preview: string | null
 		const layout = await new Layouts(fetch).getHomeLayout(preview ? { preview } : {})
 		// A preview keeps even an empty page: the theme editor is showing the draft, and a page with
 		// every section hidden is a draft too, not the built-in page.
-		return layout?.sections?.length || (preview && layout?.preview) ? layout : null
+		// Its grids' products go into the page's data as cards (card-product.ts), not whole.
+		return layout?.sections?.length || (preview && layout?.preview) ? slimLayout(layout) : null
 	} catch {
 		return null
 	}
@@ -86,7 +88,8 @@ export const load: PageServerLoad = async (event) => {
 	) as Promise<{ data?: unknown[] } | undefined>
 	const lists = Promise.all([
 		featured
-			.then((r: { data?: unknown[] } | undefined) => r?.data ?? [])
+			// Cards, not whole products: the shelf is serialized into the HTML (card-product.ts).
+			.then((r: { data?: unknown[] } | undefined) => cardProducts(r?.data ?? []))
 			.catch(() => []),
 		new CategoryService(event.fetch)
 			.fetchFeaturedCategories({ limit: 18 })
