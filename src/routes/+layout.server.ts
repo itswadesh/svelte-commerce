@@ -11,6 +11,7 @@ import { googleFontCss } from '$lib/server/font-css'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
 import { withStreetFaces } from '$lib/theme/default/street-faces.js'
 import { withLayoutOptions } from '$lib/theme/layouts/index.js'
+import { withAurumOptions } from '$lib/theme/aurum/options.js'
 import { services } from 'kitcommerce.config'
 import { endThemePreview, previewThemeSettings, themePreviewFrom } from '$lib/server/theme-preview'
 
@@ -100,8 +101,9 @@ export async function load(event: any) {
 		chrome,
 		chromeEditor,
 		theme,
-		// A premium layout draws over the default theme only, and decides a few options for itself.
-		themeSettings: theme.name === 'default' ? withLayoutOptions(themeSettings) : themeSettings,
+		// A premium layout draws over the default theme only, and decides a few options for itself;
+		// Aurum decides its own two (aurum/options.ts).
+		themeSettings: theme.name === 'default' ? withLayoutOptions(themeSettings) : theme.name === 'aurum' ? withAurumOptions(themeSettings) : themeSettings,
 		themePreview,
 		fontCss,
 		cmsPages,

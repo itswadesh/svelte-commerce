@@ -11,6 +11,8 @@
 	color:var(--ed-ink);font-family:var(--font-body)
 }
 [data-theme=aurum] main:has(.au-home){padding:0;margin:0;gap:0}
+/* The jeweller's ground is plain white on every page, whatever page colour the store set. */
+body:has([data-theme=aurum]),div[data-theme=aurum],div[data-theme=aurum] :is(.bg-background,.product-card){background-color:#fff}
 [data-theme=aurum] :is(.au-home,.au-footer,.au-missing,.cart-page) :is(h1,h2,h3),
 [data-theme=aurum] :is(.page-heading,.section-heading,.edp-title,.prose h1) {
 	font:400 clamp(26px,2.65vw,40px)/1.22 var(--font-heading);letter-spacing:-.025em;text-wrap:balance;margin:0;color:inherit
@@ -25,89 +27,183 @@
 [data-theme=aurum] .au-btn:active{transform:scale(.98)}
 /* Every plain link and control answers a pointer or a press within 150-250 ms. */
 :is(.au-tools,.au-steps,.au-footer,.au-shelf,.au-missing,.au-panel,.au-rail) a,.au-controls button,.au-tabs button{transition:color .2s,opacity .2s,background .2s,transform .15s}
-:is(.au-tools,.au-steps,.au-footer,.au-shelf,.au-missing) a:hover,.au-controls button:hover{color:var(--au-gold)}
+:is(.au-tools,.au-steps,.au-shelf,.au-missing) a:hover,.au-controls button:hover{color:var(--au-gold)}
 .au-panel a:hover{background:var(--au-paper)}
 :is(.au-controls,.au-tabs) button:active,.au-rail a:active{transform:scale(.96)}
 .au-header{background:white;position:sticky;top:0;z-index:40;transition:box-shadow .25s}
 .au-header.solid{box-shadow:0 3px 14px #00000008}
-.au-strip{font-size:12px;letter-spacing:.055em;text-align:center;padding:9px;line-height:1.5}
-.au-strip u{text-underline-offset:3px}
+.au-strip{font-size:12px;letter-spacing:.055em;text-align:center;padding:10px;line-height:1.5}
+.au-strip a{display:inline-flex;gap:5px;align-items:center;margin-left:14px;text-decoration:underline;text-underline-offset:3px;transition:color .2s}
+.au-strip a.au-note{margin:0;text-decoration:none}
+.au-strip a:hover{color:var(--au-gold)}
 .au-bar{height:84px;margin:auto;max-width:1440px;padding:0 55px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .au-intro{font-size:11px;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
-.au-logo{font:30px var(--font-heading);letter-spacing:.07em;max-width:36vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.au-logo img{height:76px;max-width:100%;object-fit:contain}
-.au-actions{display:flex;justify-content:flex-end}
-.au-actions>*,.au-menu{width:42px;height:42px;display:grid;place-items:center;transition:color .25s,background .25s}
-.au-actions svg,.au-menu svg{width:19px;stroke-width:1.35;transition:transform .25s}
-.au-actions>*:hover{background:#faf7f2;color:var(--au-gold)}
-.au-actions>*:hover svg{transform:translateY(-2px)}
+.au-logo{font:31px var(--font-body);letter-spacing:-1px;text-align:center;max-width:36vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.au-logo img{display:block;height:76px;width:auto;max-width:100%;object-fit:contain}
+.au-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:#544b3f}
+.au-actions>button,.au-actions>a,.au-menu{width:42px;height:42px;display:grid;place-items:center;border:1px solid transparent;transition:color .25s,border-color .25s,background .25s}
+.au-actions svg,.au-menu svg{width:18px;height:18px;stroke-width:1.35;transition:transform .25s}
+.au-actions>button:hover,.au-actions>a:hover{color:#93764c;border-color:#cbb891;background:#fff}
+.au-actions>*:active{transform:scale(.96)}
+.au-bag-slot{margin-left:8px;padding-left:15px;border-left:1px solid #e4dccd}
+.au-bag{position:relative;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e0d3bc;background:#fff;transition:color .2s,border-color .2s}
+.au-bag:hover{color:#93764c;border-color:#a98e61}
+.au-bag span{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;padding:0 4px;background:#92764b;color:#fff;font:10px/17px var(--font-body);text-align:center;box-shadow:0 0 0 2px #fff}
 .au-bar .au-menu{display:none}
-.au-header nav[aria-label=Shop]{display:flex;justify-content:center;align-items:center;gap:0 30px;flex-wrap:wrap;border-block:var(--au-rule);font-size:14px}
-.au-header nav[aria-label=Shop] a{padding:14px 0;position:relative}
-.au-header nav[aria-label=Shop] a:after{content:"";position:absolute;bottom:9px;left:0;width:0;height:1px;background:var(--au-gold);transition:width .3s}
-.au-header nav[aria-label=Shop] a:hover:after{width:100%}
-.au-panel{position:absolute;top:100%;left:0;width:100%;background:white;border-bottom:var(--au-rule);padding:20px;max-height:60svh;overflow:auto;animation:au-drop .18s ease-out}
-.au-panel a{display:block;padding:13px;border-bottom:var(--au-rule)}
-form.au-panel,.au-missing form{display:flex;justify-content:center}
+.au-header nav[aria-label=Shop]{position:relative;display:flex;justify-content:center;align-items:center;column-gap:24px;flex-wrap:wrap;border-block:1px solid #eeeae3;min-height:47px;padding:0 20px;font-size:14px}
+.au-item{display:flex;align-items:center;gap:5px}
+.au-item>a{padding:15px 0;position:relative}
+.au-item>a:after{content:"";position:absolute;bottom:9px;left:0;width:0;height:1px;background:var(--au-gold);transition:width .3s}
+.au-item>a:hover:after,.au-item:has([aria-expanded=true])>a:after{width:100%}
+.au-item:has([aria-expanded=true])>a,.au-toggle[aria-expanded=true]{color:#927b55}
+.au-toggle{display:grid;place-items:center;padding:15px 2px}
+.au-toggle svg{transition:transform .2s}
+.au-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+/* The menu's second level opens as a full-width panel under the menu row: the links in columns,
+   then a framed link to the whole department, as the jeweller's mega menu. */
+.au-drop{position:absolute;left:0;right:0;top:100%;z-index:50;max-height:calc(100dvh - 190px);overflow:auto;background:#fff;border-top:1px solid #eeeae3;text-align:left;font-size:14px;box-shadow:0 0 0 100vmax #29272029;clip-path:inset(0 -100vmax -100vmax -100vmax);animation:au-drop .22s ease-out}
+.au-drop-inner{display:flex;flex-direction:column;align-items:flex-start;max-width:1440px;margin:0 auto;padding:clamp(30px,2.8vw,44px) clamp(24px,3.8vw,56px)}
+.au-drop ul{columns:170px 3;column-gap:clamp(24px,2.6vw,44px);list-style:none;margin:0;padding:0}
+.au-drop li{break-inside:avoid}
+.au-drop li a{display:inline-flex;align-items:center;padding:6px 0;font-size:14px;line-height:1.4;color:#4a443a;transition:color .25s}
+.au-drop li a:before{content:"";flex:none;width:0;height:1px;margin-right:0;background:#947d57;transition:width .3s,margin .3s}
+.au-drop li a:hover{color:#292720}
+.au-drop li a:hover:before{width:12px;margin-right:8px}
+.au-drop-all{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;margin-top:28px;padding:13px 18px 13px 20px;border:1px solid #292720;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#292720;transition:background .25s,color .25s}
+.au-drop-all:hover{background:#292720;color:#fff}
+.au-panel{position:absolute;top:100%;left:0;width:100%;background:white;border-bottom:1px solid #e5ded3;padding:10px 24px;max-height:70svh;overflow:auto;animation:au-drop .18s ease-out}
+.au-panel>a,.au-row>a{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #e5ded3}
+.au-row{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid #e5ded3}
+.au-row>a{flex:1;border-bottom:0}
+.au-row .au-toggle{width:44px;height:44px;padding:0}
+.au-sub{flex-basis:100%;background:#faf8f5}
+.au-sub a{display:block;padding:10px 16px;font-size:14px}
+form.au-panel,.au-missing form{display:flex;justify-content:center;gap:10px;padding:20px}
 form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:12px;border:var(--au-rule)}
 .au-home{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 .au-hero{position:relative;overflow:hidden;background:#f1ebe1;touch-action:pan-y}
 .au-track{display:flex;height:max(280px,min(39.59vw,100svh - 120px));transition:transform .75s cubic-bezier(.22,.61,.36,1)}
 .au-slide{position:relative;flex:0 0 100%;min-width:0}
 .au-photo,.au-photo img{display:block;width:100%;height:100%;object-fit:cover}
+/* The store's own pictures carry no tone, so the words are drawn the way the jeweller draws them
+   over a dark photograph: white, over a soft shade on the side they sit on, readable on any picture. */
+.au-photo{position:relative}
+.au-photo:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 38%,#1a120a59 70%,#1a120a73)}
+.au-copy{color:white;text-shadow:0 1px 4px #0000002e}
 .au-copy{position:absolute;left:54%;right:5%;top:50%;transform:translateY(-50%);max-width:520px;transition:opacity .7s ease .3s,transform .7s ease .3s}
 .au-slide[aria-hidden=true] .au-copy{opacity:0;transform:translateY(calc(-50% + 16px));transition-delay:0s}
 [data-theme=aurum] .au-copy h1{font-size:clamp(32px,3.5vw,58px);line-height:1.06;letter-spacing:-.015em}
 .au-copy p,.au-feature p,.au-cuts p{max-width:400px;font-size:clamp(14px,1.05vw,16px);line-height:1.65;color:#514c44;margin:16px 0 0}
-[data-theme=aurum] .au-copy .au-btn{margin-top:clamp(20px,2.2vw,32px);min-width:200px;height:52px;font-size:13px}
-.au-controls{display:flex;align-items:center;gap:10px;position:absolute;bottom:10px;right:5%;font-size:12px}
-.au-controls button{display:grid;place-items:center;min-height:36px;width:34px}
-.au-controls button[aria-pressed]:after{content:"";height:2px;width:100%;background:currentColor;opacity:.32}
-.au-controls button[aria-pressed=true]:after{opacity:1}
+.au-copy p{color:#ffffffe0}
+[data-theme=aurum] .au-copy .au-btn{margin-top:clamp(20px,2.2vw,32px);min-width:200px;height:52px;font-size:13px;letter-spacing:.02em;background:white;border-color:white;color:#292720;text-shadow:none}
+[data-theme=aurum] .au-copy .au-btn:hover{background:transparent;color:white}
+.au-hero .au-controls{color:white}
+.au-controls{position:absolute;z-index:4;left:var(--ed-gutter);right:var(--ed-gutter);bottom:clamp(16px,2.4vw,32px);display:flex;align-items:center;gap:clamp(12px,2vw,24px);color:#292720}
+.au-count{font-size:12px;white-space:nowrap;opacity:.8;font-variant-numeric:tabular-nums}
+.au-count b{font-weight:500}
+.au-bars{display:flex;gap:8px;width:clamp(120px,14vw,200px)}
+.au-bars button{position:relative;flex:1;height:22px}
+.au-bars button:before,.au-bars i{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:currentColor;opacity:.35}
+.au-bars i{opacity:1;transform:scaleX(0);transform-origin:left}
+.au-bars button[aria-pressed=true] i{transform:scaleX(1);animation:au-fill 6s linear both}
+.au-hero.paused .au-bars i{animation-play-state:paused}
+@keyframes au-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.au-arrows{display:flex;gap:8px;margin-left:auto}
+.au-arrows button{display:grid;place-items:center;width:40px;height:40px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);background:color-mix(in srgb,currentColor 4%,transparent);backdrop-filter:blur(8px);transition:border-color .25s,background .25s,transform .15s}
+.au-arrows button:hover{border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+.au-arrows button:active{transform:scale(.95)}
 .au-categories h2{display:none}
 .au-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .au-tiles a{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:#584333}
 .au-tiles img{width:100%;height:100%;object-fit:cover;transition:transform .85s cubic-bezier(.2,.7,.3,1),filter .6s}
-.au-tiles span{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:0;left:0;width:100%;color:white;padding:48px 24px 24px;background:linear-gradient(transparent,#1b120a99);font:clamp(17px,1.65vw,27px) var(--font-heading)}
+.au-tiles span{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:0;left:0;width:100%;color:white;padding:48px 24px 24px;background:linear-gradient(transparent,#1b120a99);font:27px var(--font-heading)}
 .au-tiles a:hover img{transform:scale(1.06);filter:brightness(.94)}
-.au-cuts,.au-shelf{width:100%;max-width:1440px;margin:auto;padding:60px 24px}
-.au-tabs,.au-rail,.au-products{display:flex;gap:12px;overflow-x:auto;scrollbar-width:thin;padding:6px 3px;scroll-snap-type:x proximity}
+.au-cuts{width:100%;max-width:1440px;margin:auto;padding:76px 5%}
+.au-shelf{width:100%;padding:72px 0}
+.au-tabs,.au-rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:thin;padding:6px 3px;scroll-snap-type:x proximity}
 .au-tabs{margin:28px 0 16px}
 .au-tabs button{display:flex;gap:8px;align-items:center;border-radius:30px;padding:8px 15px;font-size:13px;border:1px solid transparent;transition:background .2s,border-color .2s}
 .au-tabs button:hover,.au-tabs button[aria-pressed=true]{border-color:#cdc4b5;background:var(--au-paper)}
 .au-tabs img,.au-stage img{mix-blend-mode:multiply;object-fit:contain}
-.au-stage,.au-feature{display:flex;align-items:center;background:var(--au-paper)}
+.au-stage{display:flex;align-items:center;background:var(--au-paper)}
 .au-stage{justify-content:center;gap:10%;padding:42px 20px;animation:au-rise .55s ease}
 .au-stage img{width:min(36%,200px)}
 .au-stage small{display:block;letter-spacing:.12em;margin-bottom:16px;color:var(--au-gold)}
-.au-feature.reverse{flex-direction:row-reverse}
-.au-feature img{width:50%;aspect-ratio:1.6;object-fit:cover}
-.au-feature>div{padding:5%}
-.au-stage a,.au-feature a{margin-top:20px}
-.au-shelf>a{display:inline-block;margin:14px 0;color:var(--au-gold)}
-.au-products>*{flex:0 0 calc(25% - 9px);scroll-snap-align:start}
-.au-footer{border-top:var(--au-rule);padding:48px var(--ed-gutter) 24px;background:var(--au-paper);margin-top:32px;font-size:14px;line-height:2}
-.au-footer .footerInner{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:24px;border-bottom:var(--au-rule);padding-bottom:26px}
-.au-footer .brand{font:28px var(--font-heading)}
-[data-theme=aurum] .au-footer h2{font-size:20px;margin-bottom:12px}
-.au-footer .footerTail{text-align:center;border-top:var(--au-rule);padding-top:20px}
+/* A story band: the words on the warm ground in 38 parts, the picture in 62, the next one mirrored. */
+.au-feature{position:relative;display:grid;grid-template-columns:38fr 62fr;min-height:clamp(560px,50vw,900px);background:#fffefa;color:#242424;margin-top:-24px}
+.au-feature img{position:absolute;inset:0 0 0 auto;width:62%;height:100%;object-fit:cover;object-position:center 12%}
+.au-feature>div{grid-column:1;align-self:center;max-width:520px;padding:clamp(40px,4vw,72px)}
+.au-feature.reverse{grid-template-columns:62fr 38fr}
+.au-feature.reverse img{inset:0 auto 0 0}
+.au-feature.reverse>div{grid-column:2}
+.au-feature.bare{min-height:0;grid-template-columns:1fr;text-align:center}
+.au-feature.bare>div{grid-column:1;margin:auto}
+[data-theme=aurum] .au-feature h2{font-size:clamp(30px,3.2vw,50px);line-height:1.12;letter-spacing:-.02em}
+.au-feature p{font-size:14px;line-height:1.7;color:#4a443a;margin-top:20px}
+.au-stage a{margin-top:20px}
+/* The underlined text link with a corner arrow, for "View all" and a story's call to action. */
+.au-link{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin-top:16px;border-bottom:1px solid currentColor;font-size:14px;font-weight:500;color:#242424;white-space:nowrap;transition:color .2s}
+.au-link:hover{color:#715b36}
+.au-link svg{transition:transform .2s}
+.au-link:hover svg{transform:translate(2px,-2px)}
+/* A shelf: the heading left, "View all" and the arrows right, then cards edge to edge, 2px apart. */
+.au-shelf{--per-view:4}
+.au-shelf-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px;padding:0 clamp(24px,4vw,72px)}
+[data-theme=aurum] .au-shelf h2{font-size:clamp(30px,3.2vw,48px);line-height:1.12;letter-spacing:-.02em;color:#242424}
+.au-shelf-tools{display:flex;align-items:center;gap:28px;flex-shrink:0}
+.au-shelf-tools .au-link{margin:0}
+.au-shelf .au-arrows{margin:0}
+.au-shelf .au-arrows button{width:44px;height:44px;border:1px solid #242424;color:#242424;background:#fff;backdrop-filter:none;transition:background .2s,color .2s,transform .15s}
+.au-shelf .au-arrows button:hover{background:#242424;color:#fff}
+.au-products{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--per-view) - 1)*2px)/var(--per-view));gap:2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.au-products::-webkit-scrollbar{display:none}
+.au-products>*{min-width:0;scroll-snap-align:start}
+[data-theme=aurum] .au-products .product-card figure{aspect-ratio:4/5;background:#f6f5f2}
+[data-theme=aurum] .au-products .product-card figure img{padding:6%;mix-blend-mode:multiply;transition:transform .6s}
+[data-theme=aurum] .au-products .product-card figure:hover img{transform:scale(1.03)}
+[data-theme=aurum] .au-products .product-card [data-testid=product-card-info-wrapper]{padding:18px 20px 0;gap:8px}
+[data-theme=aurum] .au-products .product-card [data-testid=product-title]{font-size:16px;min-height:2lh;color:#242424}
+@media(min-width:1800px){.au-shelf{--per-view:5}}
+@media(max-width:1100px){.au-shelf{--per-view:3}}
+.au-footer{background:#fafafa;color:#37352f;padding:48px 5% 16px;margin-top:32px}
+.au-foot-top{display:grid;grid-template-columns:minmax(0,1.65fr);grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:28px}
+.au-foot-logo{display:block;width:fit-content;margin:16px 0 10px;font:clamp(26px,2vw,36px)/1.2 var(--font-heading);letter-spacing:.8px}
+.au-foot-logo img{display:block;height:104px;width:auto;max-width:100%;object-fit:contain}
+.au-foot-line,.au-foot-contact{font-size:15px;max-width:290px;line-height:1.8;color:#777268;margin-top:14px}
+.au-foot-contact{font-size:13px}
+.au-foot-contact a:hover{color:#191713;text-decoration:underline}
+[data-theme=aurum] .au-footer h3{font:11px/1.15 var(--font-heading);letter-spacing:.8px;text-transform:capitalize;margin:5px 0 25px}
+.au-footer nav ul{list-style:none;margin:0;padding:0}
+.au-footer nav li a{display:block;margin-bottom:16px;font-size:14px;line-height:1.65;color:#6b655b;transition:color .2s}
+.au-footer nav li a:hover{color:#191713;text-decoration:underline}
+.au-foot-letter h2{font:21px/1.2 var(--font-heading)!important;color:#37352f}
+.au-foot-letter p{font-size:14px;line-height:1.7;color:#777268;max-width:340px}
+.au-foot-letter input{border:0!important;border-bottom:1px solid #cfc7b8!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding-inline:0}
+.au-foot-letter input:focus-visible{border-bottom-color:#37352f!important}
+.au-foot-letter form .flex-col{flex-direction:row;align-items:flex-end}
+.au-foot-letter button[type=submit]{width:auto;border-radius:0;background:#292720;color:#fff;transition:background .3s}
+.au-foot-letter button[type=submit]:hover{background:#78664a}
+.au-foot-bottom{margin-top:24px;border-top:1px solid #d8d1c4;padding-top:16px;display:flex;justify-content:space-between;gap:16px 25px;flex-wrap:wrap;font-size:11px;color:#777268}
+.au-foot-bottom nav{display:flex;flex-wrap:wrap;gap:8px 25px}
+.au-foot-bottom a{transition:color .2s}
+.au-foot-bottom a:hover{color:#191713}
 .au-missing{text-align:center;padding:12vh 16px;background:var(--au-paper)}
 .au-missing span{font:84px var(--font-heading)}
 .au-missing p,.au-missing form{margin:24px auto}
 .au-missing a{text-decoration:underline}
 
 /* Catalogue */
-[data-theme=aurum] .ed-plp{padding-top:28px}
+[data-theme=aurum] .ed-plp{padding-top:36px}
 [data-theme=aurum] .ed-lh{display:flex;flex-direction:column;align-items:center;text-align:center;gap:15px}
 [data-theme=aurum] .ed-lh__group{display:grid;justify-items:center}
 [data-theme=aurum] .ed-lh__title:after{content:"";display:block;width:36px;height:1px;background:#947d57;margin:18px auto 0}
 [data-theme=aurum] .ed-lh__desc{max-width:650px;margin:auto;line-height:1.65;color:var(--ed-soft)}
 [data-theme=aurum] .ed-lh__sort{order:3;width:100%;justify-content:flex-end;border-block:var(--au-rule);padding:12px 0;gap:14px}
 [data-theme=aurum] .ed-lh__count{font-size:13px;color:var(--ed-soft)}
-.au-rail a,[data-theme=aurum] .sub-row__link{display:grid;gap:10px;flex:none;width:116px;text-align:center;font-size:13px}
-.au-rail img,[data-theme=aurum] .sub-row__pic{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:0;transition:filter .3s}
+.au-rail a,[data-theme=aurum] .sub-row__link{display:grid;gap:13px;flex:none;width:clamp(132px,13vw,189px);text-align:left;font-size:13px;letter-spacing:.02em;color:#625a4c;text-transform:capitalize}
+.au-rail img,[data-theme=aurum] .sub-row__pic{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:0;background:#f6f4f0;transition:filter .3s,transform .6s}
 .au-rail a:hover img,[data-theme=aurum] .sub-row__link:hover img{filter:brightness(.95)}
-[data-theme=aurum] .ed-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 16px}
+[data-theme=aurum] .ed-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 28px}
 [data-theme=aurum] .product-card{min-width:0;border-radius:0;color:var(--ed-ink)}
 [data-theme=aurum] .product-card figure{aspect-ratio:1;overflow:hidden;position:relative;background:white;margin:0}
 [data-theme=aurum] .product-card figure [data-vt-product-media]{position:absolute;inset:0}
@@ -115,8 +211,52 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 .au-alt{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:white}
 @media(hover:hover){.product-card figure:hover .au-alt.ready{opacity:1}}
 [data-theme=aurum] .product-card [data-testid=product-card-info-wrapper]{height:auto;padding:12px 2px;gap:8px}
-[data-theme=aurum] .product-card [data-testid=product-title]{font-size:15px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
-[data-theme=aurum] .product-card [data-testid=product-card-selling-price]{font-size:16px;font-weight:500}
+[data-theme=aurum] .product-card [data-testid=product-title]{font-size:clamp(14px,1.1vw,17px);font-weight:400;line-height:1.45;overflow-wrap:anywhere;text-transform:capitalize;transition:color .25s}
+[data-theme=aurum] .product-card:hover [data-testid=product-title]{color:#947d57}
+[data-theme=aurum] .ed-grid .product-card [data-testid=product-card-selling-price]{font:600 clamp(15px,1.4vw,21px)/1.2 var(--font-heading);letter-spacing:.005em}
+/* Listing: centred crumbs, the title over a short gold rule, then one ruled bar holding the filters
+   button, the quick filters, the count and the sort, as the jeweller's own listing. */
+[data-theme=aurum] .ed-plp :is(.page-width.ed-plp__crumbs,.page-width.ed-plp__row){max-width:none;padding-inline:clamp(16px,3.2vw,46px)}
+[data-theme=aurum] .ed-plp__crumbs nav{justify-content:center;font-size:12px;letter-spacing:.04em;color:#8a8070}
+[data-theme=aurum] .sub-row__link :is(span,p){font-weight:400;text-align:left}
+[data-theme=aurum] .ed-plp__crumbs svg{display:none}
+[data-theme=aurum] .ed-lh__title{font-size:46px;line-height:1.1;letter-spacing:-1.5px;text-transform:capitalize}
+[data-theme=aurum] .ed-lh__desc{max-width:720px;font-size:15px;line-height:1.75;color:#79756e}
+[data-theme=aurum] .ed-lh__filters{height:40px;padding:0 16px;border:1px solid #292720;border-radius:0;background:#292720;color:#fff;font-size:13px;letter-spacing:.04em;transition:background .2s,color .2s}
+[data-theme=aurum] .ed-lh__filters:hover{background:#fff;color:#292720}
+[data-theme=aurum] .ed-lh__sortlabel{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#83755f}
+[data-theme=aurum] .ed-lh__select{height:40px;border:1px solid #e7e3dc;border-radius:0;font-size:13px;transition:border-color .2s}
+[data-theme=aurum] .ed-lh__select:hover{border-color:#a28d69}
+/* Square corners on every panel, field and button, as the jeweller's own pages; chips stay pills. */
+div[data-theme=aurum] main :is(.rounded,.rounded-sm,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2xl){border-radius:0}
+div[data-theme=aurum] main .qf__chip.qf__chip{border-radius:999px}
+[data-theme=aurum] .qf__chip{height:36px;padding:0 14px;border:1px solid #e7e3dc;border-radius:999px;background:#fff;font-size:13px;color:#292720;transition:border-color .2s,background .2s}
+[data-theme=aurum] .qf__chip:hover{border-color:#a28d69}
+@media(min-width:768px){
+	[data-theme=aurum] .ed-plp__main{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:16px;row-gap:0;align-items:center}
+	[data-theme=aurum] .ed-plp__main>*{grid-column:1/-1}
+	[data-theme=aurum] .ed-plp__main :is(.ed-lh,.ed-lh__group,.ed-lh__sort){display:contents}
+	[data-theme=aurum] .ed-lh__title{grid-row:1;grid-column:1/-1;justify-self:center;text-align:center;margin-top:14px}
+	[data-theme=aurum] .ed-lh__desc{grid-row:2;grid-column:1/-1;justify-self:center;text-align:center;margin:16px auto 0}
+	[data-theme=aurum] .ed-plp__main>:is(.sub-row,.au-rail){grid-row:3;margin-top:36px}
+	[data-theme=aurum] .ed-plp__main:before{content:"";grid-row:4;grid-column:1/-1;align-self:stretch;margin-top:22px;border-block:1px solid #e7e3dc}
+	[data-theme=aurum] .ed-lh__filters{grid-row:4;grid-column:1;margin:34px 0 12px}
+	[data-theme=aurum] .ed-plp__main>.qf{grid-row:4;grid-column:2;margin:34px 0 12px;padding-inline:8px 32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+	[data-theme=aurum] .ed-lh__count{grid-row:4;grid-column:3;margin:34px 0 12px;font-size:13px;letter-spacing:.06em;color:#625a4c}
+	[data-theme=aurum] .ed-lh__sortlabel{grid-row:4;grid-column:4;margin:34px -8px 12px 0}
+	[data-theme=aurum] .ed-lh__select{grid-row:4;grid-column:5;margin:34px 0 12px}
+	[data-theme=aurum] .ed-plp__chips{grid-row:5;margin-top:18px}
+	[data-theme=aurum] .ed-plp__main>.ed-grid{grid-row:6;margin-top:28px}
+	[data-theme=aurum] .ed-plp__main>.ed-end{grid-row:7}
+	[data-theme=aurum] .ed-plp__main>.ed-pagination{grid-row:8}
+}
+[data-theme=aurum] .product-card [data-testid=product-card-selling-price]{font-size:16px;font-weight:500;color:#242424}
+[data-theme=aurum] .product-card [data-testid=product-card-price-container]{gap:4px 10px;align-items:baseline}
+[data-theme=aurum] .product-card [data-testid=product-card-mrp]{font-size:14px;font-weight:400;color:#6b665e}
+[data-theme=aurum] .product-card [data-testid=product-card-discount]{font-size:14px;font-weight:400;letter-spacing:0;text-transform:lowercase;color:#715b36}
+[data-theme=aurum] .product-card [data-testid=wishlist-button]{top:12px;right:12px;width:44px;height:44px;border-radius:0;background:#ffffffd9;box-shadow:none;transition:color .2s,transform .15s}
+[data-theme=aurum] .product-card [data-testid=wishlist-button]:hover{color:#947d57}
+[data-theme=aurum] .product-card [data-testid=wishlist-button]:active{transform:scale(.94)}
 
 /* Product and bag */
 .au-tools,.au-bag-heading,.au-steps{display:flex;align-items:center;gap:16px;justify-content:space-between;font-size:13px;padding:20px 0}
@@ -124,8 +264,25 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 .au-tools span{margin-left:auto}
 [data-theme=aurum] .edp-grid{gap:clamp(20px,4vw,68px)}
 [data-theme=aurum] .edp-buybox{min-width:0;gap:20px;padding:0}
-[data-theme=aurum] .edp-title{font-size:clamp(24px,2vw,34px);line-height:1.32;overflow-wrap:anywhere}
-[data-theme=aurum] .edp-price{font-size:22px;font-weight:500}
+[data-theme=aurum] .edp-title{font:400 24px/1.35 var(--font-body)!important;letter-spacing:-.2px!important;text-transform:capitalize;color:#292720;overflow-wrap:anywhere}
+[data-theme=aurum] .edp-price{font:600 22px/1.2 var(--font-heading);color:#292720}
+/* Product page: the pictures take 750 parts, the details 500, 46px apart, on a page up to 1600px. */
+[data-theme=aurum] .page-width.edp-root{width:100%;max-width:1600px;padding:26px 5% 32px}
+@media(min-width:1024px){[data-theme=aurum] .edp-grid{grid-template-columns:minmax(0,750fr) minmax(0,500fr);gap:46px}}
+[data-theme=aurum] .edp-buybox{gap:26px}
+[data-theme=aurum] .edp-cat{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#83755f;margin-bottom:14px}
+[data-theme=aurum] .edp-variant,[data-theme=aurum] .edp-subtitle{font-size:13px;color:#625a4c}
+[data-theme=aurum] .edp-mrp{font-size:14px;color:#a19a8e}
+[data-theme=aurum] .edp-off{font-size:14px;font-weight:400;color:#715b36}
+[data-theme=aurum] .edp-opt-label{font-size:11px;font-weight:400;letter-spacing:.17em;text-transform:uppercase;color:#83755f}
+[data-theme=aurum] .edp-opt-value{font-size:13px;color:#292720;text-transform:none;letter-spacing:0}
+[data-theme=aurum] .edp-gallery-grid{gap:12px}
+[data-theme=aurum] .edp-gallery-grid img{background:#f5f5f5;mix-blend-mode:multiply}
+[data-theme=aurum] .edp-atc{height:48px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+[data-theme=aurum] .edp-wish{border:1px solid #e7e3dc;border-radius:0;transition:color .2s,border-color .2s}
+[data-theme=aurum] .edp-wish:hover{color:#947d57;border-color:#a28d69}
+[data-theme=aurum] .edp-acc-label,[data-theme=aurum] .edp-related-eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#83755f;font-weight:400}
+[data-theme=aurum] .edp-related-title{font:400 26px/1.25 var(--font-body);letter-spacing:-.3px}
 [data-theme=aurum] :is(.edp-pill,.pack-choice){border:var(--au-rule);border-radius:0;min-height:48px;transition:background .2s,border-color .2s}
 [data-theme=aurum] :is(.edp-on,.pack-choice:has(:checked)){border-color:#292720;background:var(--au-paper);color:#292720}
 [data-theme=aurum] .edp-mobilebar{background:white;border-top:var(--au-rule)}
@@ -133,6 +290,17 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 .au-steps ol{gap:22px;color:var(--ed-soft);list-style:none}
 .au-steps [aria-current]{color:#292720;border-bottom:1px solid #947d57}
 .au-bag-heading{align-items:baseline;border-bottom:var(--au-rule);margin-bottom:20px}
+[data-theme=aurum] .au-bag-heading h1{font-size:34px;line-height:1.25;letter-spacing:-1.4px}
+.au-bag-heading em{font-style:normal;color:#8a7555}
+.au-steps>a{display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#736f66}
+.au-steps li{font-size:11px;letter-spacing:.06em;padding-bottom:4px}
+/* An empty bag: the outline mark with no disc, the serif line, a dark block button. */
+[data-theme=aurum] .cart-page .rounded-full.bg-muted{background:transparent;border-radius:0;padding:0;margin-bottom:22px}
+[data-theme=aurum] .cart-page h2{font-size:30px;letter-spacing:.8px}
+[data-theme=aurum] .cart-page a.ed-btn-base,[data-theme=aurum] .cart-page a[href="/products"].bg-primary{height:44px;padding:0 30px;border-radius:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+[data-theme=aurum] nav[aria-label=Breadcrumb]{font-size:12px;letter-spacing:.04em;color:#8a8070}
+[data-theme=aurum] nav[aria-label=Breadcrumb] a[href="/"] svg{display:none}
+[data-theme=aurum] nav[aria-label=Breadcrumb] :is(a,span){font-size:12px}
 [data-theme=aurum] .cart-grid{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(26px,4vw,64px)}
 [data-theme=aurum] .cart-lines{border:0;border-radius:0}
 [data-theme=aurum] .cart-lines>div{border-bottom:var(--au-rule);padding-block:22px}
@@ -144,7 +312,21 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 [data-theme=aurum] :is(.cart-grid,.edp-grid,.ed-plp__main){animation:au-rise .45s ease-out}
 @keyframes au-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes au-drop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@media(max-width:960px){
+	.au-feature,.au-feature.reverse{display:block;min-height:0}
+	.au-feature img,.au-feature.reverse img{position:static;display:block;width:100%;height:auto;aspect-ratio:4/3}
+	.au-feature>div{max-width:560px;padding:32px 24px 40px}
+}
+@media(max-width:600px){
+	.au-feature img,.au-feature.reverse img{aspect-ratio:1}
+	.au-feature>div{padding:28px 16px 36px}
+}
+@media(max-width:1000px) and (min-width:801px){
+	.au-intro{font-size:10px}
+	.au-logo{font-size:26px}
+}
 @media(max-width:1024px){
+	.au-foot-top{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
 	.au-bar{padding:0 16px}
 	.au-copy p{display:none}
 	[data-theme=aurum] .ed-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -152,32 +334,57 @@ form.au-panel input,.au-missing input{min-width:0;width:min(50vw,520px);padding:
 	[data-theme=aurum] .cart-page>.page-width{padding:0 24px 50px}
 }
 @media(max-width:800px){
-	.au-header nav[aria-label=Shop],.au-intro,.au-actions a[href="/my/wishlist"],.au-account{display:none}
-	.au-bar .au-menu{display:grid}
-	.au-bar{height:72px;padding:0 8px}
-	.au-logo{font-size:20px}
-	.au-logo img{height:66px}
+	.au-header nav[aria-label=Shop],.au-intro,.au-actions .au-wish{display:none}
+	.au-bar .au-menu{display:grid;width:34px;height:34px}
+	.au-bar{display:flex;height:78px;padding:0 16px}
+	.au-logo{font-size:22px;margin:0 auto 0 10px;text-align:left}
+	.au-logo img{height:70px}
 	.au-strip{font-size:10px}
-	.au-actions>*{width:36px}
-	.au-products>*{flex-basis:calc(50% - 6px)}
+	.au-strip a{margin-left:5px}
+	.au-actions{gap:5px}
+	.au-actions>button,.au-actions>a,.au-bag{width:34px;height:34px}
+	.au-bag-slot{margin:0;padding:0;border:0}
 	[data-theme=aurum] .ed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}
 }
 @media(max-width:700px){
+	.au-footer{padding-top:36px}
+	.au-foot-top{grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:30px}
+	.au-foot-note,.au-foot-letter{grid-column:1/-1}
+	.au-foot-bottom{gap:20px}
 	.au-home{gap:16px}
 	.au-track{height:auto}
 	.au-photo{height:min(125vw,clamp(420px,62svh,520px))}
 	.au-photo img{object-position:30% center}
-	.au-copy{position:static;transform:none;max-width:none;background:white;padding:16px 20px 42px}
-	.au-copy>div{position:absolute;right:20px;top:20px;max-width:min(260px,66%);text-align:right}
+	/* The words sit top right over the picture on a soft white veil, as the jeweller's own hero. */
+	.au-photo:after{background:radial-gradient(ellipse 90% 70% at 92% 8%,#1a120a8c,#1a120a4d 40%,#1a120a00 75%)}
+	.au-copy{position:static;transform:none;max-width:none;background:white;padding:16px 20px 48px}
+	.au-copy>div{position:absolute;z-index:3;right:20px;top:20px;max-width:min(260px,66%);text-align:right;pointer-events:none}
+	/* The block stays put on a phone, so the words keep the slide as their frame while they fade. */
+	.au-copy,.au-slide[aria-hidden=true] .au-copy{transform:none;opacity:1;transition:none}
+	.au-copy>div{transition:opacity .7s ease .3s}
+	.au-slide[aria-hidden=true] .au-copy>div{opacity:0;transition-delay:0s}
 	[data-theme=aurum] .au-copy h1{font-size:clamp(24px,6.2vw,28px);line-height:1.14}
-	.au-copy p{display:block;font-size:13px;margin-top:8px}
-	[data-theme=aurum] .au-copy .au-btn{margin:0;width:100%;height:46px}
-	.au-categories h2{display:block;margin:0 20px 20px!important}
+	.au-copy p{display:block;max-width:240px;margin-left:auto;font-size:13px;line-height:1.5;margin-top:8px}
+	[data-theme=aurum] .au-copy .au-btn{margin:0;width:100%;height:48px;border-radius:9999px;background:#292720;border-color:#292720;color:white}
+	[data-theme=aurum] .au-copy .au-btn:hover{background:#78664a;border-color:#78664a}
+	.au-copy p{color:#ffffffd9}
+	.au-hero .au-controls{color:#292720}
+	.au-controls{left:20px;right:20px;bottom:16px;gap:12px}
+	.au-bars{flex:1;width:auto}
+	.au-bars button{height:16px}
+	.au-bars button:before{opacity:.2}
+	.au-hero .au-arrows{display:none}
+	.au-categories{padding-top:8px}
+	[data-theme=aurum] .au-categories h2{display:block;margin:0 20px 20px;font-size:clamp(24px,6.5vw,28px);letter-spacing:-.01em}
 	.au-tiles{grid-template-columns:1fr 1fr}
-	.au-tiles span{padding:24px 14px 16px;font-size:17px}
-	.au-cuts,.au-shelf{padding:30px 16px}
-	.au-feature,.au-stage{display:block}
-	.au-feature img{width:100%}
+	.au-tiles span{padding:24px 16px 16px;font:400 17px/1.2 var(--font-heading)}
+	.au-tiles svg{width:16px;height:16px}
+	.au-cuts{padding:48px 20px}
+	.au-shelf{--per-view:1.35;padding:48px 0}
+	.au-shelf-head{flex-direction:column;align-items:start;gap:12px;margin-bottom:24px;padding:0 16px}
+	.au-shelf-tools{width:100%;justify-content:space-between}
+	[data-theme=aurum] .au-products .product-card [data-testid=product-card-info-wrapper]{padding:14px 16px 0}
+	.au-stage{display:block}
 	.au-stage img{margin:0 auto 20px}
 	.au-steps{flex-direction:column;align-items:start}
 	.au-steps ol{gap:14px}
