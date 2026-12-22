@@ -14,6 +14,7 @@ import { withLayoutOptions } from '$lib/theme/layouts/index.js'
 import { withAurumOptions } from '$lib/theme/aurum/options.js'
 import { services } from 'kitcommerce.config'
 import { endThemePreview, previewThemeSettings, themePreviewFrom } from '$lib/server/theme-preview'
+import { signedInFromMeCookie } from '$lib/core/utils/session-cookie'
 
 const NO_TRADE = { companies: false, dealers: false }
 
@@ -107,6 +108,10 @@ export async function load(event: any) {
 		themePreview,
 		fontCss,
 		cmsPages,
-		trade
+		trade,
+		// Whether the shopper is signed in, so the header draws their account from the first byte
+		// instead of a guest's "Login" that the browser then swaps (nav.svelte). A yes or no only:
+		// who they are stays in the browser's own cookie.
+		signedIn: signedInFromMeCookie(event.cookies?.get('me'))
 	}
 }

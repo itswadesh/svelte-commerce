@@ -56,6 +56,10 @@
 	const wishlistPlugin = $derived(page?.data?.store?.plugins?.isWishlist)
 	const navModule = new NavModule()
 	const userState = navModule.userState
+	// The UserState starts as a placeholder (user_id '0', no role) and reads the `me` cookie only once
+	// mounted, so every refresh drew a signed-in shopper the guest's "Login" first and then swapped it.
+	// Until it has read the cookie, go by what the server read from the same cookie (+layout.server.ts).
+	const signedIn = $derived(userState?.user?.user_id === '0' ? !!page.data?.signedIn : !!userState?.user?.role)
 	const isHomepage = $derived(page.route?.id === '/(www)')
 	// Hysteresis: collapse and expand at different offsets. With a single threshold the
 	// header oscillates near the top — collapsing shrinks the sticky header, the browser's
@@ -417,7 +421,7 @@
 				{/if}
 
 				<div class="head-account web-head flex h-full items-center font-sans {accountOnBar ? 'max-md:hidden' : ''}" data-testid="header-account">
-					{#if userState?.user?.role}
+					{#if signedIn}
 						<ProfileDropdown onSignOut={signOut} />
 					{:else}
 						<!-- The glyph is 20px, so the target has to come from the box around it: 44px on
@@ -536,7 +540,7 @@
 				<div class="flex min-h-0 flex-1 flex-col" inert={menuLevels.length > 0}>
 					<!-- User Profile Banner -->
 					<div class="ed-drawer-user border-b border-border bg-muted/50 px-4 py-2.5">
-						{#if userState?.user?.role}
+						{#if signedIn}
 							<div class="flex items-center gap-3">
 								<div class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-primary">
 									{#if userState.user?.avatar}
@@ -640,7 +644,7 @@
 									{/each}
 								{/if}
 
-								{#if userState?.user?.role}
+								{#if signedIn}
 									<li>
 										<button
 											class="ed-drawer-signout flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-xs font-semibold text-destructive transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
