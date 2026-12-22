@@ -80,6 +80,9 @@ styles and changes looks where two rules tie (the listing's "more" button went f
 therefore 128 KB for now, which keeps today's order exactly; inlining the root stylesheet is a separate change to check
 on its own (it would also save the render-blocking request the limit was set for).
 
+What each theme replaces and honours, what it needs from the engine, and the contract version rules are in
+[theme-compatibility.md](theme-compatibility.md); a test fails when a registered theme has no row there.
+
 ## Why not a separate repo yet
 
 - The contract is still moving every day. Each new theme adds hook classes to the shared components (`site-brand`,
