@@ -327,6 +327,8 @@
 				return {
 					'@type': 'Product',
 					name: schemaName(variantName(p.title, v.title)),
+					// Google wants a description on each variant; it has none of its own, so the product's stands in.
+					...(productDescription ? { description: productDescription } : {}),
 					...(v.sku ? { sku: String(v.sku) } : {}),
 					...(v.barcode ? { gtin13: String(v.barcode) } : {}),
 					image: image || productImages,
