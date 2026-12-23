@@ -14,6 +14,7 @@ import { startThemePreview } from '$lib/server/theme-preview'
 import { isEngineOnlyPath, isTradePortalRequest, tradePortalRequest, withDefaultStore } from '$lib/server/trade-portal'
 import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
 import { membersSeePrices } from '$lib/server/store-plugins'
+import { isUnknownHost, rememberUnknownHost, storeNotFoundResponse } from '$lib/server/unknown-host'
 import { getRequestEvent } from '$app/server'
 import { services } from 'kitcommerce.config'
 import { SECTION_TYPES, loadSections } from '$lib/composer/registry'
@@ -100,6 +101,7 @@ const app: Handle = async ({ event, resolve }) => {
 			throw new Error(`Unable to retrieve hostname from URL. ${url.hostname}`)
 		}
 		if (!url.pathname.startsWith('/api')) {
+			if (isUnknownHost(domain)) return storeNotFoundResponse()
 			const storeService = new StoreService(event.fetch)
 			let storeDetails = null
 			try {
@@ -123,7 +125,11 @@ const app: Handle = async ({ event, resolve }) => {
 				}
 				event.locals.storeDetails = storeDetails
 			} else {
+				// Answer now: layouts and pages would otherwise each call the engine for a store
+				// that does not exist.
+				rememberUnknownHost(domain)
 				event.locals.storeNotFound = true
+				return storeNotFoundResponse()
 			}
 		}
 	}
