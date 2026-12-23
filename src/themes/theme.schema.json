@@ -30,9 +30,11 @@
 		},
 		"kind": {
 			"enum": [
-				"layout"
+				"layout",
+				"store",
+				"legacy"
 			],
-			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]."
+			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]. store: a whole theme of its own, under [data-theme=<id>], its parts replacing core's header, footer and home page. legacy: a Litekart theme of its own (Lime, Noor, Wine, Organic), under [data-theme=<id>], picked by the store record's theme name."
 		},
 		"full": {
 			"type": "boolean",
@@ -78,7 +80,15 @@
 			"type": "array",
 			"items": {
 				"enum": [
-					"NotFound"
+					"NotFound",
+					"Nav",
+					"Footer",
+					"CheckoutNav",
+					"Home",
+					"Homepage",
+					"CategoryRail",
+					"BagHeading",
+					"ProductCard"
 				]
 			},
 			"uniqueItems": true,
@@ -127,20 +137,15 @@
 		},
 		"fonts": {
 			"type": "object",
-			"required": [
-				"heading",
-				"body"
-			],
 			"additionalProperties": false,
+			"description": "Faces, in two groups that may sit side by side. A store or legacy theme's own: stylesheet, a font stylesheet the page links, and inter, whether it preloads the self-hosted Inter. A catalogue theme's: heading and body, as the theme settings name them (both or neither).",
 			"properties": {
-				"heading": {
-					"type": "string"
-				},
-				"body": {
-					"type": "string"
-				}
+				"stylesheet": {"type": "string", "format": "uri"},
+				"inter": {"type": "boolean"},
+				"heading": {"type": "string"},
+				"body": {"type": "string"}
 			},
-			"description": "Catalogue: heading and body faces, as the theme settings name them."
+			"dependentRequired": {"heading": ["body"], "body": ["heading"]}
 		},
 		"home": {
 			"type": "object",
@@ -222,6 +227,11 @@
 			},
 			"description": "Catalogue: pictures of the theme."
 		},
+		"themeColor": {
+			"type": "string",
+			"pattern": "^#[0-9a-fA-F]{6}$",
+			"description": "A store theme's browser bar colour (meta theme-color)."
+		},
 		"notes": {
 			"type": "string"
 		}
@@ -230,28 +240,19 @@
 		"order": [
 			"summary",
 			"tokens",
-			"fonts",
 			"home",
-			"previews"
+			"previews",
+			"fonts"
 		],
 		"summary": [
 			"order",
 			"tokens",
-			"fonts",
 			"home",
 			"previews"
 		],
 		"tokens": [
 			"order",
 			"summary",
-			"fonts",
-			"home",
-			"previews"
-		],
-		"fonts": [
-			"order",
-			"summary",
-			"tokens",
 			"home",
 			"previews"
 		],
@@ -259,14 +260,12 @@
 			"order",
 			"summary",
 			"tokens",
-			"fonts",
 			"previews"
 		],
 		"previews": [
 			"order",
 			"summary",
 			"tokens",
-			"fonts",
 			"home"
 		]
 	}

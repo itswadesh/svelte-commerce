@@ -1,3 +1,6 @@
+// Shared by the store themes (src/themes/garden-bazaar, src/themes/aurum), which draw the store's own
+// identity and home sections the same way. A part of core so neither theme reaches into the other.
+
 import {
 	benefitItems,
 	collectionCards,

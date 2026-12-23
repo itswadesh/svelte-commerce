@@ -19,6 +19,15 @@ const fulls = import.meta.glob<boolean>('/src/themes/*/theme.json', { eager: tru
 const signatures = import.meta.glob<ThemeManifest['signature']>('/src/themes/*/theme.json', { eager: true, import: 'signature' })
 const optionSets = import.meta.glob<ThemeManifest['options']>('/src/themes/*/theme.json', { eager: true, import: 'options' })
 const slotLists = import.meta.glob<ThemeManifest['components']>('/src/themes/*/theme.json', { eager: true, import: 'components' })
+// Store and legacy themes' own faces and browser bar colour are read by pages, so they are in; a layout theme has none.
+// (Its catalogue `fonts.heading` and `body` come along in a theme that has both, a few bytes.)
+const fontSets = import.meta.glob<ThemeManifest['fonts']>('/src/themes/*/theme.json', { eager: true, import: 'fonts' })
+const barColors = import.meta.glob<string>('/src/themes/*/theme.json', { eager: true, import: 'themeColor' })
+/** A store or legacy theme's own faces (`stylesheet`, `inter`); the catalogue's heading and body stay in the file. */
+function ownFaces(fonts: ThemeManifest['fonts']): Pick<ThemeEntry, 'fonts'> {
+	if (!fonts || (fonts.stylesheet === undefined && fonts.inter === undefined)) return {}
+	return { fonts: { stylesheet: fonts.stylesheet, inter: fonts.inter } }
+}
 const manifestFiles: Record<string, ThemeEntry> = Object.fromEntries(
 	Object.keys(ids).map((path) => [
 		path,
@@ -29,7 +38,10 @@ const manifestFiles: Record<string, ThemeEntry> = Object.fromEntries(
 			full: fulls[path],
 			signature: signatures[path],
 			options: optionSets[path],
-			components: slotLists[path]
+			components: slotLists[path],
+				// Only when set, so a layout theme's entry stays the seven fields above.
+				...ownFaces(fontSets[path]),
+				...(barColors[path] ? { themeColor: barColors[path] } : {})
 		}
 	])
 )
@@ -52,6 +64,23 @@ export const THEMES: readonly ThemeEntry[] = [...manifests.values()]
 
 export function themeManifest(id: string | null | undefined): ThemeEntry | null {
 	return (id && manifests.get(id)) || null
+}
+
+/**
+ * The theme package a page draws: the premium layout over the default theme, else the theme itself
+ * when it is a package of its own (`kind: 'store'` or `'legacy'`), else none. Its styles and parts are
+ * what load.
+ */
+export function themePackage(theme: { name?: string | null; layout?: string | null } | null | undefined): string | null {
+	if (theme?.layout) return theme.layout
+	const kind = themeManifest(theme?.name)?.kind
+	return kind === 'store' || kind === 'legacy' ? (theme?.name ?? null) : null
+}
+
+/** These theme settings with the options a store theme decides for itself (theme.json `options`) laid over them. */
+export function withThemeOptions<T extends Record<string, unknown> | null | undefined>(id: string | null | undefined, settings: T): T {
+	const over = themeManifest(id)?.options
+	return over && Object.keys(over).length && settings ? ({ ...settings, ...over } as T) : settings
 }
 
 /** Whether this build has a styles.css for the theme. */

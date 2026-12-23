@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { page as route } from '$app/state'
-	import AurumHome from '$lib/theme/aurum/AurumHome.svelte'
-	import GardenHome from '$lib/theme/garden-bazaar/GardenHome.svelte'
 	import type { Snippet } from 'svelte'
 	import { SECTIONS, SECTION_TYPES, loadSections } from './registry.js'
 	import { firstPictureSection, knownSections, pageHeadingSection, sectionDivider, type ComposerLayout, type ComposerSection } from './helpers.js'
@@ -75,7 +73,8 @@
 	const previewTokens = $derived(
 		!home ? null : editing && draft ? (draft.theme_settings ?? {}) : layout?.preview ? (layout.themeSettings ?? {}) : null
 	)
-	const garden = $derived(home && route.data.theme?.name === 'garden-bazaar')
+	// A store theme draws the composed home page itself (src/themes/<id>/components.ts).
+	const ThemeHome = $derived(home ? route.data.themeParts?.Home : undefined)
 	const tokenCss = $derived(previewTokens ? themeTokenCss(previewTokens, 3) : '')
 	const tokenFonts = $derived(previewTokens ? themeFontsHref(previewTokens) : '')
 	// Split so the compiler does not take the literal for this component's own stylesheet.
@@ -148,10 +147,14 @@
 	{/if}
 {/snippet}
 
-{#if home && route.data.theme?.name === 'aurum'}
-	<AurumHome {sections} categories={route.data.featuredCategories ?? []} fallback={route.data.featuredProducts ?? []} />
-{:else if garden}
-	<GardenHome {sections} categories={route.data.featuredCategories ?? []} preview={editing || !!layout.preview} currency={route.data.store?.currency?.code || 'INR'} />
+{#if ThemeHome}
+	<ThemeHome
+		{sections}
+		categories={route.data.featuredCategories ?? []}
+		fallback={route.data.featuredProducts ?? []}
+		preview={editing || !!layout.preview}
+		currency={route.data.store?.currency?.code || 'INR'}
+	/>
 {:else}
 <div class="cmp-home cmp-page--{page}" class:cmp-home--editing={editing} data-cmp-types={[...new Set(types)].join(' ')}>
 	{#if home && !headingId && brandName}

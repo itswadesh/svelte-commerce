@@ -30,7 +30,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
 	import { formatPrice } from '$lib/utils/price'
 	import type { ThemeHomepageContent } from '$lib/theme/index.js'
-	import { themeImage } from '../placeholder.js'
+	import { themeImage } from '$lib/theme/placeholder.js'
 	import { page } from '$app/state'
 	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 

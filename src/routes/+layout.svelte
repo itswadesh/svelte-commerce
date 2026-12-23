@@ -1,12 +1,10 @@
 <script lang="ts">
 	import '../app.css'
 	import { Toaster } from '$lib/components/ui/sonner/index.js'
-	import '$lib/theme/aurum/aurum.css'
-	import '$lib/theme/garden-bazaar/garden.css'
 	import '$lib/theme/default/street.css'
 	import { themeLayout } from '$lib/theme/layouts/index.js'
-	import { loadThemeStyles, loadedThemeStyles } from '$lib/theme/registry.js'
-	import { getThemeFontsUrl, preloadsInter } from '$lib/theme/index.js'
+	import { loadThemeStyles, loadedThemeStyles, themePackage } from '$lib/theme/registry.js'
+	import { getThemeFontsUrl, preloadsInter, themeBarColor } from '$lib/theme/index.js'
 	import interLatin from '$lib/assets/fonts/inter-latin.woff2?url'
 	import { setUserState } from '$lib/core/stores/index.js'
 	import KlaviyoPlugin from '$lib/core/components/plugins/klaviyo-plugin.svelte'
@@ -189,17 +187,19 @@
 		if (layout?.preview && (layout.page ?? 'home') === 'home' && !data?.themePreview) return themeLayout(layout.themeSettings ?? null) ?? data?.theme?.layout ?? null
 		return data?.theme?.layout ?? null
 	})
-	// That layout's styles (src/themes/<id>/styles.css), which +layout.ts loaded for the store's own
-	// layout. A home draft previewing another one fetches its styles here.
+	// The theme package on show: that layout, or a store theme of its own (Garden Bazaar, Aurum).
+	const shownPackage = $derived(shownLayout ?? themePackage({ name: themeName }))
+	// Its styles (src/themes/<id>/styles.css), which +layout.ts loaded for the store's own theme. A
+	// home draft previewing another layout fetches its styles here.
 	let layoutStylesLoaded = $state(0)
 	$effect(() => {
-		const id = shownLayout
+		const id = shownPackage
 		if (id && !loadedThemeStyles(id)) void loadThemeStyles(id).then(() => layoutStylesLoaded++)
 	})
 	const layoutStyleTag = $derived.by(() => {
 		void layoutStylesLoaded
-		const css = loadedThemeStyles(shownLayout)
-		return css ? STYLE_OPEN.replace('"theme-css"', `"theme-layout" data-theme-id="${shownLayout}"`) + css + STYLE_CLOSE : ''
+		const css = loadedThemeStyles(shownPackage)
+		return css ? STYLE_OPEN.replace('"theme-css"', `"theme-layout" data-theme-id="${shownPackage}"`) + css + STYLE_CLOSE : ''
 	})
 	// The same stylesheet, fetched by the server (font-css.ts), so the first paint waits on no third
 	// origin. Only while it is the one this page wants: a preview's tokens keep the <link>.
@@ -228,7 +228,7 @@
 	// merchant override when there is one so a custom palette moves the chrome with it, and fall back
 	// to the theme value. Only the default theme is in scope; the others own their own backgrounds.
 	// The same colour the installed app's manifest names (manifest.webmanifest).
-	const themeColor = $derived(themeName === 'aurum' ? '#292720' : themeName === 'garden-bazaar' ? '#123f30' : storeThemeColor(data?.theme?.name, publishedTokens, data?.store?.cssVariables))
+	const themeColor = $derived(themeBarColor(themeName) ?? storeThemeColor(data?.theme?.name, publishedTokens, data?.store?.cssVariables))
 
 	// Installable from the browser: the worker gives an offline page instead of the browser's error
 	// (src/service-worker.ts). Not inside the store's Android app, which is already installed and

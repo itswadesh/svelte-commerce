@@ -2,7 +2,7 @@
 	import { Heart, Minus, Plus, ShoppingCart, Truck, Shield, Leaf, Star, Tag, ArrowRight } from '@lucide/svelte'
 	import { formatPrice } from '$lib/utils/price'
 	import type { ThemeHomepageContent } from '$lib/theme/index.js'
-	import { themeImage } from '../placeholder.js'
+	import { themeImage } from '$lib/theme/placeholder.js'
 
 	let {
 		themeContent,

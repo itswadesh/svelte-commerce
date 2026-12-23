@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import { headerView } from '$lib/composer/site-chrome.js'
-	import { gardenIdentity, primaryLinks } from './garden.js'
-	import './garden.css'
+	import { gardenIdentity, primaryLinks } from '$lib/theme/store-kit/identity.js'
 
 	const id = $derived(gardenIdentity(page.data?.store))
 	// The strip is the store's announcement (Site › Header); the main links add its header menu.

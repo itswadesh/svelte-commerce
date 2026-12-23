@@ -1,0 +1,27 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "aurum",
+	"name": "Aurum",
+	"kind": "store",
+	"full": true,
+	"signature": null,
+	"options": {
+		"list_filters_desktop": "drawer",
+		"pdp_gallery": "grid"
+	},
+	"components": [
+		"NotFound",
+		"Nav",
+		"Footer",
+		"CheckoutNav",
+		"Home",
+		"Homepage",
+		"CategoryRail",
+		"BagHeading"
+	],
+	"fonts": {
+		"stylesheet": "https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Prata&display=swap"
+	},
+	"themeColor": "#292720",
+	"notes": "The options: the listing keeps its filters behind an \"All filters\" button over a full-width grid, and the product page shows every picture in a two-column grid on a computer (owner, 21 Dec 2026: Aurum to match the jeweller's look it was drawn from)."
+}

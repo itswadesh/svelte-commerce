@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { gardenCategories, type GardenCategoryInput } from '../garden-bazaar/garden-home.js'
+	import { gardenCategories, type GardenCategoryInput } from '$lib/theme/store-kit/home.js'
 	let { categories = [] }: { categories?: GardenCategoryInput[] } = $props()
 	const links = $derived(gardenCategories(categories))
 </script>

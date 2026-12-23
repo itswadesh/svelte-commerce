@@ -1,5 +1,6 @@
 import { setsBothFonts, type ThemeSettings } from '$lib/composer/theme-tokens.js'
 import { themeLayout } from './layouts/index.js'
+import { THEMES, themeManifest } from './registry.js'
 
 export { getThemeHomepageContent, resolveThemeContent, type ThemeHomepageContent } from './homepage-content.js'
 
@@ -21,27 +22,35 @@ export interface StorefrontTheme {
  * catalogue comes from the API (`GET /api/themes`), which may list themes a given storefront
  * build does not have. This list is what the frontend ships.
  */
-const AVAILABLE_THEMES = ['default', 'wine', 'organic', 'lime', 'noor', 'garden-bazaar', 'aurum']
+const STORE_THEMES = THEMES.filter((t) => t.kind === 'store').map((t) => t.id)
+// The Litekart themes (src/themes/<id>, `kind: 'legacy'`): the store record names one.
+const LEGACY_THEMES = THEMES.filter((t) => t.kind === 'legacy').map((t) => t.id)
+const AVAILABLE_THEMES = ['default', ...LEGACY_THEMES, ...STORE_THEMES]
 const DEFAULT_THEME = 'default'
 
-// The default theme's Inter is self-hosted (src/app.css), so it has no entry here.
-const THEME_FONTS: Record<string, string> = {
-	aurum: 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Prata&display=swap',
-	wine:
-		'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap',
-	organic:
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700;900&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap',
-	noor:
-		'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap'
-}
-
+// The default theme's Inter is self-hosted (src/app.css); a theme package names its own faces in its
+// theme.json (`fonts`).
 export function getThemeFontsUrl(theme: string): string | null {
-	return THEME_FONTS[theme] || null
+	return packageManifest(theme)?.fonts?.stylesheet || null
 }
 
-/** Whether the page preloads the self-hosted Inter: the default theme, unless the store named both its fonts. */
+/**
+ * Whether the page preloads the self-hosted Inter: the default theme and a theme package that says it
+ * uses it (Garden Bazaar), unless the store named both its fonts.
+ */
 export function preloadsInter(theme: string, settings?: ThemeSettings | null): boolean {
-	return (theme === DEFAULT_THEME || theme === 'garden-bazaar') && !setsBothFonts(settings)
+	return (theme === DEFAULT_THEME || !!packageManifest(theme)?.fonts?.inter) && !setsBothFonts(settings)
+}
+
+/** The theme's manifest when it is a theme of its own (src/themes/<id>, `kind: 'store'` or `'legacy'`). */
+function packageManifest(theme: string | null | undefined) {
+	const manifest = themeManifest(theme)
+	return manifest?.kind === 'store' || manifest?.kind === 'legacy' ? manifest : null
+}
+
+/** A store theme package's browser bar colour (theme.json `themeColor`), or null. */
+export function themeBarColor(theme: string): string | null {
+	return packageManifest(theme)?.themeColor || null
 }
 
 /**
@@ -72,12 +81,14 @@ export function resolveStorefrontTheme(store: any, host = '', settings?: Record<
 	const ownDomain = host.toLowerCase().split(':')[0] === 'shop.gamlabazaar.com'
 	const garden =
 		settings?.store_theme === 'garden-bazaar' || (ownDomain && !settings?.store_theme && settings?.storefront_style === 'garden')
-	const dedicated = settings?.store_theme === 'aurum' ? 'aurum' : garden ? 'garden-bazaar' : null
+	// A store theme package (src/themes/<id>, `kind: 'store'`) the engine names is the whole theme.
+	const storeTheme = typeof settings?.store_theme === 'string' && STORE_THEMES.includes(settings.store_theme) ? settings.store_theme : null
+	const dedicated = garden ? 'garden-bazaar' : storeTheme
 	// A premium layout the engine names (a preview key's theme, else the activated one; GoCommerce
 	// ext/layouts/full_theme.go) is drawn over the default theme, whatever the store payload says.
 	const layout = dedicated ? null : themeLayout(settings)
 	const named = typeof settings?.store_theme === 'string' && layout === settings.store_theme
-	const name = dedicated ?? (named || ['garden-bazaar', 'aurum'].includes(requested) ? DEFAULT_THEME : normalizeThemeName(requested))
+	const name = dedicated ?? (named || STORE_THEMES.includes(requested) ? DEFAULT_THEME : normalizeThemeName(requested))
 
 	return {
 		name,

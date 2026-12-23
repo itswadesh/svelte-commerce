@@ -49,7 +49,7 @@
 		? new HomepageModule()
 		: ({ featuredProducts: [], featuredCategories: [], loading: false, loadingFeaturedProducts: false, showRecentOrderPopup: false, selectedRecentOrder: null } as unknown as HomepageModule)
 	const activeTheme = $derived(data?.theme?.name || 'default')
-	const ThemeHomepage = $derived(themeHomepages[activeTheme] || themeHomepages['default'])
+	const ThemeHomepage = $derived(data?.themeParts?.Homepage || themeHomepages[activeTheme] || themeHomepages['default'])
 	// Hardcoded theme content, with the store's admin-provided themeContent (store.theme.content)
 	// merged over it section by section (falls back to the theme defaults for anything unset).
 	const themeContent = $derived(resolveThemeContent(activeTheme, data?.store))
