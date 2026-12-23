@@ -172,6 +172,9 @@ The default theme (with `street.css`) stays core: it is the base every layout dr
   category look and none, `themeTokens`, `wearing`, `isFullPremium`, `activatable`, `previewNamable` and
   `requestable`: byte-identical JSON before and after.
 - **Same Themes page.** The panel's Themes page on a local engine with demo data, at 390 and 1440 px: the same nine
-  cards in the same order with the same pictures, and no console errors.
+  cards in the same order with the same pictures (the Premium themes section's screenshots pixel-identical), and no
+  console errors.
 - **Tests.** `tests/theme-registry.test.ts` and the full unit suite, `bun run build`, `bun run themes:check` and
-  `bun run themes:drift` against the engine's branch; in GoCommerce `go test ./ext/layouts/...` and the full suite.
+  `bun run themes:drift` against the engine's branch; in GoCommerce `go test ./ext/layouts/...` and the three packages
+  that import it. The full engine suite could not be judged locally that day (the shared test database ran out of
+  connections); CI's run stands for it.
