@@ -1,30 +1,35 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import { useProductState } from '$lib/core/composables/index.js'
-	import { byDay, bookingPick, loadSlots, type BookingSlot, type StaffOption } from '$lib/product/booking-pick.svelte'
+	import { byDay, bookingPick, loadSlots, windowOf, type BookingSlot, type StaffOption } from '$lib/product/booking-pick.svelte'
 
 	// One picker for a bookable product (GoCommerce D463): a row of days, then that day's times.
 	// Read in the browser, so the places left are as fresh as the shopper's visit. At a restaurant
 	// (D572) the guests come first: they are the line's quantity, and a time shows only when a free
 	// table seats them. At a salon (D582) the shopper first chooses who, or anyone, and the times are
-	// that person's free ones.
+	// that person's free ones. At a bakery (D625) the slot is the cake's delivery window, and the
+	// shopper types the message to write on it, up to the store's length.
 	const productId = $derived(String(page.data?.product?.id ?? ''))
 	const productState = useProductState()
 	let days = $state<{ date: string; slots: BookingSlot[] }[] | null>(null)
 	let maxParty = $state(0)
 	let failed = $state(false)
 	let staff = $state<StaffOption[]>([])
+	let minutes = $state(0)
+	const cake = $derived(bookingPick.cakeMax >= 0)
 
 	$effect(() => {
 		const id = productId
 		if (!id) return
-		if (bookingPick.productId !== id) Object.assign(bookingPick, { productId: id, date: '', time: '', staffId: 0 })
+		if (bookingPick.productId !== id) Object.assign(bookingPick, { productId: id, date: '', time: '', staffId: 0, cakeMax: -1, message: '' })
 		const who = bookingPick.staffId
 		loadSlots(id, who).then((offer) => {
 			if (id !== productId || who !== bookingPick.staffId) return
 			if (!offer) return (failed = true)
 			days = byDay(offer.slots)
 			maxParty = offer.maxParty
+			minutes = offer.minutes
+			bookingPick.cakeMax = offer.cakeMax
 			if (!who) staff = offer.staff
 			if (!days.some((d) => d.date === bookingPick.date)) bookingPick.date = days[0]?.date ?? ''
 			if (!days.some((d) => d.date === bookingPick.date && d.slots.some((s) => s.time === bookingPick.time))) bookingPick.time = ''
@@ -61,7 +66,7 @@
 
 {#if days && !failed}
 	<section id="booking-picker" class="booking mt-4" aria-labelledby="booking-heading">
-		<h2 id="booking-heading" class="text-sm font-semibold">{maxParty ? 'Book a table' : 'Choose a date and time'}</h2>
+		<h2 id="booking-heading" class="text-sm font-semibold">{maxParty ? 'Book a table' : cake ? 'Choose a delivery date and time' : 'Choose a date and time'}</h2>
 		{#if staff.length}
 			<span id="who-label" class="mt-2 block text-sm">Who would you like?</span>
 			<div class="who mt-1" role="radiogroup" aria-labelledby="who-label">
@@ -125,7 +130,7 @@
 								disabled={!fits(s)}
 								onclick={() => (bookingPick.time = s.time)}
 							>
-								{s.time}
+								{cake ? windowOf(s.time, minutes) : s.time}
 							</button>
 						{/each}
 					</div>
@@ -133,6 +138,25 @@
 						<p class="mt-2 text-sm text-muted-foreground">No table for {guests} is free this day. Try another day or fewer guests.</p>
 					{/if}
 				{/key}
+			{/if}
+			{#if cake && bookingPick.cakeMax > 0}
+				<label class="mt-3 block text-sm" for="cake-message">Message on the cake <span class="text-muted-foreground">(optional)</span></label>
+				<div class="message mt-1">
+					<input
+						id="cake-message"
+						type="text"
+						class="message-input"
+						maxlength={bookingPick.cakeMax}
+						autocomplete="off"
+						enterkeyhint="done"
+						placeholder="Happy birthday"
+						aria-describedby="cake-message-left"
+						bind:value={bookingPick.message}
+					/>
+					<span id="cake-message-left" class="left text-xs text-muted-foreground" aria-live="polite">
+						{bookingPick.cakeMax - [...bookingPick.message].length} left
+					</span>
+				</div>
 			{/if}
 		{/if}
 	</section>
@@ -198,6 +222,31 @@
 		cursor: not-allowed;
 		transform: none;
 	}
+	.message {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.message-input {
+		flex: 1 1 auto;
+		min-width: 0;
+		min-height: 44px;
+		padding: 8px 10px;
+		border: 1px solid hsl(var(--border));
+		border-radius: var(--radius, 6px);
+		background: transparent;
+		font-size: 1rem;
+		transition: border-color 150ms ease;
+	}
+	.message-input:focus-visible {
+		outline: 2px solid hsl(var(--ring, var(--foreground)));
+		outline-offset: 2px;
+		border-color: hsl(var(--foreground));
+	}
+	.left {
+		flex: none;
+		font-variant-numeric: tabular-nums;
+	}
 	.guests {
 		display: flex;
 		align-items: center;
@@ -229,7 +278,8 @@
 		.times {
 			animation: none;
 		}
-		.chip {
+		.chip,
+		.message-input {
 			transition: none;
 		}
 		.chip:active {

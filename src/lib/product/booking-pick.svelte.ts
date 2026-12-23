@@ -9,7 +9,16 @@ import { activeBackendProxy } from '$lib/core/connectors/init'
 export type BookingSlot = { date: string; time: string; left: number }
 
 // staffId is the person chosen at a salon (GoCommerce D582); 0 is anyone free.
-export const bookingPick = $state<{ productId: string; date: string; time: string; staffId: number }>({ productId: '', date: '', time: '', staffId: 0 })
+// At a bakery (GoCommerce D625) the slot is the cake's delivery: cakeMax is the most letters the
+// store writes on it (0 asks for none, -1 is not a cake) and message what the shopper typed.
+export const bookingPick = $state<{ productId: string; date: string; time: string; staffId: number; cakeMax: number; message: string }>({
+	productId: '',
+	date: '',
+	time: '',
+	staffId: 0,
+	cakeMax: -1,
+	message: ''
+})
 
 /** Whether the product is booked by time: its metadata says so, and the engine is asked for slots. */
 export const isBookable = (product: { metadata?: Record<string, unknown> | null } | null | undefined) => product?.metadata?.bookable === true
@@ -23,7 +32,15 @@ export function pickFor(productId: string): { date: string; time: string } | nul
 // slot's `left` is the most one free table seats, and `max_party` the largest table.
 // A salon's people (D582): `staff` lists who does the service; each slot's `left` is how many are free.
 export type StaffOption = { id: number; name: string }
-type Offer = { bookable: boolean; minutes: number; slots: BookingSlot[]; tables?: boolean; max_party?: number; staff?: StaffOption[] }
+type Offer = {
+	bookable: boolean
+	minutes: number
+	slots: BookingSlot[]
+	tables?: boolean
+	max_party?: number
+	staff?: StaffOption[]
+	cake?: { message_max: number }
+}
 type Svc = {
 	bookingSlots?: (productId: string | number) => Promise<Offer>
 	setLineBooking?: (q: { cartId?: string | null; variantId: string | number; date: string; time: string }) => Promise<{ when: string }>
@@ -50,7 +67,7 @@ async function direct<T>(path: string, init?: { method: string; body: unknown })
 export async function loadSlots(
 	productId: string,
 	staffId = 0
-): Promise<{ minutes: number; slots: BookingSlot[]; maxParty: number; staff: StaffOption[] } | null> {
+): Promise<{ minutes: number; slots: BookingSlot[]; maxParty: number; staff: StaffOption[]; cakeMax: number } | null> {
 	const ask = svc().bookingSlots
 	if (typeof ask !== 'function') return null
 	try {
@@ -58,7 +75,14 @@ export async function loadSlots(
 			? await direct<Offer>(`/x/bookings/products/${encodeURIComponent(productId)}/slots?staff=${staffId}`)
 			: await ask.call(cartService, productId)
 		return offer?.bookable
-			? { minutes: offer.minutes, slots: offer.slots ?? [], maxParty: offer.tables ? (offer.max_party ?? 0) : 0, staff: activeBackendProxy() ? (offer.staff ?? []) : [] }
+			? {
+					minutes: offer.minutes,
+					slots: offer.slots ?? [],
+					maxParty: offer.tables ? (offer.max_party ?? 0) : 0,
+					staff: activeBackendProxy() ? (offer.staff ?? []) : [],
+					// The message goes with the hold, which only the engine directly takes.
+					cakeMax: offer.cake && activeBackendProxy() ? Math.max(0, offer.cake.message_max) : -1
+				}
 			: null
 	} catch {
 		return null
@@ -72,10 +96,11 @@ export async function holdBooking(productId: string, variantId: string | number,
 	if (!pick || typeof hold !== 'function') return false
 	try {
 		const cart = cartId || readCartId()
-		if (bookingPick.staffId && cart)
+		const message = bookingPick.cakeMax > 0 ? bookingPick.message.trim() : ''
+		if ((bookingPick.staffId || message) && cart)
 			await direct(`/x/bookings/carts/${encodeURIComponent(cart)}/bookings`, {
 				method: 'PUT',
-				body: { variant_id: Number(variantId), ...pick, staff_id: bookingPick.staffId }
+				body: { variant_id: Number(variantId), ...pick, staff_id: bookingPick.staffId, ...(message ? { message } : {}) }
 			})
 		else await hold.call(cartService, { cartId, variantId, ...pick })
 		return true
@@ -104,4 +129,13 @@ export function byDay(slots: BookingSlot[]): { date: string; slots: BookingSlot[
 		else out.push({ date: s.date, slots: [s] })
 	}
 	return out
+}
+
+/** A slot as a delivery window, "10:00–12:00", when its length is known; its start otherwise. */
+export function windowOf(time: string, minutes: number): string {
+	const [h, m] = time.split(':').map(Number)
+	if (!minutes || Number.isNaN(h) || Number.isNaN(m)) return time
+	const end = h * 60 + m + minutes
+	const pad = (n: number) => String(n).padStart(2, '0')
+	return `${time}–${pad(Math.floor(end / 60) % 24)}:${pad(end % 60)}`
 }
