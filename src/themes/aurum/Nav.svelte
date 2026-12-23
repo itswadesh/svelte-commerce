@@ -3,7 +3,7 @@
 	import { Menu, Search, X, Heart, UserRound, ShoppingBag, ChevronDown, ArrowRight, ArrowUpRight } from '@lucide/svelte'
 	import { headerView } from '$lib/composer/site-chrome.js'
 	import { getCartState } from '$lib/core/stores/index.js'
-	import { gardenIdentity } from '../garden-bazaar/garden.js'
+	import { gardenIdentity } from '$lib/theme/store-kit/identity.js'
 	import { aurumMenu } from './menu.js'
 
 	const store = $derived(page.data?.store)

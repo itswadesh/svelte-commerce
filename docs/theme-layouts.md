@@ -5,12 +5,12 @@ other themes where changing the theme, changes the entire look and layout."
 
 ## What Garden Bazaar does, and what the others do today
 
-**Garden Bazaar** (`src/lib/theme/garden-bazaar`, engine `ext/layouts/store_theme.go`) is a real
+**Garden Bazaar** (`src/themes/garden-bazaar`, engine `ext/layouts/store_theme.go`) is a real
 storefront theme. The engine sends `store_theme: 'garden-bazaar'` in the published theme settings,
-`resolveStorefrontTheme` sets `data-theme='garden-bazaar'`, and the shared components swap whole
-parts by name: `nav.svelte` draws `GardenNav`, `footer.svelte` draws `GardenFooter`, `PageComposer`
-draws `GardenHome` (category sidebar, hero slider, side cards, benefits), `product-card.svelte`
-changes its buttons, and the three `+error.svelte` pages draw `GardenNotFound`. `garden.css` restyles
+`resolveStorefrontTheme` sets `data-theme='garden-bazaar'`, and the shared components draw its parts
+(`themeParts`, docs/theme-architecture.md): `nav.svelte` its `Nav`, `footer.svelte` its `Footer`,
+`PageComposer` its `Home` (category sidebar, hero slider, side cards, benefits), and the
+`+error.svelte` pages its `NotFound`; `product-card.svelte` changes its buttons. Its `styles.css` restyles
 the product page, listing, bag and checkout through tokens under `[data-theme='garden-bazaar']`.
 Only stores granted it, or served at its own domain, can activate it.
 

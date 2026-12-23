@@ -30,9 +30,10 @@
 		},
 		"kind": {
 			"enum": [
-				"layout"
+				"layout",
+				"store"
 			],
-			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]."
+			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]. store: a whole theme of its own, under [data-theme=<id>], its parts replacing core's header, footer and home page."
 		},
 		"full": {
 			"type": "boolean",
@@ -78,11 +79,37 @@
 			"type": "array",
 			"items": {
 				"enum": [
-					"NotFound"
+					"NotFound",
+					"Nav",
+					"Footer",
+					"CheckoutNav",
+					"Home",
+					"Homepage",
+					"CategoryRail",
+					"BagHeading"
 				]
 			},
 			"uniqueItems": true,
 			"description": "Parts of the default theme this theme replaces; each is exported by components.ts."
+		},
+		"fonts": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "A store theme's own faces: a font stylesheet the page links, and whether it preloads the self-hosted Inter.",
+			"properties": {
+				"stylesheet": {
+					"type": "string",
+					"format": "uri"
+				},
+				"inter": {
+					"type": "boolean"
+				}
+			}
+		},
+		"themeColor": {
+			"type": "string",
+			"pattern": "^#[0-9a-fA-F]{6}$",
+			"description": "A store theme's browser bar colour (meta theme-color)."
 		},
 		"notes": {
 			"type": "string"

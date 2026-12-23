@@ -2,8 +2,7 @@
  import {onMount} from 'svelte'
  import GamlaCard from './GamlaCard.svelte'
  import {type ComposerSection} from '$lib/composer/helpers.js'
- import {gardenHome,type GardenCategoryInput,type GardenIcon} from './garden-home.js'
- import './garden.css'
+ import {gardenHome,type GardenCategoryInput,type GardenIcon} from '$lib/theme/store-kit/home.js'
  // The design is the owner's and stays as it is (18 Dec 2026); every word, picture and link comes
  // from the store's own sections and categories (garden-home.ts says which feeds which part).
  let {sections,categories=[],preview=false,currency='INR'}:{sections:ComposerSection[];categories?:GardenCategoryInput[];preview?:boolean;currency?:string}=$props()

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ThemeHomepageProps } from '../homepages.js'
+	import type { ThemeHomepageProps } from '$lib/theme/homepages.js'
 	import { withBanners } from '$lib/composer/banner-sections.js'
-	import GardenHome from './GardenHome.svelte'
+	import GardenHome from './Home.svelte'
 
 	// Without a composed homepage the theme still shows the store's own banners (Themes › Banners),
 	// categories and featured products: the same data the default home page draws.

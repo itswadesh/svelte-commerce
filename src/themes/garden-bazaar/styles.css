@@ -52,9 +52,9 @@
 [data-theme='garden-bazaar'] .product-grid { gap: clamp(12px, 2vw, 26px); }
 [data-theme='garden-bazaar'] .ed-btn-base { border-radius: var(--radius); font-weight: 600; }
 [data-theme='garden-bazaar'] main:has(.gb-shop) { padding:0; margin:0; gap:0; }
-body:has(.gb-shop) main:has(.gb-shop){padding:0;margin:0;gap:0}
-.gb-shop{isolation:isolate;width:100%;min-width:0}
-@scope (.gb-shop) {
+:where([data-theme='garden-bazaar']) body:has(.gb-shop) main:has(.gb-shop){padding:0;margin:0;gap:0}
+:where([data-theme='garden-bazaar']) .gb-shop{isolation:isolate;width:100%;min-width:0}
+@scope (:where([data-theme='garden-bazaar']) .gb-shop) {
  :where(*:not(svg,svg *)) {all:revert}
  
 :scope{--pine:#123f30;--deep:#103526;--green:#176747;--ink:#163b2d;--muted:#4e695a;--leaf:#c8eea4;--mint:#e9f6e5;--paper:#fcfefa;--stroke:#dce9dd;--radius:21px}
@@ -449,14 +449,14 @@ header .primary a:hover::after, header .primary a[aria-current]::after { backgro
   }
 
 }
-.gb-shop .layout .categories h2 { line-height:1.45; font-family:Inter,Arial,sans-serif;letter-spacing:normal }
+:where([data-theme='garden-bazaar']) .gb-shop .layout .categories h2 { line-height:1.45; font-family:Inter,Arial,sans-serif;letter-spacing:normal }
 
 /* Phones swipe: no arrows, no numbered dots and no pause button on the main banner (owner, 18 Dec
    2026). The category and product rail toggles stay. */
 @media (max-width: 620px) {
-  .gb-shop .arrow,
-  .gb-shop .dots button,
-  .gb-shop .railActions button:not(.railToggle) { display: none; }
+  :where([data-theme='garden-bazaar']) .gb-shop .arrow,
+:where([data-theme='garden-bazaar']) .gb-shop .dots button,
+:where([data-theme='garden-bazaar']) .gb-shop .railActions button:not(.railToggle) { display: none; }
 }
 
 /* Shared storefront styling. Keep the homepage and its isolated header/footer
@@ -523,3 +523,18 @@ header .primary a:hover::after, header .primary a[aria-current]::after { backgro
 [data-theme='garden-bazaar'] .edp-buybox :is(.edp-pill.edp-on,.pack-choice:has(:checked)) {color:var(--gb-pine);background:var(--gb-mint);border-color:var(--gb-green)}
 [data-theme='garden-bazaar'] .edp-mobilebar {border-color:var(--gb-line);background:white}
 [data-theme='garden-bazaar'] .edp-atc {border-radius:12px;font-weight:700}
+
+/* The missing page (NotFound.svelte), which kept these in a \3c style> of its own: a lazily loaded part's
+   own styles would reach the page only after its script. */
+[data-theme='garden-bazaar'] .gnf {display:grid;place-items:center;min-height:65vh;padding:clamp(16px,4vw,64px);background:#f4fbf0;color:#123f30}
+[data-theme='garden-bazaar'] .gnf-panel {text-align:center;background:white;border:1px solid #dce9dd;border-radius:21px;width:min(100%,38rem);padding:clamp(20px,4vw,50px);min-width:0}
+[data-theme='garden-bazaar'] .gnf svg {margin:14px auto 0;display:block}
+[data-theme='garden-bazaar'] .gnf-store {font-size:1.25rem;font-weight:800;overflow-wrap:anywhere}
+[data-theme='garden-bazaar'] .gnf-code {font-weight:800;letter-spacing:.15em;color:#176747}
+[data-theme='garden-bazaar'] .gnf h1 {font-size:clamp(1.65rem,4vw,2.6rem);font-weight:800;letter-spacing:-.04em;line-height:1.15;margin:8px 0 12px}
+[data-theme='garden-bazaar'] .gnf :is(form,nav) {display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+[data-theme='garden-bazaar'] .gnf :is(input,button) {min-height:46px;border-radius:12px;padding:10px 14px}
+[data-theme='garden-bazaar'] .gnf input {min-width:0;flex:1 1 10rem;border:1px solid #759884}
+[data-theme='garden-bazaar'] .gnf button {background:#176747;color:white;font-weight:700}
+[data-theme='garden-bazaar'] .gnf nav a {display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#176747;font-weight:700}
+[data-theme='garden-bazaar'] .gnf a:hover {text-decoration:underline}

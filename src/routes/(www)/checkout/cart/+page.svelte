@@ -1,5 +1,4 @@
 <script lang="ts">
-	import BagHeading from '$lib/theme/aurum/BagHeading.svelte'
 	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -350,8 +349,10 @@
 
 <div class="cart-page py-3 sm:py-8">
 	<div class="page-width">
-		{#if page.data?.theme?.name === 'aurum'}
-			<!-- `any`: the connector's CartLineItem type resolves without its fields here (see isUpdating). -->
+		{#if page.data?.themeParts?.BagHeading}
+			{@const BagHeading = page.data.themeParts.BagHeading}
+			<!-- A store theme's own heading (src/themes/<id>/components.ts). `any`: the connector's
+			     CartLineItem type resolves without its fields here (see isUpdating). -->
 			<BagHeading count={(cartState.cart?.lineItems ?? []).reduce((total: number, item: any) => total + (Number(item?.qty) || 0), 0)} />
 		{:else}
 			<CheckoutHeader step={1} />

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/svelte'
-import { gardenCategories, gardenHome, gardenIcon } from '$lib/theme/garden-bazaar/garden-home.js'
-import { menuLinks, primaryLinks } from '$lib/theme/garden-bazaar/garden.js'
+import { gardenCategories, gardenHome, gardenIcon } from '$lib/theme/store-kit/home.js'
+import { menuLinks, primaryLinks } from '$lib/theme/store-kit/identity.js'
 import type { ComposerSection } from '$lib/composer/helpers.js'
 
 const state = vi.hoisted(() => ({ page: { data: {} as Record<string, any>, url: new URL('http://shop.test/') } }))
@@ -208,7 +208,7 @@ describe('the Garden Bazaar header links', () => {
 describe('the rendered Garden Bazaar home page', () => {
 	it("draws another store's content and nothing of Gamla Bazaar", async () => {
 		state.page.data = { store: { name: 'Kurta House' } }
-		const { default: GardenHome } = await import('../src/lib/theme/garden-bazaar/GardenHome.svelte')
+		const { default: GardenHome } = await import('../src/themes/garden-bazaar/Home.svelte')
 		const { container } = render(GardenHome, { sections: kurtaStore, categories: kurtaCategories })
 		const html = container.innerHTML
 		for (const words of [
@@ -235,7 +235,7 @@ describe('the rendered Garden Bazaar home page', () => {
 
 	it('draws no part at all for a store with nothing set', async () => {
 		state.page.data = { store: {} }
-		const { default: GardenHome } = await import('../src/lib/theme/garden-bazaar/GardenHome.svelte')
+		const { default: GardenHome } = await import('../src/themes/garden-bazaar/Home.svelte')
 		const { container } = render(GardenHome, { sections: [], categories: [] })
 		expect(container.innerHTML).not.toMatch(GAMLA)
 		expect(container.querySelectorAll('section,aside,.greenBand,img,video')).toHaveLength(0)

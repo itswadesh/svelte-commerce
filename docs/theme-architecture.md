@@ -1,7 +1,7 @@
 # Theme architecture: themes as packages, separate from core
 
 Owner, 21 Dec 2026 (Telegram): "I think now it's a good time to separate themes from core because we are
-building many themes". This is the spec, and phase 1 is built (see the end).
+building many themes". This is the spec; phases 1 and 2 are built (see the end).
 
 ## The choice
 
@@ -49,18 +49,20 @@ and the admin".)
 |---|---|---|
 | `id` | yes | Folder name and the engine's `store_theme` value. |
 | `name`, `niche` | yes | As the engine's premium list shows them. |
-| `kind` | `layout` | Structural CSS over the default theme, so every shared component and plugin keeps working. Phase 2 adds `store` (Garden Bazaar, Aurum: own `data-theme`). |
+| `kind` | yes | `layout`: structural CSS over the default theme, so every shared component and plugin keeps working. `store` (Garden Bazaar, Aurum): a theme of its own, `data-theme='<id>'`, whose parts replace core's header, footer and home page. |
 | `full` | yes | Drawn on every page and only when the engine names it (`fullPremium`). |
 | `signature` | yes | Four tokens that name the theme for stores that copied it into their home page before the engine named it. `null` for a full theme. |
 | `options` | yes | Theme settings the theme decides for itself (Runway's filter drawer, Market Day's add buttons). |
 | `components` | yes | Slots it replaces, each exported by `components.ts`. |
+| `fonts`, `themeColor` | store themes | Its own faces (`stylesheet`, a font stylesheet the page links; `inter`, preload the self-hosted Inter) and its browser bar colour. Phase 3 may add the catalogue's faces to `fonts`. |
 | `tokens`, `fonts`, `summary`, `home` (section arrangement), `previews` (images), `grant` | phase 3 | The engine's catalogue data, moved here when the engine reads this file. |
 
 ### Rules the tests hold (`tests/theme-registry.test.ts`)
 
 1. Every folder is registered under its own id, and every manifest keeps to `theme.schema.json`.
 2. A full theme has no signature; no two themes share one.
-3. Every rule in a theme's `styles.css` is under `[data-layout='<id>']` (keyframes aside). That is what makes loading
+3. Every rule in a theme's `styles.css` is under `[data-layout='<id>']`, or `[data-theme='<id>']` for a store theme
+   (keyframes aside; an `@scope` whose root is under it counts). That is what makes loading
    only the active theme's CSS lose nothing.
 4. `components.ts` exports exactly the slots the manifest lists; theme components carry no `<style>` of their own. A
    lazily imported component's own CSS would reach the page only after its script, so a theme's styles all live in
@@ -126,12 +128,16 @@ Not in phase 1: an agent is changing `ext/layouts` for the paywall right now, an
 1. **Built (this PR).** Contract, registry, loader; the nine layout themes (Heirloom, Runway, Market Day, Glow,
    Circuit, Hearth, Playground, Ribbon, Garnet) moved to `src/themes/<id>` with their manifests; Heirloom's missing page
    is the first replaceable part (`NotFound`); layout CSS no longer in every store's stylesheet. Looks unchanged.
-2. **Store themes.** Garden Bazaar and Aurum move to `src/themes/garden-bazaar` and `src/themes/aurum` as
-   `kind: 'store'`, with their own fonts. Their parts become slots: `Nav`, `Footer`, `Home` (composer), `Homepage`,
-   `NotFound`, `CategoryRail`, `DetailTools`, `BagHeading`, `CheckoutNav`; their static imports in core components
-   (nav, footer, composer, listing, product page, bag, checkout, the three error pages, homepages.ts) give way to
-   `themeParts`. Their CSS (40 KB and 15 KB, not fully scoped today) gets scoped and lazy. Lime, Noor,
-   Wine and Organic (legacy Litekart, out of design scope) move as they are or are retired, owner's call.
+2. **Store themes. Built**, but for the product page. Garden Bazaar and Aurum are `src/themes/garden-bazaar` and
+   `src/themes/aurum`, `kind: 'store'`, each with its own fonts and browser bar colour in its `theme.json`, and Aurum's
+   two options there too. Their parts are slots: `Nav`, `Footer`, `Home` (composer), `Homepage`, `NotFound`,
+   `CategoryRail`, `BagHeading`, `CheckoutNav`; nav, footer, composer, listing, bag, checkout, two of the error pages
+   and homepages.ts draw `themeParts`. What both themes share (the store's identity, the home sections) is
+   `src/lib/theme/store-kit`. Their styles are scoped under `[data-theme='<id>']` and written into their own stores'
+   pages only. Still to move, in a follow-up after the product page's open pull requests land: `DetailTools` and the
+   product page's own missing page (`products/[slug]/+error.svelte`), which keep the old `src/lib/theme/aurum` and
+   `src/lib/theme/garden-bazaar` files until then. Lime, Noor, Wine and Organic move as they are (owner, 23 Dec
+   2026: "Old lime, noor, wine, organic move").
 3. **Engine and admin from the manifest** (above), after the paywall work lands.
 4. **Optional:** packages or a theme repo, when the hook contract is stable.
 
@@ -150,3 +156,34 @@ The default theme (with `street.css`) stays core: it is the base every layout dr
   one 1.4 KB script, its missing page.
 - **Tests.** `tests/theme-registry.test.ts` (the rules above), the existing layout and theme tests unchanged, and the
   full unit suite, `bun run build` and `svelte-check` (94 errors, the same as before).
+
+## Phase 2: how it was checked (23 Dec 2026)
+
+- **Same looks.** The build before (`origin/gov2`) and after, side by side against a local engine with the demo
+  catalogue, the theme named per visit by a cookie the test build alone read (as the engine's `store_theme` would).
+  Home, listing, a category, a product, the bag with one line, checkout's address step, the missing page and a
+  missing product, at 360 and 1440, for Aurum, Garden Bazaar, the default theme and Heirloom: full-page screenshots
+  compared pixel by pixel, and the computed style and box of every element. All identical. The only difference seen,
+  a product page's height at 1440, came and went between two runs of the same build: the related products under it
+  load when the page is scrolled near them, and the local engine sometimes answered that request with an error.
+- **Where the styles sit.** They used to be in the root stylesheet, before `street.css` and the components' styles;
+  now they are written into the page after every stylesheet, like a layout's. Unscoped rules were put under the theme
+  with `:where([data-theme='<id>'])` (and Garden Bazaar's `@scope` root likewise), so no selector's weight changed,
+  and the comparison above found no rule that now wins where it used to lose.
+- **Chunks.** A store theme's parts are not a manual chunk (`vite.config.ts`): a manual chunk takes in every module
+  its modules import, and Aurum's import the product card, the newsletter form and the cart, so every page loaded
+  those from Aurum's file, 45 KB gzipped more for every store (and the server build failed). Rollup chunks them as
+  the dynamic imports they are; their styles stay a chunk of their own.
+- **Bundle**, a default-theme store at 360 px, what the browser fetched (gzipped): the root stylesheet 42.4 to
+  35.5 KB; the home page's scripts 489.4 to 479.6 KB and its HTML 179 to 140 KB raw (Garden Bazaar's styles were in
+  its inline styles as well); the product page's scripts 565.5 to 563.7 KB; the listing's 514.1 to 520.1 KB, because
+  Rollup's chunk merge (`experimentalMinChunkSize`) now folds a different set of small modules into a chunk the
+  listing loads (some home-page sections, the blog post page and `store-kit`, where it used to fold in Aurum's and
+  Garden Bazaar's headers and footers). With the stylesheet, every page is smaller: home 16.5 KB, listing 0.9 KB,
+  product 7.9 KB. An Aurum store adds its parts (7.8 KB gzipped) and its styles in the page (39 KB, 8.1 KB
+  gzipped); a Garden Bazaar store 10.3 KB and 38 KB (8.9 KB gzipped). No other store fetches either.
+- **Tests.** `tests/theme-registry.test.ts` (the rules above, now for both kinds, and a store theme loading by the
+  engine's name only), the full unit suite, `bun run build`, `svelte-check` (95 errors, the same as before: the moved
+  files carry theirs), `premium-themes.spec.ts` and `heirloom-theme.spec.ts` (which wears Garden Bazaar) against a
+  local engine, and the members flow. `home-first-screen.spec.ts` fails before and after alike on the demo catalogue,
+  which has no product pictures.

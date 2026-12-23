@@ -3,7 +3,7 @@
 	import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from '@lucide/svelte'
 	import { onMount } from 'svelte'
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
-	import { gardenHome, type GardenCategoryInput } from '../garden-bazaar/garden-home.js'
+	import { gardenHome, type GardenCategoryInput } from '$lib/theme/store-kit/home.js'
 	import type { ComposerSection } from '$lib/composer/helpers.js'
 
 	let { sections, categories = [], fallback = [] }: {
