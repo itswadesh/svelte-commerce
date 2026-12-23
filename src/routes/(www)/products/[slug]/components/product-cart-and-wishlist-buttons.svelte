@@ -32,8 +32,9 @@
 
 	/**
 	 * `compact` is the sticky mobile bar: CTA only, no secondary link, no wishlist.
+	 * `hideCta` drops the Add to bag button (the sticky bar is showing it); the wishlist stays.
 	 */
-	const { showWishlist = true, compact = false } = $props()
+	const { showWishlist = true, compact = false, hideCta = false } = $props()
 
 	const productState = useProductState()
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
@@ -370,7 +371,8 @@
 	{:else if (minQty > 1 || slabs.length) && !compact && !enquiryPlugin?.active && !designable}
 		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
 	{/if}
-	<div class="flex h-11 items-center gap-2 md:h-10">
+	<div class="flex h-11 items-center gap-2 md:h-10" class:hidden={hideCta && !(showWishlist && productState.wishlistPluginEnabled)}>
+		{#if !hideCta}
 		<div class="h-full flex-1">
 			{#if pricesHidden}
 				<Button href={signInScreen(page.url)} class="edp-atc h-full w-full">{SIGN_IN_FOR_PRICES}</Button>
@@ -446,6 +448,7 @@
 				</Button>
 			{/if}
 		</div>
+		{/if}
 
 		{@render wishlistButton()}
 	</div>
