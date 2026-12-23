@@ -1,8 +1,8 @@
 <script lang="ts">
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
-	import ThemeSections from '../ThemeSections.svelte'
-	import type { SectionContext, ThemeLayout } from '../sections/types.js'
-	import type { ThemeHomepageProps } from '../homepages.js'
+	import ThemeSections from '$lib/theme/ThemeSections.svelte'
+	import type { SectionContext, ThemeLayout } from '$lib/theme/sections/types.js'
+	import type { ThemeHomepageProps } from '$lib/theme/homepages.js'
 
 	/**
 	 * Noor homepage — the bundled fallback for the theme's section layout.

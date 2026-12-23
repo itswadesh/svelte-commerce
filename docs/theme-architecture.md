@@ -49,7 +49,7 @@ and the admin".)
 |---|---|---|
 | `id` | yes | Folder name and the engine's `store_theme` value. |
 | `name`, `niche` | yes | As the engine's premium list shows them. |
-| `kind` | yes | `layout`: structural CSS over the default theme, so every shared component and plugin keeps working. `store` (Garden Bazaar, Aurum): a theme of its own, `data-theme='<id>'`, whose parts replace core's header, footer and home page. |
+| `kind` | yes | `layout`: structural CSS over the default theme, so every shared component and plugin keeps working. `store` (Garden Bazaar, Aurum): a theme of its own, `data-theme='<id>'`, whose parts replace core's header, footer and home page. `legacy` (Lime, Noor, Wine, Organic): the Litekart themes as they were, picked by the store record's theme name, tokens in `app.css`, styles inside their parts. |
 | `full` | yes | Drawn on every page and only when the engine names it (`fullPremium`). |
 | `signature` | yes | Four tokens that name the theme for stores that copied it into their home page before the engine named it. `null` for a full theme. |
 | `options` | yes | Theme settings the theme decides for itself (Runway's filter drawer, Market Day's add buttons). |
@@ -136,8 +136,11 @@ Not in phase 1: an agent is changing `ext/layouts` for the paywall right now, an
    `src/lib/theme/store-kit`. Their styles are scoped under `[data-theme='<id>']` and written into their own stores'
    pages only. Still to move, in a follow-up after the product page's open pull requests land: `DetailTools` and the
    product page's own missing page (`products/[slug]/+error.svelte`), which keep the old `src/lib/theme/aurum` and
-   `src/lib/theme/garden-bazaar` files until then. Lime, Noor, Wine and Organic move as they are (owner, 23 Dec
-   2026: "Old lime, noor, wine, organic move").
+   `src/lib/theme/garden-bazaar` files until then. Lime, Noor, Wine and Organic moved as they were (owner, 23 Dec
+   2026: "Old lime, noor, wine, organic move") to `src/themes/<id>`, `kind: 'legacy'`: picked by the store record's
+   theme name, their tokens still in `app.css`, their styles still inside their parts. Their `Nav`, `Footer`,
+   `Homepage` and the new `ProductCard` slot load for their own stores only; homepages.ts keeps only the default
+   theme's. The product page has no Litekart part to move.
 3. **Engine and admin from the manifest** (above), after the paywall work lands.
 4. **Optional:** packages or a theme repo, when the hook contract is stable.
 
@@ -187,3 +190,14 @@ The default theme (with `street.css`) stays core: it is the base every layout dr
   files carry theirs), `premium-themes.spec.ts` and `heirloom-theme.spec.ts` (which wears Garden Bazaar) against a
   local engine, and the members flow. `home-first-screen.spec.ts` fails before and after alike on the demo catalogue,
   which has no product pictures.
+- **The Litekart themes**, moved later the same day. The same captures for Lime, Noor, Wine and Organic, before
+  (`origin/gov2`) and after, with the store record naming each: Noor and Organic identical. Lime differs only in the
+  build time its footer prints. Wine differs only in its home page's floating hero shapes: they move on a timer,
+  and two runs of the same build differ the same way. Aurum, Garden Bazaar, Heirloom and the default theme are still
+  identical. Making them packages first kept Wine's and Organic's home pages on every store's pages, as the static
+  imports had before: Rollup's small-chunk merge folded `consent-banner.svelte` into Wine's chunk (21 KB gzipped). A
+  theme's parts entry now carries one side effect (`themePartsSideEffect` in `vite.config.ts`), because Rollup never
+  merges into a chunk whose side effects would then run somewhere new. Against the store-theme step, on the same engine,
+  a default store's scripts went 609.5 to 576.7 KB gzipped on the home page, 632.8 to 627.7 on the listing and 564.0
+  to 558.7 on a product. Those totals include the product page's code, which the home page and the listing now fetch
+  when idle (`preload-product.ts`). A Lime, Noor or Wine store adds its own parts, 7 to 14 KB gzipped.

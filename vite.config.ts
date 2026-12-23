@@ -6,14 +6,32 @@ import { noIpLookup } from './src/lib/build/no-ip-lookup'
 
 const require = createRequire(import.meta.url)
 
-// The store themes (theme.json `kind: 'store'`), whose parts import core components.
+// The themes of their own (theme.json `kind: 'store'` or `'legacy'`), whose parts import core components.
 const STORE_THEMES = new Set(
 	fs
 		.readdirSync('src/themes', { withFileTypes: true })
 		.filter((d) => d.isDirectory() && fs.existsSync(`src/themes/${d.name}/theme.json`))
-		.filter((d) => JSON.parse(fs.readFileSync(`src/themes/${d.name}/theme.json`, 'utf8')).kind === 'store')
+		.filter((d) => JSON.parse(fs.readFileSync(`src/themes/${d.name}/theme.json`, 'utf8')).kind !== 'layout')
 		.map((d) => d.name)
 )
+
+/**
+ * A theme of its own loads only for its stores, but Rollup's small-chunk merge (experimentalMinChunkSize,
+ * below) folded a small shared chunk into a theme's chunk when it saw no reason not to: with the Litekart
+ * themes as packages, consent-banner.svelte landed in Wine's home page chunk, and every store downloaded
+ * Wine's and Organic's home pages (21 KB gzipped) on a default store's home page. Rollup never merges into a
+ * chunk whose side effects would then run where they did not before, so each theme's parts entry gets one.
+ */
+function themePartsSideEffect(): Plugin {
+	return {
+		name: 'theme-parts-side-effect',
+		transform(code, id) {
+			const theme = /[\\/]src[\\/]themes[\\/]([^\\/]+)[\\/]components\.ts$/.exec(id)?.[1]
+			if (!theme || !STORE_THEMES.has(theme)) return null
+			return { code: `${code}\n;(globalThis.__themeParts ??= []).push(${JSON.stringify(theme)})\n`, map: null }
+		}
+	}
+}
 
 const LITEKART_CONNECTOR = '@misiki/litekart-connector'
 const CONNECTOR_NAME = /^@misiki\/[a-z0-9-]+-connector$/
@@ -87,7 +105,7 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
 	const env = loadEnv(mode, process.cwd(), '')
 	const connector = activeConnector(env.PUBLIC_CONNECTOR)
 	return {
-		plugins: [connectorPeerShim(connector), noIpLookup(), sveltekit()],
+		plugins: [connectorPeerShim(connector), noIpLookup(), themePartsSideEffect(), sveltekit()],
 		// The one place a connector package is named. `$connector` is what src/lib/core/connectors/
 		// active.ts imports, and `__CONNECTOR_NAME__` is the fallback short name for connectors old
 		// enough not to export a `connectorName` marker of their own (Litekart 2.0.x is one).

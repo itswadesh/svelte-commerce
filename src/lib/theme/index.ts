@@ -23,22 +23,15 @@ export interface StorefrontTheme {
  * build does not have. This list is what the frontend ships.
  */
 const STORE_THEMES = THEMES.filter((t) => t.kind === 'store').map((t) => t.id)
-const AVAILABLE_THEMES = ['default', 'wine', 'organic', 'lime', 'noor', ...STORE_THEMES]
+// The Litekart themes (src/themes/<id>, `kind: 'legacy'`): the store record names one.
+const LEGACY_THEMES = THEMES.filter((t) => t.kind === 'legacy').map((t) => t.id)
+const AVAILABLE_THEMES = ['default', ...LEGACY_THEMES, ...STORE_THEMES]
 const DEFAULT_THEME = 'default'
 
-// The default theme's Inter is self-hosted (src/app.css), so it has no entry here, and a theme
-// package names its own faces in its theme.json (`fonts`).
-const THEME_FONTS: Record<string, string> = {
-	wine:
-		'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap',
-	organic:
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700;900&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap',
-	noor:
-		'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap'
-}
-
+// The default theme's Inter is self-hosted (src/app.css); a theme package names its own faces in its
+// theme.json (`fonts`).
 export function getThemeFontsUrl(theme: string): string | null {
-	return storeThemeManifest(theme)?.fonts?.stylesheet || THEME_FONTS[theme] || null
+	return packageManifest(theme)?.fonts?.stylesheet || null
 }
 
 /**
@@ -46,18 +39,18 @@ export function getThemeFontsUrl(theme: string): string | null {
  * uses it (Garden Bazaar), unless the store named both its fonts.
  */
 export function preloadsInter(theme: string, settings?: ThemeSettings | null): boolean {
-	return (theme === DEFAULT_THEME || !!storeThemeManifest(theme)?.fonts?.inter) && !setsBothFonts(settings)
+	return (theme === DEFAULT_THEME || !!packageManifest(theme)?.fonts?.inter) && !setsBothFonts(settings)
 }
 
-/** The theme's manifest when it is a store theme package (src/themes/<id>, `kind: 'store'`). */
-function storeThemeManifest(theme: string | null | undefined) {
+/** The theme's manifest when it is a theme of its own (src/themes/<id>, `kind: 'store'` or `'legacy'`). */
+function packageManifest(theme: string | null | undefined) {
 	const manifest = themeManifest(theme)
-	return manifest?.kind === 'store' ? manifest : null
+	return manifest?.kind === 'store' || manifest?.kind === 'legacy' ? manifest : null
 }
 
 /** A store theme package's browser bar colour (theme.json `themeColor`), or null. */
 export function themeBarColor(theme: string): string | null {
-	return storeThemeManifest(theme)?.themeColor || null
+	return packageManifest(theme)?.themeColor || null
 }
 
 /**

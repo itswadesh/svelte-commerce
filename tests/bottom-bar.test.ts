@@ -34,8 +34,8 @@ describe('the bottom bar', () => {
 		// Every theme's header hides it below md only, so tablets and computers keep it.
 		const nav = readFileSync('src/lib/components/nav/nav.svelte', 'utf8')
 		expect(nav).toMatch(/accountOnBar \? 'max-md:hidden' : ''\}" data-testid="header-account"/)
-		for (const theme of ['lime/LimeNav', 'noor/NoorNav']) {
-			expect(readFileSync(`src/lib/theme/${theme}.svelte`, 'utf8')).toMatch(/account flex items-center \{accountOnBar \? 'max-md:hidden' : ''\}/)
+		for (const theme of ['lime', 'noor']) {
+			expect(readFileSync(`src/themes/${theme}/Nav.svelte`, 'utf8')).toMatch(/account flex items-center \{accountOnBar \? 'max-md:hidden' : ''\}/)
 		}
 	})
 

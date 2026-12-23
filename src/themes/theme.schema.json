@@ -31,9 +31,10 @@
 		"kind": {
 			"enum": [
 				"layout",
-				"store"
+				"store",
+				"legacy"
 			],
-			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]. store: a whole theme of its own, under [data-theme=<id>], its parts replacing core's header, footer and home page."
+			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]. store: a whole theme of its own, under [data-theme=<id>], its parts replacing core's header, footer and home page. legacy: a Litekart theme of its own (Lime, Noor, Wine, Organic), under [data-theme=<id>], picked by the store record's theme name."
 		},
 		"full": {
 			"type": "boolean",
@@ -86,7 +87,8 @@
 					"Home",
 					"Homepage",
 					"CategoryRail",
-					"BagHeading"
+					"BagHeading",
+					"ProductCard"
 				]
 			},
 			"uniqueItems": true,
@@ -95,7 +97,7 @@
 		"fonts": {
 			"type": "object",
 			"additionalProperties": false,
-			"description": "A store theme's own faces: a font stylesheet the page links, and whether it preloads the self-hosted Inter.",
+			"description": "A store or legacy theme's own faces: a font stylesheet the page links, and whether it preloads the self-hosted Inter.",
 			"properties": {
 				"stylesheet": {
 					"type": "string",
