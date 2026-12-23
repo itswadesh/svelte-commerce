@@ -40,8 +40,9 @@ Core knows themes only through one typed contract and one registry:
   `FULL_THEMES`, `BUILT_LAYOUTS`), now derived from the manifests instead of hand-kept lists.
 
 **Adding a theme edits no core file**: a new folder with `theme.json` and `styles.css` is registered, resolvable by
-`store_theme`, lazy-loaded and covered by the tests. (The engine still has to list it; see "One source for the engine
-and the admin".)
+`store_theme`, lazy-loaded and covered by the tests. For the engine to list it as a premium theme, give it the
+catalogue fields, run `bun run themes:sync` and commit the engine's copy (see "One source for the engine and the
+admin").
 
 ### The manifest (`theme.json`)
 
@@ -54,7 +55,7 @@ and the admin".)
 | `signature` | yes | Four tokens that name the theme for stores that copied it into their home page before the engine named it. `null` for a full theme. |
 | `options` | yes | Theme settings the theme decides for itself (Runway's filter drawer, Market Day's add buttons). |
 | `components` | yes | Slots it replaces, each exported by `components.ts`. |
-| `tokens`, `fonts`, `summary`, `home` (section arrangement), `previews` (images), `grant` | phase 3 | The engine's catalogue data, moved here when the engine reads this file. |
+| `order`, `summary`, `tokens`, `fonts`, `home`, `previews` | phase 3 | The engine's catalogue: a theme the engine lists as premium has all six, any other theme none. `order` is its place in the panel's list; `summary` its card's sentence; `tokens` the theme settings laid over the store's own (faces apart); `fonts` its heading and body faces; `home` its home page, a category `look` and its sections (one of the look's four, `from`, with settings laid over it, or a new one with `id`, `type` and its settings); `previews.card` its card picture as a path on the admin panel. |
 
 ### Rules the tests hold (`tests/theme-registry.test.ts`)
 
@@ -103,23 +104,32 @@ are stable enough to version:
 
 ## One source for the engine and the admin (phase 3)
 
-Today the engine's `ext/layouts/premium.go` holds the premium list (id, name, niche, summary, tokens, home sections)
-and `full_theme.go` holds `fullPremium`; the storefront kept its own copies (`SIGNATURES`, `FULL_THEMES`,
-`LAYOUT_OPTIONS`), now in `theme.json`. The admin's Themes page reads the engine's `/x/layouts/premium-themes`, so it
-follows the engine.
+**Built.** Before, the engine's `ext/layouts/premium.go` held the premium list (id, name, niche, summary, tokens, and
+each home page as a Go `arrange` func) and `full_theme.go` held `fullPremium`; the storefront kept its own copies.
+Now each theme's `theme.json` is the one record:
 
-The plan:
+1. The catalogue fields (above) are in each manifest, kept by `theme.schema.json` and `tests/theme-registry.test.ts`:
+   all six or none, orders unique, a signature equal to the theme's own tokens and faces, each of the look's four
+   sections used once, and the card picture at `/_panel/images/themes/<id>.webp`.
+2. `bun run themes:catalog` writes `themes.catalog.json`: every `src/themes/*/theme.json`, sorted by id, `$schema`
+   left out. `bun run themes:check` (and the registry test) fails when it is out of date with the manifests.
+3. GoCommerce embeds a copy, `ext/layouts/catalog/themes.catalog.json` (`go:embed`, `catalog.go`), and builds
+   `premiumThemes` (sorted by `order`) and `fullPremium` (`full: true`) from it. A manifest without `order` is not a
+   premium theme, so the store themes phase 2 brings (Garden Bazaar, Aurum, kind `store`) are skipped there: the
+   engine keeps them as its own Go data (`componentThemes`) until it reads them too. A catalogue the engine could not
+   draw (an unknown look, a section twice, a face in `tokens`) panics at start-up, so it fails every engine test;
+   `catalog_test.go` pins the list, its order and the full themes, and checks each card picture is a panel file.
+4. `bun run themes:sync [gocommerce dir]` copies the file into a GoCommerce checkout. Drift fails a check in each repo:
+   `bun run themes:drift [gocommerce dir]` here (GoCommerce master through `gh api` when no dir is given), and
+   `.\scripts\themes-catalog.ps1` there (this repo's gov2 from GitHub, or `-From <checkout>`).
+5. The admin's Themes page keeps reading `/x/layouts/premium-themes`. Each theme now carries `preview`, its
+   `previews.card`, and the card draws that picture (`ThemePicture`'s `path`).
 
-1. Move the catalogue fields (`summary`, `tokens`, `fonts`, `home` as data instead of a Go `arrange` func,
-   `previews`) into each `theme.json`.
-2. `bun run themes:catalog` writes `themes.catalog.json` (all manifests, sorted) from `src/themes/*/theme.json`.
-3. GoCommerce embeds a copy (`ext/layouts/catalog/themes.catalog.json`, `go:embed`) and builds `premiumThemes` and
-   `fullPremium` from it; a Go test fails if the copy and the code disagree. A sync script copies the file across;
-   a check in each repo fails on drift.
-4. The admin keeps reading the engine's list, which now comes from the same file; preview images come from the
-   theme's `previews` paths.
+The registry imports only the fields the storefront draws from (one glob per field), so the catalogue fields never
+reach the shared bundle.
 
-Not in phase 1: an agent is changing `ext/layouts` for the paywall right now, and this would collide with it.
+**Changing a premium theme**: edit its `theme.json`, run `bun run themes:sync`, and open the two PRs together; the
+engine's tests fail if its copy and its pinned list disagree.
 
 ## Phases
 
@@ -132,7 +142,7 @@ Not in phase 1: an agent is changing `ext/layouts` for the paywall right now, an
    (nav, footer, composer, listing, product page, bag, checkout, the three error pages, homepages.ts) give way to
    `themeParts`. Their CSS (40 KB and 15 KB, not fully scoped today) gets scoped and lazy. Lime, Noor,
    Wine and Organic (legacy Litekart, out of design scope) move as they are or are retired, owner's call.
-3. **Engine and admin from the manifest** (above), after the paywall work lands.
+3. **Built (23 Dec 2026).** Engine and admin from the manifest (above).
 4. **Optional:** packages or a theme repo, when the hook contract is stable.
 
 The default theme (with `street.css`) stays core: it is the base every layout draws over.
@@ -150,3 +160,18 @@ The default theme (with `street.css`) stays core: it is the base every layout dr
   one 1.4 KB script, its missing page.
 - **Tests.** `tests/theme-registry.test.ts` (the rules above), the existing layout and theme tests unchanged, and the
   full unit suite, `bun run build` and `svelte-check` (94 errors, the same as before).
+
+## Phase 3: how it was checked (23 Dec 2026)
+
+- **Same premium list.** The engine's `GET /api/admin/x/layouts/premium-themes` answer captured from the code before
+  the change and after it, in five states: a fresh store; a store that asked for Runway and Heirloom with Heirloom
+  granted and active; an install with a theme price; a second store on that install; a store that paid for Heirloom and
+  asked for Glow. Every field of every theme the same, in the same order, once the new `preview` field is set aside;
+  each `preview` is the `/_panel/images/themes/<id>.webp` the panel used before.
+- **Same pages.** `PremiumDocFor` for every theme id (the nine, the store themes, an unknown one) against every
+  category look and none, `themeTokens`, `wearing`, `isFullPremium`, `activatable`, `previewNamable` and
+  `requestable`: byte-identical JSON before and after.
+- **Same Themes page.** The panel's Themes page on a local engine with demo data, at 390 and 1440 px: the same nine
+  cards in the same order with the same pictures, and no console errors.
+- **Tests.** `tests/theme-registry.test.ts` and the full unit suite, `bun run build`, `bun run themes:check` and
+  `bun run themes:drift` against the engine's branch; in GoCommerce `go test ./ext/layouts/...` and the full suite.

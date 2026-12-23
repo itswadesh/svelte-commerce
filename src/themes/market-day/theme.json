@@ -5,6 +5,8 @@
 	"niche": "Grocery",
 	"kind": "layout",
 	"full": false,
+	"order": 4,
+	"summary": "Fresh green, compact cards with quick add, categories up front and buttons along the bottom on phones — built for a full basket.",
 	"signature": {
 		"heading_font": "poppins",
 		"body_font": "open-sans",
@@ -18,6 +20,83 @@
 		"categories_layout_mobile": "sidebar",
 		"categories_picture_shape": "circle"
 	},
-	"components": ["NotFound"],
+	"tokens": {
+		"background": "#fbfdf8",
+		"text": "#12301a",
+		"accent": "#1f7a3a",
+		"accent_text": "#ffffff",
+		"muted": "#e8f3e4",
+		"sale": "#c2410c",
+		"heading_weight": "bold",
+		"eyebrow_case": "sentence",
+		"type_scale": "compact",
+		"density": "compact",
+		"radius": "medium",
+		"product_image_ratio": "square",
+		"product_image_fit": "whole",
+		"card_add_to_cart": true,
+		"card_discount": true,
+		"card_title_lines": "two",
+		"list_columns_mobile": "two",
+		"list_columns_desktop": "five",
+		"categories_columns_mobile": "three",
+		"mobile_bottom_bar": true
+	},
+	"fonts": {
+		"heading": "poppins",
+		"body": "open-sans"
+	},
+	"home": {
+		"look": "grocery",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "medium",
+					"position": "bottom-left",
+					"shade": "medium",
+					"frame": "inset"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "below",
+					"heading": "Shop by category",
+					"columns": 4,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "Fresh in",
+					"columns": 4,
+					"limit": 12,
+					"mobile_layout": "grid"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "band"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "right"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/market-day.webp"
+	},
+	"components": [
+		"NotFound"
+	],
 	"notes": "Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
 }

@@ -5,8 +5,81 @@
 	"niche": "Jewellery",
 	"kind": "layout",
 	"full": true,
+	"order": 1,
+	"summary": "Night-dark pages with antique gold, refined serif headings and square close-ups that let each piece shine.",
 	"signature": null,
 	"options": {},
+	"tokens": {
+		"background": "#15120e",
+		"text": "#f3ead7",
+		"accent": "#c9a45c",
+		"accent_text": "#15120e",
+		"muted": "#221d16",
+		"sale": "#e0bf7a",
+		"heading_weight": "medium",
+		"eyebrow_case": "upper",
+		"density": "spacious",
+		"radius": "none",
+		"product_image_ratio": "square",
+		"product_image_fit": "fill",
+		"card_vendor": false,
+		"card_badge": "product_badge",
+		"card_second_image": true,
+		"pdp_gallery": "grid"
+	},
+	"fonts": {
+		"heading": "cormorant-garamond",
+		"body": "lato"
+	},
+	"home": {
+		"look": "jewellery",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "screen",
+					"position": "center",
+					"shade": "strong",
+					"frame": "full"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "overlay",
+					"heading": "Shop by collection",
+					"columns": 3,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "New arrivals",
+					"columns": 4,
+					"limit": 8,
+					"divider": "line"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "left"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "band"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/heirloom.webp"
+	},
 	"components": [
 		"NotFound"
 	],

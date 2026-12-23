@@ -1,4 +1,4 @@
-import type { ThemeComponents, ThemeManifest } from './contract.js'
+import type { ThemeComponents, ThemeEntry, ThemeManifest } from './contract.js'
 
 /**
  * The theme registry: every folder under src/themes with a theme.json is a theme (contract.ts).
@@ -9,7 +9,30 @@ import type { ThemeComponents, ThemeManifest } from './contract.js'
  * has them and no other store downloads them.
  */
 
-const manifestFiles = import.meta.glob<ThemeManifest>('/src/themes/*/theme.json', { eager: true, import: 'default' })
+// One glob per field the storefront reads, not the whole file: theme.json also holds the engine's catalogue
+// (summary, tokens, home, previews: a couple of KB a theme), which no page draws, and Vite leaves a JSON
+// file's top-level keys that nothing imports out of the bundle. Each field here is required by the schema.
+const ids = import.meta.glob<string>('/src/themes/*/theme.json', { eager: true, import: 'id' })
+const names = import.meta.glob<string>('/src/themes/*/theme.json', { eager: true, import: 'name' })
+const kinds = import.meta.glob<ThemeManifest['kind']>('/src/themes/*/theme.json', { eager: true, import: 'kind' })
+const fulls = import.meta.glob<boolean>('/src/themes/*/theme.json', { eager: true, import: 'full' })
+const signatures = import.meta.glob<ThemeManifest['signature']>('/src/themes/*/theme.json', { eager: true, import: 'signature' })
+const optionSets = import.meta.glob<ThemeManifest['options']>('/src/themes/*/theme.json', { eager: true, import: 'options' })
+const slotLists = import.meta.glob<ThemeManifest['components']>('/src/themes/*/theme.json', { eager: true, import: 'components' })
+const manifestFiles: Record<string, ThemeEntry> = Object.fromEntries(
+	Object.keys(ids).map((path) => [
+		path,
+		{
+			id: ids[path],
+			name: names[path],
+			kind: kinds[path],
+			full: fulls[path],
+			signature: signatures[path],
+			options: optionSets[path],
+			components: slotLists[path]
+		}
+	])
+)
 // `?inline`: the processed, minified CSS as a string, written into the page itself (+layout.svelte)
 // like the store's own theme CSS, so the first paint waits on no extra file.
 const styleFiles = import.meta.glob<string>('/src/themes/*/styles.css', { query: '?inline', import: 'default' })
@@ -25,9 +48,9 @@ const styles = byFolder(styleFiles)
 const components = byFolder(componentFiles)
 
 /** Every theme this build ships, in folder order. */
-export const THEMES: readonly ThemeManifest[] = [...manifests.values()]
+export const THEMES: readonly ThemeEntry[] = [...manifests.values()]
 
-export function themeManifest(id: string | null | undefined): ThemeManifest | null {
+export function themeManifest(id: string | null | undefined): ThemeEntry | null {
 	return (id && manifests.get(id)) || null
 }
 

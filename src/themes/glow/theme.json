@@ -5,6 +5,8 @@
 	"niche": "Beauty",
 	"kind": "layout",
 	"full": false,
+	"order": 3,
+	"summary": "Soft blush and plum, rounded shapes and gentle serif headings — calm, clean and made for routines.",
 	"signature": {
 		"heading_font": "playfair-display",
 		"body_font": "nunito",
@@ -12,5 +14,76 @@
 		"accent": "#a8456b"
 	},
 	"options": {},
-	"components": ["NotFound"]
+	"tokens": {
+		"background": "#fff7f5",
+		"text": "#3a2128",
+		"accent": "#a8456b",
+		"accent_text": "#fff7f5",
+		"muted": "#f9e7e9",
+		"sale": "#a8456b",
+		"heading_weight": "semibold",
+		"eyebrow_case": "sentence",
+		"density": "comfortable",
+		"radius": "large",
+		"product_image_ratio": "square",
+		"product_image_fit": "whole",
+		"card_rating": true,
+		"card_add_to_cart": true,
+		"card_vendor": false
+	},
+	"fonts": {
+		"heading": "playfair-display",
+		"body": "nunito"
+	},
+	"home": {
+		"look": "beauty",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "tall",
+					"position": "center",
+					"shade": "light",
+					"frame": "inset"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "marquee"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "Bestsellers",
+					"columns": 4,
+					"limit": 8
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "below",
+					"heading": "Shop by concern",
+					"columns": 4,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "left"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/glow.webp"
+	},
+	"components": [
+		"NotFound"
+	]
 }

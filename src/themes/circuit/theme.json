@@ -5,6 +5,8 @@
 	"niche": "Electronics",
 	"kind": "layout",
 	"full": false,
+	"order": 5,
+	"summary": "Crisp slate and electric blue, sharp corners and whole-product pictures, with ratings and highlights where buyers compare.",
 	"signature": {
 		"heading_font": "dm-sans",
 		"body_font": "inter",
@@ -14,6 +16,80 @@
 	"options": {
 		"list_filters_desktop": "sidebar"
 	},
-	"components": ["NotFound"],
+	"tokens": {
+		"background": "#f4f6f9",
+		"text": "#0b1220",
+		"accent": "#2353d9",
+		"accent_text": "#ffffff",
+		"muted": "#e4e9f1",
+		"sale": "#c2410c",
+		"heading_weight": "bold",
+		"eyebrow_case": "upper",
+		"density": "comfortable",
+		"radius": "none",
+		"product_image_ratio": "square",
+		"product_image_fit": "whole",
+		"card_rating": true,
+		"card_discount": true,
+		"card_vendor": true,
+		"pdp_gallery": "grid",
+		"pdp_highlights_grid": true
+	},
+	"fonts": {
+		"heading": "dm-sans",
+		"body": "inter"
+	},
+	"home": {
+		"look": "electronics",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "medium",
+					"position": "center",
+					"shade": "strong",
+					"frame": "inset"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "Latest gear",
+					"columns": 4,
+					"limit": 8,
+					"divider": "line"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "below",
+					"heading": "Shop by category",
+					"columns": 4,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "left"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "band"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/circuit.webp"
+	},
+	"components": [
+		"NotFound"
+	],
 	"notes": "Electronics: the filters stay open beside the listing on computers."
 }
