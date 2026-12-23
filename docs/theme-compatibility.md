@@ -11,8 +11,10 @@ Three kinds of theme:
   draws over.
 - **layout** — `src/themes/<id>` (`theme.json`, `styles.css`, `components.ts`). CSS over the default markup, scoped by
   `[data-layout='<id>']`; the store stays on the default theme, so plugins, bars and members-only prices work as before.
-- **store** — Aurum and Garden Bazaar, still in `src/lib/theme/<id>` with their own `data-theme`, components and CSS
-  (phase 2 of the architecture moves them).
+- **store** — Aurum and Garden Bazaar, `src/themes/<id>` like a layout, but the shell's own `data-theme='<id>'`,
+  named only by the engine (`store_theme`), with parts in place of core's and a `styles.css` scoped to that theme.
+- **legacy** — the Litekart themes Lime, Noor, Wine and Organic, `src/themes/<id>` as they were: picked by the store
+  record's theme name, their tokens in `app.css` under `[data-theme='<id>']`, their styles inside their parts.
 
 ## Matrix
 
@@ -25,6 +27,10 @@ reads `footer_background`, `footer_text`, `footer_button`, `footer_button_text`.
 | `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs |
 | `aurum` | store | `Nav`, `Footer`, `CheckoutNav` (its `Nav`), `Home`, `Homepage`, `NotFound`, `BagHeading`, `CategoryRail`; `DetailTools` still a core import | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (theme.json `options`) | none (`aurum-menu.test.ts` unit) |
 | `garden-bazaar` | store | `Nav`, `Footer`, `Home` (with its `GamlaCard`), `Homepage`, `NotFound` | no | yes | none | none (`garden-identity.test.ts` unit) |
+| `lime` | legacy | `Nav`, `Footer`, `Homepage`, `ProductCard` | no | no | none | none (`card-stock.test.ts`, `store-logo.test.ts`) |
+| `noor` | legacy | `Nav`, `Footer`, `Homepage` (its API `layout` through `ThemeSections`), `ProductCard` | no | no | none | none (`card-stock.test.ts`, `store-logo.test.ts`) |
+| `wine` | legacy | `Homepage` | no | no | none | none |
+| `organic` | legacy | `Homepage` | no | no | none | none |
 | `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
 | `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |
 | `glow` | layout | header, footer, NotFound (shared) via CSS | no | yes | none | `premium-themes.spec.ts` |

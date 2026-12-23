@@ -1,0 +1,16 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "organic",
+	"name": "Organic",
+	"kind": "legacy",
+	"full": true,
+	"signature": null,
+	"options": {},
+	"components": [
+		"Homepage"
+	],
+	"fonts": {
+		"stylesheet": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700;900&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap"
+	},
+	"notes": "A Litekart theme, picked by the store record's theme name (store.theme.name), moved as it was (owner, 23 Dec 2026)."
+}

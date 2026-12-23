@@ -27,7 +27,7 @@ describe('theme packages', () => {
 			for (const key of schema.required) expect(t, `${t.id}.${key}`).toHaveProperty(key)
 			for (const key of Object.keys(t)) expect(allowed, `${t.id} has unknown field ${key}`).toContain(key)
 			expect(t.id).toMatch(new RegExp(schema.properties.id.pattern))
-			expect(['layout', 'store']).toContain(t.kind)
+			expect(['layout', 'store', 'legacy']).toContain(t.kind)
 		}
 	})
 
@@ -47,6 +47,8 @@ describe('theme packages', () => {
 
 	it('gives every theme a styles.css scoped to its own theme, so loading only that theme loses nothing', () => {
 		for (const t of THEMES) {
+			// The Litekart themes moved as they were: their tokens in app.css, their styles in their parts.
+			if (t.kind === 'legacy') continue
 			expect(hasThemeStyles(t.id), t.id).toBe(true)
 			// A layout draws over the default theme's shell, a store theme is the shell's data-theme.
 			const scope = t.kind === 'layout' ? `[data-layout='${t.id}']` : `[data-theme='${t.id}']`
@@ -73,6 +75,7 @@ describe('theme packages', () => {
 			for (const slot of t.components) expect(THEME_SLOTS).toContain(slot)
 			const parts = await loadThemeComponents(t.id)
 			expect(Object.keys(parts).sort(), t.id).toEqual([...t.components].sort())
+			if (t.kind === 'legacy') continue
 			for (const file of fs.readdirSync(path.join(themesDir, t.id)).filter((f) => f.endsWith('.svelte'))) {
 				expect(fs.readFileSync(path.join(themesDir, t.id, file), 'utf8'), `${t.id}/${file}`).not.toMatch(/<style[\s>]/)
 			}
@@ -85,6 +88,8 @@ describe('theme packages', () => {
 		// Before, only Heirloom had one and the other premium themes fell back to the plain core 404.
 		const shared = (await import('../src/lib/theme/ThemeNotFound.svelte')).default
 		for (const t of THEMES) {
+			// The Litekart themes never had one; core's missing page is theirs.
+			if (t.kind === 'legacy') continue
 			const { NotFound } = await loadThemeComponents(t.id)
 			expect(NotFound, t.id).toBeTruthy()
 			// Heirloom and the store themes draw their own.
@@ -116,11 +121,25 @@ describe('theme packages', () => {
 		// Only the engine names a store theme: the store payload asking for one gets the default theme.
 		expect(resolveStorefrontTheme({ theme: 'aurum' }, 'example.com', {}).name).toBe('default')
 		expect(themePackage(resolveStorefrontTheme({}, 'example.com', {}))).toBeNull()
-		expect(themePackage({ name: 'lime', layout: null })).toBeNull()
 		expect(themePackage({ name: 'default', layout: 'heirloom' })).toBe('heirloom')
 		expect(themeBarColor('default')).toBeNull()
 		expect(withThemeOptions('garden-bazaar', { pdp_gallery: 'carousel' })).toEqual({ pdp_gallery: 'carousel' })
 	}, 30_000)
+
+	it("loads a Litekart theme by the store's own theme name, with its own home page", async () => {
+		for (const id of ['lime', 'noor', 'wine', 'organic']) {
+			expect(themeManifest(id)?.kind, id).toBe('legacy')
+			const theme = resolveStorefrontTheme({ theme: id }, 'example.com', {})
+			expect(theme.name, id).toBe(id)
+			expect(themePackage(theme)).toBe(id)
+			// A theme without its own home page once fell open onto the default theme's between its header and footer.
+			expect((await loadThemeComponents(id)).Homepage, id).toBeTruthy()
+		}
+		expect(Object.keys(await loadThemeComponents('lime')).sort()).toEqual(['Footer', 'Homepage', 'Nav', 'ProductCard'])
+		expect(getThemeFontsUrl('noor')).toContain('family=Cinzel')
+		expect(getThemeFontsUrl('lime')).toBeNull()
+		expect(preloadsInter('wine', null)).toBe(false)
+	}, 60_000)
 
 	it('is reached by core code only through the registry', () => {
 		const offenders: string[] = []

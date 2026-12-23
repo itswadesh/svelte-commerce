@@ -85,8 +85,8 @@ vi.mock('$lib/core/composables/index.js', async () => ({
 
 const { page } = await import('$app/state')
 const { default: DefaultProductCard } = await import('../src/lib/theme/default/DefaultProductCard.svelte')
-const { default: LimeProductCard } = await import('../src/lib/theme/lime/LimeProductCard.svelte')
-const { default: NoorProductCard } = await import('../src/lib/theme/noor/NoorProductCard.svelte')
+const { default: LimeProductCard } = await import('../src/themes/lime/ProductCard.svelte')
+const { default: NoorProductCard } = await import('../src/themes/noor/ProductCard.svelte')
 
 describe('the default product card', () => {
 	page.data = { store: { currency: { code: 'INR' }, plugins: {} }, themeSettings: { card_add_to_cart: true } }

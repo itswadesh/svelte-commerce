@@ -32,12 +32,14 @@ export function themeManifest(id: string | null | undefined): ThemeManifest | nu
 }
 
 /**
- * The theme package a page draws: the premium layout over the default theme, else the store theme
- * itself when it is a package (`kind: 'store'`), else none. Its styles and parts are what load.
+ * The theme package a page draws: the premium layout over the default theme, else the theme itself
+ * when it is a package of its own (`kind: 'store'` or `'legacy'`), else none. Its styles and parts are
+ * what load.
  */
 export function themePackage(theme: { name?: string | null; layout?: string | null } | null | undefined): string | null {
 	if (theme?.layout) return theme.layout
-	return themeManifest(theme?.name)?.kind === 'store' ? (theme?.name ?? null) : null
+	const kind = themeManifest(theme?.name)?.kind
+	return kind === 'store' || kind === 'legacy' ? (theme?.name ?? null) : null
 }
 
 /** These theme settings with the options a store theme decides for itself (theme.json `options`) laid over them. */

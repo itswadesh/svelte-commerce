@@ -15,8 +15,6 @@
 	import Logo from '$lib/components/common/logo.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { resolveThemeContent } from '$lib/theme/index.js'
-	import LimeFooter from '$lib/theme/lime/LimeFooter.svelte'
-	import NoorFooter from '$lib/theme/noor/NoorFooter.svelte'
 	import { chromeMenuItems, chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
 	import { footerColumns, footerView, shownFooterColumns } from '$lib/composer/site-chrome.js'
 
@@ -133,13 +131,9 @@
 <div class="ed-footer-gap mt-5">
 	{#if page.data?.themeParts?.Footer}
 		{@const ThemeFooter = page.data.themeParts.Footer}
-		<!-- A store theme's own footer (src/themes/<id>/components.ts). -->
-		<ThemeFooter />
-	{:else if activeThemeName === 'lime'}
-		<!-- The store's own name wins over the theme's demo brand name. -->
-		<LimeFooter footer={themeFooter} brandName={storeData?.name || themeContent.brandName} />
-	{:else if activeThemeName === 'noor'}
-		<NoorFooter footer={themeFooter} description={themeContent.description} brandName={storeData?.name || themeContent.brandName} />
+		<!-- A theme's own footer (src/themes/<id>/components.ts). The store's own name wins over the
+		     theme's demo brand name. -->
+		<ThemeFooter footer={themeFooter} description={themeContent.description} brandName={storeData?.name || themeContent.brandName} />
 	{:else}
 		{#if footerSettings?.active}
 			<!-- Merchant HTML used to run edge-to-edge while the columns below sat on the rail, so the

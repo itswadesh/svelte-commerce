@@ -3,6 +3,27 @@ import type { Product } from '$lib/core/types/index.js'
 import type { ComposerSection } from '$lib/composer/helpers.js'
 import type { GardenCategoryInput } from './store-kit/home.js'
 import type { ThemeHomepageProps } from './homepages.js'
+import type { ThemeHomepageContent } from './types.js'
+
+/** What core's footer hands a theme's own (footer.svelte). */
+export interface ThemeFooterProps {
+	footer?: NonNullable<ThemeHomepageContent['footer']>
+	brandName?: string
+	description?: string
+}
+
+/** What core's header hands a theme's own (nav.svelte). */
+export interface ThemeNavProps {
+	navModule: unknown
+	wishlistPlugin: unknown
+	wishlistState: unknown
+	userState: unknown
+	storeData: unknown
+	themeContent: unknown
+	pathname: string
+	/** The store's phone bottom bar carries Account (D396), so a header may hide its own below md. */
+	accountOnBar: boolean
+}
 
 /**
  * The theme contract (docs/theme-architecture.md). A theme is a folder under src/themes/<id>/:
@@ -34,8 +55,10 @@ export interface ThemeManifest {
 	 * `layout`: structural CSS over the default theme, so every shared component and plugin keeps working.
 	 * `store`: a whole theme of its own (`data-theme='<id>'`), its parts replacing core's header, footer
 	 * and home page; only the engine names one (`store_theme`), for a store it found eligible.
+	 * `legacy`: a Litekart theme of its own (Lime, Noor, Wine, Organic), `data-theme='<id>'`, picked by the
+	 * store record's theme name; its tokens are in app.css and its parts carry their own styles.
 	 */
-	kind: 'layout' | 'store'
+	kind: 'layout' | 'store' | 'legacy'
 	/** Drawn on every page, and only when the engine names it (GoCommerce ext/layouts/full_theme.go, fullPremium). */
 	full: boolean
 	/** Null for a full theme, which is never guessed from tokens. */
@@ -61,10 +84,10 @@ export interface ThemeComponents {
 	 * store calls its categories (taxonomy.many), passed in so a theme's part need not import it.
 	 */
 	NotFound?: Component<{ product?: boolean; categories?: string }>
-	/** The header, in place of core's (nav.svelte). */
-	Nav?: Component<Record<string, never>>
-	/** The footer, in place of core's (footer.svelte). */
-	Footer?: Component<Record<string, never>>
+	/** The header, in place of core's (nav.svelte), handed what core's header knows; a theme may take none of it. */
+	Nav?: Component<ThemeNavProps> | Component<Record<string, never>>
+	/** The footer, in place of core's (footer.svelte), handed the theme's footer copy and the store's name and description. */
+	Footer?: Component<ThemeFooterProps> | Component<Record<string, never>>
 	/** The header on the bag page (/checkout/cart), in place of checkout's secure-checkout bar. */
 	CheckoutNav?: Component<Record<string, never>>
 	/**
@@ -76,10 +99,12 @@ export interface ThemeComponents {
 	Homepage?: Component<ThemeHomepageProps>
 	/** The listing's category row, in place of the subcategory row when the category has none. */
 	CategoryRail?: Component<{ categories: GardenCategoryInput[] }>
+	/** The product card in every grid, in place of core's (product-card.svelte). */
+	ProductCard?: Component<{ product: Product; aspectRatio?: string; hideCartControls?: boolean }>
 	/** The bag's heading, in place of the checkout steps and the hidden h1. `count`: pieces in the bag. */
 	BagHeading?: Component<{ count: number }>
 }
 
 export type ThemeSlot = keyof ThemeComponents
 
-export const THEME_SLOTS: readonly ThemeSlot[] = ['NotFound', 'Nav', 'Footer', 'CheckoutNav', 'Home', 'Homepage', 'CategoryRail', 'BagHeading']
+export const THEME_SLOTS: readonly ThemeSlot[] = ['NotFound', 'Nav', 'Footer', 'CheckoutNav', 'Home', 'Homepage', 'CategoryRail', 'BagHeading', 'ProductCard']

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Plus, MapPin, BadgeCheck, RefreshCw, Tag, Truck, Undo2, Store } from '@lucide/svelte'
-	import LimeProductCard from './LimeProductCard.svelte'
-	import type { ThemeHomepageProps } from '../homepages.js'
-	import { themeImage } from '../placeholder.js'
+	import LimeProductCard from './ProductCard.svelte'
+	import type { ThemeHomepageProps } from '$lib/theme/homepages.js'
+	import { themeImage } from '$lib/theme/placeholder.js'
 	import { page } from '$app/state'
 	import { resolvableHref } from '$lib/components/common/cms-pages.js'
 

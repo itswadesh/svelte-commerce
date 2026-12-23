@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/svelte'
 import Logo from '$lib/components/common/logo.svelte'
-import NoorFooter from '$lib/theme/noor/NoorFooter.svelte'
-import LimeFooter from '$lib/theme/lime/LimeFooter.svelte'
+import NoorFooter from '../src/themes/noor/Footer.svelte'
+import LimeFooter from '../src/themes/lime/Footer.svelte'
 
 // The store record each page renders from: the engine's logo, dark logo and icon (D148)
 // arrive on it as `logo`, `logoDark` and `favicon`.

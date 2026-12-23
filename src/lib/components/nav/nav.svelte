@@ -35,8 +35,6 @@
 	import { onDestroy, onMount, tick } from 'svelte'
 	import { drawerLevels, kids, type MenuNode } from './mega-menu-columns'
 	import { quickLinks } from './quick-links'
-	import NoorNav from '$lib/theme/noor/NoorNav.svelte'
-	import LimeNav from '$lib/theme/lime/LimeNav.svelte'
 	import { resolveThemeContent } from '$lib/theme/index.js'
 	import { dialog } from '$lib/actions/dialog.js'
 	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
@@ -284,12 +282,8 @@
 
 {#if page.data?.themeParts?.Nav}
 	{@const ThemeNav = page.data.themeParts.Nav}
-	<!-- A store theme's own header (src/themes/<id>/components.ts). -->
-	<ThemeNav />
-{:else if activeThemeName === 'lime'}
-	<LimeNav {accountOnBar} {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
-{:else if activeThemeName === 'noor'}
-	<NoorNav {accountOnBar} {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
+	<!-- A theme's own header (src/themes/<id>/components.ts); each takes what it needs. -->
+	<ThemeNav {accountOnBar} {navModule} {wishlistPlugin} {wishlistState} {userState} {storeData} {themeContent} pathname={page.url.pathname} />
 {:else}
 	<header
 		class:ed={activeThemeName === 'default'}

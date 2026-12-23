@@ -1,0 +1,19 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "noor",
+	"name": "Noor",
+	"kind": "legacy",
+	"full": true,
+	"signature": null,
+	"options": {},
+	"components": [
+		"Nav",
+		"Footer",
+		"Homepage",
+		"ProductCard"
+	],
+	"fonts": {
+		"stylesheet": "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap"
+	},
+	"notes": "A Litekart theme, picked by the store record's theme name (store.theme.name), moved as it was (owner, 23 Dec 2026)."
+}
