@@ -2557,4 +2557,23 @@
 			min-height: 52px;
 		}
 	}
+
+	/* The small story photo hangs 26px past the picture's edge, which is 16px inside a 360px phone,
+	   so the page scrolled sideways by 10px. Pulled in just enough to end at the screen edge. */
+	@media (max-width: 420px) {
+		.story-photo-small {
+			right: -14px;
+		}
+	}
+
+	/* The hero's shapes, cards and the special's picture drift up and down; with reduced motion they stay where they start. */
+	@media (prefers-reduced-motion: reduce) {
+		.hero-shape,
+		.floating-card.fc1,
+		.floating-card.fc2,
+		.floating-card.fc3,
+		.special-image img {
+			animation: none;
+		}
+	}
 </style>
