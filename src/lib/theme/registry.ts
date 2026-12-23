@@ -1,4 +1,4 @@
-import type { ThemeComponents, ThemeManifest } from './contract.js'
+import type { ThemeComponents, ThemeEntry } from './contract.js'
 
 /**
  * The theme registry: every folder under src/themes with a theme.json is a theme (contract.ts).
@@ -9,7 +9,11 @@ import type { ThemeComponents, ThemeManifest } from './contract.js'
  * has them and no other store downloads them.
  */
 
-const manifestFiles = import.meta.glob<ThemeManifest>('/src/themes/*/theme.json', { eager: true, import: 'default' })
+// themes.runtime.json is written by `bun run themes:catalog` (and checked by themes:check): per theme folder, only
+// the fields below. theme.json also holds the engine's catalogue (summary, tokens, home, previews), which no page
+// draws and which must not reach a shopper's bundle, so it is never imported here.
+import runtime from '../../themes/themes.runtime.json'
+const manifestEntries = runtime as unknown as Record<string, ThemeEntry>
 // `?inline`: the processed, minified CSS as a string, written into the page itself (+layout.svelte)
 // like the store's own theme CSS, so the first paint waits on no extra file.
 const styleFiles = import.meta.glob<string>('/src/themes/*/styles.css', { query: '?inline', import: 'default' })
@@ -20,14 +24,14 @@ function byFolder<T>(files: Record<string, T>): Map<string, T> {
 	return new Map(Object.entries(files).map(([path, value]) => [folderOf(path), value]))
 }
 
-const manifests = byFolder(manifestFiles)
+const manifests = new Map(Object.entries(manifestEntries))
 const styles = byFolder(styleFiles)
 const components = byFolder(componentFiles)
 
 /** Every theme this build ships, in folder order. */
-export const THEMES: readonly ThemeManifest[] = [...manifests.values()]
+export const THEMES: readonly ThemeEntry[] = [...manifests.values()]
 
-export function themeManifest(id: string | null | undefined): ThemeManifest | null {
+export function themeManifest(id: string | null | undefined): ThemeEntry | null {
 	return (id && manifests.get(id)) || null
 }
 

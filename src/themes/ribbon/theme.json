@@ -5,6 +5,8 @@
 	"niche": "Gifts",
 	"kind": "layout",
 	"full": false,
+	"order": 8,
+	"summary": "Deep berry and cream with an elegant serif and generous room — every product presented like a gift.",
 	"signature": {
 		"heading_font": "eb-garamond",
 		"body_font": "source-sans-3",
@@ -12,5 +14,75 @@
 		"accent": "#8f1d33"
 	},
 	"options": {},
-	"components": ["NotFound"]
+	"tokens": {
+		"background": "#fff8f3",
+		"text": "#2b1a1a",
+		"accent": "#8f1d33",
+		"accent_text": "#fff8f3",
+		"muted": "#f6e6dc",
+		"sale": "#8f1d33",
+		"heading_weight": "semibold",
+		"eyebrow_case": "upper",
+		"density": "spacious",
+		"radius": "medium",
+		"product_image_ratio": "portrait",
+		"product_image_fit": "fill",
+		"card_wishlist": true,
+		"card_second_image": true
+	},
+	"fonts": {
+		"heading": "eb-garamond",
+		"body": "source-sans-3"
+	},
+	"home": {
+		"look": "gifts",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "tall",
+					"position": "center",
+					"shade": "medium",
+					"frame": "full"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "Gifts they'll love",
+					"columns": 4,
+					"limit": 8
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "overlay",
+					"heading": "Gifts for every occasion",
+					"columns": 3,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "right"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "band"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/ribbon.webp"
+	},
+	"components": [
+		"NotFound"
+	]
 }

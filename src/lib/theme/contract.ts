@@ -67,15 +67,60 @@ export interface ThemeManifest {
 	options: Record<string, unknown>
 	/** Parts of the default theme it replaces; each is exported by its components.ts. */
 	components: ThemeSlot[]
-	/**
-	 * A store theme's own faces: `stylesheet`, a font stylesheet the page links (Aurum's Prata and
-	 * Google Sans); `inter`, whether the page preloads the self-hosted Inter as the default theme does.
-	 */
-	fonts?: { stylesheet?: string; inter?: boolean }
 	/** A store theme's browser bar colour (`<meta name="theme-color">`). */
 	themeColor?: string
 	notes?: string
+
+	// The engine's catalogue (docs/theme-architecture.md, phase 3): what the panel's Premium themes list
+	// shows and what a preview or "Use this theme" puts on the home page. A theme the engine lists has
+	// all of these, a theme it does not list has none. `bun run themes:catalog` writes them, with the
+	// rest of each manifest, to themes.catalog.json, which GoCommerce embeds.
+
+	/** Its place in the panel's list, from 1. */
+	order?: number
+	/** One sentence for the theme's card. */
+	summary?: string
+	/** Theme settings laid over the store's own wherever the theme is on show (faces apart: `fonts`). */
+	tokens?: Record<string, string | number | boolean>
+	/**
+	 * Faces. Two groups share the key: a store or legacy theme's own (`stylesheet`, a font stylesheet the page
+	 * links, as Aurum's Prata and Google Sans; `inter`, whether the page preloads the self-hosted Inter), and
+	 * a catalogue theme's `heading` and `body`, as the theme settings name them (both or neither).
+	 */
+	fonts?: ThemeFonts
+	/** Its home page, from a category look's starting page. */
+	home?: ThemeHome
+	/** Pictures of it, as paths on the admin panel (`card`: the 600×413 card picture). */
+	previews?: { card: string }
 }
+
+export interface ThemeFonts {
+	stylesheet?: string
+	inter?: boolean
+	heading?: string
+	body?: string
+}
+
+/** The four sections every category look's home page starts with (GoCommerce ext/layouts/looks.go). */
+export type LookSection = 'hero' | 'grid' | 'story' | 'benefits'
+
+/**
+ * A theme's home page: the `look` (GoCommerce category look) whose words and pictures it starts from,
+ * then its sections top to bottom. A section is one of the look's own, `from`, with settings laid over
+ * it, or a new one with its `id`, `type` and whole `settings`. Each of the look's sections is used once.
+ */
+export interface ThemeHome {
+	look: string
+	sections: ThemeHomeSection[]
+}
+
+export type ThemeHomeSection =
+	| { from: LookSection; settings: Record<string, unknown> }
+	| { id: string; type: string; settings: Record<string, unknown> }
+
+/** The part of a manifest the storefront itself reads (registry.ts). */
+export type ThemeEntry = Pick<ThemeManifest, 'id' | 'name' | 'kind' | 'full' | 'signature' | 'options' | 'components'> &
+	Partial<Pick<ThemeManifest, 'fonts' | 'themeColor'>>
 
 /** The parts a theme may replace, and the props each gets. */
 export interface ThemeComponents {

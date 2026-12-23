@@ -4,7 +4,8 @@ import path from 'node:path'
 import postcss from 'postcss'
 import { THEMES, hasThemeStyles, loadThemeComponents, themeManifest, themePackage, withThemeOptions } from '../src/lib/theme/registry'
 import { getThemeFontsUrl, preloadsInter, resolveStorefrontTheme, themeBarColor } from '../src/lib/theme/index'
-import { THEME_SLOTS } from '../src/lib/theme/contract'
+import { THEME_SLOTS, type ThemeManifest } from '../src/lib/theme/contract'
+import { CATALOG_FILE, RUNTIME_FILE, buildCatalog, buildRuntime } from '../scripts/themes-catalog.mjs'
 
 // The theme contract (docs/theme-architecture.md): each src/themes/<id> is self-contained, so the
 // registry can load it for its own stores only and adding one edits no core file.
@@ -12,6 +13,19 @@ const root = path.resolve(__dirname, '..')
 const themesDir = path.join(root, 'src/themes')
 const folders = fs.readdirSync(themesDir).filter((f) => fs.statSync(path.join(themesDir, f)).isDirectory())
 const schema = JSON.parse(fs.readFileSync(path.join(themesDir, 'theme.schema.json'), 'utf8'))
+// Each manifest whole, as the catalogue and the engine see it (the registry keeps only part).
+const files: ThemeManifest[] = folders.map((f) => JSON.parse(fs.readFileSync(path.join(themesDir, f, 'theme.json'), 'utf8')))
+const CATALOG_FIELDS = ['order', 'summary', 'tokens', 'fonts', 'home', 'previews'] as const
+
+describe('theme runtime file', () => {
+	it('is what the manifests make, and holds no catalogue field', () => {
+		const have = fs.readFileSync(RUNTIME_FILE, 'utf8').replace(/\r\n/g, '\n')
+		expect(have, 'run `bun run themes:catalog`').toBe(buildRuntime())
+		for (const entry of Object.values(JSON.parse(have)) as Record<string, unknown>[]) {
+			for (const key of ['summary', 'tokens', 'home', 'previews', 'order']) expect(entry).not.toHaveProperty(key)
+		}
+	})
+})
 
 describe('theme packages', () => {
 	it('registers every folder by its theme.json, under its own id', () => {
@@ -23,12 +37,53 @@ describe('theme packages', () => {
 
 	it('keeps each manifest to the schema the engine and admin read', () => {
 		const allowed = Object.keys(schema.properties)
-		for (const t of THEMES) {
+		for (const t of files) {
 			for (const key of schema.required) expect(t, `${t.id}.${key}`).toHaveProperty(key)
 			for (const key of Object.keys(t)) expect(allowed, `${t.id} has unknown field ${key}`).toContain(key)
 			expect(t.id).toMatch(new RegExp(schema.properties.id.pattern))
 			expect(['layout', 'store', 'legacy']).toContain(t.kind)
 		}
+		// The registry reads only the fields the storefront draws from, each the file's own.
+		for (const t of THEMES) {
+			const file = files.find((f) => f.id === t.id)!
+			for (const [key, value] of Object.entries(t)) expect(value, `${t.id}.${key}`).toEqual(file[key as keyof ThemeManifest])
+			expect(Object.keys(t).sort()).toEqual(['components', 'full', 'id', 'kind', 'name', 'options', 'signature', ...(t.fonts ? ['fonts'] : []), ...(t.themeColor ? ['themeColor'] : [])].sort())
+		}
+	})
+
+	// Phase 3: the engine's Premium themes list, its full themes and each theme's home page are these
+	// fields, through themes.catalog.json (GoCommerce ext/layouts/catalog.go reads it the same way).
+	it('gives a theme the engine lists every catalogue field, kept to what the engine draws', () => {
+		const listed = files.filter((t) => t.order !== undefined)
+		const orders = listed.map((t) => t.order).sort((a, b) => a! - b!)
+		expect(new Set(orders).size, 'two themes share an order').toBe(orders.length)
+		for (const t of files) {
+			// `fonts` is shared with store themes' own faces (stylesheet, inter): only heading and body are the catalogue's.
+			const present = CATALOG_FIELDS.filter((k) => (k === 'fonts' ? t.fonts?.heading !== undefined : t[k] !== undefined))
+			expect(present, `${t.id}: catalogue fields come all together or not at all`).toEqual(present.length ? [...CATALOG_FIELDS] : [])
+		}
+		for (const t of listed) {
+			expect(t.kind, `${t.id}: only layout themes are catalogued`).toBe('layout')
+			const { tokens, fonts, home, previews } = t as Required<ThemeManifest>
+			for (const k of ['background', 'text', 'accent', 'muted']) expect(typeof tokens[k], `${t.id}.tokens.${k}`).toBe('string')
+			expect(tokens, `${t.id}: faces belong in fonts`).not.toHaveProperty('heading_font')
+			expect(tokens, `${t.id}: faces belong in fonts`).not.toHaveProperty('body_font')
+			// A store that copied the theme into its home page is recognised by these, so they must be the theme's.
+			if (t.signature)
+				expect(t.signature, t.id).toEqual({ heading_font: fonts.heading, body_font: fonts.body, background: tokens.background, accent: tokens.accent })
+			const from = home.sections.flatMap((s) => ('from' in s ? [s.from] : []))
+			expect([...from].sort(), `${t.id}: each of the look's sections once`).toEqual(['benefits', 'grid', 'hero', 'story'])
+			for (const s of home.sections) if (!('from' in s)) expect(s.id && s.type, `${t.id}: a new section has an id and a type`).toBeTruthy()
+			expect(previews.card).toBe(`/_panel/images/themes/${t.id}.webp`)
+		}
+	})
+
+	it('has a themes.catalog.json that is what the manifests make', () => {
+		const have = fs.readFileSync(CATALOG_FILE, 'utf8').replace(/\r\n/g, '\n')
+		expect(have, 'run `bun run themes:catalog`').toBe(buildCatalog())
+		const ids = JSON.parse(have).themes.map((t: ThemeManifest) => t.id)
+		expect(ids).toEqual([...ids].sort())
+		expect(ids).toEqual(files.map((t) => t.id).sort())
 	})
 
 	it('names a full theme only by the engine, and every other one by a signature no other theme shares', () => {

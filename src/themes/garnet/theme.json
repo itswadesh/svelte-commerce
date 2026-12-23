@@ -5,6 +5,8 @@
 	"niche": "Jewellery",
 	"kind": "layout",
 	"full": false,
+	"order": 9,
+	"summary": "Deep wine and cream with bold condensed capitals, square buttons and tall picture tiles — a confident boutique for fine jewellery.",
 	"signature": {
 		"heading_font": "oswald",
 		"body_font": "dm-sans",
@@ -12,5 +14,77 @@
 		"accent": "#520d12"
 	},
 	"options": {},
-	"components": ["NotFound"]
+	"tokens": {
+		"background": "#ffffff",
+		"text": "#181411",
+		"accent": "#520d12",
+		"accent_text": "#ffffff",
+		"muted": "#fbf4e6",
+		"sale": "#520d12",
+		"heading_weight": "semibold",
+		"eyebrow_case": "upper",
+		"density": "comfortable",
+		"radius": "none",
+		"product_image_ratio": "portrait",
+		"product_image_fit": "fill",
+		"card_vendor": false,
+		"card_second_image": true,
+		"card_wishlist": true,
+		"pdp_gallery": "grid"
+	},
+	"fonts": {
+		"heading": "oswald",
+		"body": "dm-sans"
+	},
+	"home": {
+		"look": "jewellery",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "screen",
+					"position": "bottom-left",
+					"shade": "strong",
+					"frame": "full"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "overlay",
+					"heading": "Shop by category",
+					"columns": 4,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "Featured jewellery",
+					"columns": 4,
+					"limit": 8
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "left"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "band"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/garnet.webp"
+	},
+	"components": [
+		"NotFound"
+	]
 }
