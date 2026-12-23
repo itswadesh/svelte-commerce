@@ -212,6 +212,8 @@ The default theme (with `street.css`) stays core: it is the base every layout dr
   to 558.7 on a product. Those totals include the product page's code, which the home page and the listing now fetch
   when idle (`preload-product.ts`). A Lime, Noor or Wine store adds its own parts, 7 to 14 KB gzipped.
 
+> Known cost (merge of phase 2 into phase 3): the registry reads each manifest's `fonts` and `themeColor` for store and legacy themes, and a named glob import fails the build for a layout theme that lacks the key, so it imports the whole files. That puts the catalogue fields of the layout themes back into the shared bundle (about 21 KB, 5 KB gzipped). A build step that drops them would take it out again.
+
 ## Phase 3: how it was checked (23 Dec 2026)
 
 - **Same premium list.** The engine's `GET /api/admin/x/layouts/premium-themes` answer captured from the code before

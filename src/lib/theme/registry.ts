@@ -19,10 +19,10 @@ const fulls = import.meta.glob<boolean>('/src/themes/*/theme.json', { eager: tru
 const signatures = import.meta.glob<ThemeManifest['signature']>('/src/themes/*/theme.json', { eager: true, import: 'signature' })
 const optionSets = import.meta.glob<ThemeManifest['options']>('/src/themes/*/theme.json', { eager: true, import: 'options' })
 const slotLists = import.meta.glob<ThemeManifest['components']>('/src/themes/*/theme.json', { eager: true, import: 'components' })
-// Store and legacy themes' own faces and browser bar colour are read by pages, so they are in; a layout theme has none.
-// (Its catalogue `fonts.heading` and `body` come along in a theme that has both, a few bytes.)
-const fontSets = import.meta.glob<ThemeManifest['fonts']>('/src/themes/*/theme.json', { eager: true, import: 'fonts' })
-const barColors = import.meta.glob<string>('/src/themes/*/theme.json', { eager: true, import: 'themeColor' })
+// Store and legacy themes' own faces and browser bar colour are read by pages. A named glob import of a key
+// a layout theme lacks fails the build, so these two read the whole file, which brings the catalogue fields
+// of every layout theme into the shared bundle (about 21 KB raw, 5 KB gzipped): see docs/theme-architecture.md.
+const wholeManifests = import.meta.glob<Partial<ThemeManifest>>('/src/themes/*/theme.json', { eager: true, import: 'default' })
 /** A store or legacy theme's own faces (`stylesheet`, `inter`); the catalogue's heading and body stay in the file. */
 function ownFaces(fonts: ThemeManifest['fonts']): Pick<ThemeEntry, 'fonts'> {
 	if (!fonts || (fonts.stylesheet === undefined && fonts.inter === undefined)) return {}
@@ -40,8 +40,8 @@ const manifestFiles: Record<string, ThemeEntry> = Object.fromEntries(
 			options: optionSets[path],
 			components: slotLists[path],
 				// Only when set, so a layout theme's entry stays the seven fields above.
-				...ownFaces(fontSets[path]),
-				...(barColors[path] ? { themeColor: barColors[path] } : {})
+				...ownFaces(wholeManifests[path]?.fonts),
+				...(wholeManifests[path]?.themeColor ? { themeColor: wholeManifests[path].themeColor } : {})
 		}
 	])
 )
