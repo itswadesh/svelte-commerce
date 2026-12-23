@@ -36,6 +36,9 @@ async function setStickyBuy(on: boolean) {
 const addToBag = (page: Page) =>
 	page.locator('[data-testid="add-to-cart-button"], [data-testid="sticky-add-to-cart-button"]').filter({ visible: true })
 
+// The wishlist heart is on screen once, at every width: by the title on a phone, in the buy row from sm up.
+const hearts = (page: Page) => page.getByRole('button', { name: 'Add to wishlist' }).filter({ visible: true })
+
 async function open(page: Page) {
 	const errors: string[] = []
 	page.on('pageerror', (e) => errors.push(e.message))
@@ -89,6 +92,7 @@ test.describe('one Add to bag at a time', () => {
 		await expect(page.getByTestId('sticky-add-to-cart-button')).toBeVisible()
 		await expect(addToBag(page)).toHaveCount(1)
 		await expect(page.getByTestId('add-to-cart-button')).toHaveCount(0)
+		await expect(hearts(page)).toHaveCount(1)
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/fixed-390-top.png` })
 		for (const fraction of [0.4, 1]) {
 			await page.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), fraction)
@@ -112,6 +116,7 @@ test.describe('one Add to bag at a time', () => {
 		await expect(page.getByTestId('add-to-cart-button')).toBeVisible()
 		await expect(addToBag(page)).toHaveCount(1)
 		await expect(page.getByTestId('sticky-add-to-cart-button')).toHaveCount(0)
+		await expect(hearts(page)).toHaveCount(1)
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/fixed-1440.png` })
 		expect(errors).toEqual([])
 	})
@@ -126,6 +131,16 @@ test.describe('one Add to bag at a time', () => {
 		}).toPass({ timeout: 60_000, intervals: [3000] })
 		await expect(addToBag(page)).toHaveCount(1)
 		await expect(page.getByTestId('sticky-add-to-cart-button')).toHaveCount(0)
+		await expect(hearts(page)).toHaveCount(1)
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/fixed-390-bar-off.png` })
+	})
+
+	test('desktop with the bar switched off: still one heart', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await expect(async () => {
+			await page.goto(`${STORE}/products/${SLUG}`)
+			await expect(page.getByTestId('add-to-cart-button')).toBeVisible({ timeout: 3000 })
+		}).toPass({ timeout: 60_000, intervals: [3000] })
+		await expect(hearts(page)).toHaveCount(1)
 	})
 })

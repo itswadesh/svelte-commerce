@@ -32,7 +32,8 @@
 
 	/**
 	 * `compact` is the sticky mobile bar: CTA only, no secondary link, no wishlist.
-	 * `hideCta` drops the Add to bag button (the sticky bar is showing it); the wishlist stays.
+	 * `hideCta` drops the Add to bag button (the sticky bar is showing it); the wishlist stays from sm up.
+	 * On a phone the title section carries the one heart, so the row's own is always hidden there.
 	 */
 	const { showWishlist = true, compact = false, hideCta = false } = $props()
 
@@ -280,7 +281,7 @@
 		<Button
 			variant="outline"
 			size="icon"
-			class="edp-wish h-full w-11 shrink-0 md:w-10"
+			class="edp-wish h-full w-11 shrink-0 max-sm:hidden md:w-10"
 			onclick={() => {
 				wishToggled = true
 				productState.handleWishlistClick()
@@ -371,7 +372,7 @@
 	{:else if (minQty > 1 || slabs.length) && !compact && !enquiryPlugin?.active && !designable}
 		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
 	{/if}
-	<div class="flex h-11 items-center gap-2 md:h-10" class:hidden={hideCta && !(showWishlist && productState.wishlistPluginEnabled)}>
+	<div class="flex h-11 items-center gap-2 md:h-10" class:hidden={hideCta && !(showWishlist && productState.wishlistPluginEnabled)} class:max-sm:hidden={hideCta}>
 		{#if !hideCta}
 		<div class="h-full flex-1">
 			{#if pricesHidden}
