@@ -36,6 +36,8 @@
 	import ProductOrderFile from '$lib/components/order-files/product-order-file.svelte'
 	import BookingPicker from '$lib/components/product/booking-picker.svelte'
 	import { isBookable } from '$lib/product/booking-pick.svelte'
+	import RentalPicker from '$lib/components/product/rental-picker.svelte'
+	import { isRental } from '$lib/product/rental-pick.svelte'
 	import DeliveryPlanForm from '$lib/components/product/delivery-plan-form.svelte'
 	import OtherColours from './other-colours.svelte'
 	import CrossSells from './cross-sells.svelte'
@@ -570,6 +572,10 @@
 				<!-- A product booked by time asks for its slot before the bag (GoCommerce D463). -->
 				{#if isBookable(data?.product)}
 					<BookingPicker />
+				{/if}
+				<!-- A product hired out by the day asks for its pickup and return dates (GoCommerce ext/rentals). -->
+				{#if isRental(data?.product)}
+					<RentalPicker />
 				{/if}
 
 				<!-- On a phone with the sticky bar showing, the bar carries Add to bag: one button at a time. -->
