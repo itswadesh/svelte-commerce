@@ -15,6 +15,14 @@ type PaymentModule = any
 export const UPI = 'UPI'
 export const PARTIAL = 'COD_PARTIAL'
 export const PAY_AT_SHOP = 'PAY_AT_SHOP'
+/**
+ * Stripe Checkout (GoCommerce D623): card, Apple Pay and Google Pay on Stripe's own page. The
+ * connector leaves Stripe out of its list, so it is added from the engine's. Its code is the engine's
+ * upper-cased, as UPI's is, because the live quote asks the engine for the method by that code in
+ * lower case. The step places it here, before core's PaymentModule, whose own STRIPE branch is for
+ * another backend.
+ */
+export const STRIPE = 'STRIPE'
 
 /**
  * Once the connector's list is in, Order on WhatsApp (D255) and Pay by UPI (D277) join it when the
@@ -27,6 +35,7 @@ export function offerStoreMethods(paymentModule: PaymentModule) {
 	if (paymentModule.loadingForPaymentMethods) return
 	offerWhatsApp(paymentModule)
 	offerEngineMethod(paymentModule, 'upi', UPI, 'Pay from any UPI app with a QR code or a tap, then enter the UPI reference.', '/payment/upi.svg')
+	offerEngineMethod(paymentModule, 'stripe', STRIPE, "Pay by card, Apple Pay or Google Pay on Stripe's checkout page.", '/payment/card.svg')
 	if (paymentModule.cartState?.cart?.pickup) {
 		offerEngineMethod(paymentModule, 'pay_at_shop', PAY_AT_SHOP, 'Pay when you collect your order from the shop. Nothing is charged now.', '/payment/cod.svg')
 	} else if (paymentModule.allPaymentMethods?.some((m: { code?: string }) => m.code === PAY_AT_SHOP)) {
@@ -93,6 +102,7 @@ export async function placeOrder(paymentModule: PaymentModule, quote: LiveQuote)
 		if (paymentModule.SELECTED_PG_CODE === UPI) return await placeUpi(paymentModule)
 		if (paymentModule.SELECTED_PG_CODE === PAY_AT_SHOP) return await placeAtShop(paymentModule)
 		if (paymentModule.SELECTED_PG_CODE === PARTIAL) return await placePartialCod(paymentModule)
+		if (paymentModule.SELECTED_PG_CODE === STRIPE) return await placeStripe(paymentModule)
 		await paymentModule.placeOrder()
 	} finally {
 		paymentModule.paymentLoader = false
@@ -153,6 +163,38 @@ async function placeAtShop(paymentModule: PaymentModule) {
 	try {
 		const placed = await svc.checkout('pay_at_shop', { cartId, metadata: tableMetadata() })
 		await success(placed.orderNo, cartId)
+	} catch (err) {
+		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
+	}
+}
+
+/**
+ * Stripe Checkout: the engine opens a Checkout Session for the order and answers with Stripe's page.
+ * The shopper comes back to the success page, which waits for Stripe's webhook to mark the order
+ * paid, or to the failed page when they back out. Both are this site's own addresses, the only ones
+ * the engine lets Stripe send a shopper to.
+ */
+async function placeStripe(paymentModule: PaymentModule) {
+	const cartId = paymentModule.cartState.cart?.id ?? ''
+	const back = `cart_id=${encodeURIComponent(cartId)}`
+	const origin = window.location.origin
+	const svc = checkoutService as unknown as {
+		checkout: (
+			code: string,
+			args: { cartId?: string; returnUrl?: string; paymentData?: Record<string, string>; metadata?: object }
+		) => Promise<PaymentAnswer>
+	}
+	paymentModule.paymentLoader = true
+	try {
+		const placed = await svc.checkout('stripe', {
+			cartId,
+			returnUrl: `${origin}/checkout/success?${back}`,
+			paymentData: { cancel_url: `${origin}/checkout/failed?${back}` },
+			metadata: tableMetadata()
+		})
+		const url = placed.payment?.kind === 'redirect' ? placed.payment.redirectUrl : null
+		if (!url) throw new Error('The payment page did not open. Please try again.')
+		window.location.assign(url)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
 	}
