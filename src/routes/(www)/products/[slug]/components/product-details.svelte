@@ -6,7 +6,7 @@
 	import SeoHeader from '$lib/components/seo/seo-header.svelte'
 	import StructuredData from '$lib/components/seo/structured-data.svelte'
 	import { breadcrumbList, mediaUrl, productGroupId, schemaName, stockAvailabilityUrl, variantName, productWeight } from '$lib/components/seo/schema.js'
-	import { RETURN_WINDOW_DAYS } from '$lib/config/policy'
+	import { activeShippingZones, offerOf, returnPolicyOf, shippingDetailsOf } from '$lib/components/seo/merchant-listing'
 	import PincodeCheck from '$lib/components/product-catalogue/pincode-check.svelte'
 	import DeliveryCheck from '$lib/components/product-catalogue/delivery-check.svelte'
 	import { addressService } from '$lib/core/services'
@@ -261,81 +261,31 @@
 	// Destinations and rates come from the store's own shipping zones, so the markup states what
 	// checkout charges. A zone counts only when it and one of its rates are active and it names at
 	// least one country.
-	const shippingZones = $derived<{ rate: any; countries: string[] }[]>(
-		(data?.store?.shippingZones || []).flatMap((zone: any) => {
-			const rate = zone?.active ? zone.shippingRates?.find((r: any) => r?.active) : null
-			const countries: string[] = (zone?.countries || []).map((c: any) => c?.countryCode).filter(Boolean)
-			return rate && countries.length ? [{ rate, countries }] : []
-		})
-	)
+	const shippingZones = $derived(activeShippingZones(data?.store?.shippingZones))
 	const shippingCountries = $derived([...new Set(shippingZones.flatMap((zone) => zone.countries))])
-	const shippingDetails = $derived(
-		shippingZones.map(({ rate, countries }) => ({
-			'@type': 'OfferShippingDetails',
-			shippingDestination: countries.map((addressCountry) => ({ '@type': 'DefinedRegion', addressCountry })),
-			// Only a rate that does not depend on the cart (its weight, its value, a free-shipping
-			// threshold) can be stated for one product; any other rate is left out.
-			...(!Number(rate.ratePerWeight) && !Number(rate.ratePerPrice) && !Number(rate.freeShippingThreshold)
-				? {
-						shippingRate: {
-							'@type': 'MonetaryAmount',
-							value: Number(rate.baseRate || 0) + Number(rate.handlingFee || 0),
-							currency: currencyCode
-						}
-					}
-				: {}),
-			// The rate carries its transit estimate; the store records no handling time, so none is stated.
-			...(rate.estimatedMinDays != null && rate.estimatedMaxDays != null
-				? {
-						deliveryTime: {
-							'@type': 'ShippingDeliveryTime',
-							transitTime: {
-								'@type': 'QuantitativeValue',
-								minValue: Number(rate.estimatedMinDays),
-								maxValue: Number(rate.estimatedMaxDays),
-								unitCode: 'DAY'
-							}
-						}
-					}
-				: {})
-		}))
-	)
+	const shippingDetails = $derived(shippingDetailsOf(shippingZones, currencyCode))
 
 	// Stated only beside a `refund-policy` page (statesReturnWindow above); the window comes from
 	// src/lib/config/policy.ts.
 	const returnPolicy = $derived(
-		statesReturnWindow
-			? {
-					'@type': 'MerchantReturnPolicy',
-					applicableCountry: shippingCountries.length ? shippingCountries : data?.store?.country?.iso2,
-					returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-					merchantReturnDays: RETURN_WINDOW_DAYS,
-					merchantReturnLink: `${page.url.origin}/refund-policy`
-				}
-			: undefined
+		returnPolicyOf({
+			stated: statesReturnWindow,
+			origin: page.url.origin,
+			countries: shippingCountries,
+			fallbackCountry: data?.store?.country?.iso2
+		})
 	)
 
-	// Shipping and returns the API carries for the product itself win over the store-level ones.
-	const offerFor = (item: { url: string; price?: number; availability: string }) => {
-		const p = data?.product
-		const shipping = p?.shippingDetails
-			? { '@type': 'OfferShippingDetails', ...p.shippingDetails }
-			: shippingDetails.length
-				? shippingDetails
-				: undefined
-		const returns = p?.hasMerchantReturnPolicy ? { '@type': 'MerchantReturnPolicy', ...returnPolicy, ...p.hasMerchantReturnPolicy } : returnPolicy
-		return {
-			'@type': 'Offer',
-			url: item.url,
-			priceCurrency: currencyCode,
-			price: item.price,
-			availability: item.availability,
+	const offerFor = (item: { url: string; price?: number; availability: string }) =>
+		offerOf({
+			item,
+			product: data?.product,
+			currency: currencyCode,
 			priceValidUntil,
-			itemCondition: CONDITION_SCHEMA[conditionOf(p)],
-			...(shipping ? { shippingDetails: shipping } : {}),
-			...(returns ? { hasMerchantReturnPolicy: returns } : {})
-		}
-	}
+			condition: CONDITION_SCHEMA[conditionOf(data?.product)],
+			shippingDetails,
+			returnPolicy
+		})
 
 	// Variant axes, limited to the ones Google accepts in variesBy, and only when the product's
 	// options actually name one.
@@ -356,6 +306,7 @@
 	// A product with more than one real variant is a ProductGroup. Its ID stays the same whichever
 	// variant is selected (productGroupId). Each variant carries its own name, SKU, URL, image and
 	// offer, with availability from the same rule as the Add to bag button.
+	const productDescription = $derived(cleanHtmlText(data?.product?.description) || cleanHtmlText(data?.product?.metaDescription) || cleanHtmlText(data?.product?.title))
 	const productGroup = $derived.by(() => {
 		const p = data?.product
 		const variants = (p?.variants || []).filter((v: any) => v?.id && v.title && v.title !== 'default')
@@ -376,6 +327,8 @@
 				return {
 					'@type': 'Product',
 					name: schemaName(variantName(p.title, v.title)),
+					// Google wants a description on each variant; it has none of its own, so the product's stands in.
+					...(productDescription ? { description: productDescription } : {}),
 					...(v.sku ? { sku: String(v.sku) } : {}),
 					...(v.barcode ? { gtin13: String(v.barcode) } : {}),
 					image: image || productImages,
@@ -398,7 +351,7 @@
 			Number(p.rating) || (scored.length ? Math.round((scored.reduce((a: number, r: any) => a + Number(r.rating), 0) / scored.length) * 10) / 10 : 0)
 
 		// Google wants a description on every product; the meta description, then the title, stand in.
-		const description = cleanHtmlText(p.description) || cleanHtmlText(p.metaDescription) || cleanHtmlText(p.title)
+		const description = productDescription
 		const brandName = p.brandName || storeName
 		const category = p.category?.name || (typeof p.category === 'string' ? p.category : '')
 		const weight = productWeight(p, data?.store?.weight_unit)
