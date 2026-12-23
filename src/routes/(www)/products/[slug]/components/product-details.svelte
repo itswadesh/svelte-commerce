@@ -1,5 +1,4 @@
 <script lang="ts">
-	import DetailTools from '$lib/theme/aurum/DetailTools.svelte'
 	import LoginModal from '$lib/components/auth/login-modal.svelte'
 	import { forgetAbandonedWishlistTap } from '$lib/components/auth/forget-abandoned-wishlist.svelte.js'
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
@@ -518,7 +517,9 @@
 			<a href="/products" class="edp-empty-link text-sm font-bold text-primary underline underline-offset-4">Browse all products</a>
 		</div>
 	{:else}
-		{#if data?.theme?.name === 'aurum'}
+		{#if data?.themeParts?.DetailTools}
+			{@const DetailTools = data.themeParts.DetailTools}
+			<!-- A store theme's own tools over the product (src/themes/<id>/components.ts). -->
 			<DetailTools />
 		{/if}
 		<div class="inter-gap edp-grid relative grid grid-cols-1 items-start lg:grid-cols-2" data-testid="product-detail">

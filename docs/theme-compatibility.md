@@ -23,7 +23,7 @@ reads `footer_background`, `footer_text`, `footer_button`, `footer_button_text`.
 | Theme | Kind | Replaces | Checkout | Footer tokens | Settings it fixes | e2e |
 |---|---|---|---|---|---|---|
 | `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs |
-| `aurum` | store | `Nav`, `Footer`, `CheckoutNav` (its `Nav`), `Home`, `Homepage`, `NotFound`, `BagHeading`, `CategoryRail`; `DetailTools` still a core import | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (theme.json `options`) | none (`aurum-menu.test.ts` unit) |
+| `aurum` | store | `Nav`, `Footer`, `CheckoutNav` (its `Nav`), `Home`, `Homepage`, `NotFound`, `BagHeading`, `CategoryRail`, `DetailTools` | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (theme.json `options`) | none (`aurum-menu.test.ts` unit) |
 | `garden-bazaar` | store | `Nav`, `Footer`, `Home` (with its `GamlaCard`), `Homepage`, `NotFound` | no | yes | none | none (`garden-identity.test.ts` unit) |
 | `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
 | `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |

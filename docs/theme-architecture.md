@@ -128,15 +128,14 @@ Not in phase 1: an agent is changing `ext/layouts` for the paywall right now, an
 1. **Built (this PR).** Contract, registry, loader; the nine layout themes (Heirloom, Runway, Market Day, Glow,
    Circuit, Hearth, Playground, Ribbon, Garnet) moved to `src/themes/<id>` with their manifests; Heirloom's missing page
    is the first replaceable part (`NotFound`); layout CSS no longer in every store's stylesheet. Looks unchanged.
-2. **Store themes. Built**, but for the product page. Garden Bazaar and Aurum are `src/themes/garden-bazaar` and
+2. **Store themes. Built.** Garden Bazaar and Aurum are `src/themes/garden-bazaar` and
    `src/themes/aurum`, `kind: 'store'`, each with its own fonts and browser bar colour in its `theme.json`, and Aurum's
    two options there too. Their parts are slots: `Nav`, `Footer`, `Home` (composer), `Homepage`, `NotFound`,
-   `CategoryRail`, `BagHeading`, `CheckoutNav`; nav, footer, composer, listing, bag, checkout, two of the error pages
-   and homepages.ts draw `themeParts`. What both themes share (the store's identity, the home sections) is
+   `CategoryRail`, `BagHeading`, `CheckoutNav`, `DetailTools`; nav, footer, composer, listing, product page, bag,
+   checkout, the three error pages and homepages.ts draw `themeParts`. What both themes share (the store's identity, the home sections) is
    `src/lib/theme/store-kit`. Their styles are scoped under `[data-theme='<id>']` and written into their own stores'
-   pages only. Still to move, in a follow-up after the product page's open pull requests land: `DetailTools` and the
-   product page's own missing page (`products/[slug]/+error.svelte`), which keep the old `src/lib/theme/aurum` and
-   `src/lib/theme/garden-bazaar` files until then. Lime, Noor, Wine and Organic move as they are (owner, 23 Dec
+   pages only. The product page's part and missing page came in a second step, after the product page's open pull
+   requests. Lime, Noor, Wine and Organic move as they are (owner, 23 Dec
    2026: "Old lime, noor, wine, organic move").
 3. **Engine and admin from the manifest** (above), after the paywall work lands.
 4. **Optional:** packages or a theme repo, when the hook contract is stable.

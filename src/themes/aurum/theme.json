@@ -17,7 +17,8 @@
 		"Home",
 		"Homepage",
 		"CategoryRail",
-		"BagHeading"
+		"BagHeading",
+		"DetailTools"
 	],
 	"fonts": {
 		"stylesheet": "https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Prata&display=swap"

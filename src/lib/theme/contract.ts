@@ -78,8 +78,10 @@ export interface ThemeComponents {
 	CategoryRail?: Component<{ categories: GardenCategoryInput[] }>
 	/** The bag's heading, in place of the checkout steps and the hidden h1. `count`: pieces in the bag. */
 	BagHeading?: Component<{ count: number }>
+	/** Above the product's pictures and buy box: a theme's own way back to the collection. */
+	DetailTools?: Component<Record<string, never>>
 }
 
 export type ThemeSlot = keyof ThemeComponents
 
-export const THEME_SLOTS: readonly ThemeSlot[] = ['NotFound', 'Nav', 'Footer', 'CheckoutNav', 'Home', 'Homepage', 'CategoryRail', 'BagHeading']
+export const THEME_SLOTS: readonly ThemeSlot[] = ['NotFound', 'Nav', 'Footer', 'CheckoutNav', 'Home', 'Homepage', 'CategoryRail', 'BagHeading', 'DetailTools']

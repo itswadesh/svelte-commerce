@@ -1,6 +1,4 @@
 <script lang="ts">
-	import AurumNotFound from '$lib/theme/aurum/AurumNotFound.svelte'
-	import GardenNotFound from '$lib/theme/garden-bazaar/GardenNotFound.svelte'
 	import { taxonomy } from '$lib/core/connectors/taxonomy'
 	import { page } from '$app/state'
 	import Button from '$lib/components/ui/button/button.svelte'
@@ -40,11 +38,7 @@
 	<title>{notFound ? 'Product not found' : "Couldn't load this product"}</title>
 </svelte:head>
 
-{#if page.status === 404 && page.data?.theme?.name === 'aurum'}
-	<AurumNotFound product />
-{:else if page.status === 404 && page.data?.theme?.name === 'garden-bazaar'}
-	<GardenNotFound product />
-{:else if page.status === 404 && page.data?.themeParts?.NotFound}
+{#if page.status === 404 && page.data?.themeParts?.NotFound}
 	{@const ThemeNotFound = page.data.themeParts.NotFound}
 	<!-- The active theme package's own missing page (src/themes/<id>/components.ts). -->
 	<ThemeNotFound product categories={taxonomy.many} />
