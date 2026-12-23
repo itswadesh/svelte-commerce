@@ -1,4 +1,4 @@
-import type { ThemeComponents, ThemeEntry, ThemeManifest } from './contract.js'
+import type { ThemeComponents, ThemeEntry } from './contract.js'
 
 /**
  * The theme registry: every folder under src/themes with a theme.json is a theme (contract.ts).
@@ -9,42 +9,11 @@ import type { ThemeComponents, ThemeEntry, ThemeManifest } from './contract.js'
  * has them and no other store downloads them.
  */
 
-// One glob per field the storefront reads, not the whole file: theme.json also holds the engine's catalogue
-// (summary, tokens, home, previews: a couple of KB a theme), which no page draws, and Vite leaves a JSON
-// file's top-level keys that nothing imports out of the bundle. Each field here is required by the schema.
-const ids = import.meta.glob<string>('/src/themes/*/theme.json', { eager: true, import: 'id' })
-const names = import.meta.glob<string>('/src/themes/*/theme.json', { eager: true, import: 'name' })
-const kinds = import.meta.glob<ThemeManifest['kind']>('/src/themes/*/theme.json', { eager: true, import: 'kind' })
-const fulls = import.meta.glob<boolean>('/src/themes/*/theme.json', { eager: true, import: 'full' })
-const signatures = import.meta.glob<ThemeManifest['signature']>('/src/themes/*/theme.json', { eager: true, import: 'signature' })
-const optionSets = import.meta.glob<ThemeManifest['options']>('/src/themes/*/theme.json', { eager: true, import: 'options' })
-const slotLists = import.meta.glob<ThemeManifest['components']>('/src/themes/*/theme.json', { eager: true, import: 'components' })
-// Store and legacy themes' own faces and browser bar colour are read by pages. A named glob import of a key
-// a layout theme lacks fails the build, so these two read the whole file, which brings the catalogue fields
-// of every layout theme into the shared bundle (about 21 KB raw, 5 KB gzipped): see docs/theme-architecture.md.
-const wholeManifests = import.meta.glob<Partial<ThemeManifest>>('/src/themes/*/theme.json', { eager: true, import: 'default' })
-/** A store or legacy theme's own faces (`stylesheet`, `inter`); the catalogue's heading and body stay in the file. */
-function ownFaces(fonts: ThemeManifest['fonts']): Pick<ThemeEntry, 'fonts'> {
-	if (!fonts || (fonts.stylesheet === undefined && fonts.inter === undefined)) return {}
-	return { fonts: { stylesheet: fonts.stylesheet, inter: fonts.inter } }
-}
-const manifestFiles: Record<string, ThemeEntry> = Object.fromEntries(
-	Object.keys(ids).map((path) => [
-		path,
-		{
-			id: ids[path],
-			name: names[path],
-			kind: kinds[path],
-			full: fulls[path],
-			signature: signatures[path],
-			options: optionSets[path],
-			components: slotLists[path],
-				// Only when set, so a layout theme's entry stays the seven fields above.
-				...ownFaces(wholeManifests[path]?.fonts),
-				...(wholeManifests[path]?.themeColor ? { themeColor: wholeManifests[path].themeColor } : {})
-		}
-	])
-)
+// themes.runtime.json is written by `bun run themes:catalog` (and checked by themes:check): per theme folder, only
+// the fields below. theme.json also holds the engine's catalogue (summary, tokens, home, previews), which no page
+// draws and which must not reach a shopper's bundle, so it is never imported here.
+import runtime from '../../themes/themes.runtime.json'
+const manifestEntries = runtime as unknown as Record<string, ThemeEntry>
 // `?inline`: the processed, minified CSS as a string, written into the page itself (+layout.svelte)
 // like the store's own theme CSS, so the first paint waits on no extra file.
 const styleFiles = import.meta.glob<string>('/src/themes/*/styles.css', { query: '?inline', import: 'default' })
@@ -55,7 +24,7 @@ function byFolder<T>(files: Record<string, T>): Map<string, T> {
 	return new Map(Object.entries(files).map(([path, value]) => [folderOf(path), value]))
 }
 
-const manifests = byFolder(manifestFiles)
+const manifests = new Map(Object.entries(manifestEntries))
 const styles = byFolder(styleFiles)
 const components = byFolder(componentFiles)
 

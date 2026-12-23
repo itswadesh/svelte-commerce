@@ -5,7 +5,7 @@ import postcss from 'postcss'
 import { THEMES, hasThemeStyles, loadThemeComponents, themeManifest, themePackage, withThemeOptions } from '../src/lib/theme/registry'
 import { getThemeFontsUrl, preloadsInter, resolveStorefrontTheme, themeBarColor } from '../src/lib/theme/index'
 import { THEME_SLOTS, type ThemeManifest } from '../src/lib/theme/contract'
-import { CATALOG_FILE, buildCatalog } from '../scripts/themes-catalog.mjs'
+import { CATALOG_FILE, RUNTIME_FILE, buildCatalog, buildRuntime } from '../scripts/themes-catalog.mjs'
 
 // The theme contract (docs/theme-architecture.md): each src/themes/<id> is self-contained, so the
 // registry can load it for its own stores only and adding one edits no core file.
@@ -16,6 +16,16 @@ const schema = JSON.parse(fs.readFileSync(path.join(themesDir, 'theme.schema.jso
 // Each manifest whole, as the catalogue and the engine see it (the registry keeps only part).
 const files: ThemeManifest[] = folders.map((f) => JSON.parse(fs.readFileSync(path.join(themesDir, f, 'theme.json'), 'utf8')))
 const CATALOG_FIELDS = ['order', 'summary', 'tokens', 'fonts', 'home', 'previews'] as const
+
+describe('theme runtime file', () => {
+	it('is what the manifests make, and holds no catalogue field', () => {
+		const have = fs.readFileSync(RUNTIME_FILE, 'utf8').replace(/\r\n/g, '\n')
+		expect(have, 'run `bun run themes:catalog`').toBe(buildRuntime())
+		for (const entry of Object.values(JSON.parse(have)) as Record<string, unknown>[]) {
+			for (const key of ['summary', 'tokens', 'home', 'previews', 'order']) expect(entry).not.toHaveProperty(key)
+		}
+	})
+})
 
 describe('theme packages', () => {
 	it('registers every folder by its theme.json, under its own id', () => {

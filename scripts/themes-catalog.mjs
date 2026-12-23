@@ -4,7 +4,8 @@
 // and builds its Premium themes list, its full themes and each theme's home page from it, so a theme's
 // record lives once, here.
 //
-//   bun run themes:catalog                 write themes.catalog.json from the manifests
+//   bun run themes:catalog                 write themes.catalog.json and src/themes/themes.runtime.json (the
+//                                          fields the storefront draws) from the manifests
 //   bun run themes:catalog --check         fail if themes.catalog.json is not what the manifests make
 //   bun run themes:sync [engine dir]       write it, then copy it into a GoCommerce checkout
 //                                          (default ../../gocommerce, or $GOCOMMERCE_DIR)
@@ -20,6 +21,36 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const CATALOG_FILE = path.join(root, 'themes.catalog.json')
 const ENGINE_PATH = 'ext/layouts/catalog/themes.catalog.json'
+export const RUNTIME_FILE = path.join(root, 'src/themes/themes.runtime.json')
+
+/** The fields the storefront draws from a manifest (src/lib/theme/registry.ts); the rest is catalogue, for the engine. */
+const RUNTIME_KEYS = ['id', 'name', 'kind', 'full', 'signature', 'options', 'components']
+
+/**
+ * The runtime file's text: per theme folder only what registry.ts reads, so the catalogue fields (summary,
+ * tokens, home, previews) stay out of every shopper's bundle. Keys are left out when the manifest lacks them.
+ * @param {string} [themesDir]
+ */
+export function buildRuntime(themesDir = path.join(root, 'src/themes')) {
+	/** @type {Record<string, Record<string, unknown>>} */
+	const out = {}
+	for (const f of fs.readdirSync(themesDir).sort()) {
+		const file = path.join(themesDir, f, 'theme.json')
+		if (!fs.existsSync(file)) continue
+		/** @type {Record<string, any>} */
+		const m = JSON.parse(fs.readFileSync(file, 'utf8'))
+		/** @type {Record<string, unknown>} */
+		const entry = {}
+		for (const k of RUNTIME_KEYS) if (m[k] !== undefined) entry[k] = m[k]
+		const fonts = m.fonts
+		if (fonts && (fonts.stylesheet !== undefined || fonts.inter !== undefined)) {
+			entry.fonts = { stylesheet: fonts.stylesheet, inter: fonts.inter }
+		}
+		if (m.themeColor) entry.themeColor = m.themeColor
+		out[f] = entry
+	}
+	return JSON.stringify(out, null, '\t') + '\n'
+}
 
 /** The catalogue's text for the manifests under themesDir: every theme, sorted by id, `$schema` left out. */
 export function buildCatalog(themesDir = path.join(root, 'src/themes')) {
@@ -27,6 +58,7 @@ export function buildCatalog(themesDir = path.join(root, 'src/themes')) {
 		.readdirSync(themesDir)
 		.filter((f) => fs.existsSync(path.join(themesDir, f, 'theme.json')))
 		.map((f) => {
+			/** @type {Record<string, any>} */
 			const { $schema, ...manifest } = JSON.parse(fs.readFileSync(path.join(themesDir, f, 'theme.json'), 'utf8'))
 			return manifest
 		})
@@ -39,8 +71,10 @@ export function buildCatalog(themesDir = path.join(root, 'src/themes')) {
 }
 
 // Line endings aside: a Windows checkout may hold either.
+/** @param {string} a @param {string} b */
 const same = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n')
 
+/** @param {string | undefined} dir */
 function engineCopy(dir) {
 	if (dir) return fs.readFileSync(path.join(dir, ENGINE_PATH), 'utf8')
 	return execFileSync('gh', ['api', '-H', 'Accept: application/vnd.github.raw', `repos/itswadesh/gocommerce/contents/${ENGINE_PATH}?ref=master`], {
@@ -48,16 +82,23 @@ function engineCopy(dir) {
 	})
 }
 
+/** @param {string[]} argv */
 function main(argv) {
 	const [mode = 'write', arg] = argv
 	const want = buildCatalog()
+	const wantRuntime = buildRuntime()
 	if (mode === '--check') {
 		const have = fs.existsSync(CATALOG_FILE) ? fs.readFileSync(CATALOG_FILE, 'utf8') : ''
 		if (!same(have, want)) {
 			console.error('themes.catalog.json is out of date with src/themes/*/theme.json: run `bun run themes:catalog`.')
 			return 1
 		}
-		console.log('themes.catalog.json matches the manifests.')
+		const haveRuntime = fs.existsSync(RUNTIME_FILE) ? fs.readFileSync(RUNTIME_FILE, 'utf8') : ''
+		if (!same(haveRuntime, wantRuntime)) {
+			console.error('src/themes/themes.runtime.json is out of date with src/themes/*/theme.json: run `bun run themes:catalog`.')
+			return 1
+		}
+		console.log('themes.catalog.json and themes.runtime.json match the manifests.')
 		return 0
 	}
 	if (mode === '--drift') {
@@ -65,7 +106,8 @@ function main(argv) {
 		try {
 			theirs = engineCopy(arg)
 		} catch (err) {
-			console.error(`Could not read the engine's copy (${arg ?? 'GoCommerce master'}): ${err.message}`)
+			const reason = err instanceof Error ? err.message : String(err)
+			console.error(`Could not read the engine's copy (${arg ?? 'GoCommerce master'}): ${reason}`)
 			return 1
 		}
 		if (!same(theirs, fs.readFileSync(CATALOG_FILE, 'utf8'))) {
@@ -76,6 +118,7 @@ function main(argv) {
 		return 0
 	}
 	fs.writeFileSync(CATALOG_FILE, want)
+	fs.writeFileSync(RUNTIME_FILE, wantRuntime)
 	console.log(`Wrote themes.catalog.json (${JSON.parse(want).themes.length} themes).`)
 	if (mode === '--sync') {
 		const dir = path.resolve(arg ?? process.env.GOCOMMERCE_DIR ?? path.join(root, '../../gocommerce'))
