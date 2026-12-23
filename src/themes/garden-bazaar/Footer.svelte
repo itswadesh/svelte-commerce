@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import { footerColumns } from '$lib/composer/site-chrome.js'
-	import { gardenIdentity } from './garden.js'
-	import './garden.css'
+	import { gardenIdentity } from '$lib/theme/store-kit/identity.js'
 
 	// The active store's own details only; a part it has not set is not drawn.
 	const id = $derived(gardenIdentity(page.data?.store))

@@ -1,9 +1,19 @@
 import { createRequire } from 'node:module'
+import fs from 'node:fs'
 import { sveltekit } from '@sveltejs/kit/vite'
 import { type Plugin, defineConfig, loadEnv } from 'vite'
 import { noIpLookup } from './src/lib/build/no-ip-lookup'
 
 const require = createRequire(import.meta.url)
+
+// The store themes (theme.json `kind: 'store'`), whose parts import core components.
+const STORE_THEMES = new Set(
+	fs
+		.readdirSync('src/themes', { withFileTypes: true })
+		.filter((d) => d.isDirectory() && fs.existsSync(`src/themes/${d.name}/theme.json`))
+		.filter((d) => JSON.parse(fs.readFileSync(`src/themes/${d.name}/theme.json`, 'utf8')).kind === 'store')
+		.map((d) => d.name)
+)
 
 const LITEKART_CONNECTOR = '@misiki/litekart-connector'
 const CONNECTOR_NAME = /^@misiki\/[a-z0-9-]+-connector$/
@@ -121,7 +131,13 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
 								const theme = /\/src\/themes\/([^/]+)\/(?!theme\.json)([^?]*)/.exec(id)
 								if (!theme) return undefined
 								// The styles apart from the parts: the browser takes the styles from the page itself.
-								return 'theme-' + theme[1] + (theme[2] === 'styles.css' ? '-styles' : '')
+								if (theme[2] === 'styles.css') return 'theme-' + theme[1] + '-styles'
+								// Not a store theme's parts: a manual chunk takes in every module its modules import,
+								// and theirs import the product card, the newsletter form and the cart, so every page
+								// loaded those from the theme's file (45 KB gzipped more for every store). Rollup
+								// chunks them as the dynamic imports they are, shared code apart.
+								if (STORE_THEMES.has(theme[1])) return undefined
+								return 'theme-' + theme[1]
 							}
 				}
 			}

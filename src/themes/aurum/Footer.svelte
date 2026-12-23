@@ -3,7 +3,7 @@
 	import { footerColumns, footerView } from '$lib/composer/site-chrome.js'
 	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
 	import Newsletter from '$lib/components/common/newsletter.svelte'
-	import { gardenIdentity } from '../garden-bazaar/garden.js'
+	import { gardenIdentity } from '$lib/theme/store-kit/identity.js'
 
 	// The active store's own details only; a part it has not set is not drawn.
 	const store = $derived(page.data?.store)

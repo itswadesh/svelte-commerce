@@ -1,10 +1,15 @@
 import type { Component } from 'svelte'
+import type { Product } from '$lib/core/types/index.js'
+import type { ComposerSection } from '$lib/composer/helpers.js'
+import type { GardenCategoryInput } from './store-kit/home.js'
+import type { ThemeHomepageProps } from './homepages.js'
 
 /**
  * The theme contract (docs/theme-architecture.md). A theme is a folder under src/themes/<id>/:
  *
  *   theme.json      ThemeManifest, the one record of the theme (schema: src/themes/theme.schema.json)
- *   styles.css      its whole look, scoped under [data-layout='<id>']; every style the theme needs,
+ *   styles.css      its whole look, scoped under [data-layout='<id>'] (a layout) or [data-theme='<id>']
+ *                   (a store theme); every style the theme needs,
  *                   its components' too, so the first paint is right before any script runs
  *   components.ts   optional: `export default { NotFound, ... } satisfies ThemeComponents`
  *
@@ -25,8 +30,12 @@ export interface ThemeManifest {
 	id: string
 	name: string
 	niche?: string
-	/** `layout`: structural CSS over the default theme, so every shared component and plugin keeps working. */
-	kind: 'layout'
+	/**
+	 * `layout`: structural CSS over the default theme, so every shared component and plugin keeps working.
+	 * `store`: a whole theme of its own (`data-theme='<id>'`), its parts replacing core's header, footer
+	 * and home page; only the engine names one (`store_theme`), for a store it found eligible.
+	 */
+	kind: 'layout' | 'store'
 	/** Drawn on every page, and only when the engine names it (GoCommerce ext/layouts/full_theme.go, fullPremium). */
 	full: boolean
 	/** Null for a full theme, which is never guessed from tokens. */
@@ -35,6 +44,13 @@ export interface ThemeManifest {
 	options: Record<string, unknown>
 	/** Parts of the default theme it replaces; each is exported by its components.ts. */
 	components: ThemeSlot[]
+	/**
+	 * A store theme's own faces: `stylesheet`, a font stylesheet the page links (Aurum's Prata and
+	 * Google Sans); `inter`, whether the page preloads the self-hosted Inter as the default theme does.
+	 */
+	fonts?: { stylesheet?: string; inter?: boolean }
+	/** A store theme's browser bar colour (`<meta name="theme-color">`). */
+	themeColor?: string
 	notes?: string
 }
 
@@ -45,8 +61,25 @@ export interface ThemeComponents {
 	 * store calls its categories (taxonomy.many), passed in so a theme's part need not import it.
 	 */
 	NotFound?: Component<{ product?: boolean; categories?: string }>
+	/** The header, in place of core's (nav.svelte). */
+	Nav?: Component<Record<string, never>>
+	/** The footer, in place of core's (footer.svelte). */
+	Footer?: Component<Record<string, never>>
+	/** The header on the bag page (/checkout/cart), in place of checkout's secure-checkout bar. */
+	CheckoutNav?: Component<Record<string, never>>
+	/**
+	 * The composed home page (PageComposer, a home page the store built in the editor): the sections,
+	 * the store's featured categories and products, whether it is the editor's preview, and the currency.
+	 */
+	Home?: Component<{ sections: ComposerSection[]; categories: GardenCategoryInput[]; fallback: Product[]; preview: boolean; currency: string }>
+	/** The home page of a store that has not composed one (homepages.ts). */
+	Homepage?: Component<ThemeHomepageProps>
+	/** The listing's category row, in place of the subcategory row when the category has none. */
+	CategoryRail?: Component<{ categories: GardenCategoryInput[] }>
+	/** The bag's heading, in place of the checkout steps and the hidden h1. `count`: pieces in the bag. */
+	BagHeading?: Component<{ count: number }>
 }
 
 export type ThemeSlot = keyof ThemeComponents
 
-export const THEME_SLOTS: readonly ThemeSlot[] = ['NotFound']
+export const THEME_SLOTS: readonly ThemeSlot[] = ['NotFound', 'Nav', 'Footer', 'CheckoutNav', 'Home', 'Homepage', 'CategoryRail', 'BagHeading']

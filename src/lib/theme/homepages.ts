@@ -3,8 +3,6 @@ import type { HomepageModule } from '$lib/core/composables/index.js'
 import type { Banner, Category, Product } from '$lib/core/types/index.js'
 import type { ThemeHomepageContent } from './types.js'
 import type { PageSection } from './default/page-inheritance.js'
-import AurumHomepage from './aurum/AurumHomepage.svelte'
-import GardenHomepage from './garden-bazaar/GardenHomepage.svelte'
 import DefaultHomepage from './default/DefaultHomepage.svelte'
 import WineHomepage from './wine/WineHomepage.svelte'
 import OrganicHomepage from './organic/OrganicHomepage.svelte'
@@ -49,12 +47,12 @@ export interface ThemeHomepageProps {
  * `themeHomepages[activeTheme] || themeHomepages['default']` whenever `store.themeLayout` is
  * absent. Without one, a noor store with no layout payload rendered the DEFAULT theme's
  * editorial homepage between the noor header and the noor footer. Every entry in
- * AVAILABLE_THEMES must appear here so no theme can ever fail open onto another theme's design.
+ * AVAILABLE_THEMES must appear here so no theme can ever fail open onto another theme's design,
+ * except a theme package (src/themes/<id>): its own `Homepage` part comes first, loaded with the
+ * rest of its parts before the page renders.
  */
 export const themeHomepages: Record<string, Component<ThemeHomepageProps>> = {
 	default: DefaultHomepage,
-	aurum: AurumHomepage,
-	'garden-bazaar': GardenHomepage,
 	wine: WineHomepage,
 	organic: OrganicHomepage,
 	lime: LimeHomepage,

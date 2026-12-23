@@ -1,4 +1,4 @@
-import { adoptServerThemeStyles, loadThemeComponents, loadThemeStyles } from '$lib/theme/registry.js'
+import { adoptServerThemeStyles, loadThemeComponents, loadThemeStyles, themePackage } from '$lib/theme/registry.js'
 import type { ThemeComponents } from '$lib/theme/contract.js'
 
 /**
@@ -11,8 +11,9 @@ import type { ThemeComponents } from '$lib/theme/contract.js'
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function load({ data }: { data: any }): Promise<any> {
-	const layout: string | null = data?.theme?.layout ?? null
-	adoptServerThemeStyles(layout)
-	const [, themeParts]: [unknown, ThemeComponents] = await Promise.all([loadThemeStyles(layout), loadThemeComponents(layout)])
+	// A layout over the default theme, or a store theme of its own (Garden Bazaar, Aurum).
+	const id = themePackage(data?.theme)
+	adoptServerThemeStyles(id)
+	const [, themeParts]: [unknown, ThemeComponents] = await Promise.all([loadThemeStyles(id), loadThemeComponents(id)])
 	return { ...data, themeParts }
 }

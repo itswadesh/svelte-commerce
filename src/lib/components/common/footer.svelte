@@ -15,8 +15,6 @@
 	import Logo from '$lib/components/common/logo.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { resolveThemeContent } from '$lib/theme/index.js'
-	import AurumFooter from '$lib/theme/aurum/AurumFooter.svelte'
-	import GardenFooter from '$lib/theme/garden-bazaar/GardenFooter.svelte'
 	import LimeFooter from '$lib/theme/lime/LimeFooter.svelte'
 	import NoorFooter from '$lib/theme/noor/NoorFooter.svelte'
 	import { chromeMenuItems, chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
@@ -133,10 +131,10 @@
 </script>
 
 <div class="ed-footer-gap mt-5">
-	{#if activeThemeName === 'aurum'}
-		<AurumFooter />
-	{:else if activeThemeName === 'garden-bazaar'}
-		<GardenFooter />
+	{#if page.data?.themeParts?.Footer}
+		{@const ThemeFooter = page.data.themeParts.Footer}
+		<!-- A store theme's own footer (src/themes/<id>/components.ts). -->
+		<ThemeFooter />
 	{:else if activeThemeName === 'lime'}
 		<!-- The store's own name wins over the theme's demo brand name. -->
 		<LimeFooter footer={themeFooter} brandName={storeData?.name || themeContent.brandName} />

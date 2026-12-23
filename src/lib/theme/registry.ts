@@ -31,6 +31,21 @@ export function themeManifest(id: string | null | undefined): ThemeManifest | nu
 	return (id && manifests.get(id)) || null
 }
 
+/**
+ * The theme package a page draws: the premium layout over the default theme, else the store theme
+ * itself when it is a package (`kind: 'store'`), else none. Its styles and parts are what load.
+ */
+export function themePackage(theme: { name?: string | null; layout?: string | null } | null | undefined): string | null {
+	if (theme?.layout) return theme.layout
+	return themeManifest(theme?.name)?.kind === 'store' ? (theme?.name ?? null) : null
+}
+
+/** These theme settings with the options a store theme decides for itself (theme.json `options`) laid over them. */
+export function withThemeOptions<T extends Record<string, unknown> | null | undefined>(id: string | null | undefined, settings: T): T {
+	const over = themeManifest(id)?.options
+	return over && Object.keys(over).length && settings ? ({ ...settings, ...over } as T) : settings
+}
+
 /** Whether this build has a styles.css for the theme. */
 export function hasThemeStyles(id: string): boolean {
 	return styles.has(id)

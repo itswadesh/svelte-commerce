@@ -9,8 +9,8 @@ const doc = fs.readFileSync(path.resolve(__dirname, '../docs/theme-compatibility
 const matrix = doc.split(/^## Matrix$/m)[1]?.split(/^## /m)[0] ?? ''
 const rows = [...matrix.matchAll(/^\|\s*`([a-z0-9-]+)`\s*\|/gm)].map((m) => m[1])
 
-// Themes that are not in the registry yet (the default base, and the two store themes of phase 2).
-const CORE = ['default', 'aurum', 'garden-bazaar']
+// Themes that are not in the registry: the default base.
+const CORE = ['default']
 
 describe('theme compatibility matrix', () => {
 	it('has a row for every registered theme and for the core ones', () => {

@@ -3,7 +3,7 @@
  import { getCartState } from '$lib/core/stores/index.js'
  import { formatPrice } from '$lib/utils/price'
  import { page } from '$app/state'
- import { available,choiceLabel,withoutStoreName,type Choice } from './garden.js'
+ import { available,choiceLabel,withoutStoreName,type Choice } from '$lib/theme/store-kit/identity.js'
  type Pack = Choice & {image?:string}
  let {product,caption='',preview=false,currency='INR'}:{product:any;caption?:string;preview?:boolean;currency?:string}=$props()
  const cart=getCartState()
