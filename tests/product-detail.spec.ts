@@ -32,7 +32,11 @@ test.describe('Product Detail', () => {
 
 	test('should have working add to cart button', async ({ page }) => {
 		// Click add to cart button
-		await page.click('[data-testid="add-to-cart-button"]')
+		// One Add to bag shows at a time: the bottom bar on a phone, the page's own button from sm up.
+		await page
+			.locator('[data-testid="add-to-cart-button"], [data-testid="sticky-add-to-cart-button"]')
+			.filter({ visible: true })
+			.click()
 
 		// Verify success message is shown
 		await expect(page.locator('text=Added to cart')).toBeVisible()

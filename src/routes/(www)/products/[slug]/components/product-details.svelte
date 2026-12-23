@@ -49,7 +49,7 @@
 	import { page } from '$app/state'
 	import { invalidate } from '$app/navigation'
 	import { Button } from '$lib/components/ui/button/index.js'
-	import { fly } from '$lib/motion'
+	import { fly, prefersReducedMotion } from '$lib/motion'
 	import { untrack } from 'svelte'
 	import { browser } from '$app/environment'
 	import PageComposer from '$lib/composer/PageComposer.svelte'
@@ -106,7 +106,7 @@
 	const cod = $derived(data?.cod === true && options.pdp_cod_line)
 
 	// The sticky purchase bar on a phone, there from the start and all the way down, beside the page's
-	// own Add to bag as well (owner, 2026-12-09: "do it the Bewakoof way"). Not on a wider screen, where
+	// the page's own Add to bag hidden while it shows (owner, 2026-12-09: "do it the Bewakoof way"). Not on a wider screen, where
 	// the buy box sits beside the pictures.
 	let isCompactViewport = $state(false)
 
@@ -572,7 +572,8 @@
 					<BookingPicker />
 				{/if}
 
-				<ProductCartAndWishlistButtons />
+				<!-- On a phone with the sticky bar showing, the bar carries Add to bag: one button at a time. -->
+				<ProductCartAndWishlistButtons hideCta={showStickyBar} />
 
 				<!-- Milk or a tiffin on chosen days (GoCommerce D579). The flag keeps every other product
 				     page from asking the engine. -->
@@ -739,7 +740,7 @@
 {#if showStickyBar}
 	<div
 		bind:this={stickyBarEl}
-		transition:fly={{ y: 24 }}
+		transition:fly={{ y: 24, duration: prefersReducedMotion.current ? 0 : 200 }}
 		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)-var(--bottom-bar-space,0px)))] pt-3 shadow-z-2 sm:hidden"
 	>
 		<ProductCartAndWishlistButtons showWishlist={false} compact />
