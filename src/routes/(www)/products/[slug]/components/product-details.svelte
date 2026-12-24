@@ -12,7 +12,7 @@
 	import { addressService } from '$lib/core/services'
 	import Breadcrumb from '$lib/components/ui/breadcrumb.svelte'
 	import PolicyLink from '$lib/components/common/policy-link.svelte'
-	import { isCmsPageResolvable } from '$lib/components/common/cms-pages.js'
+	import { isCmsPageResolvable, policyLabel } from '$lib/components/common/cms-pages.js'
 	import { useProductState } from '$lib/core/composables/index.js'
 	import { Banknote, Download, RotateCcw, Truck } from '@lucide/svelte'
 	import ProductAggregation from './product-aggregation.svelte'
@@ -557,7 +557,7 @@
 						{#if hasRefundPolicy}
 							<p class="flex items-center gap-2 text-muted-foreground">
 								<RotateCcw class="size-4 shrink-0" aria-hidden="true" />
-								<PolicyLink href="/refund-policy" class="underline underline-offset-4 hover:text-foreground">Returns and refunds</PolicyLink>
+								<PolicyLink href="/refund-policy" class="underline underline-offset-4 hover:text-foreground">{policyLabel('/refund-policy', data?.cmsTitles, 'Returns and refunds')}</PolicyLink>
 							</p>
 						{/if}
 					</div>
@@ -578,7 +578,7 @@
 							<p class="flex items-center gap-2 text-muted-foreground">
 								<Truck class="size-4 shrink-0" aria-hidden="true" />
 								<PolicyLink href="/shipping-policy" class="hit-44 underline underline-offset-4 transition-colors hover:text-foreground"
-									>Shipping and delivery</PolicyLink
+									>{policyLabel('/shipping-policy', data?.cmsTitles, 'Shipping and delivery')}</PolicyLink
 								>
 							</p>
 						{/if}
@@ -592,7 +592,7 @@
 							<p class="flex items-center gap-2 text-muted-foreground">
 								<RotateCcw class="size-4 shrink-0" aria-hidden="true" />
 								<PolicyLink href="/refund-policy" class="hit-44 underline underline-offset-4 transition-colors hover:text-foreground"
-									>Returns and refunds</PolicyLink
+									>{policyLabel('/refund-policy', data?.cmsTitles, 'Returns and refunds')}</PolicyLink
 								>
 							</p>
 						{/if}

@@ -5,7 +5,7 @@
 	import AuthModal from '$lib/components/auth/auth-modal.svelte'
 	import { goto } from '$app/navigation'
 	import { setCartState, setWishlistState } from '$lib/core/stores/index.js'
-	import { keepResolvableLinks } from '$lib/components/common/cms-pages.js'
+	import { keepResolvableLinks, policyLabel } from '$lib/components/common/cms-pages.js'
 	import type { PageProps } from './$types'
 	import { onMount } from 'svelte'
 	import { carrySessionToken } from '$lib/core/utils/session-cookie'
@@ -57,10 +57,10 @@
 	const links = $derived(
 		keepResolvableLinks(
 			[
-				{ name: 'Terms', link: '/terms-and-conditions' },
-				{ name: 'Privacy', link: '/privacy-policy' },
-				{ name: 'Refunds', link: '/refund-policy' },
-				{ name: 'Shipping', link: '/shipping-policy' },
+				{ name: policyLabel('/terms-and-conditions', page.data?.cmsTitles, 'Terms'), link: '/terms-and-conditions' },
+				{ name: policyLabel('/privacy-policy', page.data?.cmsTitles, 'Privacy'), link: '/privacy-policy' },
+				{ name: policyLabel('/refund-policy', page.data?.cmsTitles, 'Refunds'), link: '/refund-policy' },
+				{ name: policyLabel('/shipping-policy', page.data?.cmsTitles, 'Shipping'), link: '/shipping-policy' },
 				{ name: 'Contact', link: '/contact-us' }
 			],
 			page.data?.cmsPages ?? []
