@@ -5,6 +5,8 @@
 	"niche": "Home décor",
 	"kind": "layout",
 	"full": false,
+	"order": 6,
+	"summary": "Warm terracotta and cream, wide room-scene pictures and a classic serif — a home page that reads like a styled room.",
 	"signature": {
 		"heading_font": "libre-baskerville",
 		"body_font": "work-sans",
@@ -15,6 +17,76 @@
 		"list_columns_desktop": "three",
 		"pdp_gallery": "carousel"
 	},
-	"components": ["NotFound"],
+	"tokens": {
+		"background": "#f6f1ea",
+		"text": "#2e2219",
+		"accent": "#a4532c",
+		"accent_text": "#f6f1ea",
+		"muted": "#ece2d5",
+		"sale": "#a4532c",
+		"heading_weight": "medium",
+		"eyebrow_case": "upper",
+		"density": "spacious",
+		"radius": "small",
+		"product_image_ratio": "landscape",
+		"product_image_fit": "fill",
+		"card_second_image": true,
+		"card_vendor": false
+	},
+	"fonts": {
+		"heading": "libre-baskerville",
+		"body": "work-sans"
+	},
+	"home": {
+		"look": "home-decor",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "tall",
+					"position": "bottom-left",
+					"shade": "medium",
+					"frame": "full"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "right"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "overlay",
+					"heading": "Shop by room",
+					"columns": 3,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "New in",
+					"columns": 3,
+					"limit": 6
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "band"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/hearth.webp"
+	},
+	"components": [
+		"NotFound"
+	],
 	"notes": "Home decor: landscape cards three across, and one wide picture at a time on the product page."
 }

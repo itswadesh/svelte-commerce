@@ -1,0 +1,16 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "wine",
+	"name": "Wine",
+	"kind": "legacy",
+	"full": true,
+	"signature": null,
+	"options": {},
+	"components": [
+		"Homepage"
+	],
+	"fonts": {
+		"stylesheet": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap"
+	},
+	"notes": "A Litekart theme, picked by the store record's theme name (store.theme.name), moved as it was (owner, 23 Dec 2026)."
+}

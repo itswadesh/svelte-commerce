@@ -78,7 +78,7 @@ describe('productHref', () => {
 // cannot bring the raw link back. Package-owned code and the out-of-scope themes are not ours.
 describe('product links in the storefront', () => {
 	const root = join(__dirname, '..', 'src')
-	const skip = [join('lib', 'core'), ...['wine', 'organic', 'lime', 'noor'].map((t) => join('lib', 'theme', t))]
+	const skip = [join('lib', 'core'), ...['wine', 'organic', 'lime', 'noor'].map((t) => join('themes', t))]
 	const files: string[] = []
 	const walk = (dir: string) => {
 		for (const name of readdirSync(dir)) {

@@ -13,8 +13,6 @@
 	import { madeToDesign } from '$lib/product/designable'
 	import { cardVariant, withVariant } from '$lib/product/stock'
 	import { ProductCardRenderer } from '$lib/core/composables/index.js'
-	import LimeProductCard from '$lib/theme/lime/LimeProductCard.svelte'
-	import NoorProductCard from '$lib/theme/noor/NoorProductCard.svelte'
 	import DefaultProductCard from '$lib/theme/default/DefaultProductCard.svelte'
 
 	const cartState = getCartState()
@@ -79,10 +77,10 @@
 	})
 </script>
 
-{#if activeTheme === 'lime'}
-	<LimeProductCard {product} {aspectRatio} {hideCartControls} />
-{:else if activeTheme === 'noor'}
-	<NoorProductCard {product} {aspectRatio} {hideCartControls} />
+{#if page?.data?.themeParts?.ProductCard}
+	{@const ThemeCard = page.data.themeParts.ProductCard}
+	<!-- A theme's own card (src/themes/<id>/components.ts). -->
+	<ThemeCard {product} {aspectRatio} {hideCartControls} />
 {:else if activeTheme === 'default'}
 	<DefaultProductCard {product} {aspectRatio} {hideCartControls} {priority} />
 {:else}

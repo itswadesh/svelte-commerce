@@ -1,0 +1,21 @@
+{
+	"$schema": "../theme.schema.json",
+	"id": "garden-bazaar",
+	"name": "Garden Bazaar",
+	"kind": "store",
+	"full": true,
+	"signature": null,
+	"options": {},
+	"components": [
+		"NotFound",
+		"Nav",
+		"Footer",
+		"Home",
+		"Homepage"
+	],
+	"fonts": {
+		"inter": true
+	},
+	"themeColor": "#123f30",
+	"notes": "Carries a merchant's identity: the engine names it only for a store it granted, or one served at shop.gamlabazaar.com (GoCommerce ext/layouts/store_theme.go)."
+}

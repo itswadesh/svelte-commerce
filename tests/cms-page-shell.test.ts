@@ -35,4 +35,17 @@ describe('the CMS policy page shell', () => {
 		expect(document.title).toBe('Privacy at Demo')
 		expect(meta('description')).toBe('What we collect and why.')
 	})
+
+	it("heads the page with the merchant's own page title, falling back to the route's name", () => {
+		page.url = new URL('https://demo.example.com/refund-policy') as typeof page.url
+		page.data = { store: { name: 'Demo' } }
+		const { container } = render(CmsPage, {
+			props: { title: 'Refund policy', content: '<p>Text.</p>', meta: { name: 'Replacements, Returns & Refunds' } }
+		})
+		expect(container.querySelector('h1')?.textContent).toBe('Replacements, Returns & Refunds')
+		expect(document.title).toBe('Replacements, Returns & Refunds | Demo')
+		cleanup()
+		const { container: blank } = render(CmsPage, { props: { title: 'Refund policy', content: '<p>Text.</p>', meta: { name: '  ' } } })
+		expect(blank.querySelector('h1')?.textContent).toBe('Refund policy')
+	})
 })

@@ -5,6 +5,8 @@
 	"niche": "Kids",
 	"kind": "layout",
 	"full": false,
+	"order": 7,
+	"summary": "Bright and friendly: big rounded shapes, large text and cheerful colour that parents can shop quickly.",
 	"signature": {
 		"heading_font": "nunito",
 		"body_font": "nunito",
@@ -15,6 +17,78 @@
 		"card_add_to_cart": true,
 		"card_add_style": "filled"
 	},
-	"components": ["NotFound"],
+	"tokens": {
+		"background": "#fffdf6",
+		"text": "#1c2340",
+		"accent": "#d6461f",
+		"accent_text": "#ffffff",
+		"muted": "#fff0d4",
+		"sale": "#d6461f",
+		"heading_weight": "extrabold",
+		"eyebrow_case": "sentence",
+		"type_scale": "large",
+		"density": "comfortable",
+		"radius": "large",
+		"product_image_ratio": "square",
+		"product_image_fit": "whole",
+		"card_add_to_cart": true,
+		"card_rating": true,
+		"categories_columns_mobile": "two"
+	},
+	"fonts": {
+		"heading": "nunito",
+		"body": "nunito"
+	},
+	"home": {
+		"look": "kids",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "tall",
+					"position": "center",
+					"shade": "light",
+					"frame": "inset"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "below",
+					"heading": "Shop by age",
+					"columns": 4,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "New in",
+					"columns": 4,
+					"limit": 8
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "marquee"
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "left"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/playground.webp"
+	},
+	"components": [
+		"NotFound"
+	],
 	"notes": "Kids: every card has a bold, filled add button."
 }

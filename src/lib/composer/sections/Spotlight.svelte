@@ -92,8 +92,12 @@
 		--spot-shade: 0.62;
 	}
 
+	/* No picture: the words sit on the page's own background, so they take the theme's text colour.
+	   They used to take the background colour for ink, which on a plain background is the same colour as
+	   the ground and left the heading, text and second button invisible. */
 	.cmp-spot--bare {
-		--spot-ink: var(--background);
+		--spot-ink: var(--foreground);
+		--spot-ground: var(--background);
 	}
 
 	.cmp-spot__frame {
@@ -103,7 +107,7 @@
 		   look and put the words against the screen's edge. */
 		display: grid;
 		overflow: hidden;
-		background: hsl(var(--foreground));
+		background: hsl(var(--spot-ground, var(--foreground)));
 		color: hsl(var(--spot-ink));
 		/* The outline button draws in the text colour: here that is the ink over the picture. */
 		--foreground: var(--spot-ink);

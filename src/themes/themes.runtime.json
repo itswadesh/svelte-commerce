@@ -1,0 +1,261 @@
+{
+	"aurum": {
+		"id": "aurum",
+		"name": "Aurum",
+		"kind": "store",
+		"full": true,
+		"signature": null,
+		"options": {
+			"list_filters_desktop": "drawer",
+			"pdp_gallery": "grid"
+		},
+		"components": [
+			"NotFound",
+			"Nav",
+			"Footer",
+			"CheckoutNav",
+			"Home",
+			"Homepage",
+			"CategoryRail",
+			"BagHeading"
+		],
+		"fonts": {
+			"stylesheet": "https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Prata&display=swap"
+		},
+		"themeColor": "#292720"
+	},
+	"circuit": {
+		"id": "circuit",
+		"name": "Circuit",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "dm-sans",
+			"body_font": "inter",
+			"background": "#f4f6f9",
+			"accent": "#2353d9"
+		},
+		"options": {
+			"list_filters_desktop": "sidebar"
+		},
+		"components": [
+			"NotFound"
+		]
+	},
+	"garden-bazaar": {
+		"id": "garden-bazaar",
+		"name": "Garden Bazaar",
+		"kind": "store",
+		"full": true,
+		"signature": null,
+		"options": {},
+		"components": [
+			"NotFound",
+			"Nav",
+			"Footer",
+			"Home",
+			"Homepage"
+		],
+		"fonts": {
+			"inter": true
+		},
+		"themeColor": "#123f30"
+	},
+	"garnet": {
+		"id": "garnet",
+		"name": "Garnet",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "oswald",
+			"body_font": "dm-sans",
+			"background": "#ffffff",
+			"accent": "#520d12"
+		},
+		"options": {},
+		"components": [
+			"NotFound"
+		]
+	},
+	"glow": {
+		"id": "glow",
+		"name": "Glow",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "playfair-display",
+			"body_font": "nunito",
+			"background": "#fff7f5",
+			"accent": "#a8456b"
+		},
+		"options": {},
+		"components": [
+			"NotFound"
+		]
+	},
+	"hearth": {
+		"id": "hearth",
+		"name": "Hearth",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "libre-baskerville",
+			"body_font": "work-sans",
+			"background": "#f6f1ea",
+			"accent": "#a4532c"
+		},
+		"options": {
+			"list_columns_desktop": "three",
+			"pdp_gallery": "carousel"
+		},
+		"components": [
+			"NotFound"
+		]
+	},
+	"heirloom": {
+		"id": "heirloom",
+		"name": "Heirloom",
+		"kind": "layout",
+		"full": true,
+		"signature": null,
+		"options": {},
+		"components": [
+			"NotFound"
+		]
+	},
+	"lime": {
+		"id": "lime",
+		"name": "Lime",
+		"kind": "legacy",
+		"full": true,
+		"signature": null,
+		"options": {},
+		"components": [
+			"Nav",
+			"Footer",
+			"Homepage",
+			"ProductCard"
+		]
+	},
+	"market-day": {
+		"id": "market-day",
+		"name": "Market Day",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "poppins",
+			"body_font": "open-sans",
+			"background": "#fbfdf8",
+			"accent": "#1f7a3a"
+		},
+		"options": {
+			"card_add_to_cart": true,
+			"card_add_style": "filled",
+			"mobile_bottom_bar": true,
+			"categories_layout_mobile": "sidebar",
+			"categories_picture_shape": "circle"
+		},
+		"components": [
+			"NotFound"
+		]
+	},
+	"noor": {
+		"id": "noor",
+		"name": "Noor",
+		"kind": "legacy",
+		"full": true,
+		"signature": null,
+		"options": {},
+		"components": [
+			"Nav",
+			"Footer",
+			"Homepage",
+			"ProductCard"
+		],
+		"fonts": {
+			"stylesheet": "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap"
+		}
+	},
+	"organic": {
+		"id": "organic",
+		"name": "Organic",
+		"kind": "legacy",
+		"full": true,
+		"signature": null,
+		"options": {},
+		"components": [
+			"Homepage"
+		],
+		"fonts": {
+			"stylesheet": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700;900&family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap"
+		}
+	},
+	"playground": {
+		"id": "playground",
+		"name": "Playground",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "nunito",
+			"body_font": "nunito",
+			"background": "#fffdf6",
+			"accent": "#d6461f"
+		},
+		"options": {
+			"card_add_to_cart": true,
+			"card_add_style": "filled"
+		},
+		"components": [
+			"NotFound"
+		]
+	},
+	"ribbon": {
+		"id": "ribbon",
+		"name": "Ribbon",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "eb-garamond",
+			"body_font": "source-sans-3",
+			"background": "#fff8f3",
+			"accent": "#8f1d33"
+		},
+		"options": {},
+		"components": [
+			"NotFound"
+		]
+	},
+	"runway": {
+		"id": "runway",
+		"name": "Runway",
+		"kind": "layout",
+		"full": false,
+		"signature": {
+			"heading_font": "montserrat",
+			"body_font": "inter",
+			"background": "#ffffff",
+			"accent": "#0b0b0b"
+		},
+		"options": {
+			"list_filters_desktop": "drawer",
+			"pdp_gallery": "grid"
+		},
+		"components": [
+			"NotFound"
+		]
+	},
+	"wine": {
+		"id": "wine",
+		"name": "Wine",
+		"kind": "legacy",
+		"full": true,
+		"signature": null,
+		"options": {},
+		"components": [
+			"Homepage"
+		],
+		"fonts": {
+			"stylesheet": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap"
+		}
+	}
+}

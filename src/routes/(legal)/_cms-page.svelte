@@ -14,15 +14,20 @@
 	import { cleanSchemaText } from '$lib/components/seo/schema.js'
 
 	interface Props {
-		/** Sentence case, matching the page title and the link that leads here. */
+		/** Sentence case, matching the link that leads here. Used when the store has no page of its own. */
 		title: string
 		content?: string | null
-		/** The CMS record's own SEO fields, when the merchant filled them in. */
-		meta?: { metaTitle?: string; metaDescription?: string; metaImage?: string | null } | null
+		/** The CMS record: its name and its own SEO fields, when the merchant filled them in. */
+		meta?: { name?: string | null; metaTitle?: string; metaDescription?: string; metaImage?: string | null } | null
 		children?: import('svelte').Snippet
 	}
 
-	const { title, content, meta, children }: Props = $props()
+	const { title: fallback, content, meta, children }: Props = $props()
+
+	// The merchant's own page title wins over the route's name for it: a store whose returns page
+	// is "Replacements, Returns & Refunds" saw "Refund policy" on /refund-policy, the address
+	// /p/returns redirects to.
+	const title = $derived(meta?.name?.trim() || fallback)
 
 	// The shell draws the page's one h1. A policy pasted with its own heading ("Terms and Conditions"
 	// under "Terms & conditions"), first or just inside a wrapper such as <article>, loses it, and

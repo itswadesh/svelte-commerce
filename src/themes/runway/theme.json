@@ -5,6 +5,8 @@
 	"niche": "Fashion",
 	"kind": "layout",
 	"full": false,
+	"order": 2,
+	"summary": "Editorial black and white, tall pictures, bold capitals and a full-screen opening — clothes first, everything else quiet.",
 	"signature": {
 		"heading_font": "montserrat",
 		"body_font": "inter",
@@ -15,6 +17,78 @@
 		"list_filters_desktop": "drawer",
 		"pdp_gallery": "grid"
 	},
-	"components": ["NotFound"],
+	"tokens": {
+		"background": "#ffffff",
+		"text": "#0b0b0b",
+		"accent": "#0b0b0b",
+		"accent_text": "#ffffff",
+		"muted": "#f1f1f1",
+		"sale": "#b42318",
+		"heading_weight": "extrabold",
+		"eyebrow_case": "upper",
+		"density": "comfortable",
+		"radius": "none",
+		"product_image_ratio": "tall",
+		"product_image_fit": "fill",
+		"card_vendor": true,
+		"card_second_image": true,
+		"card_title_lines": "one",
+		"list_columns_desktop": "four"
+	},
+	"fonts": {
+		"heading": "montserrat",
+		"body": "inter"
+	},
+	"home": {
+		"look": "fashion",
+		"sections": [
+			{
+				"from": "hero",
+				"settings": {
+					"height": "screen",
+					"position": "bottom-left",
+					"shade": "medium",
+					"frame": "full"
+				}
+			},
+			{
+				"from": "grid",
+				"settings": {
+					"heading": "New season",
+					"columns": 4,
+					"limit": 8
+				}
+			},
+			{
+				"from": "story",
+				"settings": {
+					"image_side": "right"
+				}
+			},
+			{
+				"id": "collections",
+				"type": "collection-list",
+				"settings": {
+					"style": "overlay",
+					"heading": "Shop the edit",
+					"columns": 2,
+					"view_all_text": "See all",
+					"view_all_link": "/collections"
+				}
+			},
+			{
+				"from": "benefits",
+				"settings": {
+					"style": "marquee"
+				}
+			}
+		]
+	},
+	"previews": {
+		"card": "/_panel/images/themes/runway.webp"
+	},
+	"components": [
+		"NotFound"
+	],
 	"notes": "Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
 }

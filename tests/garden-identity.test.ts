@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/svelte'
-import GardenFooter from '../src/lib/theme/garden-bazaar/GardenFooter.svelte'
-import GardenNav from '../src/lib/theme/garden-bazaar/GardenNav.svelte'
-import { gardenIdentity, withoutStoreName, wordmark } from '$lib/theme/garden-bazaar/garden.js'
+import GardenFooter from '../src/themes/garden-bazaar/Footer.svelte'
+import GardenNav from '../src/themes/garden-bazaar/Nav.svelte'
+import { gardenIdentity, withoutStoreName, wordmark } from '$lib/theme/store-kit/identity.js'
 
 const GAMLA = /gamla|virajsanchi|07BDTPK9440H1Z1|harphool|110043|9015|support@gamlabazaar/i
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import CategoryRail from '$lib/theme/aurum/CategoryRail.svelte'
 	import { page } from '$app/state'
 	import { goto } from '$app/navigation'
 	import DesktopFilter from '$lib/components/product-catalogue/desktop-filter.svelte'
@@ -83,7 +82,9 @@
 		<div class="ed-plp__main inter-gap flex min-w-0 flex-1 flex-col">
 			<ListingHeader {selectedSort} onSortChange={applySort} />
 
-			{#if data?.theme?.name === 'aurum' && !data?.subcategories?.length}
+			{#if data?.themeParts?.CategoryRail && !data?.subcategories?.length}
+				{@const CategoryRail = data.themeParts.CategoryRail}
+				<!-- A store theme's own category row (src/themes/<id>/components.ts). -->
 				<CategoryRail categories={data?.featuredCategories ?? []} />
 			{:else}
 				<SubcategoryRow />
