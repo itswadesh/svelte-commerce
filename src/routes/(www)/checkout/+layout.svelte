@@ -2,7 +2,7 @@
 	import { page } from '$app/state'
 	import Logo from '$lib/components/common/logo.svelte'
 	import { LockKeyhole } from '@lucide/svelte'
-	import { keepResolvableLinks } from '$lib/components/common/cms-pages.js'
+	import { keepResolvableLinks, policyLabel } from '$lib/components/common/cms-pages.js'
 	import CookieSettingsLink from '$lib/components/common/cookie-settings-link.svelte'
 	import CompanyCheckout from '$lib/components/checkout/company-checkout.svelte'
 	import AuthModal from '$lib/components/auth/auth-modal.svelte'
@@ -20,9 +20,9 @@
 	const legalLinks = $derived(
 		keepResolvableLinks(
 			[
-				{ name: 'Terms', link: '/terms-and-conditions' },
-				{ name: 'Privacy', link: '/privacy-policy' },
-				{ name: 'Refunds', link: '/refund-policy' },
+				{ name: policyLabel('/terms-and-conditions', page.data?.cmsTitles, 'Terms'), link: '/terms-and-conditions' },
+				{ name: policyLabel('/privacy-policy', page.data?.cmsTitles, 'Privacy'), link: '/privacy-policy' },
+				{ name: policyLabel('/refund-policy', page.data?.cmsTitles, 'Refunds'), link: '/refund-policy' },
 				{ name: 'Contact', link: '/contact-us' }
 			],
 			page.data?.cmsPages ?? []
@@ -63,11 +63,11 @@
 		<div class="page-width flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
 			<p class="text-xs text-muted-foreground">© {new Date().getFullYear()} {storeName}</p>
 			{#if legalLinks.length}
-				<nav aria-label="Checkout legal links" class="flex flex-wrap items-center gap-x-4">
+				<nav aria-label="Checkout legal links" class="flex min-w-0 max-w-full flex-wrap items-center gap-x-4">
 					{#each legalLinks as item}
 						<a
 							href={item.link}
-							class="inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-muted-foreground transition-colors hover:text-foreground md:min-h-8 md:min-w-0"
+							class="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center text-center text-xs text-muted-foreground transition-colors hover:text-foreground md:min-h-8 md:min-w-0"
 						>
 							{item.name}
 						</a>

@@ -3,10 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 // Which shop each call is for, as the connector reads it from the request host.
 let shop = 'a'
 const published: Record<string, string[]> = { a: ['privacy-policy'], b: ['about-us'] }
-const list = vi.fn(async () => ({ data: published[shop].map((slug) => ({ slug })) }))
+const titled: Record<string, Record<string, string>> = { a: {}, b: { returns: 'Replacements, Returns & Refunds', shipping: 'Delivery Information' } }
+const list = vi.fn(async () => ({ data: published[shop].map((slug) => ({ slug, name: titled[shop][slug] })) }))
 vi.mock('$lib/core/services/index.js', () => ({ pageService: { list, getOne: vi.fn() } }))
 
-const { cmsPathOf, isCmsPageResolvable, keepResolvableLinks, publishedCmsSlugs, resolvableHref, withoutBlogLinks, withoutRepeatedPages } = await import('$lib/components/common/cms-pages')
+const { cmsPathOf, isCmsPageResolvable, keepResolvableLinks, policyLabel, publishedCmsSlugs, publishedCmsTitles, resolvableHref, withoutBlogLinks, withoutRepeatedPages } = await import('$lib/components/common/cms-pages')
 
 describe('keepResolvableLinks', () => {
 	// A new GoCommerce store's footer: six standard pages, all drafts until the merchant publishes.
@@ -113,5 +114,24 @@ describe('resolvableHref', () => {
 		expect(resolvableHref('/products', [])).toBe('/products')
 		expect(resolvableHref('https://example.com/about-us', [])).toBe('https://example.com/about-us')
 		expect(resolvableHref(null, ['about-us'])).toBeNull()
+	})
+})
+
+describe('policy link labels', () => {
+	it("uses the merchant's own title for the page, whichever name it is stored under", async () => {
+		shop = 'b'
+		published.b = ['returns', 'shipping']
+		const titles = await publishedCmsTitles('titles.example')
+		expect(policyLabel('/shipping-policy', titles, 'Shipping and delivery')).toBe('Delivery Information')
+		expect(policyLabel('/refund-policy', titles, 'Refunds')).toBe('Replacements, Returns & Refunds')
+		published.b = ['about-us']
+	})
+
+	it('falls back to the short label when the store gave the page no title or no page', async () => {
+		shop = 'a'
+		const titles = await publishedCmsTitles('untitled.example')
+		expect(policyLabel('/refund-policy', titles, 'Refunds')).toBe('Refunds')
+		expect(policyLabel('/refund-policy', undefined, 'Refunds')).toBe('Refunds')
+		expect(policyLabel('/refund-policy', { '/refund-policy': '  ' }, 'Refunds')).toBe('Refunds')
 	})
 })
