@@ -17,6 +17,7 @@
 	import { isOutOfStock } from '$lib/product/stock'
 	import { addOnPicks, addPicks } from '$lib/product/add-on-picks.svelte'
 	import { holdBooking, isBookable, pickFor } from '$lib/product/booking-pick.svelte'
+	import { holdRental, needsDates, rangeProblem, rentalPick } from '$lib/product/rental-pick.svelte'
 	import { bumpTotal } from '$lib/product/upsells'
 	import { goto } from '$app/navigation'
 	import * as Drawer from '$lib/components/ui/drawer/index.js'
@@ -237,6 +238,17 @@
 		// handleAddToCart still resolves true, so the store's own flag is the success signal:
 		// `showCheckout` turns on only once the cart has accepted the line. It is cleared first so a
 		// success from an earlier add, still inside its five-second window, cannot vouch for this one.
+		// A product hired out by the day goes into the bag with its dates (GoCommerce ext/rentals).
+		const rental = needsDates(productId)
+		if (rental) {
+			const v = productState.selectedVariant?.id ?? page.data?.product?.variants?.[0]?.id ?? ''
+			const problem = rangeProblem(rentalPick.offer!, v, rentalPick.start, rentalPick.end)
+			if (problem) {
+				toast.error(problem)
+				document.getElementById('rental-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+				return
+			}
+		}
 		const cartState = productState.cartState
 		if (cartState) cartState.showCheckout = false
 		const added = mix.length ? await addMix() : sellsPacks ? await addPackOrSingle() : await productState.handleAddToCart()
@@ -248,6 +260,12 @@
 
 		await addPicks(productId, productState.cartState)
 		await sendPicked(productId, productState.cartState?.cart as any)
+		if (rental) {
+			const lineVariant = productState.selectedVariant?.id ?? page.data?.product?.variants?.[0]?.id
+			// The engine sets the line to the held days, so the bag is read again to show them.
+			if (lineVariant && (await holdRental(productId, lineVariant, (cartState?.cart as { id?: string } | undefined)?.id)))
+				await (cartState as { refershCart?: () => Promise<unknown> } | undefined)?.refershCart?.()
+		}
 		if (bookable) {
 			const lineVariant = productState.selectedVariant?.id ?? page.data?.product?.variants?.[0]?.id
 			if (lineVariant) await holdBooking(productId, lineVariant, (cartState?.cart as { id?: string } | undefined)?.id)

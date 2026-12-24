@@ -8,14 +8,16 @@ vi.mock('$lib/core/services', () => ({
 				? { bookable: true, minutes: 30, slots: [{ date: '2026-12-12', time: '10:00', left: 1 }] }
 				: id === '8'
 					? { bookable: true, minutes: 90, slots: [], tables: true, max_party: 6 }
-					: { bookable: false, minutes: 0, slots: [] },
+					: id === '9'
+						? { bookable: true, minutes: 120, slots: [{ date: '2026-12-26', time: '10:00', left: 3 }], cake: { message_max: 20 } }
+						: { bookable: false, minutes: 0, slots: [] },
 		setLineBooking: async (q: unknown) => (calls.push(q), { when: 'Sat 12 Dec 2026, 10:00–10:30' })
 	}
 }))
 vi.mock('svelte-sonner', () => ({ toast: { error: vi.fn() } }))
 vi.mock('$lib/core/connectors/init', () => ({ activeBackendProxy: () => ({ path: '/api-proxy' }) }))
 
-import { bookingPick, byDay, holdBooking, isBookable, loadSlots, pickFor } from '../src/lib/product/booking-pick.svelte'
+import { bookingPick, byDay, holdBooking, isBookable, loadSlots, pickFor, windowOf } from '../src/lib/product/booking-pick.svelte'
 
 describe('booking a product for a time slot (GoCommerce D463)', () => {
 	it('is asked for only when the product says it is booked by time', () => {
@@ -70,6 +72,32 @@ describe('booking a product for a time slot (GoCommerce D463)', () => {
 		expect(calls).toEqual([])
 		expect(asked[1].url).toBe('/api-proxy/x/bookings/carts/cart_b/bookings')
 		expect(JSON.parse(String(asked[1].init?.body))).toEqual({ variant_id: 7, date: '2026-12-12', time: '11:00', staff_id: 3 })
+		vi.unstubAllGlobals()
+	})
+
+	it('at a bakery (D625) shows delivery windows and holds the cake with its message', async () => {
+		expect(windowOf('10:00', 120)).toBe('10:00–12:00')
+		expect(windowOf('22:30', 120)).toBe('22:30–00:30')
+		expect(windowOf('10:00', 0)).toBe('10:00')
+		expect((await loadSlots('9'))?.cakeMax).toBe(20)
+		expect((await loadSlots('5'))?.cakeMax).toBe(-1)
+
+		const asked: { url: string; init?: RequestInit }[] = []
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			asked.push({ url, init })
+			return new Response(JSON.stringify({ data: { when: 'Sat 26 Dec 2026, 10:00–12:00' } }), { status: 200 })
+		})
+		Object.assign(bookingPick, { productId: '9', date: '2026-12-26', time: '10:00', staffId: 0, cakeMax: 20, message: '  Happy birthday Riya ' })
+		calls.length = 0
+		expect(await holdBooking('9', 11, 'cart_c')).toBe(true)
+		expect(calls).toEqual([])
+		expect(asked[0].url).toBe('/api-proxy/x/bookings/carts/cart_c/bookings')
+		expect(JSON.parse(String(asked[0].init?.body))).toEqual({ variant_id: 11, date: '2026-12-26', time: '10:00', staff_id: 0, message: 'Happy birthday Riya' })
+
+		// No message typed: the connector's own hold, as for any booking.
+		bookingPick.message = ''
+		expect(await holdBooking('9', 11, 'cart_c')).toBe(true)
+		expect(calls).toEqual([{ cartId: 'cart_c', variantId: 11, date: '2026-12-26', time: '10:00' }])
 		vi.unstubAllGlobals()
 	})
 })
