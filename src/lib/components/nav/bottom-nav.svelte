@@ -22,7 +22,7 @@
 		categories: { label: taxonomy.many, icon: LayoutGrid, href: '/categories' },
 		account: { label: 'Account', icon: UserRound, href: '/my' },
 		cart: { label: 'Cart', icon: ShoppingBag, href: '/checkout/cart' },
-		wishlist: { label: 'Wishlist', icon: Heart, href: '/my/wishlist' },
+		wishlist: { label: 'Wishlist', icon: Heart, href: '/wishlist' },
 		orders: { label: 'My orders', icon: Package, href: '/my/orders' },
 		explore: { label: 'Explore', icon: Compass, href: '/products' }
 	}
@@ -30,7 +30,8 @@
 	const items = $derived(mobileBarButtons(options).map((key) => ({ key, ...BUTTONS[key] })))
 
 	function isActive(href: string) {
-		const path = page.url.pathname
+		// A signed-in shopper's wishlist lives under /my; it is the same button.
+		const path = page.url.pathname.replace(/^\/my\/wishlist/, '/wishlist')
 		return href === '/' ? path === '/' : path === href || path.startsWith(href + '/')
 	}
 </script>

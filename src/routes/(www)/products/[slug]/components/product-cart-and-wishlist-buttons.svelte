@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getContext, tick, untrack } from 'svelte'
 	import { page } from '$app/state'
+	import { useWishlistTap } from '$lib/wishlist/guest-wishlist.svelte'
 	import { EDITOR, openEditor, type EditorHandle } from '$lib/customizer/handle'
 	import { madeToDesign } from '$lib/product/designable'
 	import { Button } from '$lib/components/ui/button'
@@ -39,6 +40,7 @@
 	const { showWishlist = true, compact = false, hideCta = false } = $props()
 
 	const productState = useProductState()
+	const wishlistTap = useWishlistTap()
 	const enquiryPlugin = $derived(page.data?.store?.plugins?.enquiryMode)
 	// GoCommerce D449: the engine sends a guest of a members-only shop no price, and takes no add to
 	// bag from them, so the button asks them to sign in instead.
@@ -302,9 +304,10 @@
 			class="edp-wish h-full w-11 shrink-0 max-sm:hidden md:w-10"
 			onclick={() => {
 				wishToggled = true
-				productState.handleWishlistClick()
+				wishlistTap(page.data?.product, productState.handleWishlistClick)
 			}}
-			aria-label="Add to wishlist"
+			aria-pressed={!!productState.wishlisted}
+			aria-label={productState.wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
 		>
 			{#if productState.wishlistLoading}
 				<Spinner size={5} label="Updating wishlist" class="text-primary" />

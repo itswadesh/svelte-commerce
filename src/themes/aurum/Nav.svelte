@@ -46,7 +46,7 @@
 			<button aria-label="Search" aria-expanded={panel === 'search'} onclick={() => panel = panel === 'search' ? '' : 'search'}>
 				{#if panel === 'search'}<X />{:else}<Search />{/if}
 			</button>
-			{#if store?.plugins?.isWishlist?.active}<a class="au-wish" href="/my/wishlist" aria-label="Wishlist"><Heart /></a>{/if}
+			{#if store?.plugins?.isWishlist?.active}<a class="au-wish" href="/wishlist" aria-label="Wishlist"><Heart /></a>{/if}
 			<a href="/my/profile" aria-label="My account"><UserRound /></a>
 			<span class="au-bag-slot">
 				<a class="au-bag" href="/checkout/cart" aria-label={qty ? `Shopping bag, ${qty} items` : 'Shopping bag'} data-testid="cart-icon">
@@ -86,7 +86,7 @@
 					{/if}
 				</div>
 			{/each}
-			{#if store?.plugins?.isWishlist?.active}<a href="/my/wishlist">Wishlist</a>{/if}
+			{#if store?.plugins?.isWishlist?.active}<a href="/wishlist">Wishlist</a>{/if}
 			<a href="/my/profile">My account</a>
 		</nav>
 	{:else if panel === 'search'}

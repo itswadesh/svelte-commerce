@@ -8,6 +8,7 @@
 	import EmptyImage from '$lib/core/components/image/empty-image.svelte'
 	import { getCartState } from '$lib/core/stores/index.js'
 	import type { CartLineItem } from '$lib/core/types/index.js'
+	import { useWishlistTap } from '$lib/wishlist/guest-wishlist.svelte'
 
 	import { formatPrice } from '$lib/utils/price'
 	import { madeToDesign } from '$lib/product/designable'
@@ -16,6 +17,9 @@
 	import DefaultProductCard from '$lib/theme/default/DefaultProductCard.svelte'
 
 	const cartState = getCartState()
+	const wishlistTap = useWishlistTap()
+	// Bumped on each tap so the heart pops once, on the tap, and not when a list loads.
+	let popKey = $state(0)
 
 	let { product, aspectRatio, hideVariations = true, hideCartControls = true, priority = false }: any = $props()
 
@@ -164,17 +168,21 @@
 									size="icon"
 									class="border size-11 rounded-full bg-card/80 backdrop-blur-sm hover:bg-card md:size-9"
 									data-testid="wishlist-button"
+									aria-pressed={!!isWishlisted}
 									onclick={(e) => {
 										e.stopPropagation()
 										e.preventDefault()
-										toggleWishlist()
+										popKey++
+										wishlistTap(product, toggleWishlist)
 									}}
 								>
-									{#if isWishlisted}
-										<Heart class="size-4 fill-primary stroke-primary" />
-									{:else}
-										<Heart class="size-4" />
-									{/if}
+									{#key popKey}
+										<Heart
+											class="size-4 transition-colors duration-fast {isWishlisted
+												? `fill-primary stroke-primary ${popKey ? 'motion-pop' : ''}`
+												: ''}"
+										/>
+									{/key}
 									<span class="sr-only">{isWishlisted ? `Remove ${displayName} from wishlist` : `Add ${displayName} to wishlist`}</span>
 								</Button>
 							</div>

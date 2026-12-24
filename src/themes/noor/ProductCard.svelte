@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useWishlistTap } from '$lib/wishlist/guest-wishlist.svelte'
 	import { toCssRatio } from '$lib/theme/aspect-ratio.js'
 	import { page } from '$app/state'
 	import { Heart, Loader2, ShoppingBag } from '@lucide/svelte'
@@ -7,6 +8,7 @@
 	import { formatPrice } from '$lib/utils/price'
 
 	let { product, aspectRatio, hideCartControls = false, themeContent }: any = $props()
+	const wishlistTap = useWishlistTap()
 
 	// Store-editable microcopy; the literals are only the fallback when no content is passed.
 	const labels = $derived(themeContent?.labels ?? {})
@@ -51,7 +53,7 @@
 						onclick={(e) => {
 							e.preventDefault()
 							e.stopPropagation()
-							toggleWishlist()
+							wishlistTap(product, toggleWishlist)
 						}}
 					>
 						<Heart class="h-4 w-4" />
