@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useWishlistTap } from '$lib/wishlist/guest-wishlist.svelte'
 	import { toCssRatio } from '$lib/theme/aspect-ratio.js'
 	import { page } from '$app/state'
 	import { Heart } from '@lucide/svelte'
@@ -18,6 +19,7 @@
 	 * price, thin line wishlist icon, square "Add to Bag" outline button.
 	 */
 	let { product, aspectRatio, hideCartControls = false, themeContent }: any = $props()
+	const wishlistTap = useWishlistTap()
 
 	// Store-editable microcopy; falls back to the theme's own wording when not supplied.
 	const labels = $derived(themeContent?.labels ?? {})
@@ -62,7 +64,7 @@
 						onclick={(e) => {
 							e.preventDefault()
 							e.stopPropagation()
-							toggleWishlist()
+							wishlistTap(product, toggleWishlist)
 						}}
 					>
 						<Heart class="ll-card-wish-icon" />

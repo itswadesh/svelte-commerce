@@ -1,6 +1,7 @@
 import { browser } from '$app/environment'
 import { setWishlistState as setCoreWishlistState } from '@misiki/kitcommerce-core/stores'
 import { hasSessionCookie } from '$lib/core/utils/session-cookie'
+import { installGuestWishlist } from '$lib/wishlist/guest-wishlist.svelte'
 
 export * from '@misiki/kitcommerce-core/stores'
 
@@ -19,5 +20,6 @@ export function setWishlistState(): ReturnType<typeof setCoreWishlistState> {
 		if (browser && !hasSessionCookie(document.cookie)) return
 		return fetchWishlist()
 	}
-	return state
+	// A signed-out shopper's hearts save to the browser and move into the account on sign-in.
+	return installGuestWishlist(state)
 }

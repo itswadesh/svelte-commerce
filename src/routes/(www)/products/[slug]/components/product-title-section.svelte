@@ -3,9 +3,12 @@
 	import { page } from '$app/state'
 	import { Button } from '$lib/components/ui/button/index.js'
 	import { useProductState } from '$lib/core/composables/index.js'
+	import { useWishlistTap } from '$lib/wishlist/guest-wishlist.svelte'
 
 	const { product } = $props()
 	const productState = useProductState()
+	const wishlistTap = useWishlistTap()
+	let wishToggled = $state(false)
 
 	// Star rating comes from the actual ratings array (the same source the reviews
 	// section renders) rather than a pre-baked product.rating scalar, so the stars
@@ -54,14 +57,23 @@
 		</h1>
 
 		{#if productState.wishlistPluginEnabled}
-			<Button variant="plain" class="size-11 shrink-0 p-0 sm:hidden" onclick={productState.handleWishlistClick} aria-label="Add to wishlist">
+			<Button
+				variant="plain"
+				class="size-11 shrink-0 p-0 sm:hidden"
+				onclick={() => {
+					wishToggled = true
+					wishlistTap(page.data?.product, productState.handleWishlistClick)
+				}}
+				aria-pressed={!!productState.wishlisted}
+				aria-label={productState.wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+			>
 				{#if productState.wishlistLoading}
 					<LoaderCircle class="h-5 w-5 animate-spin text-primary" />
 				{:else}
 					<HeartIcon
 						class="h-5 w-5 {productState.wishlisted
-							? 'scale-110 fill-destructive text-destructive'
-							: 'text-foreground'} transition-transform duration-fast"
+							? `fill-destructive text-destructive ${wishToggled ? 'motion-pop' : ''}`
+							: 'text-foreground'} transition-colors duration-fast"
 					/>
 				{/if}
 			</Button>

@@ -142,7 +142,7 @@
 		]
 		// Only a signed-in shopper has a password to change; the other links ask a guest to sign in.
 		if (userState?.user?.userId) items.push({ title: 'Change password', url: '/auth/change-password' })
-		if (wishlistPlugin?.active) items.push({ title: 'Wishlist', url: '/my/wishlist' })
+		if (wishlistPlugin?.active) items.push({ title: 'Wishlist', url: '/wishlist' })
 		if (page?.data?.store?.plugins?.referrals?.active) items.push({ title: 'Refer a friend', url: '/my/referrals' })
 		// GoCommerce D484: the quick-order page, while the store has it on.
 		if (page.data?.store?.plugins?.quickOrder?.active) items.push({ title: 'Quick order', url: '/quick-order' })
@@ -393,17 +393,19 @@
 					     because the count badge is positioned against it. -->
 					<div class="head-wish web-head relative hidden sm:block">
 						<a
-							href="/my/wishlist"
+							href="/wishlist"
 							class="ed-action flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground max-md:h-11 max-md:w-11"
 							aria-label="Wishlist"
 						>
 							<Heart class="h-5 w-5" />
 							{#if wishlistState?.count > 0}
-								<span
-									class="absolute -right-0.5 top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground"
-								>
-									{wishlistState.count}
-								</span>
+								{#key wishlistState.count}
+									<span
+										class="motion-bump absolute -right-0.5 top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground"
+									>
+										{wishlistState.count}
+									</span>
+								{/key}
 							{/if}
 						</a>
 					</div>

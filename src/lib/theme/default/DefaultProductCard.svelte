@@ -5,6 +5,7 @@
 	import LoadingDots from '$lib/core/components/common/loading-dots.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { getCartState } from '$lib/core/stores/index.js'
+	import { useWishlistTap } from '$lib/wishlist/guest-wishlist.svelte'
 	import type { CartLineItem } from '$lib/core/types/index.js'
 	import { formatPrice } from '$lib/utils/price'
 	import { ProductCardRenderer } from '$lib/core/composables/index.js'
@@ -17,6 +18,7 @@
 	import { cardVariant, withVariant } from '$lib/product/stock'
 
 	const cartState = getCartState()
+	const wishlistTap = useWishlistTap()
 
 	let { product, aspectRatio, hideCartControls = true, priority = false }: any = $props()
 
@@ -223,7 +225,7 @@
 								e.stopPropagation()
 								e.preventDefault()
 								popKey++
-								toggleWishlist()
+								wishlistTap(product, toggleWishlist)
 							}}
 						>
 							{#key popKey}

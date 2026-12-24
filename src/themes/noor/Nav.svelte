@@ -61,7 +61,7 @@
 
 			{#if wishlistPlugin?.active}
 				<div class="relative hidden items-center justify-center sm:flex" role="navigation">
-					<a href="/my/wishlist" class="flex items-center justify-center text-[#151515] hover:text-black" aria-label="Wishlist">
+					<a href="/wishlist" class="flex items-center justify-center text-[#151515] hover:text-black" aria-label="Wishlist">
 						<Heart class="h-5 w-5" />
 						{#if wishlistState?.count > 0}
 							<span
