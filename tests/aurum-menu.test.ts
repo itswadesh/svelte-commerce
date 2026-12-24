@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { aurumMenu } from '$lib/theme/aurum/menu.js'
-import { AURUM_OPTIONS, withAurumOptions } from '$lib/theme/aurum/options.js'
+import { aurumMenu } from '../src/themes/aurum/menu.js'
+import { withThemeOptions } from '$lib/theme/registry.js'
 
 describe('aurumMenu', () => {
 	it('reads the header menu with its second level from either nesting', () => {
@@ -41,10 +41,11 @@ describe('aurumMenu', () => {
 	})
 })
 
-describe('withAurumOptions', () => {
+describe("Aurum's own options (theme.json)", () => {
 	it('keeps the filters in a drawer and the pictures in a grid, over the store choice', () => {
-		expect(withAurumOptions({ list_filters_desktop: 'sidebar', pdp_gallery: 'carousel', card_rating: true }))
-			.toEqual({ ...AURUM_OPTIONS, card_rating: true })
-		expect(withAurumOptions(null)).toBeNull()
+		expect(withThemeOptions('aurum', { list_filters_desktop: 'sidebar', pdp_gallery: 'carousel', card_rating: true }))
+			.toEqual({ list_filters_desktop: 'drawer', pdp_gallery: 'grid', card_rating: true })
+		expect(withThemeOptions('aurum', null)).toBeNull()
+		expect(withThemeOptions('lime', { pdp_gallery: 'carousel' })).toEqual({ pdp_gallery: 'carousel' })
 	})
 })

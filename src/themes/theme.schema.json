@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"title": "Storefront theme manifest",
-	"description": "src/themes/<id>/theme.json. The one record of a theme: the storefront registry reads it, and the engine and admin are to read the same file (docs/theme-architecture.md). Types: src/lib/theme/contract.ts.",
+	"description": "src/themes/<id>/theme.json. The one record of a theme: the storefront registry reads it, and the engine and admin read it through themes.catalog.json (docs/theme-architecture.md, bun run themes:catalog). Types: src/lib/theme/contract.ts.",
 	"type": "object",
 	"required": [
 		"id",
@@ -30,9 +30,11 @@
 		},
 		"kind": {
 			"enum": [
-				"layout"
+				"layout",
+				"store",
+				"legacy"
 			],
-			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]."
+			"description": "layout: structural CSS over the default theme, under [data-layout=<id>]. store: a whole theme of its own, under [data-theme=<id>], its parts replacing core's header, footer and home page. legacy: a Litekart theme of its own (Lime, Noor, Wine, Organic), under [data-theme=<id>], picked by the store record's theme name."
 		},
 		"full": {
 			"type": "boolean",
@@ -78,14 +80,193 @@
 			"type": "array",
 			"items": {
 				"enum": [
-					"NotFound"
+					"NotFound",
+					"Nav",
+					"Footer",
+					"CheckoutNav",
+					"Home",
+					"Homepage",
+					"CategoryRail",
+					"BagHeading",
+					"ProductCard"
 				]
 			},
 			"uniqueItems": true,
 			"description": "Parts of the default theme this theme replaces; each is exported by components.ts."
 		},
+		"order": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "Catalogue (phase 3): its place in the panel's Premium themes list. A theme the engine lists has every catalogue field; one it does not list has none."
+		},
+		"summary": {
+			"type": "string",
+			"minLength": 1,
+			"description": "Catalogue: one sentence for the theme's card."
+		},
+		"tokens": {
+			"type": "object",
+			"description": "Catalogue: theme settings laid over the store's own wherever the theme is on show (GoCommerce themeTokens). Faces are in fonts.",
+			"additionalProperties": {
+				"type": [
+					"string",
+					"number",
+					"boolean"
+				]
+			},
+			"required": [
+				"background",
+				"text",
+				"accent",
+				"muted"
+			],
+			"not": {
+				"anyOf": [
+					{
+						"required": [
+							"heading_font"
+						]
+					},
+					{
+						"required": [
+							"body_font"
+						]
+					}
+				]
+			}
+		},
+		"fonts": {
+			"type": "object",
+			"additionalProperties": false,
+			"description": "Faces, in two groups that may sit side by side. A store or legacy theme's own: stylesheet, a font stylesheet the page links, and inter, whether it preloads the self-hosted Inter. A catalogue theme's: heading and body, as the theme settings name them (both or neither).",
+			"properties": {
+				"stylesheet": {"type": "string", "format": "uri"},
+				"inter": {"type": "boolean"},
+				"heading": {"type": "string"},
+				"body": {"type": "string"}
+			},
+			"dependentRequired": {"heading": ["body"], "body": ["heading"]}
+		},
+		"home": {
+			"type": "object",
+			"required": [
+				"look",
+				"sections"
+			],
+			"additionalProperties": false,
+			"description": "Catalogue: the home page, from a category look's starting page (GoCommerce ext/layouts/looks.go).",
+			"properties": {
+				"look": {
+					"type": "string",
+					"description": "The category look whose words and pictures the page starts from."
+				},
+				"sections": {
+					"type": "array",
+					"minItems": 1,
+					"description": "Top to bottom. One of the look's four sections (from) with settings laid over it, or a new section with its whole settings. Each of the look's sections is used once.",
+					"items": {
+						"oneOf": [
+							{
+								"type": "object",
+								"required": [
+									"from",
+									"settings"
+								],
+								"additionalProperties": false,
+								"properties": {
+									"from": {
+										"enum": [
+											"hero",
+											"grid",
+											"story",
+											"benefits"
+										]
+									},
+									"settings": {
+										"type": "object"
+									}
+								}
+							},
+							{
+								"type": "object",
+								"required": [
+									"id",
+									"type",
+									"settings"
+								],
+								"additionalProperties": false,
+								"properties": {
+									"id": {
+										"type": "string"
+									},
+									"type": {
+										"type": "string"
+									},
+									"settings": {
+										"type": "object"
+									}
+								}
+							}
+						]
+					}
+				}
+			}
+		},
+		"previews": {
+			"type": "object",
+			"required": [
+				"card"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"card": {
+					"type": "string",
+					"pattern": "^/_panel/images/themes/[a-z0-9-]+\\.webp$",
+					"description": "The 600 by 413 card picture, as a path on the admin panel."
+				}
+			},
+			"description": "Catalogue: pictures of the theme."
+		},
+		"themeColor": {
+			"type": "string",
+			"pattern": "^#[0-9a-fA-F]{6}$",
+			"description": "A store theme's browser bar colour (meta theme-color)."
+		},
 		"notes": {
 			"type": "string"
 		}
+	},
+	"dependentRequired": {
+		"order": [
+			"summary",
+			"tokens",
+			"home",
+			"previews",
+			"fonts"
+		],
+		"summary": [
+			"order",
+			"tokens",
+			"home",
+			"previews"
+		],
+		"tokens": [
+			"order",
+			"summary",
+			"home",
+			"previews"
+		],
+		"home": [
+			"order",
+			"summary",
+			"tokens",
+			"previews"
+		],
+		"previews": [
+			"order",
+			"summary",
+			"tokens",
+			"home"
+		]
 	}
 }

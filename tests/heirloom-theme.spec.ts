@@ -44,6 +44,28 @@ const settle = () => new Promise((r) => setTimeout(r, 32_000))
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
+// The tests below change the store's live theme and a failure (or the serial run skipping the rest)
+// can stop before the last one switches it back, leaving every later spec on this store, members-flow
+// among them, on a theme without its cart icon. So the theme the store wore is read first and put
+// back in afterAll, which runs however the tests ended.
+let original = 'default'
+
+test.beforeAll(async () => {
+	try {
+		const html = await (await fetch(STORE + '/')).text()
+		const shellTag = html.match(/<div[^>]*data-theme-source[^>]*>/)?.[0] ?? ''
+		const layout = shellTag.match(/data-layout="([^"]+)"/)?.[1]
+		const theme = shellTag.match(/data-theme="([^"]+)"/)?.[1]
+		original = layout ?? (theme === 'garden-bazaar' ? 'garden-bazaar' : 'default')
+	} catch {
+		original = 'default'
+	}
+})
+
+test.afterAll(async () => {
+	await admin('/api/admin/x/layouts/store-theme', 'PUT', { theme: original }).catch(() => undefined)
+})
+
 test('a Heirloom preview wins over Garden Bazaar on every page, for the previewer alone', async ({ browser }) => {
 	await useTheme('garden-bazaar')
 	await settle()

@@ -11,8 +11,10 @@ Three kinds of theme:
   draws over.
 - **layout** — `src/themes/<id>` (`theme.json`, `styles.css`, `components.ts`). CSS over the default markup, scoped by
   `[data-layout='<id>']`; the store stays on the default theme, so plugins, bars and members-only prices work as before.
-- **store** — Aurum and Garden Bazaar, still in `src/lib/theme/<id>` with their own `data-theme`, components and CSS
-  (phase 2 of the architecture moves them).
+- **store** — Aurum and Garden Bazaar, `src/themes/<id>` like a layout, but the shell's own `data-theme='<id>'`,
+  named only by the engine (`store_theme`), with parts in place of core's and a `styles.css` scoped to that theme.
+- **legacy** — the Litekart themes Lime, Noor, Wine and Organic, `src/themes/<id>` as they were: picked by the store
+  record's theme name, their tokens in `app.css` under `[data-theme='<id>']`, their styles inside their parts.
 
 ## Matrix
 
@@ -23,8 +25,12 @@ reads `footer_background`, `footer_text`, `footer_button`, `footer_button_text`.
 | Theme | Kind | Replaces | Checkout | Footer tokens | Settings it fixes | e2e |
 |---|---|---|---|---|---|---|
 | `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs |
-| `aurum` | store | `AurumNav`, `AurumFooter`, `AurumHome`, `AurumHomepage`, `AurumNotFound`, `BagHeading`, `CategoryRail`, `DetailTools` | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (`AURUM_OPTIONS`) | none (`aurum-menu.test.ts` unit) |
-| `garden-bazaar` | store | `GardenNav`, `GardenFooter`, `GardenHome`, `GardenHomepage`, `GardenNotFound`, `GamlaCard` | no | yes | none | none (`garden-identity.test.ts` unit) |
+| `aurum` | store | `Nav`, `Footer`, `CheckoutNav` (its `Nav`), `Home`, `Homepage`, `NotFound`, `BagHeading`, `CategoryRail`; `DetailTools` still a core import | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (theme.json `options`) | none (`aurum-menu.test.ts` unit) |
+| `garden-bazaar` | store | `Nav`, `Footer`, `Home` (with its `GamlaCard`), `Homepage`, `NotFound` | no | yes | none | none (`garden-identity.test.ts` unit) |
+| `lime` | legacy | `Nav`, `Footer`, `Homepage`, `ProductCard` | no | no | none | none (`card-stock.test.ts`, `store-logo.test.ts`) |
+| `noor` | legacy | `Nav`, `Footer`, `Homepage` (its API `layout` through `ThemeSections`), `ProductCard` | no | no | none | none (`card-stock.test.ts`, `store-logo.test.ts`) |
+| `wine` | legacy | `Homepage` | no | no | none | none |
+| `organic` | legacy | `Homepage` | no | no | none | none |
 | `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
 | `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |
 | `glow` | layout | header, footer, NotFound (shared) via CSS | no | yes | none | `premium-themes.spec.ts` |
@@ -43,14 +49,14 @@ Facts behind the columns:
   (`--foreground`, `--muted-foreground`, `--ed-ink`, `--ed-soft`, `--ed-line`, `--border`, `--input`, `--ring`,
   `--background`) on the footer's children and `--primary`/`--primary-foreground` on the Subscribe button. Each theme's
   `styles.css` writes its own footer colours as `var(--foot-set-…, <its own colour>)`. Circuit's and Ribbon's accent
-  rule on top of the footer takes the button colour. `aurum.css` and `garden.css` do the same with `--au-set-*` and
+  rule on top of the footer takes the button colour. Aurum's and Garden Bazaar's `styles.css` do the same with `--au-set-*` and
   `--gb-set-*`; Garden Bazaar's light band under the footer follows too, and it has no newsletter, so no button. With
   none set, every footer colour computes exactly as before (checked element by element against `origin/gov2` at 360
   and 1440 px, 22 Dec 2026). Lime and Noor, which draw their own footers, were not part of this.
 - **WhatsApp button side (`chat_button_side`).** Honoured by every theme: `whatsapp-chat-button.svelte` reads the
   setting, and `footer.svelte` mounts it outside the per-theme footer branch.
 - **Colours.** Layout themes read the store's `--primary`, `--foreground`, `--background` and `--muted` (Runway reads
-  everything but `--primary`). Aurum and Garden Bazaar carry their own palette in `aurum.css` and `garden.css`; whether
+  everything but `--primary`). Aurum and Garden Bazaar carry their own palette in their `styles.css`; whether
   they follow the store's colour tokens was not checked.
 - **Corners.** The store's `radius` becomes `--radius`. Of the layout themes only Market Day mentions `--radius` in its
   `styles.css`; Glow and Playground set their own (`--gl-round`, `--pg-round`).

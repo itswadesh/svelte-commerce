@@ -30,7 +30,7 @@ describe('slider controls on phones', () => {
 	})
 
 	it('garden theme hides arrows, numbered dots and the banner pause on phones, keeps rail toggles', () => {
-		const s = read('src/lib/theme/garden-bazaar/garden.css')
+		const s = read('src/themes/garden-bazaar/styles.css')
 		expect(s).toContain('.gb-shop .arrow')
 		expect(s).toContain('.gb-shop .dots button,')
 		expect(s).not.toContain('.gb-shop .dots button:not(.pause)')

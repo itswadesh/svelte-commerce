@@ -14,8 +14,13 @@
 	import BottomNav from '$lib/components/nav/bottom-nav.svelte'
 	import MaxChat from '$lib/components/common/max-chat.svelte'
 	import { themeOptions } from '$lib/composer/theme-options'
+	import { afterNavigate, preloadCode } from '$app/navigation'
+	import { preloadProductPage } from '$lib/product/preload-product'
 
 	const { children }: LayoutProps = $props()
+
+	// The first tap into a product no longer waits for the product page's code (preload-product.ts).
+	afterNavigate(() => preloadProductPage(preloadCode))
 
 	// Checkout gets its own reduced chrome. Carrying the full category nav, search, wishlist,
 	// account and the entire footer link list through every step is the distraction the rulebook
