@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit'
 import { layoutServer } from '$lib/core/load-functions/index.js'
 import { resolveStorefrontTheme } from '$lib/theme/index.js'
-import { publishedCmsSlugs } from '$lib/components/common/cms-pages.js'
+import { publishedCmsSlugs, publishedCmsTitles } from '$lib/components/common/cms-pages.js'
 import { publishedThemeSettings } from '$lib/composer/theme-settings.js'
 import { chromePreview, fetchChrome, withChromeMenus } from '$lib/composer/site-chrome.js'
 import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
@@ -41,7 +41,7 @@ export async function load(event: any) {
 	// half a minute or a minute, so a quiet store's visitor mostly meets them all cold, and awaiting
 	// the page list and the trade offer after the rest put two more engine round trips in front of
 	// every page's first byte.
-	const [data, previewedSettings, chrome, cmsPages, trade] = await Promise.all([
+	const [data, previewedSettings, chrome, cmsPages, cmsTitles, trade] = await Promise.all([
 		layoutServer(event).catch((e: unknown) => {
 			const message = (e as { message?: string } | null | undefined)?.message || ''
 			if (/not found|404/i.test(message)) throw error(404, 'Store not found')
@@ -56,6 +56,8 @@ export async function load(event: any) {
 		// that 404s — a page the store has only drafted included. Remembered per host for a minute,
 		// and empty when the backend has no CMS.
 		publishedCmsSlugs(host),
+		// The merchant's own titles for those pages, from the same remembered list: no extra request.
+		publishedCmsTitles(host),
 		// Whether the footer offers the trade account and the dealer form: only while the store has
 		// B2B switched on (GoCommerce D580), so a retail shop never shows a trade link.
 		pluginOn('b2b').then((on) => (on ? tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))) : NO_TRADE))
@@ -108,6 +110,7 @@ export async function load(event: any) {
 		themePreview,
 		fontCss,
 		cmsPages,
+		cmsTitles,
 		trade,
 		// Whether the shopper is signed in, so the header draws their account from the first byte
 		// instead of a guest's "Login" that the browser then swaps (nav.svelte). A yes or no only:

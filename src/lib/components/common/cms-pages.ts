@@ -49,10 +49,17 @@ function slugOf(path: string) {
  * published stayed unlinked until a restart.
  */
 const TTL_MS = 60_000
-const cached = new Map<string, { at: number; slugs: Promise<string[]> }>()
+const cached = new Map<string, { at: number; found: Promise<Published> }>()
 
-async function fetchPublishedSlugs(): Promise<string[]> {
+/** The published slugs, and the title the merchant gave each one that has a title. */
+interface Published {
+	slugs: string[]
+	titles: Record<string, string>
+}
+
+async function fetchPublished(): Promise<Published> {
 	const found: string[] = []
+	const titles: Record<string, string> = {}
 	// `list()` is the cheap path where a backend implements it. Where it does not — it answers an
 	// empty page — fall back to asking for each of the five by slug, which is what the routes
 	// themselves do, so the answer always matches what the route will actually render.
@@ -61,9 +68,13 @@ async function fetchPublishedSlugs(): Promise<string[]> {
 		const rows: any[] = listed?.data ?? listed?.results ?? []
 		for (const row of rows) {
 			const slug = row?.slug ?? row?.handle
-			if (slug) found.push(String(slug))
+			if (!slug) continue
+			found.push(String(slug))
+			// The same list already carries each page's title; keeping it costs no request.
+			const title = String(row?.name ?? row?.title ?? '').trim()
+			if (title) titles[String(slug)] = title
 		}
-		if (found.length) return found
+		if (found.length) return { slugs: found, titles }
 	} catch {
 		// Fall through to the per-slug probe.
 	}
@@ -74,21 +85,49 @@ async function fetchPublishedSlugs(): Promise<string[]> {
 			try {
 				const record: any = await pageService.getOne(slug)
 				const hasContent = !!(record?.content || record?.layouts?.length)
-				return hasContent ? slug : null
+				if (!hasContent) return null
+				const title = String(record?.name ?? record?.title ?? '').trim()
+				if (title) titles[slug] = title
+				return slug
 			} catch {
 				return null
 			}
 		})
-	return (await Promise.all(probes)).filter(Boolean) as string[]
+	const slugs = (await Promise.all(probes)).filter(Boolean) as string[]
+	return { slugs, titles }
+}
+
+function publishedFor(store: string): Promise<Published> {
+	const hit = cached.get(store)
+	if (hit && Date.now() - hit.at < TTL_MS) return hit.found
+	const found = fetchPublished().catch((): Published => ({ slugs: [], titles: {} }))
+	cached.set(store, { at: Date.now(), found })
+	return found
 }
 
 /** `store` is whatever tells this request's shop apart — its host. */
-export function publishedCmsSlugs(store = ''): Promise<string[]> {
-	const hit = cached.get(store)
-	if (hit && Date.now() - hit.at < TTL_MS) return hit.slugs
-	const slugs = fetchPublishedSlugs().catch(() => [])
-	cached.set(store, { at: Date.now(), slugs })
-	return slugs
+export async function publishedCmsSlugs(store = ''): Promise<string[]> {
+	return (await publishedFor(store)).slugs
+}
+
+/**
+ * The merchant's own title for each policy page they publish, keyed by the path the storefront
+ * links it at (`/refund-policy`), from the same remembered list as publishedCmsSlugs. A store whose
+ * returns page is "Replacements, Returns & Refunds" otherwise met a fixed "Refunds" beside it.
+ */
+export async function publishedCmsTitles(store = ''): Promise<Record<string, string>> {
+	const { titles } = await publishedFor(store)
+	const byPath: Record<string, string> = {}
+	for (const [path, names] of Object.entries(CMS_PAGE_SLUGS)) {
+		const slug = names.find((name) => titles[name])
+		if (slug) byPath[path] = titles[slug]
+	}
+	return byPath
+}
+
+/** What a link to a policy page reads: the merchant's title for it, or the short fixed label. */
+export function policyLabel(path: string, titles: Record<string, string> | null | undefined, fallback: string): string {
+	return titles?.[path]?.trim() || fallback
 }
 
 /**

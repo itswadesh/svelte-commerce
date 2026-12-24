@@ -2,6 +2,7 @@ import { hasSellers } from '$lib/utils/sellers'
 import type { RequestHandler } from '@sveltejs/kit'
 import { layoutServer } from '$lib/core/load-functions/index.js'
 import { BlogService, categoryService } from '$lib/core/services/index.js'
+import { publishedCmsTitles, policyLabel } from '$lib/components/common/cms-pages.js'
 import { storeSwitches } from '$lib/server/store-plugins'
 
 // Replaces the old static/llms.txt, which described the open-source template ("# Svelte Commerce",
@@ -30,10 +31,11 @@ export const GET: RequestHandler = async (event) => {
 	if ((await storeSwitches()).signInToShop?.active === true) return new Response('Not found', { status: 404 })
 	// A failed store lookup (bad domain mapping, upstream blip) still serves a usable route manifest
 	// rather than a 500.
-	const [layout, blogs, tree] = await Promise.all([
+	const [layout, blogs, tree, titles] = await Promise.all([
 		quietly(() => layoutServer(event as any)),
 		quietly(() => new BlogService(event.fetch).list({ page: 1 })),
-		quietly(() => categoryService.getMegamenu())
+		quietly(() => categoryService.getMegamenu()),
+		quietly(() => publishedCmsTitles(event.request.headers.get('host') ?? ''))
 	])
 	const store: any = (layout as any)?.store ?? null
 	const hasBlog = !!(blogs as any)?.data?.length
@@ -41,6 +43,8 @@ export const GET: RequestHandler = async (event) => {
 	const topLevel = (Array.isArray(tree) ? tree : []).filter((c: any) => c?.slug)
 	const examples = [topLevel[0]?.slug, topLevel[0]?.children?.[0]?.slug ?? topLevel[1]?.slug].filter(Boolean)
 
+	// The merchant's own title for a policy page, where they gave it one; no brackets, which would end the link text.
+	const policyName = (path: string, fallback: string) => policyLabel(path, titles, fallback).replace(/[\[\]]/g, '')
 	const origin = event.url.origin
 	const name = store?.name || event.url.host
 	const description = stripHtml(store?.description) || `Online store at ${event.url.host}.`
@@ -96,10 +100,10 @@ and should not be crawled or indexed.
 - [About us](/about-us)
 - [Contact us](/contact-us)
 - [FAQs](/faqs)
-- [Shipping policy](/shipping-policy)
-- [Refund policy](/refund-policy)
-- [Terms and conditions](/terms-and-conditions)
-- [Privacy policy](/privacy-policy)
+- [${policyName('/shipping-policy', 'Shipping policy')}](/shipping-policy)
+- [${policyName('/refund-policy', 'Refund policy')}](/refund-policy)
+- [${policyName('/terms-and-conditions', 'Terms and conditions')}](/terms-and-conditions)
+- [${policyName('/privacy-policy', 'Privacy policy')}](/privacy-policy)
 
 ## Notes for agents
 

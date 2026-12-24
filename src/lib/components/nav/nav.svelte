@@ -34,7 +34,7 @@
 	import { Button } from '$lib/components/ui/button/index.js'
 	import { onDestroy, onMount, tick } from 'svelte'
 	import { drawerLevels, kids, type MenuNode } from './mega-menu-columns'
-	import { quickLinks } from './quick-links'
+	import { fixedRowLabel, quickLinks } from './quick-links'
 	import { resolveThemeContent } from '$lib/theme/index.js'
 	import { dialog } from '$lib/actions/dialog.js'
 	import { chromeSettings } from '$lib/composer/chrome-draft.svelte.js'
@@ -199,7 +199,10 @@
 	const menuRowId = (path: number[]) => `mnav-row-${path.join('-')}`
 	const menuLink = (node: MenuNode) => node?.link || ((node as { slug?: string })?.slug ? '/' + (node as { slug?: string }).slug : '')
 	// Quick links without the Home and All products rows the drawer already shows.
-	const quick = $derived(quickLinks(navModule.navMenu, menuLink, (row) => kids(row).length > 0))
+	const quick = $derived(quickLinks(navModule.navMenu, menuLink, (row) => kids(row).length > 0, page.url.host))
+	// ...and those two rows carry the store's own names for them, as the desktop header does.
+	const fixedLabel = (path: '/' | '/products', fallback: string) =>
+		fixedRowLabel(navModule.navMenu, menuLink, (row) => kids(row).length > 0, path, fallback, page.url.host)
 	function openMenuLevel(path: number[]) {
 		menuPath = path
 		// Focus the new panel's back row, as Dawn moves focus into its submenu.
@@ -578,7 +581,7 @@
 										onclick={() => (navModule.openSidebar = false)}
 									>
 										<Home class="h-4 w-4 text-muted-foreground" />
-										<span>Home</span>
+										<span>{fixedLabel('/', 'Home')}</span>
 									</a>
 								</li>
 
@@ -589,7 +592,7 @@
 										onclick={() => (navModule.openSidebar = false)}
 									>
 										<Tag class="h-4 w-4 text-muted-foreground" />
-										<span>All products</span>
+										<span>{fixedLabel('/products', 'All products')}</span>
 									</a>
 								</li>
 							</ul>
