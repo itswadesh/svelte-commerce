@@ -74,12 +74,30 @@ export function storeIcon(src: string, size: ImageSize | null): ManifestIcon {
 // icon: the same picture its browser tab already shows.
 export const FALLBACK_ICON: ManifestIcon = { src: '/favicon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
 
-/** Up to 12 characters, so it fits under the icon: the name, else its first word, else cut. */
+const SHORT_NAME_MAX = 12
+const STOP_WORDS = new Set(['the', 'a', 'an', 'and', 'of', 'for', '&', '+'])
+
+/**
+ * The label under the home-screen icon: the whole name when it fits in about 12
+ * characters, else the name without a leading "The " and trailing punctuation,
+ * cut at a word boundary. A label never ends on an article or "&", and it
+ * falls back to the full name rather than an empty or meaningless fragment.
+ * The store's own capitalisation is kept.
+ */
 export function shortName(name: string): string {
-	const trimmed = name.trim()
-	if (trimmed.length <= 12) return trimmed
-	const first = trimmed.split(/\s+/)[0]
-	return first.length <= 12 ? first : trimmed.slice(0, 12).trim()
+	const full = name.trim()
+	if (full.length <= SHORT_NAME_MAX) return full
+	const core = full.replace(/^the\s+/i, '').replace(/[\s.,;:!?'"\-–—]+$/, '')
+	if (core.length <= SHORT_NAME_MAX) return core || full
+	const words = core.split(/\s+/)
+	const kept = [words[0]]
+	for (const word of words.slice(1)) {
+		if ([...kept, word].join(' ').length > SHORT_NAME_MAX) break
+		kept.push(word)
+	}
+	while (kept.length > 1 && STOP_WORDS.has(kept[kept.length - 1].toLowerCase())) kept.pop()
+	const label = kept.join(' ')
+	return STOP_WORDS.has(label.toLowerCase()) ? full : label
 }
 
 type ManifestInput = { name?: string | null; host: string; themeColor: string; icon: ManifestIcon }
