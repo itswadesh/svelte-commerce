@@ -31,10 +31,31 @@ describe('buildManifest', () => {
 })
 
 describe('shortName', () => {
-	it('keeps a name that fits under the icon, else its first word, else cuts it at 12', () => {
+	it('keeps a name that fits under the icon as it is', () => {
 		expect(shortName('Demo Store')).toBe('Demo Store')
+		expect(shortName('THE CLEAN')).toBe('THE CLEAN')
+	})
+	it('drops a leading "The" and trailing punctuation instead of cutting to "THE"', () => {
+		expect(shortName('THE CLEAN SKIN CO.')).toBe('CLEAN SKIN')
+		expect(shortName('The Clean Skin Co.')).toBe('Clean Skin')
+		expect(shortName('The Sandalwood Shop!')).toBe('Sandalwood')
+	})
+	it('keeps whole words up to 12 characters', () => {
 		expect(shortName('Riverside Jewellers')).toBe('Riverside')
-		expect(shortName('Extraordinarygoods Co')).toBe('Extraordinar')
+		expect(shortName('Blue Door Candle Works')).toBe('Blue Door')
+	})
+	it('never ends on an article, "and" or "&"', () => {
+		expect(shortName('Salt & Stone Pottery Studio')).toBe('Salt & Stone')
+		expect(shortName('Tea & Coffee Traders')).toBe('Tea & Coffee')
+		expect(shortName('Bread and Butter Bakery Co')).toBe('Bread')
+	})
+	it('keeps a single long word whole', () => {
+		expect(shortName('Extraordinarygoods Co')).toBe('Extraordinarygoods')
+		expect(shortName('Supercalifragilistic')).toBe('Supercalifragilistic')
+	})
+	it('falls back to the full name when nothing meaningful is left', () => {
+		expect(shortName('The')).toBe('The')
+		expect(shortName('  The A & .  ')).toBe('The A & .')
 	})
 })
 
