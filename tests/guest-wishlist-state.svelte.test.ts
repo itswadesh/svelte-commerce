@@ -13,7 +13,7 @@ vi.mock('$app/state', () => ({ page: { data: { store: { id: 'store-1' } } } }))
 vi.mock('@misiki/kitcommerce-core/stores', () => ({ getUserState: () => env.user, getWishlistState: () => env.wishlist }))
 vi.mock('$lib/core/utils/index.js', () => ({ toast: (message: string) => env.toasts.push(message) }))
 
-const { installGuestWishlist, useWishlistTap, guestWishlistMerged } = await import('$lib/wishlist/guest-wishlist.svelte')
+const { installGuestWishlist, useWishlistTap, guestWishlistMerged, guestItemsMoved } = await import('$lib/wishlist/guest-wishlist.svelte')
 const { guestWishlistKey, readGuestWishlist, toggleGuestWishlist } = await import('$lib/wishlist/guest-list')
 
 function fakeCore(account: { saved: Set<string>; fails?: Set<string> }) {
@@ -123,6 +123,7 @@ describe('signing in', () => {
 		expect([...account.saved].sort()).toEqual(['1', '2'])
 		expect(readGuestWishlist('store-1')).toEqual([])
 		expect(env.toasts).toEqual(['Your saved item is now in your wishlist'])
+		expect(guestItemsMoved()).toBe(1)
 	})
 
 	it('keeps an item whose save failed, and says nothing about it as saved', async () => {
@@ -138,6 +139,25 @@ describe('signing in', () => {
 		expect([...account.saved]).toEqual(['1'])
 		expect(readGuestWishlist('store-1').map((i) => i.productId)).toEqual(['3'])
 		expect(env.toasts).toEqual(['Your saved item is now in your wishlist'])
+	})
+
+	it('moves the list once when a second wishlist state signs in while the first is moving it', async () => {
+		toggleGuestWishlist('store-1', { productId: '1', variantId: 'v1' }, { now: 1 })
+		toggleGuestWishlist('store-1', { productId: '2', variantId: 'v2' }, { now: 2 })
+		const account = { saved: new Set<string>() }
+		const first = mount(() => fakeCore(account))
+		mount(() => installGuestWishlist(first.state))
+		const second = mount(() => fakeCore(account))
+		mount(() => installGuestWishlist(second.state))
+
+		env.user.user = { userId: 'u1', role: 'USER' }
+		const a = first.state.onSignIn()
+		const b = second.state.onSignIn()
+		await Promise.all([a, b])
+
+		expect([...account.saved].sort()).toEqual(['1', '2'])
+		expect([...first.calls, ...second.calls]).toEqual(['1:v1', '2:v2'])
+		expect(readGuestWishlist('store-1')).toEqual([])
 	})
 
 	it('saves through the account once signed in, leaving the guest list alone', async () => {

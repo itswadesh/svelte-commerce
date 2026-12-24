@@ -30,6 +30,11 @@ const storeId = () => page.data?.store?.id
 // before it sends the shopper on to the account's wishlist.
 let merging: Promise<void> = Promise.resolve()
 export const guestWishlistMerged = () => merging
+// How many guest items sign-in has moved into the account in this tab. The account's wishlist page
+// reads its list once, on mount, and may have done so while the move was still going: it redraws
+// when this changes.
+const moved = $state({ count: 0 })
+export const guestItemsMoved = () => moved.count
 
 // Redraws the hearts and the count from the guest list, after a page changed it (a product the
 // store no longer has was taken off).
@@ -67,13 +72,19 @@ export function installGuestWishlist<T>(state: T): T {
 	s.toggleWishlist = (product) => s.toggleWishlistFromIds(product?.id, product?.variants?.[0]?.id, product?.slug)
 
 	s.onSignIn = () => {
+		// One move at a time, across every wishlist state in the tab: going from a (www) page to a
+		// (my) page makes a second state, which signs in again while the first is still moving the
+		// list. Run side by side, the second saw the list half-moved and its toggles took items off.
+		const before = merging
 		merging = (async () => {
+			await before
 			await accountSignIn()
 			if (!readGuestWishlist(storeId()).length) return
 			const { saved } = await mergeGuestWishlist(storeId(), {
 				isSaved: (productId) => holds(s.isWishlisted, productId),
 				save: (item) => accountToggle(item.productId, item.variantId as string)
 			})
+			moved.count += saved
 			if (saved) toast(saved === 1 ? 'Your saved item is now in your wishlist' : `Your ${saved} saved items are now in your wishlist`, 'success')
 		})().catch(() => {})
 		return merging
