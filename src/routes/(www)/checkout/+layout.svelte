@@ -6,6 +6,9 @@
 	import CookieSettingsLink from '$lib/components/common/cookie-settings-link.svelte'
 	import CompanyCheckout from '$lib/components/checkout/company-checkout.svelte'
 	import AuthModal from '$lib/components/auth/auth-modal.svelte'
+	import BraintreePay from '$lib/components/checkout/braintree-pay.svelte'
+	import { cardPayment } from '$lib/checkout/braintree.svelte'
+	import { cardPaid } from '$lib/checkout/place-order'
 
 	let { children } = $props()
 
@@ -82,3 +85,9 @@
 </div>
 
 <AuthModal bind:show={showAuth} />
+
+<!-- Braintree's card form, for an order placed from either checkout layout and waiting for its card. -->
+{#if cardPayment.session}
+	{@const session = cardPayment.session}
+	<BraintreePay {session} onpaid={(orderNo) => cardPaid(orderNo, session.cartId)} onclose={() => (cardPayment.session = null)} />
+{/if}
