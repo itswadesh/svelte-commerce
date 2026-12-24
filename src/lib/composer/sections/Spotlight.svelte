@@ -24,6 +24,10 @@
 	const position = $derived(choice(s.position, ['bottom-left', 'center', 'bottom-right'], 'bottom-left'))
 	const height = $derived(choice(s.height, ['medium', 'tall', 'screen'], 'tall'))
 	const shade = $derived(choice(s.shade, ['light', 'medium', 'strong'], 'medium'))
+	// "Solid" makes the second button the first one's twin; anything else, or an engine that has
+	// not sent the setting yet, keeps the outline it always had.
+	const firstVariant = 'primary'
+	const secondVariant = $derived(s.secondary_button_style === 'solid' ? firstVariant : 'outline')
 </script>
 
 {#if image || heading}
@@ -63,10 +67,10 @@
 						{/if}
 						<Paragraphs value={s.body} class="cmp-spot__text" />
 						<div class="cmp-spot__actions">
-							<ComposerButton href={s.button_link} label={text(s, 'button_text')} />{' '}<ComposerButton
+							<ComposerButton href={s.button_link} label={text(s, 'button_text')} variant={firstVariant} />{' '}<ComposerButton
 								href={s.secondary_button_link}
 								label={text(s, 'secondary_button_text')}
-								variant="outline"
+								variant={secondVariant}
 							/>
 						</div>
 					</div>
