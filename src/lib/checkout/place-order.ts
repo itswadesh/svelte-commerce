@@ -6,6 +6,7 @@ import { coveredByGiftCard } from '$lib/utils/price'
 import { offerEngineMethod, offerWhatsApp, placeWhatsAppOrder, WHATSAPP } from '$lib/checkout/whatsapp'
 import type { LiveQuote } from '$lib/checkout/quote.svelte'
 import { keepTableOnCart, tableMetadata } from '$lib/order/table'
+import { BRAINTREE, canPayByBraintree, cardPayment, openCardSession } from '$lib/checkout/braintree.svelte'
 
 // What placing an order needs from core's PaymentModule. Shared by the payment step and the
 // one-page checkout (GoCommerce D328), so the two layouts place an order the same way.
@@ -36,6 +37,7 @@ export function offerStoreMethods(paymentModule: PaymentModule) {
 	offerWhatsApp(paymentModule)
 	offerEngineMethod(paymentModule, 'upi', UPI, 'Pay from any UPI app with a QR code or a tap, then enter the UPI reference.', '/payment/upi.svg')
 	offerEngineMethod(paymentModule, 'stripe', STRIPE, "Pay by card, Apple Pay or Google Pay on Stripe's checkout page.", '/payment/card.svg')
+	if (canPayByBraintree()) offerEngineMethod(paymentModule, 'braintree', BRAINTREE, 'Pay by credit or debit card on this page.', '/payment/card.svg')
 	if (paymentModule.cartState?.cart?.pickup) {
 		offerEngineMethod(paymentModule, 'pay_at_shop', PAY_AT_SHOP, 'Pay when you collect your order from the shop. Nothing is charged now.', '/payment/cod.svg')
 	} else if (paymentModule.allPaymentMethods?.some((m: { code?: string }) => m.code === PAY_AT_SHOP)) {
@@ -103,6 +105,7 @@ export async function placeOrder(paymentModule: PaymentModule, quote: LiveQuote)
 		if (paymentModule.SELECTED_PG_CODE === PAY_AT_SHOP) return await placeAtShop(paymentModule)
 		if (paymentModule.SELECTED_PG_CODE === PARTIAL) return await placePartialCod(paymentModule)
 		if (paymentModule.SELECTED_PG_CODE === STRIPE) return await placeStripe(paymentModule)
+		if (paymentModule.SELECTED_PG_CODE === BRAINTREE) return await placeBraintree(paymentModule)
 		await paymentModule.placeOrder()
 	} finally {
 		paymentModule.paymentLoader = false
@@ -198,6 +201,27 @@ async function placeStripe(paymentModule: PaymentModule) {
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
 	}
+}
+
+/**
+ * Braintree: the engine places the order and answers the Drop-in's client token; the checkout
+ * layout's card dialog takes the card and charges it. Closing the dialog leaves the order unpaid,
+ * and placing it again reopens the same order under the same checkout key.
+ */
+async function placeBraintree(paymentModule: PaymentModule) {
+	const cartId = paymentModule.cartState.cart?.id ?? ''
+	paymentModule.paymentLoader = true
+	try {
+		cardPayment.session = await openCardSession(cartId)
+	} catch (err) {
+		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
+	}
+}
+
+/** The card dialog's way on once Braintree took the payment, as every other method's. */
+export const cardPaid = (orderNo: string, cartId?: string) => {
+	cardPayment.session = null
+	return success(orderNo, cartId)
 }
 
 /**
