@@ -4,7 +4,7 @@
 	import WhatsappChatButton from '$lib/core/components/plugins/whatsapp-chat-button.svelte'
 	import { page } from '$app/state'
 	import { TrustpilotPlugin } from '$lib/core/components/index.js'
-	import { sanitize } from '$lib/core/utils/index.js'
+	import { safeHtml } from '$lib/utils/safe-html.js'
 	import { keepResolvableLinks, withoutBlogLinks, withoutRepeatedPages } from './cms-pages.js'
 	import { footerCredit } from './powered-by.js'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
@@ -139,11 +139,9 @@
 			<!-- Merchant HTML used to run edge-to-edge while the columns below sat on the rail, so the
 			     two never lined up at any width. It shares the rail now. -->
 			<div class="page-width w-full pb-4">
-				{#await sanitize(footerSettings.html) then html}
-					{@html html}
-				{:catch error}
-					{footerSettings.html}
-				{/await}
+				<!-- Cleaned in step with the render, not awaited: an awaited block is empty in the server's
+				     page and grows after hydration, which moved the whole footer on every load. -->
+				{@html safeHtml(footerSettings.html)}
 			</div>
 		{/if}
 		<!-- The footer used to re-declare the rail formula in its own <style> block, giving the single
@@ -173,11 +171,7 @@
 
 							{#if footerDescription}
 								<div class="prose prose-sm text-muted-foreground">
-									{#await sanitize(footerDescription) then html}
-										{@html html}
-									{:catch error}
-										{footerDescription}
-									{/await}
+									{@html safeHtml(footerDescription)}
 								</div>
 							{/if}
 
