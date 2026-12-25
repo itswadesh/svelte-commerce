@@ -8,6 +8,12 @@ type BadgeSource =
  * only: the badge the merchant wrote for it (GoCommerce `metadata.badge`), its first tag (Litekart
  * sends a material instead), its first highlight line, or nothing.
  */
+/**
+ * A badge that already says the product is gone ("Sold", "Sold out", "Out of stock"). A card for a
+ * sold-out product drops it, since the card prints "Out of stock" itself and two labels read as a bug.
+ */
+export const saysSoldOut = (badge: string): boolean => /\bsold\b|\bout[\s-]+of[\s-]+stock\b/i.test(badge)
+
 export function productBadge(product: BadgeSource, mode: ThemeOptions['card_badge']): string {
 	if (mode === 'product_badge') {
 		const badge = product?.metadata?.badge

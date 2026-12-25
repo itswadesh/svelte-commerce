@@ -12,7 +12,7 @@
 	import { toCssRatio } from '$lib/theme/aspect-ratio.js'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { cardSurfaceDeclarations } from '$lib/composer/theme-tokens.js'
-	import { productBadge } from '$lib/product/badge.js'
+	import { productBadge, saysSoldOut } from '$lib/product/badge.js'
 	import { productChoices, productColours } from '$lib/product/colour.js'
 	import { madeToDesign } from '$lib/product/designable'
 	import { cardVariant, withVariant } from '$lib/product/stock'
@@ -63,9 +63,13 @@
 			.join(' ')
 	)
 
-	const badge = $derived(productBadge(product, options.card_badge))
 	// The variant the add button puts in the bag, or "Out of stock" in its place (src/lib/product/stock.ts).
 	const sellable = $derived(cardVariant(product))
+	// A "Sold out" badge the merchant typed is dropped while the card says so itself.
+	const badge = $derived.by(() => {
+		const text = productBadge(product, options.card_badge)
+		return sellable.outOfStock && saysSoldOut(text) ? '' : text
+	})
 
 	// A dot per colour when the product comes in more than one. A colour name the dots cannot paint
 	// turns the row into words ("3 colours"), never a wrong dot.
@@ -323,6 +327,12 @@
 								{/if}
 							</button>
 						{/if}
+					</div>
+				{:else if sellable.outOfStock && !madeToDesign(product)}
+					<!-- Sold out is said whether or not the card has an add button (card_add_to_cart is off by
+					     default): owner, 25 Dec 2026, the label must show on every listing card. -->
+					<div class="dpc__cart">
+						<p class="dpc__oos" data-testid="product-card-out-of-stock">Out of stock</p>
 					</div>
 				{/if}
 			</div>

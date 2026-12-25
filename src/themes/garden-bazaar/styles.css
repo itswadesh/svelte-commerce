@@ -290,6 +290,7 @@ svg{display:inline;flex:none;vertical-align:middle} input::placeholder{color:#75
 .chips button[aria-pressed=true] { background:var(--green); border-color:var(--green); color:white; }
 .productCard .productAction { display:block; border:1px solid var(--green); border-radius:9px; padding:8px 5px; text-align:center; grid-row:6; }
 .productCard .productAction:hover { background:var(--mint); }
+.productCard .productSoldOut { display:block; margin:0; border:1px dashed var(--stroke); border-radius:9px; padding:8px 5px; text-align:center; grid-row:6; font-size:.82rem; font-weight:750; color:var(--muted); }
 .catalogGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap,16px); }
 /* The light band under the footer is part of it: a store's footer colours cover both. */
 .footerTail { background:var(--gb-set-bg, #f7f8f1); color:var(--footer-soft, #5d6b61); max-width:none; padding:32px clamp(14px,3vw,56px); border-top:1px solid var(--gb-set-line, #d1d3cb); text-align:start; font-size:13px; }
