@@ -33,6 +33,29 @@
 	})
 	const duration = $derived(runWidth ? Math.max(runWidth / SPEED, 6) : 40)
 
+	// The server's page starts the strip at 40 s a run, before anything is measured. Swapping in the
+	// measured speed by restyling the strip kept the animation's elapsed time and changed its length,
+	// so on load the notices jumped 35 to 45 px sideways in one frame. The new speed is handed to the
+	// running animation instead, at the spot it has reached; repeating the notices (a wider run) maps
+	// that spot onto the new run, where the same words sit.
+	let track: HTMLElement | undefined = $state()
+	let shownRun = 0
+	$effect(() => {
+		const seconds = duration
+		const run = runWidth
+		if (!track || !run) return
+		const animation = track.getAnimations?.()[0]
+		if (!animation?.effect) {
+			track.style.animationDuration = `${seconds}s`
+			return
+		}
+		const progress = animation.effect.getComputedTiming().progress ?? 0
+		const offset = progress * (shownRun || run)
+		animation.effect.updateTiming({ duration: seconds * 1000 })
+		animation.currentTime = ((offset % run) / run) * seconds * 1000
+		shownRun = run
+	})
+
 	/** Black or white, whichever reads better on a #rgb or #rrggbb colour. */
 	function readableInk(hex: string): string {
 		const h = hex.replace('#', '')
@@ -73,7 +96,7 @@
 		aria-label="Notices"
 		bind:clientWidth={stripWidth}
 	>
-		<div class="news-ticker__track" style:animation-duration="{duration}s">
+		<div class="news-ticker__track" bind:this={track}>
 			{#each [0, 1] as copy (copy)}
 				{#if copy === 0}
 					<ul class="news-ticker__run" bind:clientWidth={runWidth}>
