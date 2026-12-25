@@ -48,8 +48,8 @@ afterEach(() => cleanup())
 
 describe('saysSoldOut', () => {
 	it('knows a badge that already says sold out', () => {
-		for (const text of ['Sold', 'SOLD OUT', 'Sold-out', 'Out of stock', 'out-of-stock']) expect(saysSoldOut(text)).toBe(true)
-		for (const text of ['', 'New', 'Best seller', 'Bestseller', 'Selling fast', 'In stock']) expect(saysSoldOut(text)).toBe(false)
+		for (const text of ['Sold', 'SOLD OUT', 'Sold-out', 'Out of stock', 'out-of-stock', ' Sold out! ']) expect(saysSoldOut(text)).toBe(true)
+		for (const text of ['', 'New', 'Best seller', 'Bestseller', 'Selling fast', 'In stock', 'Sold by Acme', '500 sold', 'Sold in pairs', 'Back in stock soon']) expect(saysSoldOut(text)).toBe(false)
 	})
 })
 

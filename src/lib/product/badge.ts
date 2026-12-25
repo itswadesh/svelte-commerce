@@ -9,10 +9,10 @@ type BadgeSource =
  * sends a material instead), its first highlight line, or nothing.
  */
 /**
- * A badge that already says the product is gone ("Sold", "Sold out", "Out of stock"). A card for a
+ * A badge that is only a sold-out notice ("Sold", "Sold out", "Out of stock"). A card for a
  * sold-out product drops it, since the card prints "Out of stock" itself and two labels read as a bug.
  */
-export const saysSoldOut = (badge: string): boolean => /\bsold\b|\bout[\s-]+of[\s-]+stock\b/i.test(badge)
+export const saysSoldOut = (badge: string): boolean => /^\s*(sold([\s-]*out)?|out[\s-]+of[\s-]+stock)\s*[.!]?\s*$/i.test(badge)
 
 export function productBadge(product: BadgeSource, mode: ThemeOptions['card_badge']): string {
 	if (mode === 'product_badge') {
