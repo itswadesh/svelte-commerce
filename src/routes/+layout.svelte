@@ -47,7 +47,7 @@
 		timestamp: number
 		/** The theme editor's published colours, fonts and rounding (GoCommerce D127), or null. */
 		themeSettings?: Record<string, unknown> | null
-		fontCss?: { href: string; css: string } | null
+		fontCss?: { href: string; css: string; preload?: string[] } | null
 		/** The theme editor framing a preview of the header or footer (GoCommerce D131), or null. */
 		chromeEditor?: { origin: string; part: 'header' | 'footer' } | null
 		/** A theme preview the panel opened in its own tab, for this browser alone (theme-preview.ts). */
@@ -391,6 +391,10 @@
 	{#if tokenFontsUrl}
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 		{#if tokenFontsTag}
+			<!-- The font files themselves, started with the document (font-css.ts latinFontFiles). -->
+			{#each data?.fontCss?.preload ?? [] as file (file)}
+				<link rel="preload" href={file} as="font" type="font/woff2" crossorigin="anonymous" />
+			{/each}
 			{@html tokenFontsTag}
 		{:else}
 			<link href={tokenFontsUrl} rel="stylesheet" />

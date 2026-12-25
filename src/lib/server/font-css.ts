@@ -41,6 +41,23 @@ export async function googleFontCss(href: string, fetcher: typeof fetch = fetch,
 	return css
 }
 
+/**
+ * The Latin files in a Google Fonts stylesheet, for the page to preload. Inline @font-face rules only
+ * ask for a file once the browser lays out text, and on a home page whose <head> is 100 KB that came
+ * after the first paint: on a hard reload the page drew in the fallback face, then re-wrapped in the
+ * store's font (25 Dec 2026). A preload starts the file with the document. Only the Latin subset, which
+ * every page uses; Google labels each rule with a comment naming its subset. At most `max` files.
+ */
+export function latinFontFiles(css: string, max = 2): string[] {
+	const files: string[] = []
+	for (const [, block] of css.matchAll(/\/\* latin \*\/\s*@font-face\s*\{([^}]*)\}/g)) {
+		const url = /url\((https:\/\/fonts\.gstatic\.com\/[^)\s'"]+\.woff2)\)/.exec(block)?.[1]
+		if (url && !files.includes(url)) files.push(url)
+		if (files.length >= max) break
+	}
+	return files
+}
+
 /** Forget every kept stylesheet: for tests. */
 export function forgetFontCss() {
 	cache.clear()

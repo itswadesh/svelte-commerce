@@ -4,6 +4,7 @@
 	import { tick } from 'svelte'
 	import { ChevronDown } from '@lucide/svelte'
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
+	import { logoWidth } from '$lib/components/common/logo-size'
 	import { chromeMenuItems } from '$lib/composer/chrome-draft.svelte.js'
 	import { isMega, megaColumns, menuKey, promoImage } from './mega-menu-columns'
 
@@ -115,10 +116,12 @@
 	<div class="brand-inner flex gap-3">
 		{#if page?.data?.store?.logo}
 			<a href="/" class="site-brand flex min-h-11 min-w-11 items-center">
-				<!-- Renders 40px tall; serve a sized, format=auto asset rather than the raw upload. -->
+				<!-- Renders 40px tall; serve a sized, format=auto asset rather than the raw upload. Its
+				     width is the logo's own (read by the server, logo-shape.ts), so the box does not
+				     change when the picture arrives and the menu beside it stays put. -->
 				<img
 					src={getImageCDNUrl(page?.data?.store?.logo, 300, 0)}
-					width="120"
+					width={logoWidth(page?.data?.logoShape, 40, 120)}
 					height="40"
 					class="h-10 w-auto object-contain"
 					alt="{page?.data?.store?.name || 'Store'} logo"
