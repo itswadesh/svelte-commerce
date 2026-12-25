@@ -4,10 +4,11 @@ import { resolveStorefrontTheme } from '$lib/theme/index.js'
 import { publishedCmsSlugs, publishedCmsTitles } from '$lib/components/common/cms-pages.js'
 import { publishedThemeSettings } from '$lib/composer/theme-settings.js'
 import { chromePreview, fetchChrome, withChromeMenus } from '$lib/composer/site-chrome.js'
-import { gocommerceEngine, gocommerceStore } from '$lib/server/gocommerce'
+import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
 import { tradeOffer } from '$lib/server/trade-portal'
 import { pluginOn } from '$lib/server/store-plugins'
-import { googleFontCss } from '$lib/server/font-css'
+import { googleFontCss, latinFontFiles } from '$lib/server/font-css'
+import { logoShape } from '$lib/server/logo-shape'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
 import { withStreetFaces } from '$lib/theme/default/street-faces.js'
 import { withLayoutOptions } from '$lib/theme/layouts/index.js'
@@ -95,7 +96,19 @@ export async function load(event: any) {
 	// after the theme is resolved, so a premium layout's signature is read from the store's own choice.
 	themeSettings = withStreetFaces(themeSettings, theme)
 	const fontsHref = themeFontsHref(themeSettings)
-	const fontCss = fontsHref ? { href: fontsHref, css: await googleFontCss(fontsHref) } : null
+	// The logo's real shape, so the header draws it at its own width from the first paint
+	// (logo-shape.ts). Read alongside the fonts: neither waits on the other.
+	const [fontsCss, logo] = await Promise.all([
+		fontsHref ? googleFontCss(fontsHref) : '',
+		logoShape(data?.store?.logo, {
+			fetcher: event.fetch,
+			base: event.url?.origin,
+			// Where a logo normally lives: the store itself (the engine behind its proxy path), the engine,
+			// and the store's picture CDN. Anything else private is not read.
+			trustedHosts: [event.url?.host, gocommerceEngine(), gocommerceEngineInside(), data?.store?.plugins?.imageCdn?.url]
+		})
+	])
+	const fontCss = fontsHref ? { href: fontsHref, css: fontsCss, preload: latinFontFiles(fontsCss) } : null
 	return {
 		...data,
 		// A preview's draft may name another menu than the published one, which the connector put in
@@ -109,6 +122,7 @@ export async function load(event: any) {
 		themeSettings: theme.name === 'default' ? withLayoutOptions(themeSettings) : withThemeOptions(theme.name, themeSettings),
 		themePreview,
 		fontCss,
+		logoShape: logo,
 		cmsPages,
 		cmsTitles,
 		trade,
