@@ -73,7 +73,8 @@
 					{/if}
 				</p>
 			</a>
-			{#if !hideCartControls && sellable.outOfStock}
+			<!-- Sold out shows with or without the add button (owner, 25 Dec 2026). -->
+			{#if sellable.outOfStock}
 				<p class="noor-oos" data-testid="product-card-out-of-stock">Out of stock</p>
 			{:else if !hideCartControls}
 				<!-- Disabled + spinner while the add is in flight; without it the button gave no

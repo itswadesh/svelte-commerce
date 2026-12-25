@@ -214,7 +214,14 @@
 						{/if}
 					</div>
 
-					{#if activeTheme === 'garden-bazaar' && (hideCartControls || (!madeToDesign(product) && !sellable.outOfStock && (product.variants?.length ?? 0) > 1))}
+					{#if hideCartControls && sellable.outOfStock && !madeToDesign(product)}
+						<!-- Sold out shows with or without the add button (owner, 25 Dec 2026). -->
+						<div class="dpc__buy mt-3">
+							<p class="flex h-10 w-full items-center justify-center rounded-md border border-dashed text-sm font-semibold text-muted-foreground" data-testid="product-card-out-of-stock">
+								Out of stock
+							</p>
+						</div>
+					{:else if activeTheme === 'garden-bazaar' && (hideCartControls || (!madeToDesign(product) && !sellable.outOfStock && (product.variants?.length ?? 0) > 1))}
 						<a class="gb-options" href={productHref(product.slug)} aria-label="View details of {displayName}">
 							{(product.variants?.length ?? 0) > 1 ? 'View options' : 'View details'} →
 						</a>

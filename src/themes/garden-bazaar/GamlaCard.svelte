@@ -3,6 +3,7 @@
  import { getCartState } from '$lib/core/stores/index.js'
  import { formatPrice } from '$lib/utils/price'
  import { page } from '$app/state'
+ import { cardVariant } from '$lib/product/stock'
  import { available,choiceLabel,withoutStoreName,type Choice } from '$lib/theme/store-kit/identity.js'
  type Pack = Choice & {image?:string}
  let {product,caption='',preview=false,currency='INR'}:{product:any;caption?:string;preview?:boolean;currency?:string}=$props()
@@ -11,6 +12,8 @@
  let picked=$state('')
  let pending=$state(false)
  let message=$state('')
+ // The listing cards' rule (src/lib/product/stock.ts): nothing left to buy says so, not two dead buttons.
+ const soldOut=$derived(cardVariant(product).outOfStock)
  const selected=$derived(variants.find(v=>v.id===picked) ?? variants.find(available) ?? variants[0])
  const cover=$derived(!picked && variants.find(v=>choiceLabel(v)==='Pack of 6')?.image)
  const name=$derived(withoutStoreName(product.title || product.name || '',page.data?.store?.name ?? '').split('|')[0].trim())
@@ -45,7 +48,9 @@
    {/if}
    {#if colour}<fieldset class="colourOptions"><legend class="variantLegend">Colour</legend><div class="chips"><span>{colour}</span></div></fieldset>{/if}
   </div>
-  {#if selected && !product.designable}
+  {#if soldOut && !product.designable}
+   <p class="productSoldOut" data-testid="product-card-out-of-stock">Out of stock</p>
+  {:else if selected && !product.designable}
    <div class="purchaseBox"><div class="purchaseActions">
     <button type="button" disabled={pending||!available(selected)} onclick={()=>purchase(false)}>Add to Cart</button>
     <button type="button" disabled={pending||!available(selected)} onclick={()=>purchase(true)}>Buy Now</button>
