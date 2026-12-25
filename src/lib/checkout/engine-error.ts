@@ -54,6 +54,8 @@ export function checkoutMessage(err: unknown): string {
 	if (!message || NO_ENVELOPE.test(message) || MASKED.test(message) || MARKUP.test(message)) return MESSAGES.generic
 	// The engine replaces every 5xx message, so a coded 5xx has nothing more to say than the fallback.
 	if (code && status !== undefined && status >= 500) return MESSAGES.generic
+	// A local failure (a TypeError, say) is not the engine talking: its text means nothing to a shopper.
+	if (status === undefined) return MESSAGES.generic
 	// The engine writes its sentences in lower case, for logs; a shopper reads a sentence.
 	return message.charAt(0).toUpperCase() + message.slice(1)
 }

@@ -25,6 +25,10 @@ async function engineAnswer(status: number, body: string, type = 'application/js
 const REFUSED_BODY = '{"error":{"code":"payment_provider_refused","message":"internal error"}}'
 
 describe('checkoutMessage', () => {
+	it('hides a local error that never came from the engine', () => {
+		expect(checkoutMessage(new TypeError("Cannot read properties of undefined (reading 'id')"))).toBe(MESSAGES.generic)
+	})
+
 	it('names a refused payment method from its 502 envelope', async () => {
 		expect(REFUSED_BODY.length).toBe(72)
 		const err = await engineAnswer(502, REFUSED_BODY)
