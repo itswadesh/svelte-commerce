@@ -3,6 +3,8 @@ import { staticStoreConfig } from './static-store'
 import { blockRestFallbacks, serveRestLocally } from './rest-guard'
 import { localStoreData } from './local-store-data'
 import { baseServiceIn, bindFetchReceiver } from './fetch-receiver'
+import { explainCheckoutErrors } from '$lib/checkout/engine-error'
+import { clearCheckoutProblem, reportCheckoutProblem } from '$lib/checkout/problem.svelte'
 
 // The active backend, whichever connector package this project installs.
 //
@@ -31,6 +33,15 @@ const hooks = connector as ConnectorHooks
 // fetch-receiver.ts. Litekart does not export its BaseService, so it is found through its services.
 const connectorBase = baseServiceIn(connector as Record<string, unknown>)
 if (connectorBase) bindFetchReceiver(connectorBase)
+
+// A checkout that fails says so in the shopper's words, not the engine's or the connector's: a
+// payment provider that refused the store's keys read "The commerce engine answered 502". See
+// engine-error.ts. Any connector that exports a CheckoutService gets it; one that does not is left be.
+explainCheckoutErrors(
+	(connector as { CheckoutService?: { prototype: Record<string, unknown> } }).CheckoutService?.prototype,
+	reportCheckoutProblem,
+	clearCheckoutProblem
+)
 
 /**
  * Names this backend for `init.ts` (which env it requires, how that env reaches it) and for

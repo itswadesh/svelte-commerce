@@ -21,6 +21,8 @@
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
 	import { fade } from '$lib/motion'
 	import OrderItems from '$lib/components/checkout/order-items.svelte'
+	import CheckoutProblem from '$lib/components/checkout/checkout-problem.svelte'
+	import { clearCheckoutProblem } from '$lib/checkout/problem.svelte'
 	import CheckoutOrderFile from '$lib/components/order-files/checkout-order-file.svelte'
 
 	// `part` (GoCommerce D328): the one-page checkout draws this step's two halves in its own columns,
@@ -149,6 +151,16 @@
 				: slotBlocker((cartState.cart as any)?.deliverySlot, !!cartState.cart?.pickup || cartState.cart?.needAddress === false)
 	)
 
+	// A failed attempt's notice (checkout-problem.svelte) says to choose another method; once the
+	// shopper does, it has been acted on.
+	let pickedBefore: string | undefined
+	$effect(() => {
+		if (part === 'aside') return
+		const picked = paymentModule.SELECTED_PG_CODE
+		if (pickedBefore !== undefined && picked !== pickedBefore) clearCheckoutProblem()
+		pickedBefore = picked
+	})
+
 	$effect(() => {
 		// The aside shares the module with the main half; one of them picks the rate.
 		if (part === 'aside') return
@@ -183,6 +195,7 @@
 
 	<div class="h-fit space-y-2 sm:space-y-6">
 		<h2 class="text-base font-bold text-foreground" style="font-family: var(--font-body);">{covered ? 'Payment' : 'Select payment method'}</h2>
+		<CheckoutProblem />
 		{#if paymentModule.showError}
 			<div class="rounded-radius border border-destructive/40 bg-destructive/5 p-3 text-sm font-medium text-destructive">
 				{paymentModule.errorMessage}

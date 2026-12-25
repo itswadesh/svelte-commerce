@@ -11,6 +11,7 @@
 	import CheckoutButton from '$lib/components/buttons/checkout-button.svelte'
 	import { appendOneTimeCartId } from '$lib/core/utils/index.js'
 	import OrderItems from '$lib/components/checkout/order-items.svelte'
+	import CheckoutProblem from '$lib/components/checkout/checkout-problem.svelte'
 	import { fade } from '$lib/motion'
 
 	const { paymentModule, quote, onsubmit, onback } = $props()
@@ -232,6 +233,8 @@
 								{quote.totalChanged}
 							</p>
 						{/if}
+
+						<CheckoutProblem />
 
 						{#if paymentModule.showError}
 							<div class="rounded-radius border border-destructive/40 bg-destructive/5 p-3 text-sm font-medium text-destructive">
