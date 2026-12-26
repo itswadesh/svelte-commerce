@@ -5,7 +5,7 @@
  * this shows and the page buys singly as it always has.
  */
 
-export type Pack = { id: string; name: string; units: number; price: number; available: number; inStock: boolean }
+export type Pack = { id: string; name: string; units: number; price: number; available: number; inStock: boolean; sku?: string | null }
 
 type Variant = { packs?: unknown; manageInventory?: boolean; allowBackorder?: boolean } | null | undefined
 
@@ -19,6 +19,16 @@ export const packChoice = $state({ productId: '', packId: '' })
 export function chosenPack(productId: string, variant: Variant): Pack | null {
 	if (!packChoice.packId || packChoice.productId !== productId) return null
 	return packsOf(variant).find((p) => p.id === packChoice.packId) ?? null
+}
+
+/**
+ * The SKU to show for what the shopper is about to buy: the chosen pack's own, when the store gave
+ * it one, else the variant's. A pack without its own SKU is sold under the variant's, as the engine
+ * writes it on the order line.
+ */
+export function packSku(pack: Pack | null, variantSku: unknown): string {
+	const own = typeof pack?.sku === 'string' ? pack.sku.trim() : ''
+	return own || (variantSku ? String(variantSku) : '')
 }
 
 /**
