@@ -1,4 +1,5 @@
 import { services } from 'kitcommerce.config'
+import { getRequestEvent } from '$app/server'
 
 type Flag = { active?: unknown } | undefined
 export type StoreSwitches = { isGuestCheckout?: Flag; signInToShop?: Flag; pricesForMembers?: Flag }
@@ -16,23 +17,61 @@ export async function storeSwitches(): Promise<StoreSwitches> {
 	}
 }
 
+// The last answer a finished read gave for each host. A store turns the switch on or off now and then,
+// not between one request and the next, and every read that finishes brings this up to date.
+const lastKnown = new Map<string, boolean>()
+// One entry per store a signed-in shopper has visited; a host nobody serves never gets this far.
+const MAX_HOSTS = 5000
+// How long a read in flight is waited on for a store this process has no answer for yet.
+const FIRST_READ_MS = 1500
+
+function requestHost(): string | undefined {
+	try {
+		return getRequestEvent().url.host
+	} catch {
+		return undefined
+	}
+}
+
 // Whether a signed-in shopper's engine reads carry their session (GoCommerce D449), for handleFetch.
 // handleFetch also sees the store-record reads themselves, and the connector shares one in-flight
 // read per store: waiting on storeSwitches() from inside that read waited on itself, and every page
 // of the store hung behind it (Suyaki, 11 Dec). So the record `handle` put in locals answers first;
-// otherwise only a read already finished does (the connector keeps it a minute), and one still in
-// flight, which may be this very read, answers no without waiting. Worst case a members-only store
-// serves one cold-cache read without the session: it shows "Sign in to see prices", never a hang.
+// then a read already finished (the connector keeps it a minute).
+//
+// A read still in flight used to answer no, and that is most reads in a quiet store: the record is
+// kept a minute, and a page drawn from server data (the home page's shelves, a product, reached by a
+// tap rather than a reload) skips the closed-store check that reads it first. A shopper who had just
+// signed up and came back a minute later saw "Sign in to see prices" on every card while signed in
+// (26 Dec). Now it answers what the last finished read said for this host, and only a store this
+// process has never read waits, and never past FIRST_READ_MS, so a read that is waiting on this very
+// request costs that long once and never hangs the page.
 export async function membersSeePrices(
 	locals: { storeDetails?: object | null },
-	read: () => Promise<StoreSwitches> = storeSwitches
+	read: () => Promise<StoreSwitches> = storeSwitches,
+	host: () => string | undefined = requestHost
 ): Promise<boolean> {
-	if (locals.storeDetails) return (locals.storeDetails as { plugins?: StoreSwitches }).plugins?.pricesForMembers?.active === true
+	const key = host()
+	const note = (switches: StoreSwitches | undefined) => {
+		const on = switches?.pricesForMembers?.active === true
+		if (key) {
+			if (lastKnown.size >= MAX_HOSTS && !lastKnown.has(key)) lastKnown.clear()
+			lastKnown.set(key, on)
+		}
+		return on
+	}
+	if (locals.storeDetails) return note((locals.storeDetails as { plugins?: StoreSwitches }).plugins)
+	const answer = read().then(note, () => undefined)
+	const known = key === undefined ? undefined : lastKnown.get(key)
 	let timer: ReturnType<typeof setTimeout> | undefined
 	// A finished read settles in microtasks, before a zero timer fires; one in flight does not.
-	const late = new Promise<StoreSwitches>((done) => (timer = setTimeout(() => done({}), 0)))
+	const wait = (ms: number) => new Promise<undefined>((done) => (timer = setTimeout(() => done(undefined), ms)))
 	try {
-		return (await Promise.race([read(), late])).pricesForMembers?.active === true
+		const now = await Promise.race([answer, wait(0)])
+		if (now !== undefined) return now
+		clearTimeout(timer)
+		if (known !== undefined) return known
+		return (await Promise.race([answer, wait(FIRST_READ_MS)])) ?? false
 	} finally {
 		clearTimeout(timer)
 	}
