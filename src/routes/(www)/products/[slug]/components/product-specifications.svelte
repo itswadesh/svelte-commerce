@@ -7,6 +7,7 @@
 	import { slide } from '$lib/motion'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { measureLabel } from '$lib/product/measure.js'
+	import { chosenPack, packSku } from '$lib/product/packs.svelte'
 
 	const productState = useProductState()
 	const settingState = getSettingState()
@@ -23,7 +24,8 @@
 
 	// A variant held without its size (size-choice.svelte.ts) has no SKU yet, and the product's own is
 	// one size's, so none is shown until a size is picked.
-	const sku = $derived(variant && !variant.id ? '' : pick('sku'))
+	// A box or carton chosen in the pack picker (D485) is sold under its own SKU when it has one.
+	const sku = $derived(variant && !variant.id ? '' : packSku(chosenPack(String(product?.id ?? ''), variant), pick('sku')))
 	const barcode = $derived(pick('barcode'))
 	// A weight is shown only with its unit: "Weight 520" could be grams or kilograms (SNX-012), and
 	// the product schema leaves a unitless weight out by the same rule.
@@ -85,7 +87,10 @@
 					{#if sku}
 						<div class="edp-spec-row">
 							<dt class="edp-spec-key">SKU</dt>
-							<dd class="edp-spec-val break-words">{String(sku)}</dd>
+							<!-- Keyed, so picking a pack with its own SKU fades the new one in. -->
+							{#key sku}
+								<dd class="edp-spec-val sku-swap break-words">{sku}</dd>
+							{/key}
 						</div>
 					{/if}
 
@@ -137,6 +142,20 @@
 {/if}
 
 <style>
+	.sku-swap {
+		animation: sku-swap-in 200ms ease-out;
+	}
+	@keyframes sku-swap-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sku-swap {
+			animation: none;
+		}
+	}
+
 	/* Refined Editorial — default theme only. */
 	:global([data-theme='default'] .edp-spec) {
 		border-top: 1px solid var(--ed-line);
