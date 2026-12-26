@@ -5,7 +5,18 @@
  * this shows and the page buys singly as it always has.
  */
 
-export type Pack = { id: string; name: string; units: number; price: number; available: number; inStock: boolean; sku?: string | null }
+export type Pack = {
+	id: string
+	name: string
+	units: number
+	price: number
+	available: number
+	inStock: boolean
+	sku?: string | null
+	/** The pack's own minimum, in packs (packMinOf reads it); absent while the connector does not map it. */
+	minQuantity?: number | null
+	min_quantity?: number | null
+}
 
 type Variant = { packs?: unknown; manageInventory?: boolean; allowBackorder?: boolean } | null | undefined
 

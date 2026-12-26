@@ -1,12 +1,18 @@
 <script lang="ts">
 	// A product sold in a minimum (GoCommerce D436): how many go in the bag, starting at the minimum
-	// and never under it. A product priced by quantity (D566) shows it too, from 1.
+	// and never under it. A product priced by quantity (D566) shows it too, from 1. `min` is the
+	// chosen variant's or pack's own minimum when it has one; with a pack chosen it counts packs.
 	import { Minus, Plus } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
-	import { fade } from '$lib/motion'
+	import { fly } from '$lib/motion'
 	import { MAX_QTY, typedStep } from '$lib/utils/qty'
 
-	let { qty = $bindable(), min, title }: { qty: number; min: number; title: string } = $props()
+	let {
+		qty = $bindable(),
+		min,
+		title,
+		packs = false
+	}: { qty: number; min: number; title: string; packs?: boolean } = $props()
 </script>
 
 <div class="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="min-quantity">
@@ -55,9 +61,12 @@
 			<Plus class="size-4" />
 		</Button>
 	</div>
-	<!-- Keyed on the number: a variant with its own minimum (D592) changes it, and the line fades in
-	     anew so the shopper sees why the quantity moved. -->
-	{#key min}
-		{#if min > 1}<p class="text-sm text-muted-foreground" data-testid="pdp-min-qty" in:fade>Minimum order: {min}</p>{/if}
+	<!-- Keyed on the number: a variant or pack with its own minimum changes it, and the line rises in
+	     anew so the shopper sees why the quantity moved. fly drops the movement under reduced motion
+	     and keeps the fade. -->
+	{#key `${min}:${packs}`}
+		{#if min > 1}<p class="text-sm text-muted-foreground" data-testid="pdp-min-qty" in:fly={{ y: 4 }}>
+				Minimum order: {min}{packs ? ' packs' : ''}
+			</p>{/if}
 	{/key}
 </div>

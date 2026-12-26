@@ -20,7 +20,16 @@ export function typedStep(raw: string, min: number, max: number, last: number): 
 	return Math.min(max, Math.max(min, Number(t)))
 }
 
-type Line = { id?: unknown; productId?: unknown; qty?: unknown; minQuantity?: unknown; variantMinQuantity?: unknown }
+type Line = {
+	id?: unknown
+	productId?: unknown
+	qty?: unknown
+	minQuantity?: unknown
+	variantMinQuantity?: unknown
+	packMinQuantity?: unknown
+	pack_min_quantity?: unknown
+	packUnits?: unknown
+}
 
 function wholeMin(raw: unknown): number {
 	const n = Number(raw)
@@ -33,6 +42,54 @@ export function minQtyOf(x: { minQuantity?: unknown } | null | undefined): numbe
 }
 
 /**
+ * A minimum the store set on a pack or a variant: a whole number from 1, or null for none. Unlike a
+ * product's, 1 here is a real answer: the nearest minimum set replaces the farther ones, so a box with
+ * a minimum of 1 goes alone while singles are sold in fives.
+ */
+function setMin(raw: unknown): number | null {
+	if (raw === null || raw === undefined || raw === '') return null
+	const n = Number(raw)
+	return Number.isInteger(n) && n >= 1 ? n : null
+}
+
+/**
+ * A pack's own minimum, counted in packs, or null when it has none. `minQuantity` from a connector
+ * that maps it, or the engine's `min_quantity` from one that passes the pack through as it came.
+ */
+export function packMinOf(pack: { minQuantity?: unknown; min_quantity?: unknown } | null | undefined): number | null {
+	return setMin(pack?.minQuantity) ?? setMin(pack?.min_quantity)
+}
+
+/**
+ * A variant's own minimum, or null when it has none. Its metadata first: the connector reads a 1 as
+ * "no minimum", but on a variant a 1 replaces the product's.
+ */
+function variantOwnMin(v: { minQuantity?: unknown; metadata?: unknown } | null | undefined): number | null {
+	const meta = v?.metadata as { min_quantity?: unknown } | null | undefined
+	const own = setMin(meta?.min_quantity)
+	if (own !== null) return own
+	return wholeMin(v?.minQuantity) > 1 ? wholeMin(v?.minQuantity) : null
+}
+
+/**
+ * Where the product page's stepper starts and how low it goes for what is chosen: the pack's own
+ * minimum, else the variant's, else the product's. The nearest one set replaces the others, as the
+ * engine counts it at checkout. A pack with none of its own is held to the farther minimum, which is
+ * in units, so it needs enough whole packs to reach it.
+ */
+export function selectionMin(
+	product: { minQuantity?: unknown } | null | undefined,
+	variant: { minQuantity?: unknown; metadata?: unknown } | null | undefined,
+	pack?: { units?: unknown; minQuantity?: unknown; min_quantity?: unknown } | null
+): number {
+	const own = pack ? packMinOf(pack) : null
+	if (own !== null) return own
+	const units = variantOwnMin(variant) ?? minQtyOf(product)
+	const per = pack ? Math.max(1, Math.floor(Number(pack.units) || 1)) : 1
+	return Math.max(1, Math.ceil(units / per))
+}
+
+/**
  * A variant's own minimum (GoCommerce D592), counted over that variant alone: the 6 g sachet sold in
  * twos beside a 20 g pack sold singly. Takes a product's variant: its `minQuantity`, or its metadata
  * from a connector that does not map it yet. 1 when none. A bag line carries `variantMinQuantity`.
@@ -42,26 +99,44 @@ export function variantMinOf(v: { minQuantity?: unknown; metadata?: unknown } | 
 	return Math.max(wholeMin(v?.minQuantity), wholeMin(meta?.min_quantity))
 }
 
-/**
- * The lowest a bag line can be set to while it stays in the bag. The product's minimum counts every
- * variant of the product, as checkout does, so a line beside another size of the same product can go
- * lower; the variant's own minimum (D592) holds for this line whatever the others hold.
- */
-export function lineFloor(line: Line, lines: Line[] = []): number {
-	const own = wholeMin(line?.variantMinQuantity)
-	const min = minQtyOf(line)
-	if (min === 1) return own
-	const others = lines
-		.filter((l) => l?.id !== line.id && String(l?.productId) === String(line.productId))
-		.reduce((n, l) => n + (Number(l?.qty) || 0), 0)
-	return Math.max(1, own, min - others)
+/** A bag line's pack minimum, in packs, or null: `packMinQuantity` once the connector maps it. */
+function linePackMin(line: Line): number | null {
+	return setMin(line?.packMinQuantity) ?? setMin(line?.pack_min_quantity)
 }
 
-/** What a bag line says under its title: the larger of the product's and the variant's minimum. */
+/**
+ * The lowest a bag line can be set to while it stays in the bag. The nearest minimum set governs it:
+ * the pack's own, then the variant's own (D592), which hold for this line whatever the others hold,
+ * then the product's, which counts every variant of the product as checkout does, so a line beside
+ * another size of the same product can go lower.
+ */
+export function lineFloor(line: Line, lines: Line[] = []): number {
+	const pack = linePackMin(line)
+	if (pack !== null) return pack
+	const own = wholeMin(line?.variantMinQuantity)
+	if (own > 1) return own
+	const min = minQtyOf(line)
+	if (min === 1) return 1
+	// Only lines the product's minimum also governs count toward it, each in units.
+	const others = lines
+		.filter(
+			(l) =>
+				l?.id !== line.id &&
+				String(l?.productId) === String(line.productId) &&
+				linePackMin(l) === null &&
+				wholeMin(l?.variantMinQuantity) === 1
+		)
+		.reduce((n, l) => n + (Number(l?.qty) || 0) * Math.max(1, Math.floor(Number(l?.packUnits) || 1)), 0)
+	return Math.max(1, min - others)
+}
+
+/** What a bag line says under its title: the minimum that governs it, nearest first. */
 export function lineMinLabel(line: Line & { minQuantityMixed?: unknown }): string {
+	const pack = linePackMin(line)
+	if (pack !== null) return pack > 1 ? `Minimum order: ${pack}` : ''
 	const product = minQtyOf(line)
 	const own = wholeMin(line?.variantMinQuantity)
-	if (own >= product) return own > 1 ? `Minimum order: ${own}` : ''
+	if (own > 1 || product === 1) return own > 1 ? `Minimum order: ${own}` : ''
 	return `Minimum order: ${product}${line?.minQuantityMixed === true ? ', in any mix' : ''}`
 }
 
