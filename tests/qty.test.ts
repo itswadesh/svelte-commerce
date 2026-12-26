@@ -129,6 +129,15 @@ describe("a pack's own minimum", () => {
 		expect(selectionMin(product, single, { units: 2 })).toBe(3)
 		expect(selectionMin({ minQuantity: 1 }, single, { units: 12 })).toBe(1)
 	})
+	it("lets a variant's explicit 1 replace the product's minimum, and counts it toward no product minimum", () => {
+		const single = { id: 'l1', productId: 'p', qty: 1, minQuantity: 5, variantMinQuantity: 1 }
+		const plain = { id: 'l2', productId: 'p', qty: 2, minQuantity: 5, variantMinQuantity: null }
+		expect(lineFloor(single, [single, plain])).toBe(1)
+		expect(lineMinLabel(single)).toBe('')
+		// The explicit-1 line is not the product minimum's to count: the plain line needs all five.
+		expect(lineFloor(plain, [single, plain])).toBe(5)
+		expect(lineMinLabel(plain)).toBe('Minimum order: 5')
+	})
 	it('holds a bag line at its pack minimum and labels it', () => {
 		const box = { id: 'l1', productId: 'p', qty: 3, minQuantity: 10, variantMinQuantity: 5, packMinQuantity: 3 }
 		expect(lineFloor(box, [box])).toBe(3)

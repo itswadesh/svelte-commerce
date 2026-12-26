@@ -113,8 +113,9 @@ function linePackMin(line: Line): number | null {
 export function lineFloor(line: Line, lines: Line[] = []): number {
 	const pack = linePackMin(line)
 	if (pack !== null) return pack
-	const own = wholeMin(line?.variantMinQuantity)
-	if (own > 1) return own
+	// Read raw: a variant's 1 replaces the product's minimum, and the connector sends null for none.
+	const own = setMin(line?.variantMinQuantity)
+	if (own !== null) return own
 	const min = minQtyOf(line)
 	if (min === 1) return 1
 	// Only lines the product's minimum also governs count toward it, each in units.
@@ -124,7 +125,7 @@ export function lineFloor(line: Line, lines: Line[] = []): number {
 				l?.id !== line.id &&
 				String(l?.productId) === String(line.productId) &&
 				linePackMin(l) === null &&
-				wholeMin(l?.variantMinQuantity) === 1
+				setMin(l?.variantMinQuantity) === null
 		)
 		.reduce((n, l) => n + (Number(l?.qty) || 0) * Math.max(1, Math.floor(Number(l?.packUnits) || 1)), 0)
 	return Math.max(1, min - others)
@@ -134,9 +135,10 @@ export function lineFloor(line: Line, lines: Line[] = []): number {
 export function lineMinLabel(line: Line & { minQuantityMixed?: unknown }): string {
 	const pack = linePackMin(line)
 	if (pack !== null) return pack > 1 ? `Minimum order: ${pack}` : ''
+	const own = setMin(line?.variantMinQuantity)
+	if (own !== null) return own > 1 ? `Minimum order: ${own}` : ''
 	const product = minQtyOf(line)
-	const own = wholeMin(line?.variantMinQuantity)
-	if (own > 1 || product === 1) return own > 1 ? `Minimum order: ${own}` : ''
+	if (product === 1) return ''
 	return `Minimum order: ${product}${line?.minQuantityMixed === true ? ', in any mix' : ''}`
 }
 
