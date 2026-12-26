@@ -36,6 +36,7 @@ export default defineConfig({
 			'$app/state': resolve('./tests/stubs/app-state.ts'),
 			'$app/environment': resolve('./tests/stubs/app-environment.ts'),
 			'$app/navigation': resolve('./tests/stubs/app-navigation.ts'),
+			'$app/server': resolve('./tests/stubs/app-server.ts'),
 			$app: resolve('./src/app'),
 			// Before $env, which would otherwise send it to a folder that does not exist.
 			'$env/dynamic/public': resolve('./tests/stubs/env-dynamic-public.ts'),
