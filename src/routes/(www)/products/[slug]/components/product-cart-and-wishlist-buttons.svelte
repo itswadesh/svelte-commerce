@@ -26,7 +26,7 @@
 	import { chosenPack, packsOf } from '$lib/product/packs.svelte'
 	import { cartService } from '$lib/core/services'
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
-	import { minQtyOf, mixVariants, variantCap, variantMinOf } from '$lib/utils/qty'
+	import { minQtyOf, mixVariants, selectionMin, variantCap } from '$lib/utils/qty'
 	import MinQuantity from './min-quantity.svelte'
 	import { quantityPricesFor, slabFor } from '$lib/product/quantity-prices'
 	import MixQuantity from './mix-quantity.svelte'
@@ -112,8 +112,9 @@
 
 	// A product sold in a minimum (D436) goes in the bag at that many. The product state outlives a
 	// move from one product page to the next, so each product sets its own starting quantity. A
-	// variant with its own minimum (D592) starts there when it is picked, as the bag would top it up.
-	const minQty = $derived(mix.length ? minQtyOf(page.data?.product) : Math.max(minQtyOf(page.data?.product), variantMinOf(productState.selectedVariant)))
+	// variant with its own minimum (D592) starts there when it is picked, as the bag would top it up,
+	// and a pack with its own starts at that many packs. The nearest one set replaces the others.
+	const minQty = $derived(mix.length ? minQtyOf(page.data?.product) : selectionMin(page.data?.product, productState.selectedVariant, pack))
 	$effect(() => {
 		const start = minQty
 		void productId
@@ -391,7 +392,7 @@
 	{#if mix.length && !compact && !enquiryPlugin?.active && !designable}
 		<MixQuantity {productId} variants={mix} min={minQty} currency={page.data?.store?.currency?.code} />
 	{:else if (minQty > 1 || slabs.length) && !compact && !enquiryPlugin?.active && !designable}
-		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} />
+		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} packs={!!pack} />
 	{/if}
 	<div class="flex h-11 items-center gap-2 md:h-10" class:hidden={hideCta && !(showWishlist && productState.wishlistPluginEnabled)} class:max-sm:hidden={hideCta}>
 		{#if !hideCta}
