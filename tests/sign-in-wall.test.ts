@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { services } from 'kitcommerce.config'
 import { load as gate } from '../src/routes/(www)/+layout.server'
 import { load as signIn } from '../src/routes/sign-in/+page.server'
-import { carrySessionToken } from '$lib/core/utils/session-cookie'
+import { keepSession } from '$lib/core/utils/session-cookie'
 
 const svc = services as Record<string, unknown>
 
@@ -138,28 +138,59 @@ describe('the sign-in screen', () => {
 	})
 })
 
-describe('carrySessionToken', () => {
+describe('keepSession', () => {
+	const aware = { SESSION_HEADER: 'X-Session-Cookie' }
+	const DAY = 24 * 60 * 60 * 1000
 	const clear = () => {
-		document.cookie = 'connect.sid=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
+		document.cookie = 'me=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
 		localStorage.clear()
 	}
 	afterEach(clear)
+	const server = (signedIn: boolean, status = 200) => {
+		const sent: unknown[] = []
+		const fetchFn = (async (url: unknown, init?: RequestInit) => {
+			sent.push({ url, body: JSON.parse(String(init?.body ?? '{}')) })
+			return new Response(JSON.stringify({ signedIn }), { status, headers: { 'content-type': 'application/json' } })
+		}) as typeof fetch
+		return { sent, fetchFn }
+	}
 
-	it('swaps the marker for the token, once', () => {
+	it('moves a token an older connector kept in the page to the server, once', async () => {
 		localStorage.setItem('gocommerce_token', 'tok-1')
-		document.cookie = 'connect.sid=gocommerce; path=/'
-		expect(carrySessionToken()).toBe(true)
-		expect(document.cookie).toContain('connect.sid=tok-1')
-		expect(carrySessionToken()).toBe(false)
+		const { sent, fetchFn } = server(true)
+		expect(await keepSession(aware, fetchFn, 1000)).toBe('moved')
+		expect(sent).toEqual([{ url: '/x/session', body: { token: 'tok-1' } }])
+		expect(localStorage.getItem('gocommerce_token')).toBeNull()
+		expect(await keepSession(aware, fetchFn, 2000)).toBe('none')
+		expect(sent).toHaveLength(1)
 	})
 
-	it('leaves a cleared cookie cleared, and a guest alone', () => {
+	it('drops a token the engine refused, and keeps one the server could not check', async () => {
+		localStorage.setItem('gocommerce_token', 'tok-dead')
+		expect(await keepSession(aware, server(false).fetchFn)).toBe('none')
+		expect(localStorage.getItem('gocommerce_token')).toBeNull()
 		localStorage.setItem('gocommerce_token', 'tok-1')
-		expect(carrySessionToken()).toBe(false)
-		expect(document.cookie).not.toContain('connect.sid')
-		localStorage.clear()
-		document.cookie = 'connect.sid=gocommerce; path=/'
-		expect(carrySessionToken()).toBe(false)
+		expect(await keepSession(aware, server(false, 502).fetchFn)).toBe('none')
+		expect(localStorage.getItem('gocommerce_token')).toBe('tok-1')
+	})
+
+	it('leaves an older connector, which needs its token in the page, alone', async () => {
+		localStorage.setItem('gocommerce_token', 'tok-1')
+		const { sent, fetchFn } = server(true)
+		expect(await keepSession({}, fetchFn)).toBe('none')
+		expect(sent).toHaveLength(0)
+		expect(localStorage.getItem('gocommerce_token')).toBe('tok-1')
+	})
+
+	it('refreshes a signed-in session about once a day, and leaves a guest alone', async () => {
+		const { sent, fetchFn } = server(true)
+		expect(await keepSession(aware, fetchFn, DAY * 10)).toBe('none')
+		document.cookie = `me=${encodeURIComponent(JSON.stringify({ userId: '9', role: 'USER' }))}; path=/`
+		expect(await keepSession(aware, fetchFn, DAY * 10)).toBe('kept')
+		expect(sent).toEqual([{ url: '/x/session', body: {} }])
+		expect(await keepSession(aware, fetchFn, DAY * 10 + 60_000)).toBe('none')
+		expect(await keepSession(aware, fetchFn, DAY * 11 + 1)).toBe('kept')
+		expect(sent).toHaveLength(2)
 	})
 })
 
