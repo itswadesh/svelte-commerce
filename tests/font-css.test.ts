@@ -3,7 +3,8 @@ import { forgetFontCss, googleFontCss } from '../src/lib/server/font-css'
 
 const HREF = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap'
 const CSS = "@font-face { font-family: 'Poppins'; src: url(https://fonts.gstatic.com/p.woff2) format('woff2'); }"
-const answer = (body: string, ok = true) => vi.fn(async () => ({ ok, text: async () => body }) as Response)
+const answer = (body: string, ok = true, type = 'text/css; charset=utf-8') =>
+	vi.fn(async () => ({ ok, headers: new Headers({ 'content-type': type }), text: async () => body }) as Response)
 
 describe('googleFontCss', () => {
 	beforeEach(() => forgetFontCss())

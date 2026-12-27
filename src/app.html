@@ -60,7 +60,9 @@
 			})
 			try {
 				var savedConsent = JSON.parse(localStorage.getItem('user_consent') || 'null')
-				if (savedConsent) {
+				// Only a whole choice counts; anything else is no choice (consent.ts parseConsent).
+				var answer = /^(granted|denied)$/
+				if (savedConsent && answer.test(savedConsent.ad_storage) && answer.test(savedConsent.analytics_storage)) {
 					gtag('consent', 'update', {
 						ad_storage: savedConsent.ad_storage,
 						ad_user_data: savedConsent.ad_storage,

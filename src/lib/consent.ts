@@ -19,13 +19,17 @@ export const CONSENT_KEY = 'user_consent'
 // the page goes, it just is not remembered.
 let current: Consent | null = null
 
-/** A saved choice, or null when there is none or it cannot be read; an unreadable one is no choice. */
+const ANSWER = (v: unknown): v is 'granted' | 'denied' => v === 'granted' || v === 'denied'
+
+/**
+ * A saved choice, or null when there is none or it cannot be read. An unreadable one is no choice,
+ * so nothing runs on it and the banner asks again.
+ */
 export function parseConsent(raw: string | null | undefined): Consent | null {
 	try {
 		const saved = JSON.parse(raw || 'null')
-		if (!saved || typeof saved !== 'object') return null
-		const pick = (v: unknown) => (v === 'granted' ? 'granted' : 'denied')
-		return { ad_storage: pick(saved.ad_storage), analytics_storage: pick(saved.analytics_storage) }
+		if (!saved || typeof saved !== 'object' || !ANSWER(saved.ad_storage) || !ANSWER(saved.analytics_storage)) return null
+		return { ad_storage: saved.ad_storage, analytics_storage: saved.analytics_storage }
 	} catch {
 		return null
 	}
@@ -62,6 +66,13 @@ export function saveConsent(settings: Consent): void {
 	} catch {
 		current = choice /* storage blocked: the choice still applies to this page view */
 	}
+	// A no removes what an earlier yes left behind, whether or not a tag runs on this page.
+	for (const kind of ['ad_storage', 'analytics_storage'] as const) if (choice[kind] === 'denied') forgetTrackingCookies(kind)
+	announce(choice)
+}
+
+/** Hands a choice to Google's consent mode, then to everything listening for `consentchange`. */
+function announce(choice: Consent): void {
 	const gtag = (window as any).gtag
 	if (typeof gtag === 'function') {
 		gtag('consent', 'update', {
@@ -72,10 +83,19 @@ export function saveConsent(settings: Consent): void {
 			personalization_storage: choice.analytics_storage
 		})
 	}
-	// A no removes what an earlier yes left behind, whether or not a tag runs on this page.
-	for (const kind of ['ad_storage', 'analytics_storage'] as const) if (choice[kind] === 'denied') forgetTrackingCookies(kind)
 	window.dispatchEvent(new CustomEvent('consentchange', { detail: { ...choice } }))
 }
+
+/**
+ * A choice made in another tab of the same store reaches this one: the browser tells every other
+ * tab when `user_consent` changes, and this tab passes it on as if made here, so a yes taken back
+ * there stops the tags here too. A choice removed or unreadable counts as a no.
+ */
+export function onConsentFromOtherTabs(e: StorageEvent): void {
+	if (e.key !== CONSENT_KEY && e.key !== null) return
+	announce(parseConsent(e.newValue) ?? { ad_storage: 'denied', analytics_storage: 'denied' })
+}
+if (typeof window !== 'undefined') window.addEventListener('storage', onConsentFromOtherTabs)
 
 /**
  * Runs `start` once this kind is allowed, now or when the shopper chooses. `start` may return a

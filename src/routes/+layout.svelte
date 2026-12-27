@@ -9,6 +9,8 @@
 	import { sameOriginFontsHref } from '$lib/fonts'
 	import { setUserState } from '$lib/core/stores/index.js'
 	import KlaviyoConsent from '$lib/components/common/klaviyo-consent.svelte'
+	import StoreHeaderCode from '$lib/components/common/store-header-code.svelte'
+	import { splitHeaderCode } from '$lib/store-scripts'
 	import AdTags from '$lib/components/common/ad-tags.svelte'
 	import ChatWidget from '$lib/components/common/chat-widget.svelte'
 	import { PRIVATE_QUERY, siteAnalytics } from '$lib/ad-tags'
@@ -210,6 +212,10 @@
 			: ''
 	)
 	const themeFontsUrl = $derived(getThemeFontsUrl(themeName))
+	const headerScripts = $derived(data?.store?.plugins?.headerScripts)
+	const headerCode = $derived(
+		headerScripts?.active && headerScripts?.html && !data?.chromeEditor ? splitHeaderCode(String(headerScripts.html)) : { inert: '', code: '' }
+	)
 	const preloadInter = $derived(preloadsInter(themeName, publishedTokens))
 
 	// Umami and Plausible, with the vendor's own snippet. Both count client-side navigation
@@ -403,9 +409,11 @@
 	{#if tokenStyleTag}
 		{@html tokenStyleTag}
 	{/if}
-	<!-- The store's own code on its own pages (GoCommerce D527), never inside the panel's editor. -->
-	{#if data?.store?.plugins?.headerScripts?.active && data?.store?.plugins?.headerScripts?.html && !data?.chromeEditor}
-		{@html data.store.plugins.headerScripts.html}
+	<!-- The store's own code on its own pages (GoCommerce D527), never inside the panel's editor.
+	     Only its inert tags (site verification <meta>, <link>, <style>) are in the server's HTML; its
+	     scripts and pixels wait for the shopper's yes to marketing (store-header-code.svelte). -->
+	{#if headerCode.inert}
+		{@html headerCode.inert}
 	{/if}
 	{#if siteTagsAllowed && siteTags.umami}
 		<script defer src={siteTags.umami.src} data-website-id={siteTags.umami.websiteId}></script>
@@ -423,6 +431,9 @@
 <StorePalette />
 <StoreFont />
 <KlaviyoConsent storeData={data?.store} />
+{#if headerCode.code}
+	<StoreHeaderCode code={headerCode.code} />
+{/if}
 <GoogleStoreWidget widget={data?.store?.plugins?.googleStoreWidget} />
 <!-- Google Analytics, Ads and Tag Manager too: core's GoogleAnalytics loaded them in the head of
      every page, before any cookie choice. -->
