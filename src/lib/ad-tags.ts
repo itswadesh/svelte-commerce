@@ -11,9 +11,9 @@
 // rather than one per vendor.
 
 import { onFirstInteraction } from '$lib/utils/on-first-interaction'
+import { consentAllows, savedConsent, type ConsentKind } from '$lib/consent'
 
 export type Vendor = 'meta' | 'clarity' | 'hotjar' | 'tiktok' | 'pinterest' | 'snap' | 'criteo' | 'uet' | 'mixpanel' | 'ga4' | 'gads' | 'gtm'
-type ConsentKind = 'ad_storage' | 'analytics_storage'
 
 // The ID goes into a script, so its shape is checked against the vendor's, never trusted.
 const SOURCES: Record<Vendor, { plugin: string; id: RegExp; consent: ConsentKind }> = {
@@ -62,25 +62,8 @@ export function enabledTags(plugins: Record<string, any> | null | undefined): Ta
 	return out
 }
 
-// The regions app.html's consent defaults treat as opt-in (EEA, UK, Switzerland), with the EU's
-// zones outside Europe/ (Cyprus, Ceuta, the outermost regions). Only Google's tags read Google's
-// consent mode, and every tag waits the same way, so the browser's time zone stands in for the
-// visitor's country, and a zone that says nothing (empty, UTC, Etc/, as privacy browsers report) is
-// treated as opt-in too.
-// ponytail: a time zone is a proxy for a country; use the host's country header if one reaches the page.
-const OPT_IN_ZONE =
-	/^(|UTC|Etc\/.*|Europe\/.*|Arctic\/Longyearbyen|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|Indian\/(Reunion|Mayotte)|America\/(Guadeloupe|Martinique|Cayenne|Marigot|St_Barthelemy))$/
-
-/** A saved cookie choice decides; without one, opt-in regions wait for the banner and elsewhere may load. */
-export function consentAllows(kind: ConsentKind, savedConsent: string | null, timeZone: string): boolean {
-	try {
-		const saved = JSON.parse(savedConsent || 'null')
-		if (saved) return saved[kind] === 'granted'
-	} catch {
-		/* an unreadable choice is no choice */
-	}
-	return !OPT_IN_ZONE.test(timeZone)
-}
+// Every tag waits for a saved yes, wherever the shopper is (consent.ts).
+export { consentAllows }
 
 type Item = { item_id?: unknown; price?: unknown; quantity?: unknown }
 type Ga4 = { currency?: string; value?: unknown; transaction_id?: unknown; items?: Item | Item[] }
@@ -269,13 +252,7 @@ export function siteAnalytics(plugins: Record<string, any> | null | undefined) {
 // The product page reports its view and so does core's product state, a moment apart.
 const SAME_VIEW_MS = 10_000
 
-const savedChoice = (choice?: Record<string, string>): string | null => {
-	try {
-		return choice ? JSON.stringify(choice) : localStorage.getItem('user_consent')
-	} catch {
-		return null /* storage blocked: no saved choice */
-	}
-}
+const savedChoice = (choice?: Record<string, string>): string | null => (choice ? JSON.stringify(choice) : savedConsent())
 
 // What a page has read from its dataLayer and the tags it loaded, each with the ID it loaded with,
 // kept with that dataLayer: a bridge started again (the store's tags changed) neither hears an old
@@ -292,14 +269,10 @@ const pages = new WeakMap<object, { read: number; loaded: Map<Vendor, string>; c
  */
 export function startAdTags(
 	ids: TagIds,
-	{ timeZone, reload = () => location.reload() }: { timeZone?: string; reload?: () => void } = {}
+	{ reload = () => location.reload() }: { reload?: () => void } = {}
 ) {
 	const enabled = Object.keys(ids) as Vendor[]
 	if (!enabled.length) return { stop() {}, pageView() {} }
-	// Looked up only once a tag is on: the first Intl.DateTimeFormat loads the browser's date data,
-	// ~13 ms inside hydration on a throttled phone, on every store, tags or not.
-	const zone = timeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || '')
-
 	const w = window as any
 	const dataLayer = (w.dataLayer ??= [])
 	const memory = pages.get(dataLayer) ?? { read: 0, loaded: new Map<Vendor, string>(), consent: [] }
@@ -368,7 +341,7 @@ export function startAdTags(
 		const run = ++runs
 		listen()
 		const consent = savedChoice(choice)
-		const allowed = enabled.filter((v) => consentAllows(SOURCES[v].consent, consent, zone))
+		const allowed = enabled.filter((v) => consentAllows(SOURCES[v].consent, consent))
 		// A running tag cannot be unloaded, so a choice taken back starts the page again without it.
 		// Google's own opt-out flag stops its tag at once, so it sends nothing more as the page goes.
 		const withdrawn = [...loaded.keys()].filter((v) => !allowed.includes(v))

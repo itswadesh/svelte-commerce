@@ -17,6 +17,7 @@
 	import Button from '$lib/components/ui/button/button.svelte'
 	import { cn } from '$lib/core/utils/index.js'
 	import { getYoutubeId } from '$lib/core/logic/index.js'
+	import YoutubeVideo from '$lib/components/common/youtube-video.svelte'
 	import { page } from '$app/state'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { productBadge } from '$lib/product/badge.js'
@@ -286,17 +287,11 @@
 							aria-label="View full image"
 						>
 							{#if youtubeId}
-								<iframe
-									width="100%"
-									height="100%"
-									class="aspect-square"
-									src="https://www.youtube.com/embed/{youtubeId}?rel=0&modestbranding=1&playsinline=1"
-									title="Video"
-									frameborder="0"
-									allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-									allowfullscreen
-									loading="lazy"
-								></iframe>
+								<!-- A video's thumbnail: a play mark, not YouTube's poster, so nothing loads from YouTube
+								     until the shopper plays it (youtube-video.svelte). -->
+								<span class="flex aspect-square h-full w-full items-center justify-center bg-muted text-foreground" aria-hidden="true">
+									<Play class="size-5" />
+								</span>
 							{:else if isVideoURL(img)}
 								<video class="aspect-square h-full w-full object-cover" muted playsinline preload="metadata" use:slideVideo={false}>
 									<source src={img} />
@@ -368,19 +363,7 @@
 						>
 							<span class="sr-only">View full-screen gallery</span>
 							{#if youtubeId}
-								<div class="relative aspect-square w-full">
-									<iframe
-										width="100%"
-										height="100%"
-										class="aspect-square"
-										src="https://www.youtube.com/embed/{youtubeId}?rel=0&modestbranding=1&playsinline=1"
-										title="Video"
-										frameborder="0"
-										allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-										allowfullscreen
-										loading="lazy"
-									></iframe>
-								</div>
+								<YoutubeVideo id={youtubeId} />
 							{:else if isVideoURL(img)}
 								<!-- The same frame as a picture, filled edge to edge: a video shot in another shape is
 								     cropped to the store's picture shape rather than drawn with bars beside it. -->
@@ -475,17 +458,7 @@
 						<Carousel.Item>
 							<div class="edp-lightbox__slide flex h-full items-center">
 								{#if youtubeId}
-									<iframe
-										width="100%"
-										height="100%"
-										class="aspect-square rounded-radius"
-										src="https://www.youtube.com/embed/{youtubeId}?rel=0&modestbranding=1&playsinline=1"
-										title="Video"
-										frameborder="0"
-										allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-										allowfullscreen
-										loading="lazy"
-									></iframe>
+									<YoutubeVideo id={youtubeId} rounded />
 								{:else if isVideoURL(img)}
 									<!-- Fitted whole across the slide, as the pictures are here: a phone-shot video fills
 									     a phone's width, and nothing of it is cropped. -->
@@ -529,7 +502,13 @@
 							}
 						}}
 					>
-						{#if isVideoURL(img)}
+						{#if youtubeId}
+							<!-- A video's thumbnail: a play mark, not YouTube's poster, so nothing loads from YouTube
+							     until the shopper plays it (youtube-video.svelte). -->
+							<span class="flex aspect-square h-full w-full items-center justify-center bg-muted text-foreground" aria-hidden="true">
+								<Play class="size-5" />
+							</span>
+						{:else if isVideoURL(img)}
 							<video height="100%" width="100%" class="aspect-square rounded-radius" muted playsinline preload="metadata" use:slideVideo={false}>
 								<source src={img} />
 								Video not supported
@@ -537,7 +516,7 @@
 						{:else}
 							<!-- Lightbox rail buttons are h-24 (96px) with a square-ish aspect ratio. -->
 							<LazyImg
-								src={youtubeId ? `https://img.youtube.com/vi/${youtubeId}/default.jpg` : img}
+								src={img}
 								alt={`${page.data?.product?.title || page.data?.product?.name || 'Product'} - Gallery Thumbnail ${i + 1}`}
 								class="h-full w-full rounded-radius object-contain"
 								sizes="96px"

@@ -1,4 +1,5 @@
 import { FONTS, googleFamily } from '$lib/composer/theme-tokens'
+import { sameOriginFontsHref } from '$lib/fonts'
 import { printPixels, type CustomizerSetup, type DesignDocument, type TextLayer } from './document'
 import { FONT_WEIGHT, fontOf } from './draw'
 
@@ -119,7 +120,7 @@ export async function loadFonts(setup: CustomizerSetup): Promise<void> {
 	if (google.length) {
 		const link = document.createElement('link')
 		link.rel = 'stylesheet'
-		link.href = 'https://fonts.googleapis.com/css2?' + google.map((g) => 'family=' + g).join('&') + '&display=swap'
+		link.href = sameOriginFontsHref('https://fonts.googleapis.com/css2?' + google.map((g) => 'family=' + g).join('&') + '&display=swap')
 		await new Promise((resolve) => {
 			link.onload = link.onerror = resolve
 			document.head.appendChild(link)

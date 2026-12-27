@@ -100,35 +100,16 @@ describe('consentAllows', () => {
 	const adsDenied = JSON.stringify({ ad_storage: 'denied', analytics_storage: 'granted' })
 
 	it('a saved choice decides, per kind', () => {
-		expect(consentAllows('ad_storage', adsDenied, 'Asia/Kolkata')).toBe(false)
-		expect(consentAllows('analytics_storage', adsDenied, 'Asia/Kolkata')).toBe(true)
-		expect(consentAllows('ad_storage', granted, 'Europe/Berlin')).toBe(true)
+		expect(consentAllows('ad_storage', adsDenied)).toBe(false)
+		expect(consentAllows('analytics_storage', adsDenied)).toBe(true)
+		expect(consentAllows('ad_storage', granted)).toBe(true)
 	})
 
-	it('without one, opt-in regions wait and the rest may load', () => {
-		expect(consentAllows('ad_storage', null, 'Europe/Berlin')).toBe(false)
-		expect(consentAllows('analytics_storage', null, 'Europe/London')).toBe(false)
-		expect(consentAllows('ad_storage', null, 'Asia/Kolkata')).toBe(true)
-		expect(consentAllows('ad_storage', 'not json', 'America/New_York')).toBe(true)
-	})
-
-	it('a zone that says nothing, and the EU outside Europe/, wait as well', () => {
-		for (const zone of [
-			'',
-			'UTC',
-			'Etc/GMT',
-			'Asia/Nicosia',
-			'Asia/Famagusta',
-			'Africa/Ceuta',
-			'Indian/Reunion',
-			'America/Martinique',
-			'Atlantic/Canary'
-		]) {
-			expect(consentAllows('ad_storage', null, zone), zone).toBe(false)
-		}
-		for (const zone of ['Asia/Kolkata', 'America/New_York', 'Asia/Dubai', 'Australia/Sydney']) {
-			expect(consentAllows('ad_storage', null, zone), zone).toBe(true)
-		}
+	it('without one nothing may load, in India as in Europe', () => {
+		expect(consentAllows('ad_storage', null)).toBe(false)
+		expect(consentAllows('analytics_storage', null)).toBe(false)
+		expect(consentAllows('ad_storage', 'not json')).toBe(false)
+		expect(consentAllows('ad_storage', JSON.stringify({ ad_storage: 'yes' }))).toBe(false)
 	})
 })
 
@@ -303,9 +284,14 @@ describe('startAdTags', () => {
 	const gcCalls = () => (w.gcLayer ?? []).map((a: IArguments) => [...a]).map((c: unknown[]) => (c[0] === 'js' ? ['js'] : c))
 	const purchase = { transaction_id: 'GC-7', currency: 'INR', value: 549, items: [{ item_id: 'TEE-M', price: 499, quantity: 1 }] }
 
+	// Most of these are about what a tag does once it may run, so the shopper has said yes; the
+	// tests about waiting take that back first.
+	const accept = () => localStorage.setItem('user_consent', JSON.stringify({ ad_storage: 'granted', analytics_storage: 'granted' }))
+
 	beforeEach(() => {
 		document.head.innerHTML = '<script></script>'
 		localStorage.clear()
+		accept()
 		history.replaceState(null, '', '/')
 		for (const k of [
 			'fbq',
@@ -334,7 +320,7 @@ describe('startAdTags', () => {
 	afterEach(() => stop?.())
 
 	it('loads nothing until the shopper first interacts, then each tag once', async () => {
-		stop = startAdTags(enabledTags(ALL), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags(ALL)).stop
 		expect(scripts()).toEqual([])
 		await interact()
 		await interact()
@@ -363,7 +349,7 @@ describe('startAdTags', () => {
 
 	it('a store with nothing switched on loads nothing and leaves gtag alone', async () => {
 		const gtag = w.gtag
-		stop = startAdTags({}, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({}).stop
 		await interact()
 		expect(scripts()).toEqual([])
 		expect(w.gtag).toBe(gtag)
@@ -371,7 +357,7 @@ describe('startAdTags', () => {
 
 	it('hears the GA4 events, including those sent before it started, and keeps GA4 getting them', async () => {
 		w.gtag('event', 'view_item', view('TEE-M'))
-		stop = startAdTags({ meta: '1234567890' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ meta: '1234567890' }).stop
 		w.gtag('event', 'add_to_cart', view('TEE-M'))
 		await interact()
 		w.gtag('event', 'purchase', { transaction_id: 'GC-7', currency: 'INR', value: 549, items: [{ item_id: 'TEE-M', price: 499, quantity: 1 }] })
@@ -388,7 +374,7 @@ describe('startAdTags', () => {
 	})
 
 	it('keeps hearing GA4 after the Google loader replaces gtag with its own', async () => {
-		stop = startAdTags({ meta: '1234567890' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ meta: '1234567890' }).stop
 		// What GoogleAnalytics' inline config script does when it starts.
 		w.gtag = function () {
 			w.dataLayer.push(arguments)
@@ -400,7 +386,7 @@ describe('startAdTags', () => {
 	})
 
 	it('counts a product view once, though the page and core both report it, and a later view again', async () => {
-		stop = startAdTags({ snap: '6abc82ca-4a3a-4391-98ba-0317a8471234' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ snap: '6abc82ca-4a3a-4391-98ba-0317a8471234' }).stop
 		await interact()
 		w.gtag('event', 'view_item', view('TEE-M'))
 		w.gtag('event', 'view_item', { currency: 'INR', value: 499, items: { item_id: 'TEE-M', price: 499 } })
@@ -409,8 +395,9 @@ describe('startAdTags', () => {
 		expect(views.map((a: any[]) => a[2].item_ids[0])).toEqual(['TEE-M', 'MUG-1'])
 	})
 
-	it('waits for consent where it is needed, and a choice in the banner loads what it allows', async () => {
-		stop = startAdTags(enabledTags(ALL), { timeZone: 'Europe/Berlin' }).stop
+	it('a fresh visit loads nothing, in India too, until a choice in the banner allows it', async () => {
+		localStorage.clear()
+		stop = startAdTags(enabledTags(ALL)).stop
 		w.gtag('event', 'view_item', view('TEE-M'))
 		await interact()
 		expect(scripts()).toEqual([])
@@ -422,14 +409,14 @@ describe('startAdTags', () => {
 
 	it('a saved refusal keeps the ad pixels out everywhere', async () => {
 		localStorage.setItem('user_consent', JSON.stringify({ ad_storage: 'denied', analytics_storage: 'denied' }))
-		stop = startAdTags(enabledTags(ALL), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags(ALL)).stop
 		await interact()
 		expect(scripts()).toEqual([])
 	})
 
 	it('a choice taken back starts the page again, since a running tag cannot be unloaded', async () => {
 		const reload = vi.fn()
-		stop = startAdTags(enabledTags(ALL), { timeZone: 'Asia/Kolkata', reload }).stop
+		stop = startAdTags(enabledTags(ALL), { reload }).stop
 		await interact()
 		await choose({ ad_storage: 'granted', analytics_storage: 'granted' })
 		expect(reload).not.toHaveBeenCalled()
@@ -439,7 +426,7 @@ describe('startAdTags', () => {
 
 	it('Criteo loads with the store’s account, then hears the shopping events, those before it too', async () => {
 		w.gtag('event', 'view_item', view('TEE-M'))
-		stop = startAdTags({ criteo: '12345' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ criteo: '12345' }).stop
 		expect(scripts()).toEqual([])
 		await interact()
 		expect(scripts()).toEqual(['https://dynamic.criteo.com/js/ld/ld.js?a=12345'])
@@ -448,8 +435,9 @@ describe('startAdTags', () => {
 		expect(w.criteo_q[0]).toEqual({ event: 'setAccount', account: 12345 })
 	})
 
-	it('Criteo is an ad tag: in an opt-in region it waits for the banner', async () => {
-		stop = startAdTags({ criteo: '12345' }, { timeZone: 'Europe/Berlin' }).stop
+	it('Criteo is an ad tag: it waits for the banner', async () => {
+		localStorage.clear()
+		stop = startAdTags({ criteo: '12345' }).stop
 		await interact()
 		expect(scripts()).toEqual([])
 		await choose({ ad_storage: 'granted', analytics_storage: 'denied' })
@@ -457,7 +445,7 @@ describe('startAdTags', () => {
 	})
 
 	it('a purchase loads the tags at once: the page a gateway returns to may never be touched', async () => {
-		stop = startAdTags({ meta: '1234567890' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ meta: '1234567890' }).stop
 		w.gtag('event', 'purchase', { transaction_id: 'GC-9', currency: 'INR', value: 549, items: [{ item_id: 'TEE-M', price: 499, quantity: 1 }] })
 		await settle()
 		expect(metaCalls().find((a: unknown[]) => a[1] === 'Purchase')?.[3]).toEqual({ eventID: 'GC-9' })
@@ -467,7 +455,7 @@ describe('startAdTags', () => {
 
 	it('loads nothing while the address carries an email, a token or a key, and loads once it does not', async () => {
 		history.replaceState(null, '', '/auth/verify?email=a%40example.com&token=t0k')
-		const tags = startAdTags(enabledTags(ALL), { timeZone: 'Asia/Kolkata' })
+		const tags = startAdTags(enabledTags(ALL))
 		stop = tags.stop
 		await interact()
 		expect(scripts()).toEqual([])
@@ -484,7 +472,7 @@ describe('startAdTags', () => {
 	it('Google Analytics and Ads load on the first interaction, on a data layer of their own, after the page’s consent', async () => {
 		w.gtag('consent', 'default', { ad_storage: 'granted', analytics_storage: 'granted' })
 		w.gtag('event', 'view_item', view('TEE-M'))
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE })).stop
 		expect(google()).toEqual([])
 		await interact()
 		expect(google()).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ&l=gcLayer'])
@@ -502,8 +490,9 @@ describe('startAdTags', () => {
 		expect(w.dataLayer.filter((a: IArguments) => a[0] === 'event').map((a: IArguments) => a[1])).toEqual(['view_item', 'purchase'])
 	})
 
-	it('in an opt-in region Google waits, and Analytics consent alone loads Analytics but not Ads', async () => {
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Europe/Berlin' }).stop
+	it('Google waits for the banner, and Analytics consent alone loads Analytics but not Ads', async () => {
+		localStorage.clear()
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE })).stop
 		w.gtag('event', 'view_item', view('TEE-M'))
 		await interact()
 		expect(google()).toEqual([])
@@ -522,7 +511,7 @@ describe('startAdTags', () => {
 
 	it('a later choice reaches the running Google tag as a consent update, and taking it back reloads', async () => {
 		const reload = vi.fn()
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata', reload }).stop
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { reload }).stop
 		await interact()
 		const choice = { ad_storage: 'denied', analytics_storage: 'denied' }
 		w.gtag('consent', 'update', choice)
@@ -535,7 +524,7 @@ describe('startAdTags', () => {
 	})
 
 	it('a store with Google off, or a saved refusal, makes no Google request at all', async () => {
-		stop = startAdTags(enabledTags({ ...ALL, googleTagManager: { active: false } }), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags({ ...ALL, googleTagManager: { active: false } })).stop
 		await interact()
 		w.gtag('event', 'purchase', purchase)
 		expect(google()).toEqual([])
@@ -545,7 +534,7 @@ describe('startAdTags', () => {
 		// Another page.
 		w.dataLayer = []
 		localStorage.setItem('user_consent', JSON.stringify({ ad_storage: 'denied', analytics_storage: 'denied' }))
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE })).stop
 		await interact()
 		w.gtag('event', 'purchase', purchase)
 		expect(google()).toEqual([])
@@ -553,7 +542,7 @@ describe('startAdTags', () => {
 
 	it('Google neither loads nor hears an event while the address carries an email, a token or a key', async () => {
 		history.replaceState(null, '', '/auth/verify?email=a%40example.com&token=t0k')
-		const tags = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata' })
+		const tags = startAdTags(enabledTags({ googleTagManager: GOOGLE }))
 		stop = tags.stop
 		await interact()
 		expect(google()).toEqual([])
@@ -568,7 +557,7 @@ describe('startAdTags', () => {
 
 	it('a Tag Manager container loads on a layer of its own: the consent first, then only what is handed on', async () => {
 		w.gtag('consent', 'default', { ad_storage: 'granted', analytics_storage: 'granted' })
-		stop = startAdTags(enabledTags({ googleTagManager: { ...GOOGLE, tags: [...GOOGLE.tags, 'GTM-K9ZZ1'] } }), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags({ googleTagManager: { ...GOOGLE, tags: [...GOOGLE.tags, 'GTM-K9ZZ1'] } })).stop
 		w.gtag('event', 'add_to_cart', view('TEE-M'))
 		await interact()
 		expect(google()).toEqual(['https://www.googletagmanager.com/gtm.js?id=GTM-K9ZZ1&l=gtmLayer'])
@@ -591,7 +580,7 @@ describe('startAdTags', () => {
 	})
 
 	it('a choice made while the tags are on their way is the one that stands', async () => {
-		stop = startAdTags(enabledTags({ ...ALL, googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags(enabledTags({ ...ALL, googleTagManager: GOOGLE })).stop
 		// The first tap starts loading; "Required only" comes before the snippets have arrived.
 		window.dispatchEvent(new Event('pointerdown'))
 		window.dispatchEvent(new CustomEvent('consentchange', { detail: { ad_storage: 'denied', analytics_storage: 'denied' } }))
@@ -600,11 +589,11 @@ describe('startAdTags', () => {
 	})
 
 	it('started again on the same page, the bridge neither hears an old purchase again nor loads a tag twice', async () => {
-		stop = startAdTags({ meta: '1234567890' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ meta: '1234567890' }).stop
 		await interact()
 		w.gtag('event', 'purchase', purchase)
 		stop()
-		stop = startAdTags({ meta: '1234567890' }, { timeZone: 'Asia/Kolkata' }).stop
+		stop = startAdTags({ meta: '1234567890' }).stop
 		await interact()
 		w.gtag('event', 'add_to_cart', view('TEE-M'))
 		expect(metaCalls().map((a: unknown[]) => a[1])).toEqual(['1234567890', 'PageView', 'Purchase', 'AddToCart'])
@@ -612,14 +601,11 @@ describe('startAdTags', () => {
 
 	it('a tag the store dropped while the page was open is turned off, by the ID it loaded with', async () => {
 		const reload = vi.fn()
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata', reload }).stop
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { reload }).stop
 		await interact()
 		stop()
 		// The store added a container, which takes over GA4 and Ads.
-		stop = startAdTags(enabledTags({ googleTagManager: { ...GOOGLE, tags: [...GOOGLE.tags, 'GTM-K9ZZ1'] } }), {
-			timeZone: 'Asia/Kolkata',
-			reload
-		}).stop
+		stop = startAdTags(enabledTags({ googleTagManager: { ...GOOGLE, tags: [...GOOGLE.tags, 'GTM-K9ZZ1'] } }), { reload }).stop
 		await interact()
 		expect(reload).toHaveBeenCalledOnce()
 		expect(w['ga-disable-G-ABC123XYZ']).toBe(true)
@@ -628,7 +614,7 @@ describe('startAdTags', () => {
 
 	it('a choice taken back counts on a private address too, and a draft’s preview key is private', async () => {
 		const reload = vi.fn()
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata', reload }).stop
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { reload }).stop
 		await interact()
 		history.replaceState(null, '', '/order-tracking?order=GC-1&key=abc')
 		await choose({ ad_storage: 'denied', analytics_storage: 'denied' })
@@ -639,16 +625,15 @@ describe('startAdTags', () => {
 		delete w.gcGtag
 		document.head.innerHTML = '<script></script>'
 		history.replaceState(null, '', '/?preview=draft-key')
-		localStorage.clear()
-		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE }), { timeZone: 'Asia/Kolkata' }).stop
+		accept()
+		stop = startAdTags(enabledTags({ googleTagManager: GOOGLE })).stop
 		await interact()
 		expect(google()).toEqual([])
 	})
 
 	it('a page change after loading is a page view for every pixel', async () => {
 		const tags = startAdTags(
-			{ meta: '1234567890', tiktok: 'C4ABCDEF12', pinterest: '2612345678901', snap: '6abc82ca-4a3a-4391-98ba-0317a8471234' },
-			{ timeZone: 'Asia/Kolkata' }
+			{ meta: '1234567890', tiktok: 'C4ABCDEF12', pinterest: '2612345678901', snap: '6abc82ca-4a3a-4391-98ba-0317a8471234' }
 		)
 		stop = tags.stop
 		tags.pageView()

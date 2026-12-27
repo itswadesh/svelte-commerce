@@ -12,15 +12,13 @@
 		const referrer = document.referrer
 		const capture = () => {
 			try {
-				const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
-				captureLanding({ href, referrer, storage: localStorage, timeZone })
+				captureLanding({ href, referrer, storage: localStorage })
 			} catch {
 				/* storage blocked: nothing is recorded */
 			}
 		}
-		// A task of its own, after hydration: the first Intl.DateTimeFormat loads the browser's date
-		// data, ~13 ms on a throttled phone, and inside hydration it lengthened the task that keeps
-		// the first taps waiting. href and referrer are read above, before anything can change them.
+		// A task of its own, after hydration, out of the task that keeps the first taps waiting.
+		// href and referrer are read above, before anything can change them.
 		const first = setTimeout(capture)
 
 		// The store's ad tags read gclid and fbclid from the address themselves when they load, and

@@ -10,6 +10,7 @@ import { productHref } from '$lib/product/href'
 // Started Checkout, Placed Order) so built-in flows like abandoned cart work unchanged.
 
 import { env } from '$env/dynamic/public'
+import { allowed } from '$lib/consent'
 
 type AnyRec = Record<string, any>
 
@@ -34,6 +35,9 @@ export function resolveKlaviyoConfig(plugins: AnyRec | undefined): {
 
 function push(args: any[]): void {
 	if (typeof window === 'undefined') return
+	// Klaviyo is marketing: nothing about the shopper, not even a queued event for klaviyo.js to
+	// send later, is kept before they say yes in the cookie banner (consent.ts).
+	if (!allowed('ad_storage')) return
 	const w = window as any
 	try {
 		if (w.klaviyo?.push) w.klaviyo.push(args)

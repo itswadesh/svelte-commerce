@@ -63,7 +63,7 @@ describe('captureLanding', () => {
 
 	it('records with the shopper’s leave for analytics', () => {
 		const storage = memory({ user_consent: JSON.stringify({ analytics_storage: 'granted', ad_storage: 'denied' }) })
-		captureLanding({ href: landing, referrer: '', storage, timeZone: 'Europe/Berlin', now: NOW })
+		captureLanding({ href: landing, referrer: '', storage, now: NOW })
 		expect(JSON.parse(storage.data[ATTRIBUTION_KEY]).last.utm_campaign).toBe('Diwali')
 	})
 
@@ -72,17 +72,14 @@ describe('captureLanding', () => {
 			user_consent: JSON.stringify({ analytics_storage: 'denied' }),
 			[ATTRIBUTION_KEY]: JSON.stringify({ last: { utm_source: 'x', at: days(1) } })
 		})
-		captureLanding({ href: landing, referrer: '', storage, timeZone: 'Asia/Kolkata', now: NOW })
+		captureLanding({ href: landing, referrer: '', storage, now: NOW })
 		expect(storage.data[ATTRIBUTION_KEY]).toBeUndefined()
 	})
 
-	it('waits for an answer where the law asks first, and records where it does not', () => {
-		const eu = memory()
-		captureLanding({ href: landing, referrer: '', storage: eu, timeZone: 'Europe/Paris', now: NOW })
-		expect(eu.data[ATTRIBUTION_KEY]).toBeUndefined()
-		const india = memory()
-		captureLanding({ href: landing, referrer: '', storage: india, timeZone: 'Asia/Kolkata', now: NOW })
-		expect(india.data[ATTRIBUTION_KEY]).toBeDefined()
+	it('waits for an answer everywhere: no choice records nothing', () => {
+		const fresh = memory()
+		captureLanding({ href: landing, referrer: '', storage: fresh, now: NOW })
+		expect(fresh.data[ATTRIBUTION_KEY]).toBeUndefined()
 	})
 })
 

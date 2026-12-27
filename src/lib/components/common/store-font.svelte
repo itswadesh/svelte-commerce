@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
+	import { sameOriginFontsHref } from '$lib/fonts'
 
 	/**
 	 * Applies the store's admin-set body font (store.themeFontFamily, edited on the admin
@@ -31,7 +32,7 @@
 	})
 	const googleHref = $derived(
 		GOOGLE[raw.toLowerCase()]
-			? `https://fonts.googleapis.com/css2?family=${GOOGLE[raw.toLowerCase()]}&display=swap`
+			? sameOriginFontsHref(`https://fonts.googleapis.com/css2?family=${GOOGLE[raw.toLowerCase()]}&display=swap`)
 			: ''
 	)
 
