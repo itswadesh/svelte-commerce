@@ -98,6 +98,24 @@ describe('the proxy keeps the session', () => {
 		expect(seen[0].headers.get('cookie')).toBe('connect.sid=t')
 	})
 
+	it('answers a preflight itself and lets no other origin read an answer', async () => {
+		const { seen, fetchFn } = engine(() =>
+			Response.json({ data: record }, { headers: { 'access-control-allow-origin': 'https://evil.example', 'access-control-allow-credentials': 'true' } })
+		)
+		const pre = await proxyApiRequest(
+			new Request('https://shop.example/backend/x/identity/me', { method: 'OPTIONS', headers: { origin: 'https://evil.example', 'access-control-request-method': 'GET' } }),
+			ENGINE,
+			fetchFn,
+			'/backend'
+		)
+		expect(pre.status).toBe(204)
+		expect(pre.headers.has('access-control-allow-origin')).toBe(false)
+		expect(seen).toHaveLength(0)
+		const res = await through('/x/identity/me', fetchFn, { origin: 'https://evil.example' })
+		expect(res.headers.has('access-control-allow-origin')).toBe(false)
+		expect(res.headers.has('access-control-allow-credentials')).toBe(false)
+	})
+
 	it('is Secure everywhere but plain-http loopback', () => {
 		expect(secureFor(new URL('https://shop.example/'))).toBe(true)
 		expect(secureFor(new URL('http://shop.example/'))).toBe(true)

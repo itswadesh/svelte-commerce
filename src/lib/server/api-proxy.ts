@@ -99,6 +99,10 @@ export const proxyApiRequest = async (
 	headers.set('x-forwarded-host', source.host)
 	headers.set('x-forwarded-proto', source.protocol === 'https:' || !plainHttpHost(source.hostname) ? 'https' : 'http')
 	const bridged = stripPrefix !== ''
+	// The connector's calls come from this origin and need no CORS. The engine answers a preflight for
+	// any Origin, which would let another site's script read a shopper's answers through this proxy with
+	// the session attached; so a preflight is answered here, granting nothing.
+	if (bridged && request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { allow: 'GET, POST, PUT, PATCH, DELETE' } })
 	const session = bridged ? bridgeRequest(headers) : undefined
 
 	const init: RequestInit & { duplex?: 'half' } = { method: request.method, headers, redirect: 'manual' }
@@ -114,6 +118,8 @@ export const proxyApiRequest = async (
 		const responseHeaders = new Headers(response.headers)
 		responseHeaders.delete('content-encoding')
 		responseHeaders.delete('content-length')
+		// Nor may an engine answer through the connector's mount grant another origin a read (above).
+		if (bridged) for (const name of [...responseHeaders.keys()]) if (name.startsWith('access-control-')) responseHeaders.delete(name)
 		const answer = new Response(response.body, { status: response.status, statusText: response.statusText, headers: responseHeaders })
 		return session ? await bridgeResponse(source.pathname.slice(stripPrefix.length), answer, session, secureFor(source)) : answer
 	} catch (err) {
