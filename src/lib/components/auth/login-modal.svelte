@@ -145,6 +145,8 @@
 		} else if (loginModule.step !== 2) {
 			otpCooldownStarted = false
 			triedOtp = ''
+			// Another number may get another engine's answer; the next code says its own length.
+			codeLength = null
 		}
 	})
 
