@@ -29,7 +29,9 @@ describe('the store’s header code and consent', () => {
 	it('keeps only inert tags for the server, and holds everything that can run', () => {
 		const { inert, code } = splitHeaderCode(`${VERIFY}\n<link rel="preconnect" href="https://example.com">\n<!-- Meta -->\n${PIXEL}\n<iframe src="https://x.example"></iframe>`)
 		expect(inert).toContain('google-site-verification')
-		expect(inert).toContain('<link rel="preconnect"')
+		// A preconnect opens a connection to another site: it waits too.
+		expect(inert).not.toContain('preconnect')
+		expect(code).toContain('<link rel="preconnect"')
 		expect(inert).not.toMatch(/<script|<noscript|<iframe|<img/)
 		expect(code).toContain('<script>')
 		expect(code).toContain('<noscript>')
@@ -73,5 +75,8 @@ describe('the store’s header code and consent', () => {
 		saveConsent({ ad_storage: 'granted', analytics_storage: 'denied' })
 		runThankYouCode(html, { orderNo: 'GC-1' })
 		expect(document.getElementById('thanks')?.textContent).toBe('GC-1')
+		// A later choice in the banner on the same page does not run it twice.
+		runThankYouCode(html, { orderNo: 'GC-1' })
+		expect(document.querySelectorAll('#thanks')).toHaveLength(1)
 	})
 })

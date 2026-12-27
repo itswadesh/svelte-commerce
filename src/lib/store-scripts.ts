@@ -21,29 +21,8 @@ export function fillOrderCode(html: string, order: { orderNo?: unknown; total?: 
 	return html.replace(/\{\{\s*(order_number|order_id|total|currency)\s*\}\}/g, (_, k: string) => values[k])
 }
 
-// The parts of a store's header code that run nothing and send nothing by themselves: <meta>
-// (Search Console and other site verification, which must be in the server's HTML) and <link>,
-// <style> and <title>, without an inline event handler. Everything else (scripts, <noscript>
-// pixels, iframes, images) can track the shopper.
-const INERT = /<meta\b[^>]*>|<link\b[^>]*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<title\b[^>]*>[\s\S]*?<\/title\s*>/gi
-const HANDLER = /\son[a-z]+\s*=/i
-
-/**
- * A store's header code split in two: `inert`, which the server writes into every page, and
- * `code`, which waits for the shopper's yes to marketing (store-header-code.svelte). Merchants paste
- * their Meta and Google pixels here, so nothing that could run is let through before consent.
- */
-export function splitHeaderCode(html: string | null | undefined): { inert: string; code: string } {
-	const inert: string[] = []
-	const code = String(html ?? '').replace(INERT, (tag) => {
-		if (HANDLER.test(tag)) return tag
-		inert.push(tag)
-		return ''
-	})
-	// Comments say nothing to anyone; what is left over is the code, or nothing.
-	const rest = code.replace(/<!--[\s\S]*?-->/g, '').trim()
-	return { inert: inert.join('\n'), code: rest }
-}
+// The header code's split, before consent and after it, lives in header-code.ts.
+export { splitHeaderCode } from '$lib/header-code'
 
 // HTML put in with innerHTML never runs its scripts, so each <script> is made afresh.
 export function runStoreCode(html: string, target: HTMLElement = document.body) {

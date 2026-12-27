@@ -139,6 +139,15 @@
 		// The store's own thank-you page code (GoCommerce D527), once per order.
 		if (sale) untrack(() => runThankYouCode(page.data?.store?.plugins?.headerScripts?.thankYouHtml, toPurchase(orders), currencyCode))
 	})
+	// It waits for a yes to marketing; one given here, in the banner, runs it then (still once per
+	// order: runThankYouCode keeps count).
+	$effect(() => {
+		if (!sale) return
+		const onChoice = () =>
+			untrack(() => runThankYouCode(page.data?.store?.plugins?.headerScripts?.thankYouHtml, toPurchase(orders), currencyCode))
+		window.addEventListener('consentchange', onChoice)
+		return () => window.removeEventListener('consentchange', onChoice)
+	})
 
 	// A gateway's webhook usually lands soon after the shopper does, so the page looks again for a
 	// while, then leaves it to the email and the orders page.
