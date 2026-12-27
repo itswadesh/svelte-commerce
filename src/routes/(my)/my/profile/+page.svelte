@@ -46,6 +46,8 @@
 	let codeLength = $state<number | null>(null)
 	const boxes = $derived(codeBoxes(codeLength))
 	let busy = $state(false)
+	// The code last sent to be checked (see the effect below).
+	let triedOtp = ''
 	let phoneError = $state('')
 
 	const message = (e: unknown) => codeLockedMessage(e) ?? ((e as { message?: string })?.message || 'Something went wrong. Please try again.')
@@ -57,6 +59,7 @@
 		try {
 			codeLength = codeLengthFrom(await profileService.requestPhoneLink({ phone: profileModule.profile.phone }))
 			otp = ''
+			triedOtp = ''
 			codeSent = true
 		} catch (e) {
 			phoneError = message(e)
@@ -67,6 +70,7 @@
 
 	async function verifyPhone() {
 		if (busy || !codeComplete(otp, codeLength)) return
+		triedOtp = otp
 		busy = true
 		phoneError = ''
 		try {
@@ -75,17 +79,22 @@
 			profileModule.profile.phoneVerified = true
 			provedPhone = me.phone
 			codeSent = false
+			// Spent now: left in the boxes, the effect below would send it again once busy clears.
+			otp = ''
 		} catch (e) {
 			phoneError = message(e)
+			// Cleared, so typing it again is the shopper's choice and is checked again.
 			otp = ''
+			triedOtp = ''
 		} finally {
 			busy = false
 		}
 	}
 
-	// The last box checks the code, as on the sign-in form.
+	// The last box checks the code, as on the sign-in form, and a code once only: the effect runs
+	// again when busy clears, and a code already tried is not sent again by itself.
 	$effect(() => {
-		if (codeFilled(otp, codeLength)) verifyPhone()
+		if (codeFilled(otp, codeLength) && otp !== triedOtp && !busy) verifyPhone()
 	})
 </script>
 
