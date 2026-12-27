@@ -2,6 +2,7 @@
 	import type { CarouselAPI } from '$lib/components/ui/carousel/context.js'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { getYoutubeId } from '$lib/core/logic/index.js'
+	import YoutubeVideo from '$lib/components/common/youtube-video.svelte'
 	import * as Carousel from '$lib/components/ui/carousel/index.js'
 	import { onMount } from 'svelte'
 
@@ -54,19 +55,7 @@
 				<Carousel.Item style="flex-basis: {flexBasis}%; padding-left: {block.metadata.gridColumnGap ?? 8}px;">
 					<div role="button" tabindex="0">
 						{#if youtubeId}
-							<div class="relative aspect-square w-full">
-								<iframe
-									width="100%"
-									height="100%"
-									class="aspect-square"
-									src="https://www.youtube.com/embed/{youtubeId}?rel=0&modestbranding=1&playsinline=1"
-									title="Video"
-									frameborder="0"
-									allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-									allowfullscreen
-									loading="lazy"
-								></iframe>
-							</div>
+							<YoutubeVideo id={youtubeId} />
 						{:else if isVideoURL(img.file)}
 							<video height="100%" width="100%" class="aspect-square w-full" loop autoplay muted>
 								<source src={img.file} />

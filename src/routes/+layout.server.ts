@@ -8,6 +8,7 @@ import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/
 import { tradeOffer } from '$lib/server/trade-portal'
 import { pluginOn } from '$lib/server/store-plugins'
 import { googleFontCss, latinFontFiles } from '$lib/server/font-css'
+import { sameOriginFontCss } from '$lib/fonts'
 import { logoShape } from '$lib/server/logo-shape'
 import { themeFontsHref } from '$lib/composer/theme-tokens.js'
 import { withStreetFaces } from '$lib/theme/default/street-faces.js'
@@ -99,7 +100,8 @@ export async function load(event: any) {
 	// The logo's real shape, so the header draws it at its own width from the first paint
 	// (logo-shape.ts). Read alongside the fonts: neither waits on the other.
 	const [fontsCss, logo] = await Promise.all([
-		fontsHref ? googleFontCss(fontsHref) : '',
+		// The font files from the store's own address (src/lib/fonts.ts), never Google's.
+		fontsHref ? googleFontCss(fontsHref).then(sameOriginFontCss) : '',
 		logoShape(data?.store?.logo, {
 			fetcher: event.fetch,
 			base: event.url?.origin,

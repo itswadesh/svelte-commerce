@@ -4,8 +4,9 @@
 // first paint: on mobile data it held FCP at 2.1 s where stores without a theme font paint at 1.3 s
 // (2026-12-14, Lighthouse "render-blocking requests", ~760 ms). The stylesheet is only @font-face
 // rules, the same for every visitor with a current browser, so the server asks for it once per
-// address and the page carries it inline. The font files still come from fonts.gstatic.com with the
-// stylesheet's own font-display=swap, so text paints exactly as it did, only sooner.
+// address and the page carries it inline. The font files come from the store's own address
+// (src/lib/fonts.ts, routes/fonts), with the stylesheet's own font-display=swap, so no shopper's
+// browser asks Google for anything.
 
 const GOOGLE = 'https://fonts.googleapis.com/css2?'
 // Google answers each browser with the format it supports. Every browser this storefront supports
@@ -51,7 +52,7 @@ export async function googleFontCss(href: string, fetcher: typeof fetch = fetch,
 export function latinFontFiles(css: string, max = 2): string[] {
 	const files: string[] = []
 	for (const [, block] of css.matchAll(/\/\* latin \*\/\s*@font-face\s*\{([^}]*)\}/g)) {
-		const url = /url\((https:\/\/fonts\.gstatic\.com\/[^)\s'"]+\.woff2)\)/.exec(block)?.[1]
+		const url = /url\(((?:https:\/\/fonts\.gstatic\.com|\/fonts\/gstatic)\/[^)\s'"]+\.woff2)\)/.exec(block)?.[1]
 		if (url && !files.includes(url)) files.push(url)
 		if (files.length >= max) break
 	}

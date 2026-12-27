@@ -6,8 +6,9 @@
 	import { loadThemeStyles, loadedThemeStyles, themePackage } from '$lib/theme/registry.js'
 	import { getThemeFontsUrl, preloadsInter, themeBarColor } from '$lib/theme/index.js'
 	import interLatin from '$lib/assets/fonts/inter-latin.woff2?url'
+	import { sameOriginFontsHref } from '$lib/fonts'
 	import { setUserState } from '$lib/core/stores/index.js'
-	import KlaviyoPlugin from '$lib/core/components/plugins/klaviyo-plugin.svelte'
+	import KlaviyoConsent from '$lib/components/common/klaviyo-consent.svelte'
 	import AdTags from '$lib/components/common/ad-tags.svelte'
 	import ChatWidget from '$lib/components/common/chat-widget.svelte'
 	import { PRIVATE_QUERY, siteAnalytics } from '$lib/ad-tags'
@@ -376,11 +377,11 @@
 	{#if preloadInter}
 		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
 	{/if}
+	<!-- A theme's or store's Google font comes from the store's own address (src/lib/fonts.ts), so
+	     no visitor's browser asks Google for anything before, or without, a cookie choice. -->
 	{#if themeFontsUrl}
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-		<link rel="preload" as="style" href={themeFontsUrl} />
-		<link href={themeFontsUrl} rel="stylesheet" />
+		<link rel="preload" as="style" href={sameOriginFontsHref(themeFontsUrl)} />
+		<link href={sameOriginFontsHref(themeFontsUrl)} rel="stylesheet" />
 	{/if}
 	{#if themeStyleTag}
 		{@html themeStyleTag}
@@ -389,7 +390,6 @@
 		{@html paletteStyleTag}
 	{/if}
 	{#if tokenFontsUrl}
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 		{#if tokenFontsTag}
 			<!-- The font files themselves, started with the document (font-css.ts latinFontFiles). -->
 			{#each data?.fontCss?.preload ?? [] as file (file)}
@@ -397,7 +397,7 @@
 			{/each}
 			{@html tokenFontsTag}
 		{:else}
-			<link href={tokenFontsUrl} rel="stylesheet" />
+			<link href={sameOriginFontsHref(tokenFontsUrl)} rel="stylesheet" />
 		{/if}
 	{/if}
 	{#if tokenStyleTag}
@@ -422,7 +422,7 @@
 <ColorPalette />
 <StorePalette />
 <StoreFont />
-<KlaviyoPlugin storeData={data?.store} />
+<KlaviyoConsent storeData={data?.store} />
 <GoogleStoreWidget widget={data?.store?.plugins?.googleStoreWidget} />
 <!-- Google Analytics, Ads and Tag Manager too: core's GoogleAnalytics loaded them in the head of
      every page, before any cookie choice. -->

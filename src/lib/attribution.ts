@@ -7,7 +7,7 @@
 // It follows the cookie banner's analytics choice (ad-tags.ts): recorded with the shopper's leave,
 // not in an opt-in region before they answer, and forgotten when they refuse.
 
-import { consentAllows } from '$lib/ad-tags'
+import { consentAllows } from '$lib/consent'
 
 export const ATTRIBUTION_KEY = 'gc_attribution'
 const DAYS = 30
@@ -79,17 +79,15 @@ export function captureLanding({
 	href,
 	referrer,
 	storage,
-	timeZone,
 	now = new Date()
 }: {
 	href: string
 	referrer: string
 	storage: Storage
-	timeZone: string
 	now?: Date
 }) {
 	try {
-		if (!consentAllows('analytics_storage', storage.getItem('user_consent'), timeZone)) {
+		if (!consentAllows('analytics_storage', storage.getItem('user_consent'))) {
 			storage.removeItem(ATTRIBUTION_KEY)
 			return
 		}

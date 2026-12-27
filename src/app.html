@@ -39,11 +39,11 @@
 			}
 			document.addEventListener('click', window.__earlyTap, true)
 		</script>
-		<!-- Google Consent Mode v2 defaults, set before any tag loads. Regions that require opt-in
-		     (EEA, UK, Switzerland) start denied until the visitor chooses in the cookie banner
-		     (consent-banner.svelte); the region-specific default wins over the general one. A
-		     returning visitor's saved choice is re-applied here too, so tags never run on the default
-		     first. -->
+		<!-- Google Consent Mode v2 defaults, set before any tag loads: denied everywhere, India
+		     included, until the visitor chooses in the cookie banner (consent-banner.svelte). The
+		     storefront's own tags wait for that choice as well (consent.ts), so this only decides what
+		     a Google tag a store pasted into its header may do. A returning visitor's saved choice is
+		     re-applied here too, so tags never run on the default first. -->
 		<script>
 			window.dataLayer = window.dataLayer || []
 			function gtag() {
@@ -55,49 +55,6 @@
 				ad_personalization: 'denied',
 				analytics_storage: 'denied',
 				personalization_storage: 'denied',
-				functionality_storage: 'granted',
-				security_storage: 'granted',
-				region: [
-					'AT',
-					'BE',
-					'BG',
-					'HR',
-					'CY',
-					'CZ',
-					'DK',
-					'EE',
-					'FI',
-					'FR',
-					'DE',
-					'GR',
-					'HU',
-					'IE',
-					'IT',
-					'LV',
-					'LT',
-					'LU',
-					'MT',
-					'NL',
-					'PL',
-					'PT',
-					'RO',
-					'SK',
-					'SI',
-					'ES',
-					'SE',
-					'IS',
-					'LI',
-					'NO',
-					'GB',
-					'CH'
-				]
-			})
-			gtag('consent', 'default', {
-				ad_storage: 'granted',
-				ad_user_data: 'granted',
-				ad_personalization: 'granted',
-				analytics_storage: 'granted',
-				personalization_storage: 'granted',
 				functionality_storage: 'granted',
 				security_storage: 'granted'
 			})
