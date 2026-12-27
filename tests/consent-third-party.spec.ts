@@ -139,6 +139,42 @@ test.describe('cookie consent', () => {
 		})
 	}
 
+	test('the store’s own header code: verification tags in the page, scripts only after Accept all', async ({ browser }) => {
+		const plugin = (body: unknown) =>
+			fetch(ENGINE + '/api/admin/plugins/header-scripts', {
+				method: 'PATCH',
+				headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+				body: JSON.stringify(body)
+			})
+		const VERIFY = '<meta name="google-site-verification" content="consent-flow-check" />'
+		const CODE = '<script>window.__storeCode = 1</script><noscript><img src="https://www.facebook.com/tr?id=1" /></noscript>'
+		expect((await plugin({ enabled: true, settings: { html: VERIFY + CODE } })).ok).toBe(true)
+		try {
+			// The server's HTML carries the verification tag and none of the code.
+			await expect
+				.poll(async () => (await (await fetch(STORE + '/')).text()).includes('consent-flow-check'), { timeout: 110_000, intervals: [2000] })
+				.toBe(true)
+			const html = await (await fetch(STORE + '/')).text()
+			expect(html).toContain('<meta name="google-site-verification" content="consent-flow-check"')
+			// The page's data carries the store's settings as an escaped string; the code itself is
+			// not in the markup.
+			expect(html).not.toContain('<script>window.__storeCode')
+			expect(html).not.toContain('<noscript><img src="https://www.facebook.com/tr')
+
+			const context = await browser.newContext({ viewport: { width: 360, height: 780 }, timezoneId: 'Asia/Kolkata' })
+			const page = await context.newPage()
+			await stubVendors(page)
+			await page.goto(STORE + '/', { waitUntil: 'load' })
+			const banner = await bannerAfterInteraction(page, { width: 360, height: 780 })
+			expect(await page.evaluate(() => (window as any).__storeCode)).toBeUndefined()
+			await banner.getByRole('button', { name: 'Accept all' }).click()
+			await expect.poll(() => page.evaluate(() => (window as any).__storeCode)).toBe(1)
+			await context.close()
+		} finally {
+			await plugin({ enabled: false })
+		}
+	})
+
 	test('a refusal is remembered: the next visit loads nothing and does not ask again', async ({ browser }) => {
 		const context = await browser.newContext({ viewport: { width: 360, height: 780 }, timezoneId: 'Asia/Kolkata' })
 		const page = await context.newPage()

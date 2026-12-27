@@ -1,13 +1,19 @@
 <script module lang="ts">
 	import { enabledTags } from '$lib/ad-tags'
 	import { resolveKlaviyoConfig } from '$lib/klaviyo'
+	import { splitHeaderCode } from '$lib/store-scripts'
+
+	// The store's own pasted code that can run (store-header-code.svelte), or thank-you page code.
+	const runsStoreCode = (p: Record<string, any> | null | undefined) =>
+		!!p?.headerScripts?.active && (!!splitHeaderCode(p.headerScripts.html).code || !!String(p.headerScripts.thankYouHtml ?? '').trim())
 
 	/**
 	 * A store that runs anything that tracks has something to ask about: a tag or pixel
-	 * (ad-tags.svelte), or Klaviyo (klaviyo-consent.svelte). Every one of them waits for the answer.
+	 * (ad-tags.svelte), Klaviyo (klaviyo-consent.svelte), or code the store pasted in itself. Every
+	 * one of them waits for the answer.
 	 */
 	export const asksConsent = (plugins: Record<string, any> | null | undefined) =>
-		Object.keys(enabledTags(plugins)).length > 0 || resolveKlaviyoConfig(plugins ?? undefined).active
+		Object.keys(enabledTags(plugins)).length > 0 || resolveKlaviyoConfig(plugins ?? undefined).active || runsStoreCode(plugins)
 
 	/** Shows the banner again, so a choice is as easy to change or take back as it was to make. */
 	export const openConsentBanner = () => window.dispatchEvent(new Event('consentopen'))
@@ -55,7 +61,8 @@
 			banner?.focus()
 		}
 		window.addEventListener('consentopen', reopen)
-		const stop = savedConsent() ? () => {} : onFirstInteraction(() => (showBanner = true))
+		// A saved choice that cannot be read is no choice: the shopper is asked again.
+		const stop = parseConsent(savedConsent()) ? () => {} : onFirstInteraction(() => (showBanner = true))
 		return () => {
 			window.removeEventListener('consentopen', reopen)
 			stop()

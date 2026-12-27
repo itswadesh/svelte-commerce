@@ -31,10 +31,9 @@ describe('the consent state', () => {
 		expect(consentAllows('ad_storage', null)).toBe(false)
 		expect(consentAllows('analytics_storage', '')).toBe(false)
 		expect(consentAllows('analytics_storage', '{broken')).toBe(false)
-		expect(parseConsent(JSON.stringify({ ad_storage: 'granted', analytics_storage: 'maybe' }))).toEqual({
-			ad_storage: 'granted',
-			analytics_storage: 'denied'
-		})
+		// Half a choice, or one in another shape, is no choice: the banner asks again.
+		expect(parseConsent(JSON.stringify({ ad_storage: 'granted', analytics_storage: 'maybe' }))).toBeNull()
+		expect(parseConsent('{}')).toBeNull()
 	})
 
 	it('a saved choice is kept, handed to Google and announced', () => {
@@ -120,5 +119,40 @@ describe('a yes taken back', () => {
 		saveConsent({ ad_storage: 'denied', analytics_storage: 'denied' })
 		expect(document.cookie).not.toContain('_ga=')
 		document.cookie = 'litekart_store_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+	})
+})
+
+describe('another tab', () => {
+	it('a yes taken back in another tab reaches this one, and an unreadable choice is a no', () => {
+		const heard = vi.fn()
+		window.addEventListener('consentchange', (e) => heard((e as CustomEvent).detail))
+		window.dispatchEvent(
+			new StorageEvent('storage', { key: 'user_consent', newValue: JSON.stringify({ ad_storage: 'denied', analytics_storage: 'granted' }) })
+		)
+		expect(heard).toHaveBeenLastCalledWith({ ad_storage: 'denied', analytics_storage: 'granted' })
+		window.dispatchEvent(new StorageEvent('storage', { key: 'user_consent', newValue: '{broken' }))
+		expect(heard).toHaveBeenLastCalledWith({ ad_storage: 'denied', analytics_storage: 'denied' })
+		window.dispatchEvent(new StorageEvent('storage', { key: 'cart', newValue: 'x' }))
+		expect(heard).toHaveBeenCalledTimes(2)
+	})
+
+	it('stops Klaviyo in this tab when the other tab says no', async () => {
+		localStorage.setItem('user_consent', JSON.stringify({ ad_storage: 'granted', analytics_storage: 'granted' }))
+		const { unmount } = render(KlaviyoConsent, { storeData: KLAVIYO })
+		await tick()
+		expect(document.getElementById('klaviyo-shim')).not.toBeNull()
+		// The other tab saves its no (the browser shares the storage) and tells this one.
+		const no = JSON.stringify({ ad_storage: 'denied', analytics_storage: 'denied' })
+		localStorage.setItem('user_consent', no)
+		window.dispatchEvent(new StorageEvent('storage', { key: 'user_consent', newValue: no }))
+		await tick()
+		// klaviyo.js had not loaded yet, so there is no reload; from now on nothing is queued.
+		window.dispatchEvent(new Event('pointerdown'))
+		await tick()
+		expect(document.querySelector('script[src*="static.klaviyo.com"]')).toBeNull()
+		delete w._klOnsite
+		klaviyoIdentify({ email: 'shopper@example.com' })
+		expect(w._klOnsite).toBeUndefined()
+		unmount()
 	})
 })

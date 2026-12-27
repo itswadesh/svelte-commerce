@@ -16,30 +16,59 @@ const TTL = 24 * 60 * 60 * 1000
 const FAILED_TTL = 5 * 60 * 1000
 const MAX = 200
 
+// A stylesheet is a few dozen kilobytes; an answer bigger than this is not one.
+const MAX_CSS_BYTES = 256 * 1024
+
 const cache = new Map<string, { at: number; ttl: number; css: string }>()
+// Reads in flight, so the visitors who arrive together while Google answers share one request.
+const inflight = new Map<string, Promise<string>>()
+
+/**
+ * An abort signal that fires after `ms`. A timer of its own rather than AbortSignal.timeout, so a
+ * test's fake clock can run it out.
+ */
+export function timeoutSignal(ms: number): AbortSignal {
+	const controller = new AbortController()
+	const timer = setTimeout(() => controller.abort(new DOMException('timed out', 'TimeoutError')), ms)
+	;(timer as { unref?: () => void }).unref?.()
+	return controller.signal
+}
 
 /**
  * The stylesheet behind a Google Fonts css2 address, or '' when it is not one, or Google did not
- * answer in time: the page then keeps its <link>, as before. Only fonts.googleapis.com addresses are
+ * answer in time with a stylesheet (text/css, at most 256 KB): the page then uses the theme's
+ * fallback face, and Google is asked again after FAILED_TTL. Only fonts.googleapis.com addresses are
  * fetched, so a store setting cannot point the server at anything else.
  */
 export async function googleFontCss(href: string, fetcher: typeof fetch = fetch, now = Date.now()): Promise<string> {
 	if (!href.startsWith(GOOGLE)) return ''
 	const hit = cache.get(href)
 	if (hit && now - hit.at < hit.ttl) return hit.css
-	let css = ''
+	const pending = inflight.get(href)
+	if (pending) return pending
+	const read = (async () => {
+		let css = ''
+		try {
+			const res = await fetcher(href, { headers: { 'user-agent': UA }, signal: timeoutSignal(1500) })
+			const type = res.headers?.get('content-type') ?? ''
+			const size = Number(res.headers?.get('content-length') ?? 0)
+			const body = res.ok && type.startsWith('text/css') && size <= MAX_CSS_BYTES ? await res.text() : ''
+			// Written into a <style>, so nothing that could close it gets through.
+			if (body.length <= MAX_CSS_BYTES && body.includes('@font-face') && !/<\/?style|<\/?script/i.test(body)) css = body.trim()
+		} catch {
+			// A slow or missing answer costs the page nothing: it keeps the theme's fallback face.
+		}
+		cache.delete(href)
+		cache.set(href, { at: now, ttl: css ? TTL : FAILED_TTL, css })
+		if (cache.size > MAX) cache.delete(cache.keys().next().value as string)
+		return css
+	})()
+	inflight.set(href, read)
 	try {
-		const res = await fetcher(href, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(1500) })
-		const body = res.ok ? await res.text() : ''
-		// Written into a <style>, so nothing that could close it gets through.
-		if (body.includes('@font-face') && !/<\/?style|<\/?script/i.test(body)) css = body.trim()
-	} catch {
-		// A slow or missing answer costs the page nothing: it keeps the <link>.
+		return await read
+	} finally {
+		inflight.delete(href)
 	}
-	cache.delete(href)
-	cache.set(href, { at: now, ttl: css ? TTL : FAILED_TTL, css })
-	if (cache.size > MAX) cache.delete(cache.keys().next().value as string)
-	return css
 }
 
 /**
@@ -62,4 +91,5 @@ export function latinFontFiles(css: string, max = 2): string[] {
 /** Forget every kept stylesheet: for tests. */
 export function forgetFontCss() {
 	cache.clear()
+	inflight.clear()
 }
