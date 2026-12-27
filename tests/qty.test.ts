@@ -146,3 +146,28 @@ describe("a pack's own minimum", () => {
 		expect(lineMinLabel({ ...box, packMinQuantity: 1 })).toBe('')
 	})
 })
+
+describe('a Pack of 12 beside a Single minimum of 2', () => {
+	// The Single variant is sold in twos; its Pack of 12 has a minimum of 1, or none of its own.
+	const own = { id: 'l1', productId: 'p', variantId: 'v', qty: 1, variantMinQuantity: 2, packUnits: 12, packMinQuantity: 1 }
+	const blank = { ...own, packMinQuantity: null }
+	it('lets the cart take one pack, whether its own minimum says 1 or is blank', () => {
+		expect(lineFloor(own, [own])).toBe(1)
+		expect(lineFloor(blank, [blank])).toBe(1)
+		expect(lineMinLabel(own)).toBe('')
+		expect(lineMinLabel(blank)).toBe('')
+	})
+	it("keeps the Single's minimum on the Single line", () => {
+		const single = { id: 'l2', productId: 'p', variantId: 'v', qty: 2, variantMinQuantity: 2, packUnits: null, packMinQuantity: null }
+		expect(lineFloor(single, [single, own])).toBe(2)
+		expect(lineMinLabel(single)).toBe('Minimum order: 2')
+		// A blank pack's twelve units count toward the Single's two, as the engine counts them.
+		expect(lineFloor(single, [single, blank])).toBe(1)
+	})
+	it('holds a blank pack to enough whole packs for a larger minimum in units', () => {
+		const pair = { ...blank, packUnits: 2, variantMinQuantity: 5 }
+		expect(lineFloor(pair, [pair])).toBe(3)
+		expect(lineMinLabel(pair)).toBe('Minimum order: 3')
+		expect(lineMinLabel({ ...blank, variantMinQuantity: null, minQuantity: 30 })).toBe('Minimum order: 3')
+	})
+})
