@@ -1,12 +1,18 @@
 /**
  * Headers every storefront response carries (owner standard, standards/security.md).
  *
- * No full Content-Security-Policy yet. SvelteKit's inline bootstrap, a store's own header scripts,
- * analytics and the payment SDKs each need an allowance nobody has tested, and a CSP once left the
- * admin panel rendering nothing. `frame-ancestors` is the one directive that touches none of them,
- * so it is sent alone. The theme editor's preview pages set their own (D126, D131), naming the
- * panel that framed them, and those are left as they are. Elsewhere the store may be framed by
- * itself and by its own engine, whose panel shows the storefront in a frame.
+ * The Content-Security-Policy is SvelteKit's (kit.csp in svelte.config.js): scripts held to the
+ * page's nonce, and 'strict-dynamic' for what those load. SvelteKit sends it as report-only, and it
+ * is made the enforced policy here, after the page cache, for two reasons: the cache (html-cache.ts)
+ * keeps no page with an enforced policy (it gives each copy of a kept page a fresh nonce in the
+ * report-only one), and the theme editor's preview pages
+ * (D126, D131) set their own `frame-ancestors`, naming the panel that framed them, which SvelteKit's
+ * header would otherwise replace. Every page gets a `frame-ancestors`: the preview's own, or the store
+ * itself and its own engine, whose panel shows the storefront in a frame. A response SvelteKit wrote
+ * no policy for (an endpoint, a redirect) still gets `object-src 'none'; base-uri 'self'`.
+ *
+ * GOCOMMERCE_CSP_REPORT_ONLY=1 on the storefront's server leaves the policy report-only, if a store's
+ * scripts turn out to need something it refuses; the reports (/x/csp-report) then say what.
  *
  * No `includeSubDomains` on HSTS: a merchant's own domain may have subdomains this storefront knows
  * nothing about. Browsers ignore the header on plain HTTP, so local development is unaffected.
@@ -46,10 +52,30 @@ export function withNoindex(response: Response): Response {
 	}
 }
 
-export function withSecurityHeaders(response: Response, ancestors: string): Response {
+/** What every response enforces besides `frame-ancestors` when SvelteKit wrote no policy for it. */
+export const ENFORCED = "object-src 'none'; base-uri 'self'"
+
+const FRAME_ANCESTORS = /(?:^|;)\s*frame-ancestors\s[^;]*/i
+
+/**
+ * The enforced Content-Security-Policy for a response: SvelteKit's report-only policy, when there is
+ * one and it is not to stay report-only, with the response's own `frame-ancestors` (a preview page's)
+ * or the store's.
+ */
+export function enforcedPolicy(own: string | null, reported: string | null, ancestors: string, reportOnly = false): string {
+	const frame = (own && FRAME_ANCESTORS.exec(own)?.[0].replace(/^;?\s*/, '')) || `frame-ancestors ${ancestors}`
+	if (reported && !reportOnly) return `${reported}; ${frame}`
+	return own ?? `${frame}; ${ENFORCED}`
+}
+
+const keepReportOnly = () => typeof process !== 'undefined' && process.env?.GOCOMMERCE_CSP_REPORT_ONLY === '1'
+
+export function withSecurityHeaders(response: Response, ancestors: string, reportOnly = keepReportOnly()): Response {
 	const add = (headers: Headers) => {
 		for (const [name, value] of Object.entries(FIXED)) if (!headers.has(name)) headers.set(name, value)
-		if (!headers.has('content-security-policy')) headers.set('content-security-policy', `frame-ancestors ${ancestors}`)
+		const reported = headers.get('content-security-policy-report-only')
+		headers.set('content-security-policy', enforcedPolicy(headers.get('content-security-policy'), reported, ancestors, reportOnly))
+		if (reported && !reportOnly) headers.delete('content-security-policy-report-only')
 	}
 	try {
 		add(response.headers)

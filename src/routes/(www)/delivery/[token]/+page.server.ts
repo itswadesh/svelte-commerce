@@ -1,3 +1,4 @@
+import { sameOriginActions } from '$lib/server/same-origin'
 import { error, fail } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 import { engineFor } from '$lib/server/affiliate'
@@ -27,7 +28,7 @@ export const load: PageServerLoad = async (event) => {
 	}
 }
 
-export const actions: Actions = {
+export const actions = sameOriginActions<Actions>({
 	default: async (event) => {
 		const { params, url, fetch, request } = event
 		const answer = deliveryAnswer(await request.formData())
@@ -41,4 +42,4 @@ export const actions: Actions = {
 		if (!res.ok) return fail(res.status, { message: body?.error?.message ?? 'We could not save your answer.' })
 		return { done: answer.choice, passed: !!body?.data?.passed }
 	}
-}
+})
