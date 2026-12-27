@@ -79,7 +79,7 @@ async function signUpByPhone(page: Page, phone: string) {
 	})
 	if (!res.ok) throw new Error(`register: ${res.status} ${await res.text()}`)
 	const fresh = await res.json()
-	await page.route('**/x/identity/otp', (r) => r.fulfill({ status: 202, json: { data: { expires_in_minutes: 10 } } }))
+	await page.route('**/x/identity/otp', (r) => r.fulfill({ status: 202, json: { data: { expires_in_minutes: 10, code_length: 6 } } }))
 	await page.route('**/x/identity/otp/verify', (r) =>
 		r.fulfill({ json: r.request().postDataJSON()?.ask_if_new === true ? { data: { new_phone: true, phone_token: 'proof' } } : fresh })
 	)
@@ -90,7 +90,7 @@ async function signUpByPhone(page: Page, phone: string) {
 	await page.locator('input[type=tel]:visible').fill(phone)
 	await page.getByRole('button', { name: 'Send code' }).click()
 	await expect(page.getByRole('heading', { name: 'Check your phone' })).toBeVisible()
-	await page.keyboard.type('4321')
+	await page.keyboard.type('654321')
 	await expect(page.getByRole('heading', { name: /complete your profile/i })).toBeVisible()
 	await page.getByLabel(/full name/i).fill('Asha Verma')
 	await page.getByRole('button', { name: /^continue$/i }).click()

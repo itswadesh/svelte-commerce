@@ -9,6 +9,7 @@
 	import { profileService } from '$lib/core/services/index.js'
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { fly, fade } from '$lib/motion'
+	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom } from '$lib/utils/code-length'
 
 	const profileModule = new MyProfileModule()
 	const userState = getUserState()
@@ -36,6 +37,9 @@
 
 	let codeSent = $state(false)
 	let otp = $state('')
+	// The digits the engine said the code has; null until it says (see code-length.ts).
+	let codeLength = $state<number | null>(null)
+	const boxes = $derived(codeBoxes(codeLength))
 	let busy = $state(false)
 	let phoneError = $state('')
 
@@ -46,7 +50,7 @@
 		busy = true
 		phoneError = ''
 		try {
-			await profileService.requestPhoneLink({ phone: profileModule.profile.phone })
+			codeLength = codeLengthFrom(await profileService.requestPhoneLink({ phone: profileModule.profile.phone }))
 			otp = ''
 			codeSent = true
 		} catch (e) {
@@ -57,7 +61,7 @@
 	}
 
 	async function verifyPhone() {
-		if (busy || otp.length !== 4) return
+		if (busy || !codeComplete(otp, codeLength)) return
 		busy = true
 		phoneError = ''
 		try {
@@ -74,9 +78,9 @@
 		}
 	}
 
-	// The fourth digit checks the code, as on the sign-in form.
+	// The last box checks the code, as on the sign-in form.
 	$effect(() => {
-		if (otp.length === 4) verifyPhone()
+		if (codeFilled(otp, codeLength)) verifyPhone()
 	})
 </script>
 
@@ -137,8 +141,8 @@
 									<p class="text-xs text-muted-foreground">Verify it to sign in with your phone as well. Include the country code, such as +91.</p>
 								{:else}
 									<div class="space-y-2" in:fade>
-										<p class="text-sm text-muted-foreground">Enter the 4-digit code we texted to {profileModule.profile.phone}.</p>
-										<InputOTP.Root aria-label="Four digit code" maxlength={4} pattern="\d*" bind:value={otp} disabled={busy}>
+										<p class="text-sm text-muted-foreground">Enter the {boxes}-digit code we texted to {profileModule.profile.phone}.</p>
+										<InputOTP.Root aria-label="{boxes}-digit code" maxlength={boxes} pattern="\d*" bind:value={otp} disabled={busy}>
 											{#snippet children({ cells })}
 												<InputOTP.Group class="gap-2">
 													{#each cells as cell}
@@ -153,6 +157,10 @@
 											{/snippet}
 										</InputOTP.Root>
 										<div class="flex gap-3 text-sm">
+											{#if codeComplete(otp, codeLength) && !codeFilled(otp, codeLength)}
+												<!-- A 4-digit code from before six-digit codes fills only some boxes. -->
+												<button type="button" class="font-medium underline" disabled={busy} onclick={verifyPhone} in:fade>Check code</button>
+											{/if}
 											<button type="button" class="underline" disabled={busy} onclick={sendPhoneCode}>Send a new code</button>
 											<button type="button" class="underline" onclick={() => ((codeSent = false), (phoneError = ''))}>Cancel</button>
 										</div>
