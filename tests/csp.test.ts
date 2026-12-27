@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { cspReportLine } from '$lib/server/csp-report'
 
@@ -25,6 +26,34 @@ describe('the Content-Security-Policy', () => {
 	it('writes no analytics script tag into the server-rendered page', () => {
 		const layout = readFileSync('src/routes/+layout.svelte', 'utf8')
 		expect(layout).toMatch(/let siteTagsAllowed = \$state\(false\)/)
+	})
+})
+
+describe("Svelte's event replay handler", () => {
+	// Svelte 5 writes onload/onerror="this.__e=event" on server-rendered pictures, and the policy
+	// allows exactly that text by its hash. A Svelte upgrade that changes the text fails here, before
+	// a store's pictures lose their early load and error events to the policy.
+	const HANDLER = 'this.__e=event'
+	const PINNED = 'sha256-7dQwUgLau1NFCCGjfn9FsYptB6ZtWxJin6VohGIu20I='
+
+	it('is the text the installed Svelte writes', () => {
+		const emitter = readFileSync('node_modules/svelte/src/compiler/phases/3-transform/server/visitors/shared/element.js', 'utf8')
+		expect(emitter).toContain('="' + HANDLER + '"')
+	})
+
+	it('is what a server-rendered picture with a load handler carries, and nothing else', async () => {
+		const { compile } = await import('svelte/compiler')
+		const { js } = compile('<img src="/a.png" alt="" onload={() => {}} onerror={() => {}} />', { generate: 'server' })
+		const handlers = [...js.code.matchAll(/ on[a-z]+=\\?"([^"\\]*)/g)].map((m) => m[1])
+		expect(handlers.length).toBeGreaterThan(0)
+		for (const h of handlers) expect(h).toBe(HANDLER)
+	})
+
+	it('is allowed by its hash and nothing wider', () => {
+		expect(`sha256-${createHash('sha256').update(HANDLER).digest('base64')}`).toBe(PINNED)
+		expect(config).toContain(`export const SVELTE_EVENT_REPLAY = '${HANDLER}'`)
+		expect(directive('script-src')).toContain("'unsafe-hashes', svelteEventReplayHash")
+		expect(config).toMatch(/createHash\('sha256'\)\.update\(SVELTE_EVENT_REPLAY\)\.digest\('base64'\)/)
 	})
 })
 

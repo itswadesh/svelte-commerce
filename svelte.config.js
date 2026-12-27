@@ -1,6 +1,17 @@
 import adapter from '@sveltejs/adapter-node'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+
+// The one inline event handler the storefront's pages carry: Svelte 5 writes onload and onerror
+// with this text on server-rendered elements that listen for them (pictures, mostly), so it can
+// replay a load or error that came before hydration. A Content-Security-Policy refuses inline
+// handlers unless it names each one's hash beside 'unsafe-hashes', which allows that exact text
+// and nothing else: an injected onerror="..." with any other code is still refused. The text is
+// Svelte's (compiler/phases/3-transform/server/visitors/shared/element.js); tests/csp.test.ts fails
+// if an upgrade changes it.
+export const SVELTE_EVENT_REPLAY = 'this.__e=event'
+const svelteEventReplayHash = /** @type {`sha256-${string}`} */ (`sha256-${createHash('sha256').update(SVELTE_EVENT_REPLAY).digest('base64')}`)
 // `version.name` is baked into BOTH the client and server bundles and is what SvelteKit derives its
 // per-app `__sveltekit_<hash>` global from. The client and server are built in SEPARATE passes, so
 // this MUST resolve to the SAME value in both passes. A *wall-clock* timestamp (`new Date()` here)
@@ -96,7 +107,7 @@ const config = {
 			mode: 'nonce',
 			reportOnly: {
 				'default-src': ['self'],
-				'script-src': ['self', 'strict-dynamic', 'unsafe-eval', 'https:', 'unsafe-inline'],
+				'script-src': ['self', 'strict-dynamic', 'unsafe-eval', 'https:', 'unsafe-inline', 'unsafe-hashes', svelteEventReplayHash],
 				'style-src': ['self', 'unsafe-inline', 'https:'],
 				'img-src': ['self', 'data:', 'blob:', 'https:'],
 				'media-src': ['self', 'blob:', 'https:'],
