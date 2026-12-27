@@ -39,7 +39,7 @@ async function account(name: string) {
 // The code calls, answered as the engine would for a phone with (`auth`) or without an account.
 async function answerCodes(page: Page, signIn: { auth?: unknown; newAccount?: unknown }) {
 	const seen: string[] = []
-	await page.route('**/x/identity/otp', (r) => r.fulfill({ status: 202, json: { data: { expires_in_minutes: 10 } } }))
+	await page.route('**/x/identity/otp', (r) => r.fulfill({ status: 202, json: { data: { expires_in_minutes: 10, code_length: 6 } } }))
 	await page.route('**/x/identity/otp/verify', (r) => {
 		seen.push('verify')
 		if (signIn.auth) return r.fulfill({ json: signIn.auth })
@@ -69,7 +69,7 @@ async function phoneAndCode(page: Page) {
 	await page.locator('input[type=tel]:visible').fill('9000012345')
 	await page.getByRole('button', { name: 'Send code' }).click()
 	await expect(page.getByRole('heading', { name: 'Check your phone' })).toBeVisible()
-	await page.keyboard.type('4321')
+	await page.keyboard.type('654321')
 }
 
 test.describe('phone and code sign-in', () => {

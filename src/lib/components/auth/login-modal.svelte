@@ -19,6 +19,7 @@
 	import { authService, profileService, type User } from '$lib/core/services/index.js'
 	import { fly } from '$lib/motion'
 	import { withDialCode } from '$lib/utils/phone-number'
+	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, isCodeShape } from '$lib/utils/code-length'
 
 	let { show = $bindable(false), manageHistory = true } = $props()
 
@@ -28,6 +29,9 @@
 	const userState = loginModule.userState
 	let resendSeconds = $state(0)
 	let otpCooldownStarted = $state(false)
+	// The digits the engine said the code has; null until it says (see code-length.ts).
+	let codeLength = $state<number | null>(null)
+	const boxes = $derived(codeBoxes(codeLength))
 	let resendTimer: ReturnType<typeof setInterval> | undefined
 
 	const recipient = $derived(
@@ -81,7 +85,7 @@
 	async function sendCode() {
 		loginModule.isLoading = true
 		try {
-			await authService.getOtp({ phone: loginModule.identifier })
+			codeLength = codeLengthFrom(await authService.getOtp({ phone: loginModule.identifier }))
 		} catch (e: any) {
 			if (!codeAlreadySent(e)) {
 				toast.error(e.message || 'Could not send the code')
@@ -108,7 +112,7 @@
 				startResendCooldown()
 				return
 			}
-			await authService.getOtp({ phone: loginModule.identifier })
+			codeLength = codeLengthFrom(await authService.getOtp({ phone: loginModule.identifier }))
 			triedOtp = ''
 			toast.success('OTP resent successfully')
 			startResendCooldown()
@@ -161,7 +165,7 @@
 			.get({ otp: { transport: ['sms'] }, signal: listening.signal } as CredentialRequestOptions)
 			.then((credential) => {
 				const code = (credential as (Credential & { code?: string }) | null)?.code
-				if (code && /^\d{4}$/.test(code) && loginModule.step === 2) loginModule.otp = code
+				if (isCodeShape(code) && loginModule.step === 2) loginModule.otp = code
 			})
 			.catch(() => {})
 		return () => listening.abort()
@@ -331,14 +335,14 @@
 		}
 	}
 
-	// The code is checked as soon as its fourth digit is in, once. A code already tried is not
+	// The code is checked as soon as its last box is filled, once. A code already tried is not
 	// sent again by itself: autofill on a phone can fill the boxes, clear them and fill them again
 	// with the same code, and forgetting the code when the boxes emptied sent it twice. Continue
 	// still checks it on purpose; a new code (resent, or a new number) can be checked as it lands.
 	$effect(() => {
 		if (
 			loginModule.step === 2 &&
-			loginModule.otp.length === 4 &&
+			codeFilled(loginModule.otp, codeLength) &&
 			loginModule.otp !== triedOtp &&
 			!loginModule.isLoading &&
 			!userState.loading &&
@@ -579,7 +583,7 @@
 				<div>
 					<h2 class="text-xl font-semibold">Check your phone</h2>
 					<p class="mt-1 text-sm text-muted-foreground">
-						Enter the 4-digit code sent to <span class="font-medium text-foreground">{recipient}</span>.
+						Enter the {boxes}-digit code sent to <span class="font-medium text-foreground">{recipient}</span>.
 					</p>
 					{#if dev}
 						<p class="mt-1 text-xs font-medium text-warning">Dev mode: use 1111</p>
@@ -587,11 +591,11 @@
 				</div>
 
 				<!-- The code row used to sit in a 540px-tall flex column with py-10 above and below it,
-				     which is most of why this step scrolled on a phone. It is four boxes. -->
+				     which is most of why this step scrolled on a phone. It is one row of boxes. -->
 				<div class="flex justify-center">
 					<InputOTP.Root
-						aria-label="Four digit verification code"
-						maxlength={4}
+						aria-label="{boxes}-digit verification code"
+						maxlength={boxes}
 						pattern="\d*"
 						bind:value={loginModule.otp}
 						bind:ref={loginModule.otpInputRef}
@@ -616,7 +620,7 @@
 					<Button
 						class="h-11 w-full text-sm font-semibold md:h-10"
 						onclick={verifyCode}
-						disabled={loginModule.otp.length !== 4 || userState.loading || busy}
+						disabled={!(codeComplete(loginModule.otp, codeLength) || (dev && loginModule.otp === '1111')) || userState.loading || busy}
 					>
 						{#if userState.loading || busy}
 							<LoaderIcon class="mr-2 size-4 animate-spin" /> Verifying…
