@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
-import { iconTarget, MAX_ICON_BYTES, readIcon, resolvesPublic, type IconSourceOptions } from '$lib/server/icon-source'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { iconTarget, MAX_ICON_BYTES, pinnedGet, readIcon, resolvesPublic, type IconSourceOptions } from '$lib/server/icon-source'
 
 // The manifest reads a store's icon only where the store's pictures live (icon-source.ts).
 const where: IconSourceOptions = {
@@ -115,13 +117,70 @@ describe('readIcon', () => {
 
 	it('never asks a CDN that resolves inward', async () => {
 		const fetcher = vi.fn(async () => new Response(png))
-		expect(await readIcon({ url: 'https://img.cdn.example/a.png', trusted: false }, fetcher as never, answers('192.168.1.10'))).toBeNull()
+		const get = vi.fn(async () => new Response(png))
+		expect(await readIcon({ url: 'https://img.cdn.example/a.png', trusted: false }, fetcher as never, answers('192.168.1.10'), get)).toBeNull()
 		expect(fetcher).not.toHaveBeenCalled()
+		expect(get).not.toHaveBeenCalled()
 	})
 
-	it('reads a CDN that resolves publicly', async () => {
+	it('reads a CDN that resolves publicly, on the address it checked', async () => {
 		const fetcher = vi.fn(async () => new Response(png))
-		expect(await readIcon({ url: 'https://img.cdn.example/a.png', trusted: false }, fetcher as never, answers('93.184.216.34'))).toEqual(png)
+		const get = vi.fn(async () => new Response(png))
+		expect(await readIcon({ url: 'https://img.cdn.example/a.png', trusted: false }, fetcher as never, answers('93.184.216.34'), get)).toEqual(png)
+		expect(fetcher).not.toHaveBeenCalled()
+		expect((get.mock.calls[0] as unknown[]).slice(0, 2)).toEqual(['https://img.cdn.example/a.png', { address: '93.184.216.34', family: 4 }])
+	})
+
+	it('cannot be rebound: a second lookup answering inward is never asked', async () => {
+		// The name answers public, then private, as a rebinding DNS server does between a check and
+		// the connection. Only the first answer may be connected to, and the name is looked up once.
+		const lookups = ['93.184.216.34', '10.0.0.7']
+		const resolve = vi.fn(async () => [{ address: lookups.shift() as string, family: 4 }])
+		const connectedTo: string[] = []
+		const get = vi.fn(async (_url: string, to: { address: string }) => {
+			connectedTo.push(to.address)
+			return new Response(png)
+		})
+		expect(await readIcon({ url: 'https://img.cdn.example/a.png', trusted: false }, fetch, resolve as never, get)).toEqual(png)
+		expect(resolve).toHaveBeenCalledTimes(1)
+		expect(connectedTo).toEqual(['93.184.216.34'])
+		expect(connectedTo).not.toContain('10.0.0.7')
+	})
+})
+
+describe('pinnedGet', () => {
+	let server: Server
+	let port = 0
+	const hosts: string[] = []
+
+	beforeAll(async () => {
+		server = createServer((req, res) => {
+			hosts.push(req.headers.host ?? '')
+			if (req.url === '/moved') {
+				res.writeHead(302, { location: 'http://169.254.169.254/' })
+				res.end()
+				return
+			}
+			res.writeHead(200, { 'content-type': 'image/png' })
+			res.end(Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+		})
+		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+		port = (server.address() as AddressInfo).port
+	})
+	afterAll(() => new Promise<void>((done) => server.close(() => done())))
+
+	it('connects to the vetted address, whatever the name would resolve to, and keeps the Host', async () => {
+		// The name has no DNS record: the connection can only succeed through the pinned lookup.
+		const answer = await pinnedGet(`http://img.cdn.invalid:${port}/a.png`, { address: '127.0.0.1', family: 4 }, AbortSignal.timeout(3000))
+		expect(answer.status).toBe(200)
+		expect(new Uint8Array(await answer.arrayBuffer())).toEqual(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))
+		expect(hosts.at(-1)).toBe(`img.cdn.invalid:${port}`)
+	})
+
+	it('does not follow a redirect', async () => {
+		const answer = await pinnedGet(`http://img.cdn.invalid:${port}/moved`, { address: '127.0.0.1', family: 4 }, AbortSignal.timeout(3000))
+		expect(answer.ok).toBe(false)
+		expect(answer.status).toBe(302)
 	})
 })
 
