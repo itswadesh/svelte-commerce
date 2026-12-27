@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, isCodeShape } from '../src/lib/utils/code-length'
+import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, codeLockedMessage, isCodeShape } from '../src/lib/utils/code-length'
 
 describe('code length', () => {
 	it('takes the length the engine named, and nothing else', () => {
@@ -38,5 +38,14 @@ describe('code length', () => {
 		expect(isCodeShape('0420')).toBe(true)
 		expect(isCodeShape('04201')).toBe(false)
 		expect(isCodeShape(undefined)).toBe(false)
+	})
+
+	it('gives the engine\'s wording for a paused number, or works out the wait itself', () => {
+		const said = 'Too many wrong codes were entered for this phone number, so codes are paused to keep it safe. Try again in 6 hours.'
+		expect(codeLockedMessage({ code: 'code_locked', message: said })).toBe(said)
+		expect(codeLockedMessage({ code: 'code_locked', details: { retry_after_seconds: 3600 } })).toMatch(/Try again in an hour\.$/)
+		expect(codeLockedMessage({ code: 'code_locked', details: { retry_after_seconds: 86400 } })).toMatch(/Try again in 24 hours\.$/)
+		expect(codeLockedMessage({ code: 'code_locked', details: { retry_after_seconds: 600 } })).toMatch(/Try again in 10 minutes\.$/)
+		expect(codeLockedMessage({ code: 'invalid_code', message: 'wrong' })).toBeNull()
 	})
 })

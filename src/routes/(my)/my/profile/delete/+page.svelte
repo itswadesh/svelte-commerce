@@ -14,6 +14,7 @@
 	import { CheckCircle, Loader, Trash2 } from '@lucide/svelte'
 	import DownloadMyData from '$lib/components/account/download-my-data.svelte'
 	import { closeAccountRefusal, selfServiceAccounts } from '$lib/components/account/self-service'
+	import { codeBoxes, codeComplete, codeLengthFrom, codeLockedMessage } from '$lib/utils/code-length'
 
 	// A shopper closes their own account where the backend can do it: the connector has
 	// exportMyData() and a deleteUser() that takes a password or a code (GoCommerce connector
@@ -32,6 +33,9 @@
 	let password = $state('')
 	let code = $state('')
 	let codeSentTo = $state('')
+	// The digits the engine said the code has; null until it says (see code-length.ts).
+	let codeLength = $state<number | null>(null)
+	const boxes = $derived(codeBoxes(codeLength))
 	let busy = $state(false)
 	let error = $state('')
 	let openOrders = $state<string[]>([])
@@ -40,7 +44,7 @@
 	let closed = $state(false)
 
 	const usesCode = $derived(me?.hasPassword === false)
-	const ready = $derived(usesCode ? code.length === 4 : password.length > 0)
+	const ready = $derived(usesCode ? codeComplete(code, codeLength) : password.length > 0)
 	// Until the account is read, and when it cannot be (signed out), the email line is the page.
 	const showForm = $derived(selfService && (!loaded || !!me))
 
@@ -70,10 +74,11 @@
 		error = ''
 		try {
 			const r = await userService.requestDeleteCode()
+			codeLength = codeLengthFrom(r)
 			codeSentTo = r?.phone || 'your phone'
 			code = ''
 		} catch (e) {
-			error = say(e, 'The code could not be sent. Please try again.')
+			error = codeLockedMessage(e) ?? say(e, 'The code could not be sent. Please try again.')
 		} finally {
 			busy = false
 		}
@@ -108,7 +113,7 @@
 			const refusal = closeAccountRefusal(err)
 			openOrders = refusal.openOrders
 			needsEmail = refusal.needsEmail
-			error = refusal.message
+			error = codeLockedMessage(err) ?? refusal.message
 			busy = false
 			if (usesCode && (err as { code?: string })?.code === 'invalid_code') {
 				code = ''
@@ -190,8 +195,8 @@
 					<p class="mt-2 text-sm text-muted-foreground">We will text a code to the phone you sign in with.</p>
 					{#if codeSentTo}
 						<div in:fade class="mt-4 space-y-3" bind:this={codeBox}>
-							<p class="text-sm text-foreground" role="status">Enter the 4-digit code we sent to {codeSentTo}.</p>
-							<InputOTP.Root aria-label="Four digit code" maxlength={4} pattern="\d*" bind:value={code} disabled={busy}>
+							<p class="text-sm text-foreground" role="status">Enter the {boxes}-digit code we sent to {codeSentTo}.</p>
+							<InputOTP.Root aria-label="{boxes}-digit code" maxlength={boxes} pattern="\d*" bind:value={code} disabled={busy}>
 								{#snippet children({ cells })}
 									<InputOTP.Group class="gap-2">
 										{#each cells as cell}

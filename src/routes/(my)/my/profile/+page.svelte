@@ -12,7 +12,7 @@
 	import { userService } from '$lib/core/services/index.js'
 	import DownloadMyData from '$lib/components/account/download-my-data.svelte'
 	import { selfServiceAccounts } from '$lib/components/account/self-service'
-	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom } from '$lib/utils/code-length'
+	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, codeLockedMessage } from '$lib/utils/code-length'
 
 	const profileModule = new MyProfileModule()
 	// Download and close here, where the backend can do them; otherwise the store is asked.
@@ -48,7 +48,7 @@
 	let busy = $state(false)
 	let phoneError = $state('')
 
-	const message = (e: unknown) => (e as { message?: string })?.message || 'Something went wrong. Please try again.'
+	const message = (e: unknown) => codeLockedMessage(e) ?? ((e as { message?: string })?.message || 'Something went wrong. Please try again.')
 
 	async function sendPhoneCode() {
 		if (busy || !profileModule.profile?.phone) return

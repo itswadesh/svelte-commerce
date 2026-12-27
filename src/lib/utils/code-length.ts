@@ -36,3 +36,20 @@ export function codeFilled(code: string, expected: number | null): boolean {
 export function isCodeShape(code: string | undefined | null): code is string {
 	return !!code && /^(\d{4}|\d{6})$/.test(code)
 }
+
+/**
+ * What to tell a shopper whose number or order the engine has paused after too many wrong codes
+ * (429 `code_locked`), or null for any other error. The engine's own sentence already names the
+ * wait ("Try again in 6 hours."); when it is missing the wait is worked out from
+ * `details.retry_after_seconds`, so the shopper always learns how long.
+ */
+export function codeLockedMessage(err: unknown): string | null {
+	const e = (err ?? {}) as { code?: string; message?: string; details?: { retry_after_seconds?: unknown } }
+	if (e.code !== 'code_locked') return null
+	if (e.message?.trim()) return e.message
+	const seconds = Number(e.details?.retry_after_seconds)
+	const minutes = Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds / 60) : 60
+	const when =
+		minutes < 60 ? `in ${minutes} minute${minutes === 1 ? '' : 's'}` : minutes === 60 ? 'in an hour' : `in ${Math.ceil(minutes / 60)} hours`
+	return `Too many wrong codes were entered, so codes are paused to keep your account safe. Try again ${when}.`
+}

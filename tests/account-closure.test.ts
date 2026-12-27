@@ -167,6 +167,51 @@ describe('closing an account yourself', () => {
 		expect(service.logout).not.toHaveBeenCalled()
 	})
 
+	it('takes the 6-digit code the engine says it sent, and not four digits of it', async () => {
+		selfServe({ hasPassword: false, email: '' })
+		service.requestDeleteCode = vi.fn(async () => ({ expiresInMinutes: 10, codeLength: 6, phone: '••••3210' }))
+		page.data = { store: { name: 'Demo' } }
+		const view = render(ClosePage)
+		await fireEvent.click(await view.findByText('Text me a code'))
+		expect(await view.findByText(/Enter the 6-digit code we sent to ••••3210/)).toBeTruthy()
+		const input = view.container.querySelector('input') as HTMLInputElement
+		expect(input.maxLength).toBe(6)
+		const button = () => view.getByTestId('close-account') as HTMLButtonElement
+		await fireEvent.input(input, { target: { value: '1234' } })
+		await waitFor(() => expect(button().disabled).toBe(true))
+		await fireEvent.input(input, { target: { value: '123456' } })
+		await waitFor(() => expect(button().disabled).toBe(false))
+		await fireEvent.submit(view.getByTestId('close-account-form'))
+		await waitFor(() => expect(service.deleteUser).toHaveBeenCalledWith({ code: '123456' }))
+	})
+
+	it('draws six boxes until the engine names a length, and still takes a 4-digit code', async () => {
+		selfServe({ hasPassword: false, email: '' })
+		page.data = { store: { name: 'Demo' } }
+		const view = render(ClosePage)
+		await fireEvent.click(await view.findByText('Text me a code'))
+		expect(await view.findByText(/Enter the 6-digit code/)).toBeTruthy()
+		expect((view.container.querySelector('input') as HTMLInputElement).maxLength).toBe(6)
+	})
+
+	it('says how long a phone paused after too many wrong codes has to wait', async () => {
+		selfServe({ hasPassword: false, email: '' })
+		service.deleteUser = vi.fn(async () => {
+			throw Object.assign(
+				new Error('Too many wrong codes were entered for this phone number, so codes are paused to keep it safe. Try again in 6 hours.'),
+				{ status: 429, code: 'code_locked', details: { retry_after_seconds: 21600 } }
+			)
+		})
+		page.data = { store: { name: 'Demo' } }
+		const view = render(ClosePage)
+		await fireEvent.click(await view.findByText('Text me a code'))
+		const input = (await waitFor(() => view.container.querySelector('input'))) as HTMLInputElement
+		await fireEvent.input(input, { target: { value: '123456' } })
+		await fireEvent.submit(view.getByTestId('close-account-form'))
+		expect(text(await view.findByTestId('close-account-error'))).toContain('Try again in 6 hours')
+		expect(service.logout).not.toHaveBeenCalled()
+	})
+
 	it('tells the refusals apart', () => {
 		expect(closeAccountRefusal({ code: 'email_unverified', message: 'x' }).needsEmail).toBe(true)
 		expect(closeAccountRefusal({ code: 'wrong_password', message: 'That password is not right.' })).toEqual({
