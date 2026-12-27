@@ -224,7 +224,10 @@
 	// ponytail: a page that strips its credential with history.replaceState leaves page.url stale, so
 	// they come in on the next navigation; reading location there would count that page too.
 	const siteTags = $derived(siteAnalytics(data?.store?.plugins))
-	let siteTagsAllowed = $state(!PRIVATE_QUERY.test(page.url.search))
+	// Added once the page is running, never written by the server: a script tag in the server's HTML
+	// would be one the Content-Security-Policy does not trust, and one this page's code adds is
+	// ('strict-dynamic', svelte.config.js). Both load deferred anyway.
+	let siteTagsAllowed = $state(false)
 	$effect(() => {
 		if (!PRIVATE_QUERY.test(page.url.search)) siteTagsAllowed = true
 	})

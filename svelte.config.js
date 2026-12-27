@@ -1,7 +1,6 @@
 import adapter from '@sveltejs/adapter-node'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { execSync } from 'node:child_process'
-
 // `version.name` is baked into BOTH the client and server bundles and is what SvelteKit derives its
 // per-app `__sveltekit_<hash>` global from. The client and server are built in SEPARATE passes, so
 // this MUST resolve to the SAME value in both passes. A *wall-clock* timestamp (`new Date()` here)
@@ -73,8 +72,44 @@ const config = {
 		// 600 weight). So it stays linked, as in production today, until that is checked on its own. Every
 		// route stylesheet (the largest about 70 KB) stays inlined.
 		inlineStyleThreshold: 131072,
+		// SvelteKit's own cross-site form check stays off: it compares the Origin with the URL adapter-node
+		// builds, and behind the TLS-ending proxy, with no ORIGIN or PROTOCOL_HEADER set, that need not be
+		// the address the shopper used. The storefront checks instead, against the Host the proxy passes
+		// on (src/lib/server/same-origin.ts, called by every form action and POST route).
 		csrf: {
 			trustedOrigins: ['*']
+		},
+		// The Content-Security-Policy. Only scripts carrying the page's nonce (SvelteKit's own and
+		// app.html's), or scripts those load ('strict-dynamic': the bundles, then the payment SDKs, consented tags, the store's
+		// header code after consent, chat widgets and Klaviyo they add) may run. A script written into
+		// the page by anyone else does not. `https:` and 'unsafe-inline' are for browsers older than
+		// CSP 3, which ignore them beside a nonce and 'strict-dynamic'. 'unsafe-eval' is for Google Tag
+		// Manager, whose custom JavaScript variables need it.
+		// Pictures, frames (payment pages, YouTube, Turnstile), fonts and connections may come from any
+		// https origin: a store's engine, media host, payment provider and tag vendors are its own choice.
+		// SvelteKit sends it as report-only so it passes the page cache and the theme editor's own
+		// frame-ancestors; withSecurityHeaders (src/lib/server/security-headers.ts) enforces it.
+		csp: {
+			// Nonces, not hashes: under 'strict-dynamic' a script trusted by its hash may not import()
+			// the app's own modules (Chrome refuses them), and one trusted by its nonce may. The page
+			// cache gives every copy it hands out a nonce of its own (html-cache.ts).
+			mode: 'nonce',
+			reportOnly: {
+				'default-src': ['self'],
+				'script-src': ['self', 'strict-dynamic', 'unsafe-eval', 'https:', 'unsafe-inline'],
+				'style-src': ['self', 'unsafe-inline', 'https:'],
+				'img-src': ['self', 'data:', 'blob:', 'https:'],
+				'media-src': ['self', 'blob:', 'https:'],
+				'font-src': ['self', 'data:', 'https:'],
+				'connect-src': ['self', 'https:', 'wss:'],
+				'frame-src': ['self', 'https:'],
+				'worker-src': ['self', 'blob:'],
+				'manifest-src': ['self'],
+				'object-src': ['none'],
+				'base-uri': ['self'],
+				'form-action': ['self', 'https:'],
+				'report-uri': ['/x/csp-report']
+			}
 		},
 		// Registered by +layout.svelte instead, which leaves it out inside the store's Android app.
 		serviceWorker: { register: false },

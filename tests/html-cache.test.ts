@@ -65,6 +65,33 @@ describe('the page cache', () => {
 		}
 	})
 
+	it('gives every copy of a kept page a nonce of its own', async () => {
+		const policy = "script-src 'self' 'strict-dynamic' 'nonce-K33p+/x='"
+		const body = '<script nonce="K33p+/x=">boot()</script><link nonce="K33p+/x=" rel="preload">'
+		const render = () => new Response(body, { headers: { 'content-type': 'text/html', 'content-security-policy-report-only': policy } })
+		let calls = 0
+		const counted = () => (calls++, render())
+		const first = await cachedPage(req('https://a.shopnx.in/'), counted, 1000)
+		expect(await first.text()).toBe(body)
+		const seen = new Set<string>()
+		for (let i = 0; i < 3; i++) {
+			const hit = await cachedPage(req('https://a.shopnx.in/'), counted, 1000)
+			const nonce = /'nonce-([^']+)'/.exec(hit.headers.get('content-security-policy-report-only') ?? '')?.[1] ?? ''
+			expect(nonce).not.toBe('K33p+/x=')
+			expect(await hit.text()).toBe(`<script nonce="${nonce}">boot()</script><link nonce="${nonce}" rel="preload">`)
+			seen.add(nonce)
+		}
+		expect(calls).toBe(1)
+		expect(seen.size).toBe(3)
+	})
+
+	it('keeps no page whose nonce it cannot find in the page', async () => {
+		const r = renderer({ 'content-security-policy-report-only': "script-src 'nonce-elsewhere'" })
+		await cachedPage(req('https://a.shopnx.in/'), r.render, 1000)
+		await cachedPage(req('https://a.shopnx.in/'), r.render, 1000)
+		expect(r.calls()).toBe(2)
+	})
+
 	it('keeps a page that only sets the store cookie, without the cookie', async () => {
 		const r = renderer({ 'set-cookie': 'litekart_store_id=s1; Path=/; HttpOnly' })
 		const miss = await cachedPage(req('https://a.shopnx.in/'), r.render, 1000)

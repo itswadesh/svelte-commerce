@@ -8,7 +8,31 @@ describe('withSecurityHeaders', () => {
 		expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
 		expect(res.headers.get('strict-transport-security')).toBe('max-age=31536000')
 		expect(res.headers.get('permissions-policy')).toContain('camera=()')
-		expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'self'")
+		expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'self'; object-src 'none'; base-uri 'self'")
+	})
+
+	const kit = "script-src 'self' 'strict-dynamic' 'sha256-abc='; object-src 'none'"
+
+	it("enforces SvelteKit's policy with the store's frame-ancestors", () => {
+		const res = withSecurityHeaders(new Response('', { headers: { 'content-security-policy-report-only': kit } }), "'self' https://engine.example", false)
+		expect(res.headers.get('content-security-policy')).toBe(`${kit}; frame-ancestors 'self' https://engine.example`)
+		expect(res.headers.has('content-security-policy-report-only')).toBe(false)
+	})
+
+	it("enforces it with a preview page's own frame-ancestors", () => {
+		const own = 'frame-ancestors https://admin.example.com'
+		const res = withSecurityHeaders(
+			new Response('', { headers: { 'content-security-policy': own, 'content-security-policy-report-only': kit } }),
+			"'self'",
+			false
+		)
+		expect(res.headers.get('content-security-policy')).toBe(`${kit}; ${own}`)
+	})
+
+	it('leaves it report-only when told to', () => {
+		const res = withSecurityHeaders(new Response('', { headers: { 'content-security-policy-report-only': kit } }), "'self'", true)
+		expect(res.headers.get('content-security-policy-report-only')).toBe(kit)
+		expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'self'; object-src 'none'; base-uri 'self'")
 	})
 
 	it("keeps a preview page's own frame-ancestors", () => {

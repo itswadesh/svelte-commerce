@@ -1,3 +1,4 @@
+import { sameOriginActions } from '$lib/server/same-origin'
 import { error, fail } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 import { engineFor } from '$lib/server/affiliate'
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async () => {
 	return { allowSerial: settings.allowSerial }
 }
 
-export const actions: Actions = {
+export const actions = sameOriginActions<Actions>({
 	// Step one: the products the shopper can register, from their order or, for a product bought
 	// elsewhere, a search of the shop's range.
 	find: async (event) => {
@@ -61,4 +62,4 @@ export const actions: Actions = {
 		const d = (await res.json())?.data as { product: string }
 		return { registered: d?.product ?? 'your product' }
 	}
-}
+})

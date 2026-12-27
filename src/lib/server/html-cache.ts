@@ -35,7 +35,31 @@ const ALLOWED = /^(litekart_store_id|gc_lang|_ga|_gid|_gat|_gcl|_fbp|_fbc|_clck|
 // account pages are never kept, whatever they answer.
 const PAGES = /^\/($|(products|collections|categories|pages)\/[^/]+\/?$)/
 
-type Page = { at: number; status: number; headers: [string, string][]; body: string }
+type Page = { at: number; status: number; headers: [string, string][]; body: string; nonce: string }
+
+// SvelteKit's Content-Security-Policy (kit.csp, sent report-only and enforced by security-headers.ts)
+// names a nonce made for one response. A kept page handed out as it was would give every visitor the
+// same nonce, which an attacker could read off one copy and write into a script tag for the next. So
+// each copy handed out gets a nonce of its own, put in place of the kept one in the policy and in the
+// page's nonce attributes. A page whose nonce cannot be found is not kept.
+const NONCE_IN_POLICY = /'nonce-([A-Za-z0-9+/_-]+=*)'/
+
+function freshNonce(): string {
+	const bytes = new Uint8Array(18)
+	crypto.getRandomValues(bytes)
+	return btoa(String.fromCharCode(...bytes))
+}
+
+function withNonce(page: Page): { headers: Headers; body: string } {
+	const headers = new Headers(page.headers)
+	if (!page.nonce) return { headers, body: page.body }
+	const nonce = freshNonce()
+	for (const name of ['content-security-policy-report-only', 'content-security-policy']) {
+		const policy = headers.get(name)
+		if (policy) headers.set(name, policy.split(`'nonce-${page.nonce}'`).join(`'nonce-${nonce}'`))
+	}
+	return { headers, body: page.body.split(`nonce="${page.nonce}"`).join(`nonce="${nonce}"`) }
+}
 const pages = new Map<string, Page>()
 
 function cookieNames(header: string | null): string[] {
@@ -88,17 +112,20 @@ export async function cachedPage(request: Request, render: () => Response | Prom
 	if (!key) return render()
 	const hit = pages.get(key)
 	if (hit && now - hit.at < TTL) {
-		const headers = new Headers(hit.headers)
+		const { headers, body } = withNonce(hit)
 		headers.set('x-page-cache', 'hit')
-		return new Response(hit.body, { status: hit.status, headers })
+		return new Response(body, { status: hit.status, headers })
 	}
 	const response = await render()
 	const headers = keepable(response)
 	if (!headers) return response
 	const body = await response.text()
-	if (body.length <= MAX_BYTES) {
+	const policy = response.headers.get('content-security-policy-report-only') ?? ''
+	const nonce = NONCE_IN_POLICY.exec(policy)?.[1] ?? ''
+	const nonceFound = !/'nonce-/.test(policy) || (!!nonce && body.includes(`nonce="${nonce}"`))
+	if (body.length <= MAX_BYTES && nonceFound) {
 		pages.delete(key)
-		pages.set(key, { at: now, status: response.status, headers, body })
+		pages.set(key, { at: now, status: response.status, headers, body, nonce })
 		if (pages.size > MAX_PAGES) pages.delete(pages.keys().next().value as string)
 	}
 	const out = new Response(body, { status: response.status, headers: response.headers })
