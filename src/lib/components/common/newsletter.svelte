@@ -11,6 +11,7 @@
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { klaviyoIdentify, klaviyoSubscribe, resolveKlaviyoConfig } from '$lib/klaviyo'
 	import { canSubscribeToNewsletter } from './store-capabilities.js'
+	import PrivacyNotice from './privacy-notice.svelte'
 
 	let email = $state('')
 	let subscribing = $state(false)
@@ -125,6 +126,9 @@
 								{/if}
 							</Button>
 						</div>
+						<!-- Said before the address is given, not after: the shopper is choosing marketing
+						     email by pressing Subscribe, and nothing else on the page signs them up. -->
+						<PrivacyNotice text="Get offers and news by email. Unsubscribe any time." linkLead="" class="mt-2" />
 					</form>
 				{/if}
 			</div>
