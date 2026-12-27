@@ -8,7 +8,10 @@
 // store's picture CDN when that resolves to a public address. Any other icon is still listed, with
 // no size, as one that could not be read always was.
 import { lookup } from 'node:dns/promises'
+import http from 'node:http'
+import https from 'node:https'
 import { isIP } from 'node:net'
+import { Readable } from 'node:stream'
 import { privateHost } from '$lib/server/logo-shape'
 
 export type IconSourceOptions = {
@@ -67,18 +70,68 @@ export function iconTarget(src: string, options: IconSourceOptions): IconTarget 
 	return null
 }
 
-/** Whether every address `hostname` resolves to is public: no loopback, private, link-local or metadata one. */
-export async function resolvesPublic(hostname: string, resolve: typeof lookup = lookup): Promise<boolean> {
+export type Vetted = { address: string; family: 4 | 6 }
+
+/**
+ * The one address the server will connect to for `hostname`, or null when any address it resolves
+ * to is loopback, private, link-local or a metadata one. The name is looked up once, here: the
+ * connection is then pinned to this address (see pinnedGet), so a second lookup cannot answer with
+ * an inward address after this one answered with a public one.
+ */
+export async function vetHost(hostname: string, resolve: typeof lookup = lookup): Promise<Vetted | null> {
 	const host = hostname.replace(/^\[|\]$/g, '')
-	if (privateHost(host)) return false
-	if (isIP(host)) return true
+	if (privateHost(host)) return null
+	const literal = isIP(host)
+	if (literal) return { address: host, family: literal as 4 | 6 }
 	try {
 		const answers = await resolve(host, { all: true })
-		return answers.length > 0 && answers.every((a) => !privateHost(a.address))
+		if (!answers.length || answers.some((a) => privateHost(a.address))) return null
+		return { address: answers[0].address, family: answers[0].family === 6 ? 6 : 4 }
 	} catch {
-		return false
+		return null
 	}
 }
+
+/** Whether every address `hostname` resolves to is public. */
+export async function resolvesPublic(hostname: string, resolve: typeof lookup = lookup): Promise<boolean> {
+	return (await vetHost(hostname, resolve)) !== null
+}
+
+export type PinnedGet = (url: string, to: Vetted, signal: AbortSignal) => Promise<Response>
+
+/**
+ * A GET of `url` that connects to `to` and nowhere else: the socket's lookup answers with the
+ * vetted address whatever name it is asked for, while the Host header and the TLS server name stay
+ * the URL's, so the CDN's certificate is still checked against its own name. Node's http client
+ * follows no redirect.
+ */
+export const pinnedGet: PinnedGet = (url, to, signal) =>
+	new Promise((resolvePromise, reject) => {
+		const target = new URL(url)
+		const client = target.protocol === 'https:' ? https : http
+		const req = client.request(
+			target,
+			{
+				method: 'GET',
+				signal,
+				lookup: ((_name: string, options: { all?: boolean }, callback: (...args: unknown[]) => void) =>
+					options?.all ? callback(null, [{ address: to.address, family: to.family }]) : callback(null, to.address, to.family)) as never
+			},
+			(res) => {
+				const status = res.statusCode ?? 0
+				const headers = new Headers()
+				for (const [name, value] of Object.entries(res.headers)) if (typeof value === 'string') headers.set(name, value)
+				if (status < 200 || status > 299 || status === 204 || status === 205) {
+					res.destroy()
+					resolvePromise(new Response(null, { status: status >= 200 && status <= 599 && status !== 204 && status !== 205 ? status : 502, headers }))
+					return
+				}
+				resolvePromise(new Response(Readable.toWeb(res) as ReadableStream<Uint8Array>, { status, headers }))
+			}
+		)
+		req.on('error', reject)
+		req.end()
+	})
 
 // An icon is a few kilobytes; the largest a store should use is a 1024 px PNG. Past this the read
 // stops, so a huge or endless answer costs this server nothing.
@@ -90,10 +143,19 @@ const TIMEOUT_MS = 3000
  * (it could lead anywhere), a declared length over the cap is not read, and the whole read gives up
  * after three seconds.
  */
-export async function readIcon(target: IconTarget, fetcher: typeof fetch = fetch, resolve: typeof lookup = lookup): Promise<Uint8Array | null> {
-	if (!target.trusted && !(await resolvesPublic(new URL(target.url).hostname, resolve))) return null
+export async function readIcon(
+	target: IconTarget,
+	fetcher: typeof fetch = fetch,
+	resolve: typeof lookup = lookup,
+	get: PinnedGet = pinnedGet
+): Promise<Uint8Array | null> {
+	// The engine's own address is the operator's word. Anything else is looked up once and the
+	// connection pinned to the address that passed.
+	const vetted = target.trusted ? null : await vetHost(new URL(target.url).hostname, resolve)
+	if (!target.trusted && !vetted) return null
 	try {
-		const response = await fetcher(target.url, { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) })
+		const signal = AbortSignal.timeout(TIMEOUT_MS)
+		const response = vetted ? await get(target.url, vetted, signal) : await fetcher(target.url, { redirect: 'manual', signal })
 		if (!response.ok || !response.body) return null
 		if (Number(response.headers.get('content-length') ?? 0) > MAX_ICON_BYTES) {
 			await response.body.cancel().catch(() => {})
