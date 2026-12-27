@@ -102,13 +102,13 @@ export async function pluginOn(key: string): Promise<boolean> {
 
 type Cookies = { get(name: string): string | undefined; delete(name: string, opts: { path: string }): void }
 
-// The storefront's own sign-in marker: the connector sets `connect.sid` beside the session it keeps
-// in the browser. Its presence proves nothing (anyone can send `connect.sid=x`), so it only steers
+// The shopper's session: `connect.sid` holds their bearer token, set HttpOnly by this server's proxy
+// at sign-in (shopper-session.ts). Its presence proves nothing (anyone can send `connect.sid=x`), so it only steers
 // what is shown; anything a signed-out visitor may not see asks `liveSession` instead.
 export const hasSession = (cookies: Pick<Cookies, 'get'>) => !!cookies.get('connect.sid')
 
-// What the GoCommerce connector writes into `connect.sid` at sign-in. The browser swaps it for the
-// session token before the next navigation (carrySessionToken), so the engine is never asked about it.
+// What GoCommerce connectors from 0.57.0 and earlier wrote into `connect.sid` at sign-in, which is no
+// session, so the engine is never asked about it.
 const MARKER = 'gocommerce'
 const CHECK_MS = 2500
 

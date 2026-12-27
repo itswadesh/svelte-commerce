@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import * as connector from '@misiki/gocommerce-connector/services'
+import * as connectorRoot from '@misiki/gocommerce-connector'
 import { carryMembersPrices } from '$lib/core/utils/session-cookie'
 
 // GoCommerce D449 in the browser: a signed-in shopper's Add to bag in a shop that hides prices from
@@ -33,6 +34,19 @@ describe('a signed-in shopper of a shop that hides its prices', () => {
 		localStorage.setItem('gocommerce_token', 'shopper-token')
 		carryMembersPrices(connector, { plugins: { pricesForMembers: { active: false } } })
 		expect((await addToBagHeaders()).Authorization).toBeUndefined()
+	})
+
+	// The connector learned it in 0.122.0; until the storefront installs that, there is nothing to ask.
+	it.skipIf(!('SESSION_HEADER' in connectorRoot))("asks this server's proxy to attach the session it keeps, when the page holds no token", async () => {
+		document.cookie = `me=${encodeURIComponent(JSON.stringify({ userId: '9', role: 'USER' }))}; path=/`
+		carryMembersPrices(connector, membersShop)
+		try {
+			const sent = await addToBagHeaders()
+			expect(sent['X-Session-Cookie']).toBe('1')
+			expect(sent.Authorization).toBeUndefined()
+		} finally {
+			document.cookie = 'me=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
+		}
 	})
 
 	it('leaves a connector without the hook alone', () => {
