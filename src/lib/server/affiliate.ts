@@ -5,8 +5,13 @@ import { gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
 
 type Engine = (path: string, init?: RequestInit) => Promise<Response>
 
-/** A call to the engine for the store this host sells for, or null off GoCommerce. */
-export function engineFor(host: string, fetchFn: typeof fetch = fetch): Engine | null {
+/**
+ * A call to the engine for the store this host sells for, or null off GoCommerce. `client` is the
+ * shopper's address (`clientAddress(event)`), sent as `X-Forwarded-For` so an engine that trusts this
+ * server counts its per-address limits against the shopper; without it every shopper of every store
+ * is counted as this server, and one busy form closes for all of them.
+ */
+export function engineFor(host: string, fetchFn: typeof fetch = fetch, client?: string): Engine | null {
 	const engine = gocommerceEngineInside()
 	if (!engine) return null
 	const store = gocommerceStore(host)
@@ -15,6 +20,7 @@ export function engineFor(host: string, fetchFn: typeof fetch = fetch): Engine |
 		headers.set('accept', 'application/json')
 		if (init.body) headers.set('content-type', 'application/json')
 		if (store) headers.set('x-store', store)
+		if (client) headers.set('x-forwarded-for', client)
 		return fetchFn(`${engine.replace(/\/+$/, '')}${path}`, { ...init, headers, signal: AbortSignal.timeout(4000) })
 	}
 }
