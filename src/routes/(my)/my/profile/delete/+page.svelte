@@ -1,6 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte'
+	import { onMount, tick } from 'svelte'
 	import { page } from '$app/state'
+	import { goto } from '$app/navigation'
+	import { toast } from 'svelte-sonner'
 	import { Button } from '$lib/components/ui/button'
 	import Input from '$lib/components/form/textbox.svelte'
 	import * as InputOTP from '$lib/components/ui/input-otp/index.js'
@@ -55,6 +57,13 @@
 
 	const say = (e: unknown, fallback: string) => (e as { message?: string })?.message || fallback
 
+	// The code boxes are one input inside InputOTP; it is found by its wrapper.
+	let codeBox = $state<HTMLElement | null>(null)
+	async function focusCode() {
+		await tick()
+		codeBox?.querySelector('input')?.focus()
+	}
+
 	async function sendCode() {
 		if (busy) return
 		busy = true
@@ -68,6 +77,8 @@
 		} finally {
 			busy = false
 		}
+		// After busy clears: the boxes are disabled while it is set, and a disabled input takes no focus.
+		if (codeSentTo && !error) await focusCode()
 	}
 
 	async function sendConfirmation() {
@@ -93,17 +104,35 @@
 		emailSent = false
 		try {
 			await userService.deleteUser(usesCode ? { code } : { password })
-			userState.user = null
-			closed = true
 		} catch (err) {
 			const refusal = closeAccountRefusal(err)
 			openOrders = refusal.openOrders
 			needsEmail = refusal.needsEmail
 			error = refusal.message
-		} finally {
 			busy = false
+			if (usesCode && (err as { code?: string })?.code === 'invalid_code') {
+				code = ''
+				await focusCode()
+			}
+			return
 		}
+		closed = true
+		busy = false
+		// Signed out the way the menu signs out (userState.logout: the token, the me cookie and the
+		// cart id go; the engine's own logout answers 401 now and is ignored), then home with the
+		// layout read again as a guest's, so members-only prices and the account menu go too. Not
+		// logout() itself, which ends on the sign-in prompt; and not staying here, because this
+		// page's layout sends a signed-out visitor to sign in once it is read again.
+		try {
+			userState.user = await userService.logout()
+		} catch {
+			userState.user = null
+		}
+		toast.success(closedMessage, { duration: 8000 })
+		await goto('/', { replaceState: true, invalidateAll: true })
 	}
+
+	const closedMessage = 'Your account is closed. Your orders stay with the store for its accounts, without your name, email, phone or street address.'
 
 	const link = 'font-semibold text-primary underline underline-offset-4 transition-opacity duration-200 hover:opacity-70'
 </script>
@@ -160,7 +189,7 @@
 				{:else if usesCode}
 					<p class="mt-2 text-sm text-muted-foreground">We will text a code to the phone you sign in with.</p>
 					{#if codeSentTo}
-						<div in:fade class="mt-4 space-y-3">
+						<div in:fade class="mt-4 space-y-3" bind:this={codeBox}>
 							<p class="text-sm text-foreground" role="status">Enter the 4-digit code we sent to {codeSentTo}.</p>
 							<InputOTP.Root aria-label="Four digit code" maxlength={4} pattern="\d*" bind:value={code} disabled={busy}>
 								{#snippet children({ cells })}

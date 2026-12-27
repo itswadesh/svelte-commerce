@@ -21,7 +21,7 @@ export function closeAccountRefusal(err: unknown): CloseRefusal {
 	if (e.code === 'orders_open') {
 		const orders = Array.isArray(e.details?.orders) ? e.details.orders.map(String) : []
 		return {
-			message: 'Some of your orders are still on their way. Once they are delivered or cancelled you can close your account here.',
+			message: 'Some of your orders have not been shipped yet. Once the store ships or cancels them, you can close your account here.',
 			openOrders: orders,
 			needsEmail: false
 		}
@@ -31,6 +31,15 @@ export function closeAccountRefusal(err: unknown): CloseRefusal {
 			message: 'Confirm your email address first, so the store knows the orders under it are yours.',
 			openOrders: [],
 			needsEmail: true
+		}
+	}
+	if (e.code === 'erasure_incomplete') {
+		// The orders were erased and the account may be gone already; asking again finishes the rest.
+		return {
+			message:
+				'Most of your data was removed, but not all of it. Please try again in a few minutes. If you have been signed out, your account is already closed: ask the store to finish removing the rest.',
+			openOrders: [],
+			needsEmail: false
 		}
 	}
 	return { message: e.message || 'Your account could not be closed. Please try again.', openOrders: [], needsEmail: false }
