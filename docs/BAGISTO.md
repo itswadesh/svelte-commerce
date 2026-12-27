@@ -24,8 +24,7 @@ See [CONNECTORS.md](./CONNECTORS.md) for how the score is computed and what the 
 
 ## Platform notes
 
-Solid core commerce coverage. The recurring gaps across this group are wishlist, reviews and coupon _lookup_. This storefront also ships a `/proxy/bagisto/*` route that forwards to `PUBLIC_BAGISTO_API_URL`.
-
+Solid core commerce coverage. The recurring gaps across this group are wishlist, reviews and coupon _lookup_.
 ## Setup
 
 1. Install the connector in place of the stock one:

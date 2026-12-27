@@ -44,8 +44,29 @@ export const clientAddress = (event: { getClientAddress: () => string; request?:
 
 // Hop-by-hop headers, plus the edge's own. `api.litekart.in` sits behind Cloudflare too, and a
 // request still carrying the storefront zone's `cdn-loop` / `cf-*` headers reads to it as a loop.
-// `x-forwarded-for` as the browser sent it, too: proxyApiRequest writes its own.
-const DROPPED_REQUEST_HEADERS = ['host', 'connection', 'transfer-encoding', 'keep-alive', 'te', 'trailer', 'upgrade', 'accept-encoding', 'content-length', 'cdn-loop', 'x-forwarded-for']
+// `x-forwarded-for` as the browser sent it, too: proxyApiRequest writes its own. So are the host and
+// scheme headers: the engine builds absolute links from X-Forwarded-Host (the feeds' pictures, for
+// one), so a value the browser wrote would put its host into an answer a cache may then share.
+const DROPPED_REQUEST_HEADERS = [
+	'host',
+	'connection',
+	'transfer-encoding',
+	'keep-alive',
+	'te',
+	'trailer',
+	'upgrade',
+	'accept-encoding',
+	'content-length',
+	'cdn-loop',
+	'x-forwarded-for',
+	'x-forwarded-host',
+	'x-forwarded-proto',
+	'x-forwarded-port',
+	'forwarded'
+]
+
+const plainHttpHost = (hostname: string) =>
+	hostname === 'localhost' || hostname.endsWith('.localhost') || isIP(hostname.replace(/^\[|\]$/g, '')) !== 0
 
 /**
  * `stripPrefix` is the storefront-side mount, cut off before forwarding: `/backend/api/carts` → `/api/carts`.
@@ -67,6 +88,12 @@ export const proxyApiRequest = async (
 	for (const name of DROPPED_REQUEST_HEADERS) headers.delete(name)
 	for (const name of [...headers.keys()]) if (name.startsWith('cf-')) headers.delete(name)
 	if (clientAddress) headers.set('x-forwarded-for', clientAddress)
+	// The host this server answered on, the one it resolved the store by: never one the request named
+	// in a header. The scheme follows the rule `handle` applies to its own URL: TLS ends at the proxy in
+	// front, so this server hears http on a store that shoppers reach on https, and only a local or
+	// bare-address host is taken at its word.
+	headers.set('x-forwarded-host', source.host)
+	headers.set('x-forwarded-proto', source.protocol === 'https:' || !plainHttpHost(source.hostname) ? 'https' : 'http')
 
 	const init: RequestInit & { duplex?: 'half' } = { method: request.method, headers, redirect: 'manual' }
 	if (request.method !== 'GET' && request.method !== 'HEAD') {

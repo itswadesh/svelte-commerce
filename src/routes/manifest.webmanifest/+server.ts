@@ -4,6 +4,9 @@ import { publishedThemeSettings } from '$lib/composer/theme-settings.js'
 import { resolveStorefrontTheme } from '$lib/theme/index.js'
 import { buildManifest, FALLBACK_ICON, imageSize, storeIcon, storeThemeColor, type ImageSize } from '$lib/pwa/manifest'
 import { services } from 'kitcommerce.config'
+import { activeBackendProxy } from '$lib/core/connectors/init'
+import { gocommerceEngine, gocommerceEngineInside } from '$lib/server/gocommerce'
+import { iconTarget, readIcon, type IconSourceOptions } from '$lib/server/icon-source'
 
 // The web app manifest that lets a shopper install the store from the browser. One deployment serves
 // many stores by host, so it is built per request from this host's store record, never a static file.
@@ -14,15 +17,13 @@ import { services } from 'kitcommerce.config'
 const sizes = new Map<string, ImageSize | null>()
 const MAX_ICONS = 500
 
-async function measure(src: string): Promise<ImageSize | null> {
+async function measure(src: string, where: IconSourceOptions): Promise<ImageSize | null> {
 	if (sizes.has(src)) return sizes.get(src) ?? null
-	let size: ImageSize | null = null
-	try {
-		const response = await fetch(src, { signal: AbortSignal.timeout(3000) })
-		if (response.ok) size = imageSize(new Uint8Array(await response.arrayBuffer()))
-	} catch {
-		// Unreachable icon: listed without a size, see storeIcon.
-	}
+	// Only where a store's pictures live is read (icon-source.ts): an icon anywhere else is listed
+	// without a size rather than fetched.
+	const target = iconTarget(src, where)
+	const bytes = target ? await readIcon(target) : null
+	const size = bytes ? imageSize(bytes) : null
 	sizes.set(src, size)
 	if (sizes.size > MAX_ICONS) sizes.delete(sizes.keys().next().value as string)
 	return size
@@ -34,7 +35,14 @@ export const GET: RequestHandler = async (event) => {
 	const [layout, tokens] = await Promise.all([layoutServer(event as any).catch(() => null), publishedThemeSettings(services as object, host)])
 	const store: any = (layout as any)?.store ?? null
 	const favicon = typeof store?.favicon === 'string' && store.favicon ? store.favicon : ''
-	const icon = favicon ? storeIcon(favicon, /\.svg(\?|$)/i.test(favicon) ? null : await measure(favicon)) : FALLBACK_ICON
+	const where: IconSourceOptions = {
+		origin: event.url.origin,
+		proxyPath: activeBackendProxy()?.path,
+		engine: gocommerceEngine(),
+		engineInside: gocommerceEngineInside(),
+		cdn: store?.plugins?.imageCdn?.url
+	}
+	const icon = favicon ? storeIcon(favicon, /\.svg(\?|$)/i.test(favicon) ? null : await measure(favicon, where)) : FALLBACK_ICON
 	const manifest = buildManifest({
 		name: store?.name,
 		host: event.url.hostname,
