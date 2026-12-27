@@ -1,7 +1,7 @@
 import type { Action } from 'svelte/action'
 
 /** Whether the video's slide is showing, and whether the shopper turned its sound on. */
-export type SlideVideoState = boolean | { active: boolean; sound?: boolean }
+export type SlideVideoState = boolean | { active: boolean; sound?: boolean; controls?: boolean }
 
 /**
  * A gallery video plays only while its slide is the one showing: moving on pauses it, and coming
@@ -12,7 +12,8 @@ export const slideVideo: Action<HTMLVideoElement, SlideVideoState> = (video, sta
 	const still = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 	video.playsInline = true
 	video.loop = true
-	video.controls = still
+	// The full-screen view always shows the player's own controls; inline, only reduced motion does.
+	video.controls = still || (typeof state === 'object' && !!state.controls)
 	const show = (s: SlideVideoState) => {
 		const { active, sound = false } = typeof s === 'boolean' ? { active: s } : s
 		video.muted = !sound

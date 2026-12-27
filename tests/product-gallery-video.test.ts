@@ -36,6 +36,26 @@ describe('product gallery video', () => {
 		expect(video.className).toMatch(/\bobject-cover\b/)
 		expect(video.className).not.toMatch(/aspect-square/)
 	})
+
+	// A colour's own video (InstyleGlam, 2026-12-27): picking the colour swaps the gallery to that
+	// colour's list, and the video there waits behind the colour's photograph, muted and inline.
+	it('plays a picked colour’s video behind that colour’s photograph, and reloads on a swap', async () => {
+		const { container, rerender } = render(ProductGallery, { images: ['https://cdn.test/rose.mp4', 'https://cdn.test/rose.jpg'] })
+		const main = () => container.querySelector('.edp-gallery .min-w-0.flex-1')!
+		const video = main().querySelector('video')!
+		expect(video.getAttribute('poster')).toBe('https://cdn.test/rose.jpg')
+		expect(video.muted).toBe(true)
+		expect(video.hasAttribute('playsinline')).toBe(true)
+		expect(video.getAttribute('preload')).toBe('metadata')
+		expect(video.querySelector('source')!.getAttribute('src')).toBe('https://cdn.test/rose.mp4')
+
+		await rerender({ images: ['https://cdn.test/navy.jpg', 'https://cdn.test/navy.webm'] })
+		const swapped = main().querySelector('video')!
+		expect(swapped.querySelector('source')!.getAttribute('src')).toBe('https://cdn.test/navy.webm')
+		expect(swapped.getAttribute('poster')).toBe('https://cdn.test/navy.jpg')
+		// Not the slide on show, so it fetches nothing until the shopper gets there.
+		expect(swapped.getAttribute('preload')).toBe('none')
+	})
 })
 
 describe('product gallery video sound', () => {
