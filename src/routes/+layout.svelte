@@ -214,7 +214,7 @@
 	const themeFontsUrl = $derived(getThemeFontsUrl(themeName))
 	const headerScripts = $derived(data?.store?.plugins?.headerScripts)
 	const headerCode = $derived(
-		headerScripts?.active && headerScripts?.html && !data?.chromeEditor ? splitHeaderCode(String(headerScripts.html)) : { inert: '', code: '' }
+		headerScripts?.active && headerScripts?.html && !data?.chromeEditor ? splitHeaderCode(String(headerScripts.html), page.url.origin) : { inert: '', code: '' }
 	)
 	const preloadInter = $derived(preloadsInter(themeName, publishedTokens))
 

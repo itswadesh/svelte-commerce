@@ -38,6 +38,13 @@ export function tokenize(html: string): Token[] | null {
 		}
 		if (lt > i) out.push({ kind: 'other', raw: html.slice(i, lt) })
 		i = lt
+		// "<!-->" and "<!--->" are whole, empty comments to a browser, not the start of a long one.
+		const empty = /^<!---?>/.exec(html.slice(i, i + 6))
+		if (empty) {
+			out.push({ kind: 'other', raw: empty[0] })
+			i += empty[0].length
+			continue
+		}
 		if (html.startsWith('<!--', i)) {
 			const end = html.indexOf('-->', i + 4)
 			if (end < 0) return null
@@ -102,7 +109,7 @@ export function tokenize(html: string): Token[] | null {
 					j = k2
 				}
 			}
-			attrs.push({ name: attrName, value })
+			attrs.push({ name: attrName, value: decodeEntities(value) })
 		}
 		if (!closed) return null
 		let text = ''
@@ -111,6 +118,9 @@ export function tokenize(html: string): Token[] | null {
 			const rest = html.slice(j)
 			const close = new RegExp(`</${name}(?=[\\s/>])[^>]*>`, 'i').exec(rest)
 			if (!close) return null
+			// "<!--" inside a script changes where a browser ends it (the script's escaped states):
+			// rather than follow those rules, a script with one cannot be read here, and waits whole.
+			if (name === 'script' && rest.slice(0, close.index).includes('<!--')) return null
 			text = rest.slice(0, close.index)
 			raw = html.slice(i, j + close.index + close[0].length)
 			j += close.index + close[0].length
@@ -119,6 +129,38 @@ export function tokenize(html: string): Token[] | null {
 		i = j
 	}
 	return out
+}
+
+// The character references a store's code is likely to use. Values are decoded once here and
+// escaped once on the way out, so "&amp;" in an address stays one "&"; a reference not listed stays
+// as written, and is escaped as text, which is what the page then shows.
+const NAMED: Record<string, string> = {
+	amp: '&',
+	lt: '<',
+	gt: '>',
+	quot: '"',
+	apos: "'",
+	nbsp: '\u00a0',
+	copy: '\u00a9',
+	reg: '\u00ae',
+	trade: '\u2122',
+	hellip: '\u2026',
+	mdash: '\u2014',
+	ndash: '\u2013',
+	laquo: '\u00ab',
+	raquo: '\u00bb',
+	lsquo: '\u2018',
+	rsquo: '\u2019',
+	ldquo: '\u201c',
+	rdquo: '\u201d'
+}
+
+export function decodeEntities(v: string): string {
+	return v.replace(/&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|[a-zA-Z]+);/g, (whole, ref: string) => {
+		if (ref[0] !== '#') return NAMED[ref] ?? whole
+		const code = ref[1] === 'x' || ref[1] === 'X' ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10)
+		return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : '\ufffd'
+	})
 }
 
 const escapeAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -140,6 +182,21 @@ const LINK_ATTRS = new Set(['rel', 'href', 'sizes', 'type', 'hreflang', 'media',
 const LINK_RELS = new Set(['icon', 'shortcut', 'apple-touch-icon', 'canonical', 'alternate', 'manifest', 'me'])
 const STYLE_ATTRS = new Set(['media'])
 
+// Rels the browser fetches on every page (the icon, the manifest): only from the store itself.
+const FETCHED_RELS = new Set(['icon', 'shortcut', 'apple-touch-icon', 'manifest'])
+
+/** Whether an address is the store's own: relative, or on `origin` when it is known. */
+function sameOrigin(href: string, origin?: string): boolean {
+	const v = href.trim().replace(/[\u0000-\u0020]/g, '')
+	if (!/^[a-z][a-z0-9+.-]*:/i.test(v) && !v.startsWith('//') && !v.startsWith('\\') && !v.startsWith('/\\')) return true
+	if (!origin) return false
+	try {
+		return new URL(v).origin === new URL(origin).origin
+	} catch {
+		return false
+	}
+}
+
 // A web address the browser treats as a page, not as code: http(s), or one relative to the store.
 function safeHref(href: string): boolean {
 	const v = href.trim()
@@ -150,7 +207,7 @@ function safeHref(href: string): boolean {
 }
 
 /** The tag rebuilt from its parsed parts when it is on the allowlist, else null. */
-function inertTag(t: Extract<Token, { kind: 'tag' }>): string | null {
+function inertTag(t: Extract<Token, { kind: 'tag' }>, origin?: string): string | null {
 	const get = (name: string) => t.attrs.find((a) => a.name === name)?.value
 	switch (t.name) {
 		case 'meta':
@@ -169,15 +226,17 @@ function inertTag(t: Extract<Token, { kind: 'tag' }>): string | null {
 				.filter(Boolean)
 			if (!rels.length || !rels.every((r) => LINK_RELS.has(r)) || rels.every((r) => r === 'shortcut')) return null
 			if (!safeHref(get('href') ?? '')) return null
+			// An icon or manifest from another site is a request to it on every page: it waits.
+			if (rels.some((r) => FETCHED_RELS.has(r)) && !sameOrigin(get('href') ?? '', origin)) return null
 			return build('link', t.attrs)
 		}
 		case 'title':
 			if (t.attrs.length) return null
-			return `<title>${escapeText(t.text)}</title>`
+			return `<title>${escapeText(decodeEntities(t.text))}</title>`
 		case 'style':
-			// Rules that load nothing: no url(), no @import, no image-set(), and no escapes that could
-			// spell either.
-			if (!onlyAttrs(t.attrs, STYLE_ATTRS) || /url\s*\(|@import|image-set|expression\s*\(|\\|<\//i.test(t.text)) return null
+			// Rules that load nothing: no url() or src(), no @import, no image-set(), and no escapes that
+			// could spell any of them.
+			if (!onlyAttrs(t.attrs, STYLE_ATTRS) || /url\s*\(|src\s*\(|@import|image-set|expression\s*\(|\\|<\//i.test(t.text)) return null
 			return build('style', t.attrs) + t.text + '</style>'
 		default:
 			return null
@@ -188,7 +247,7 @@ function inertTag(t: Extract<Token, { kind: 'tag' }>): string | null {
  * A store's header code split in two: `inert`, rebuilt allowlisted tags the server writes into
  * every page, and `code`, the rest as the store wrote it, which waits for a yes to marketing.
  */
-export function splitHeaderCode(html: string | null | undefined): { inert: string; code: string } {
+export function splitHeaderCode(html: string | null | undefined, origin?: string): { inert: string; code: string } {
 	const source = String(html ?? '')
 	const tokens = tokenize(source)
 	if (!tokens) return { inert: '', code: source.trim() }
@@ -207,7 +266,7 @@ export function splitHeaderCode(html: string | null | undefined): { inert: strin
 			code += t.raw
 			continue
 		}
-		const tag = depth === 0 ? inertTag(t) : null
+		const tag = depth === 0 ? inertTag(t, origin) : null
 		if (tag) {
 			inert.push(tag)
 			continue
