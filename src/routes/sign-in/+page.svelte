@@ -8,7 +8,8 @@
 	import { keepResolvableLinks, policyLabel } from '$lib/components/common/cms-pages.js'
 	import type { PageProps } from './$types'
 	import { onMount } from 'svelte'
-	import { carrySessionToken } from '$lib/core/utils/session-cookie'
+	import { hasSessionCookie, keepSession } from '$lib/core/utils/session-cookie'
+	import { services } from 'kitcommerce.config'
 
 	let { data }: PageProps = $props()
 
@@ -31,7 +32,7 @@
 	let opened = false
 	$effect(() => {
 		if (showAuth) opened = true
-		else if (opened && /(?:^|;\s*)connect\.sid=/.test(document.cookie)) {
+		else if (opened && hasSessionCookie(document.cookie)) {
 			opened = false
 			const next = data.next
 			setTimeout(() => {
@@ -39,10 +40,10 @@
 			}, 300)
 		}
 	})
-	// A shopper who signed in before the cookie carried their token, sent here because the marker
-	// alone is not a session the server can check: carry it now and go on, once.
-	onMount(() => {
-		if (carrySessionToken()) goto(data.next, { replaceState: true, invalidateAll: true })
+	// A shopper whose token an older connector kept in the page, sent here because the server had no
+	// session to check: move it into the server's cookie and go on, once.
+	onMount(async () => {
+		if ((await keepSession(services)) === 'moved') goto(data.next, { replaceState: true, invalidateAll: true })
 	})
 	// GoCommerce D449: the store adds its customers itself, so nobody is offered an account here.
 	const closedSignups = $derived(page.data?.store?.plugins?.closedSignups?.active === true)

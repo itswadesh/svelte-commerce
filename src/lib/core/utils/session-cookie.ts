@@ -22,24 +22,51 @@ export function signedInFromMeCookie(value: string | undefined): boolean {
 	}
 }
 
-// The GoCommerce connector keeps the shopper's bearer token in localStorage and writes only a fixed
-// marker into `connect.sid`, so the server, which checks a store's sign-in wall with the engine
-// (liveSession), would have nothing to check. This puts the token in the cookie in place of the
-// marker. Only while a `connect.sid` is there: one the server cleared as dead stays cleared, and
-// signing out (which clears both) is left alone. Answers whether it changed the cookie.
-// The key is the connector's own; another connector has no such entry and nothing happens.
-export function carrySessionToken(): boolean {
+// The shopper's session token lives in this server's HttpOnly `connect.sid` (server/shopper-session.ts),
+// where no script on the page can read it. A connector before 0.122.0 kept it in localStorage instead,
+// and a shopper signed in then would be signed out by the move; so the first load hands that token to
+// POST /x/session, which checks it with the engine and sets the cookie, and it leaves localStorage.
+// After that the same call, about once a day, slides the session's expiry, which the engine otherwise
+// ends 30 days after sign-in. Answers 'moved' when it moved a token, 'kept' when it refreshed the
+// cookie's session, 'none' otherwise. An unreachable server keeps everything for the next load.
+// Only with a connector that can do without the token (GoCommerce's from 0.122.0, which exports
+// SESSION_HEADER): an older one would be left signed out with its token gone. Any other connector
+// has no such export, and nothing happens.
+export const LEGACY_TOKEN = 'gocommerce_token'
+export const SESSION_KEPT_AT = 'gc_session_kept'
+const DAY = 24 * 60 * 60 * 1000
+
+export async function keepSession(connector: object, fetchFn: typeof fetch = fetch, now = Date.now()): Promise<'moved' | 'kept' | 'none'> {
+	if (!Reflect.has(connector, 'SESSION_HEADER')) return 'none'
 	let token: string | null = null
+	let keptAt = 0
 	try {
-		token = localStorage.getItem('gocommerce_token')
+		token = localStorage.getItem(LEGACY_TOKEN)
+		keptAt = Number(localStorage.getItem(SESSION_KEPT_AT)) || 0
 	} catch {
-		return false
+		return 'none'
 	}
-	const sid = /(?:^|;\s*)connect\.sid=([^;]*)/.exec(document.cookie)?.[1]
-	if (!token || sid === undefined || sid === encodeURIComponent(token)) return false
-	const secure = location.protocol === 'https:' ? '; secure' : ''
-	document.cookie = `connect.sid=${encodeURIComponent(token)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax${secure}`
-	return true
+	if (!token && (!hasSessionCookie(document.cookie) || now - keptAt < DAY)) return 'none'
+	let res: Response
+	try {
+		res = await fetchFn('/x/session', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(token ? { token } : {})
+		})
+	} catch {
+		return 'none'
+	}
+	if (!res.ok) return 'none'
+	try {
+		if (token) localStorage.removeItem(LEGACY_TOKEN)
+		localStorage.setItem(SESSION_KEPT_AT, String(now))
+	} catch {
+		// Private mode: the token goes next time.
+	}
+	const { signedIn } = ((await res.json().catch(() => null)) ?? {}) as { signedIn?: boolean }
+	if (!signedIn) return 'none'
+	return token ? 'moved' : 'kept'
 }
 
 // A members-only shop that shows its products and keeps its prices (GoCommerce D449) answers a

@@ -24,7 +24,7 @@
 	import { toast } from 'svelte-sonner'
 	import { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation'
 	import { browser, dev } from '$app/environment'
-	import { carryMembersPrices, carrySessionToken, membersPricesOn } from '$lib/core/utils/session-cookie'
+	import { carryMembersPrices, keepSession, membersPricesOn } from '$lib/core/utils/session-cookie'
 	import { services } from 'kitcommerce.config'
 	import { Loader } from '@lucide/svelte'
 	import { type Snippet } from 'svelte'
@@ -271,10 +271,12 @@
 			window.removeEventListener('pageshow', restored)
 		}
 	})
+	// The session token into this server's HttpOnly cookie, from where an older connector left it, and
+	// its expiry slid about once a day (keepSession). Once per page, after it is drawn.
+	$effect(() => {
+		keepSession(services)
+	})
 	beforeNavigate((nav) => {
-		// Before the next page's server load: a store's sign-in wall checks the session token
-		// with the engine, and right after signing in the cookie still holds the connector's marker.
-		carrySessionToken()
 		if (updated.current && nav.to?.url && !nav.willUnload) {
 			location.href = nav.to.url.href
 		}

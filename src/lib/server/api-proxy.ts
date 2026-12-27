@@ -1,4 +1,5 @@
 import { BlockList, isIP } from 'node:net'
+import { bridgeRequest, bridgeResponse, secureFor } from './shopper-session'
 
 // The Litekart connector calls relative `/api/*` from the browser. Under `vite dev` the dev-server
 // proxy forwards those to PUBLIC_LITEKART_API_URL, and on Vercel the `vercel.json` rewrite does —
@@ -70,6 +71,9 @@ const plainHttpHost = (hostname: string) =>
 
 /**
  * `stripPrefix` is the storefront-side mount, cut off before forwarding: `/backend/api/carts` → `/api/carts`.
+ * Only the connector's own mount has one, and there this server keeps the shopper's session: the
+ * token comes out of sign-in answers into an HttpOnly cookie, and goes onto the calls that ask for it
+ * (shopper-session.ts).
  * `clientAddress` is the shopper's, sent as the whole `X-Forwarded-For`. An engine that trusts this server
  * counts its per-address limits (sign-in, order lookup) against it, so a value the browser wrote must never
  * get through: the shopper would pick the address they are counted as.
@@ -94,6 +98,8 @@ export const proxyApiRequest = async (
 	// bare-address host is taken at its word.
 	headers.set('x-forwarded-host', source.host)
 	headers.set('x-forwarded-proto', source.protocol === 'https:' || !plainHttpHost(source.hostname) ? 'https' : 'http')
+	const bridged = stripPrefix !== ''
+	const session = bridged ? bridgeRequest(headers) : undefined
 
 	const init: RequestInit & { duplex?: 'half' } = { method: request.method, headers, redirect: 'manual' }
 	if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -108,7 +114,8 @@ export const proxyApiRequest = async (
 		const responseHeaders = new Headers(response.headers)
 		responseHeaders.delete('content-encoding')
 		responseHeaders.delete('content-length')
-		return new Response(response.body, { status: response.status, statusText: response.statusText, headers: responseHeaders })
+		const answer = new Response(response.body, { status: response.status, statusText: response.statusText, headers: responseHeaders })
+		return session ? await bridgeResponse(source.pathname.slice(stripPrefix.length), answer, session, secureFor(source)) : answer
 	} catch (err) {
 		console.error('API proxy error:', target, err)
 		// JSON, so the connector's handleError reads a message rather than choking on an HTML page.
