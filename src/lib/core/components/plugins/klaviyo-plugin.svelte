@@ -2,6 +2,7 @@
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { klaviyoIdentify, resolveKlaviyoConfig } from '$lib/klaviyo'
 	import { onFirstInteraction } from '$lib/utils/on-first-interaction'
+	import { pageNonce } from '$lib/csp-nonce'
 
 	let { storeData } = $props()
 
@@ -26,6 +27,7 @@
 		if (!document.getElementById('klaviyo-shim')) {
 			const shim = document.createElement('script')
 			shim.id = 'klaviyo-shim'
+			shim.nonce = pageNonce()
 			shim.textContent = KLAVIYO_SHIM
 			document.head.appendChild(shim)
 		}

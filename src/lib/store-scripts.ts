@@ -2,6 +2,8 @@
 // pasted into its Header and thank-you page scripts plugin, run once per order on the checkout
 // success page with the order's number, total and currency filled in.
 
+import { pageNonce } from '$lib/csp-nonce'
+
 type AnyRec = Record<string, any>
 
 // Each value is cut to characters that cannot end a quoted string or a script tag, so a value
@@ -19,13 +21,16 @@ export function fillOrderCode(html: string, order: { orderNo?: unknown; total?: 
 	return html.replace(/\{\{\s*(order_number|order_id|total|currency)\s*\}\}/g, (_, k: string) => values[k])
 }
 
-// HTML put in with innerHTML never runs its scripts, so each <script> is made afresh.
+// HTML put in with innerHTML never runs its scripts, so each <script> is made afresh, with the page's
+// nonce so the Content-Security-Policy lets it run (csp-nonce.ts).
 function run(html: string) {
 	const tpl = document.createElement('template')
 	tpl.innerHTML = html
+	const nonce = pageNonce()
 	for (const old of Array.from(tpl.content.querySelectorAll('script'))) {
 		const s = document.createElement('script')
 		for (const a of Array.from(old.attributes)) s.setAttribute(a.name, a.value)
+		if (nonce) s.nonce = nonce
 		s.text = old.text
 		old.replaceWith(s)
 	}

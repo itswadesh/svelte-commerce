@@ -1,12 +1,23 @@
 /**
  * Headers every storefront response carries (owner standard, standards/security.md).
  *
- * No full Content-Security-Policy yet. SvelteKit's inline bootstrap, a store's own header scripts,
- * analytics and the payment SDKs each need an allowance nobody has tested, and a CSP once left the
- * admin panel rendering nothing. `frame-ancestors` is the one directive that touches none of them,
- * so it is sent alone. The theme editor's preview pages set their own (D126, D131), naming the
- * panel that framed them, and those are left as they are. Elsewhere the store may be framed by
- * itself and by its own engine, whose panel shows the storefront in a frame.
+ * The enforced Content-Security-Policy holds only what can break no store: `frame-ancestors` (the
+ * store may be framed by itself and by its own engine, whose panel shows the storefront in a frame),
+ * `object-src 'none'` (no page uses a plugin) and `base-uri 'self'` (no page sets a <base>, which
+ * would re-point every relative script). The theme editor's preview pages set their own (D126,
+ * D131), naming the panel that framed them, and those are left as they are.
+ *
+ * The full policy, scripts held to SvelteKit's per-response nonce, is sent as
+ * Content-Security-Policy-Report-Only (kit.csp in svelte.config.js, reports to /x/csp-report). It is
+ * not enforced yet because two kinds of script are written into the server-rendered page, where no
+ * nonce reaches them, and enforcing would stop them: a store's own header code from the "Header and
+ * thank-you page scripts" plugin, and the Umami and Plausible tags. Scripts the page's own code adds
+ * (payment SDKs, consented tags, chat widgets, Klaviyo, the thank-you code) are trusted through
+ * 'strict-dynamic', and the inline ones carry the nonce as well (pageNonce in src/lib/csp-nonce.ts).
+ * Once those two are added by script too, the report-only policy can become the enforced one.
+ *
+ * This header is added here, after the page cache (html-cache.ts), which keeps no response that
+ * carries an enforced policy.
  *
  * No `includeSubDomains` on HSTS: a merchant's own domain may have subdomains this storefront knows
  * nothing about. Browsers ignore the header on plain HTTP, so local development is unaffected.
@@ -21,6 +32,9 @@ const FIXED: Record<string, string> = {
 	'referrer-policy': 'strict-origin-when-cross-origin',
 	'permissions-policy': 'camera=(), microphone=(), geolocation=(self), usb=(), serial=(), hid=(), midi=(), display-capture=(), browsing-topics=()'
 }
+
+/** What every response enforces besides `frame-ancestors`; see the header comment. */
+export const ENFORCED = "object-src 'none'; base-uri 'self'"
 
 /** `'self'` plus the engine's origin when there is one. */
 export function frameAncestors(engine: string | undefined): string {
@@ -49,7 +63,7 @@ export function withNoindex(response: Response): Response {
 export function withSecurityHeaders(response: Response, ancestors: string): Response {
 	const add = (headers: Headers) => {
 		for (const [name, value] of Object.entries(FIXED)) if (!headers.has(name)) headers.set(name, value)
-		if (!headers.has('content-security-policy')) headers.set('content-security-policy', `frame-ancestors ${ancestors}`)
+		if (!headers.has('content-security-policy')) headers.set('content-security-policy', `frame-ancestors ${ancestors}; ${ENFORCED}`)
 	}
 	try {
 		add(response.headers)

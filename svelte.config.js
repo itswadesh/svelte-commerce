@@ -73,8 +73,39 @@ const config = {
 		// 600 weight). So it stays linked, as in production today, until that is checked on its own. Every
 		// route stylesheet (the largest about 70 KB) stays inlined.
 		inlineStyleThreshold: 131072,
-		csrf: {
-			trustedOrigins: ['*']
+		// Cross-site form posts are refused (SvelteKit's default). Nothing posts a form to the storefront
+		// from another origin: payments return by redirect, the panel talks to its preview by
+		// postMessage, and the storefront's own JSON endpoints need a preflight nobody answers.
+		// adapter-node takes the origin as https://<Host> behind the proxy, which is what browsers send.
+		// A Content-Security-Policy, reported and not yet enforced. SvelteKit puts a fresh nonce on its
+		// own inline start-up script and on app.html's (%sveltekit.nonce%), and only scripts carrying it,
+		// or loaded by one that does ('strict-dynamic': the bundles, then the payment SDKs, consented
+		// tags, chat widgets and Klaviyo they add), may run. `https:` and 'unsafe-inline' in script-src
+		// are for browsers older than CSP 3, which ignore them when a nonce and 'strict-dynamic' are there.
+		// Pictures, frames (payment pages, YouTube, Turnstile), fonts and connections may come from any
+		// https origin: a store's engine, media host, payment provider and tag vendors are its own
+		// choice and cannot be listed here. Scripts are what an attacker needs, and those are held to
+		// the nonce. It reports, rather than blocks, until the store's own pasted header code and the
+		// Umami and Plausible tags, rendered into the page by the server, are added by script instead;
+		// see src/lib/server/security-headers.ts.
+		csp: {
+			mode: 'auto',
+			reportOnly: {
+				'default-src': ['self'],
+				'script-src': ['self', 'strict-dynamic', 'https:', 'unsafe-inline'],
+				'style-src': ['self', 'unsafe-inline', 'https:'],
+				'img-src': ['self', 'data:', 'blob:', 'https:'],
+				'media-src': ['self', 'blob:', 'https:'],
+				'font-src': ['self', 'data:', 'https:'],
+				'connect-src': ['self', 'https:', 'wss:'],
+				'frame-src': ['self', 'https:'],
+				'worker-src': ['self', 'blob:'],
+				'manifest-src': ['self'],
+				'object-src': ['none'],
+				'base-uri': ['self'],
+				'form-action': ['self', 'https:'],
+				'report-uri': ['/x/csp-report']
+			}
 		},
 		// Registered by +layout.svelte instead, which leaves it out inside the store's Android app.
 		serviceWorker: { register: false },

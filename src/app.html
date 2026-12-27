@@ -8,7 +8,7 @@
 		     coming and leaves a permanently blank region when it is not. Anything that starts hidden
 		     must scope that to `html.js`, so the no-script and pre-hydration paint shows the finished
 		     state instead of an empty box. -->
-		<script>
+		<script nonce="%sveltekit.nonce%">
 			document.documentElement.classList.add('js')
 			// `in-app`: the store running as an installed app, where there is no browser Back button
 			// to fall back on. The store's Android APK (misiki-in/shopnx-android, a Capacitor WebView)
@@ -44,7 +44,7 @@
 		     (consent-banner.svelte); the region-specific default wins over the general one. A
 		     returning visitor's saved choice is re-applied here too, so tags never run on the default
 		     first. -->
-		<script>
+		<script nonce="%sveltekit.nonce%">
 			window.dataLayer = window.dataLayer || []
 			function gtag() {
 				dataLayer.push(arguments)

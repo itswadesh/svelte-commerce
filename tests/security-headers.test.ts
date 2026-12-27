@@ -8,7 +8,7 @@ describe('withSecurityHeaders', () => {
 		expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
 		expect(res.headers.get('strict-transport-security')).toBe('max-age=31536000')
 		expect(res.headers.get('permissions-policy')).toContain('camera=()')
-		expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'self'")
+		expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'self'; object-src 'none'; base-uri 'self'")
 	})
 
 	it("keeps a preview page's own frame-ancestors", () => {
