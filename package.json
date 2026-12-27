@@ -119,7 +119,7 @@
 		"prettier-plugin-svelte": "^3.3.3",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"razorpay": "^2.9.5",
-		"sharp": "^0.34.1",
+		"sharp": "^0.35.6",
 		"svelte": "^5.19.8",
 		"svelte-check": "^4.1.4",
 		"svelte-confetti": "^2.3.1",
@@ -156,6 +156,7 @@
 		"zod": "^3.24.1"
 	},
 	"overrides": {
-		"acorn": "8.19.0"
+		"acorn": "8.19.0",
+		"tinypool": "^2.1.2"
 	}
 }
