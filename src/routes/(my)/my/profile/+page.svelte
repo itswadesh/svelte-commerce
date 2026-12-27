@@ -9,8 +9,13 @@
 	import { profileService } from '$lib/core/services/index.js'
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { fly, fade } from '$lib/motion'
+	import { userService } from '$lib/core/services/index.js'
+	import DownloadMyData from '$lib/components/account/download-my-data.svelte'
+	import { selfServiceAccounts } from '$lib/components/account/self-service'
 
 	const profileModule = new MyProfileModule()
+	// Download and close here, where the backend can do them; otherwise the store is asked.
+	const selfService = selfServiceAccounts(userService)
 	const userState = getUserState()
 
 	// The account's greeting reads the user store, which takes the `me` cookie only when the app
@@ -185,6 +190,16 @@
 			</div>
 		</div>
 
+		{#if selfService}
+			<section class="rounded-md border bg-card p-6 md:p-8" aria-labelledby="your-data">
+				<h2 id="your-data" class="text-xl font-bold text-foreground">Your data</h2>
+				<p class="mb-4 mt-1 max-w-md text-sm text-muted-foreground">
+					A copy of everything the store keeps about you: your account, addresses, orders and the rest, as one file.
+				</p>
+				<DownloadMyData />
+			</section>
+		{/if}
+
 		<!-- Danger Zone -->
 		<div class="overflow-hidden rounded-md border border-destructive/30 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
 			<div class="border-b border-destructive/30 bg-destructive/10 p-6 md:p-8">
@@ -200,9 +215,15 @@
 				<div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
 					<div class="max-w-md">
 						<h3 class="text-lg font-bold text-foreground">Close account</h3>
-						<p class="mt-1 text-sm text-muted-foreground">The store closes an account when you ask it to.</p>
+						<p class="mt-1 text-sm text-muted-foreground">
+							{selfService
+								? 'Removes your account and what the store keeps about you. Your orders stay, without your details.'
+								: 'The store closes an account when you ask it to.'}
+						</p>
 					</div>
-					<Button variant="destructive" class="h-12 px-6" onclick={() => goto('/my/profile/delete')}>How to close it</Button>
+					<Button variant="destructive" class="h-12 px-6" onclick={() => goto('/my/profile/delete')}>
+						{selfService ? 'Close my account' : 'How to close it'}
+					</Button>
 				</div>
 			</div>
 		</div>

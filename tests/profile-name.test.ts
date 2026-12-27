@@ -16,7 +16,7 @@ const userState: { user: any; retrieveUserId: () => { me: any } } = {
 }
 const saved: unknown[] = []
 vi.mock('$lib/core/stores/index.js', () => ({ getUserState: () => userState }))
-vi.mock('$lib/core/services/index.js', () => ({ profileService: {} }))
+vi.mock('$lib/core/services/index.js', () => ({ profileService: {}, userService: {} }))
 vi.mock('$lib/core/composables/index.js', async (real) => ({
 	...(await real<object>()),
 	MyProfileModule: class {
