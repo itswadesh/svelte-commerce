@@ -1,14 +1,16 @@
 import { error, fail } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 import { engineFor } from '$lib/server/affiliate'
+import { clientAddress } from '$lib/server/api-proxy'
 import { deliveryAnswer } from '$lib/delivery-answer'
 
 const gone = 'This link has expired. Contact the shop about your order.'
 
 // A failed delivery the buyer was messaged about (GoCommerce D463). The engine answers only for a
 // link it sent in the last week, while the shop has the feature on. The (www) layout keeps it noindex.
-export const load: PageServerLoad = async ({ params, url, fetch }) => {
-	const engine = engineFor(url.hostname, fetch)
+export const load: PageServerLoad = async (event) => {
+	const { params, url, fetch } = event
+	const engine = engineFor(url.hostname, fetch, clientAddress(event))
 	const res = engine ? await engine(`/x/delivery-issues/answers/${encodeURIComponent(params.token)}`).catch(() => null) : null
 	if (!res?.ok) error(404, gone)
 	const d = (await res.json())?.data
@@ -26,10 +28,11 @@ export const load: PageServerLoad = async ({ params, url, fetch }) => {
 }
 
 export const actions: Actions = {
-	default: async ({ params, url, fetch, request }) => {
+	default: async (event) => {
+		const { params, url, fetch, request } = event
 		const answer = deliveryAnswer(await request.formData())
 		if ('error' in answer) return fail(400, { message: answer.error })
-		const engine = engineFor(url.hostname, fetch)
+		const engine = engineFor(url.hostname, fetch, clientAddress(event))
 		const res = engine
 			? await engine(`/x/delivery-issues/answers/${encodeURIComponent(params.token)}`, { method: 'POST', body: JSON.stringify(answer) }).catch(() => null)
 			: null
