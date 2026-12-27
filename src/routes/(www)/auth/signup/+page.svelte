@@ -9,6 +9,7 @@
 	import { goto } from '$app/navigation'
 	import { page } from '$app/state'
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
+	import PrivacyNotice from '$lib/components/common/privacy-notice.svelte'
 
 	let firstName = $state('')
 	let lastName = $state('')
@@ -171,6 +172,8 @@
 				{/if}
 				{isLoading ? 'Creating account...' : 'Create account'}
 			</Button>
+
+			<PrivacyNotice text="We use your details to run your account and orders." class="text-center" />
 		</form>
 
 		<div class="text-center">

@@ -6,6 +6,7 @@
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
 	import { storeService, productService } from '$lib/core/services'
 	import { canSubscribeToNewsletter } from '$lib/components/common/store-capabilities.js'
+	import { isCmsPageResolvable, policyLabel } from '$lib/components/common/cms-pages.js'
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { klaviyoIdentify, klaviyoSubscribe, resolveKlaviyoConfig } from '$lib/klaviyo'
 	import { toast } from '@misiki/kitcommerce-core'
@@ -221,6 +222,10 @@
 	const klaviyoConfig = $derived(resolveKlaviyoConfig(page.data?.store?.plugins))
 	let email = $state('')
 	let subscribed = $state(false)
+	// The privacy line under the form links the store's policy only when that page is published,
+	// the same test the footer uses, so a store without one never links a 404.
+	const privacyLinked = $derived(isCmsPageResolvable('/privacy-policy', page?.data?.cmsPages ?? []))
+	const privacyLabel = $derived(policyLabel('/privacy-policy', page?.data?.cmsTitles, 'Privacy policy'))
 	let subscribing = $state(false)
 	// A form that can only ever answer "not available" is worse than no form: this posts to the
 	// storefront's own Litekart REST API, which no other backend serves.
@@ -546,7 +551,9 @@
 							<button type="submit" disabled={subscribing}>{subscribing ? 'Subscribing…' : ed.newsletter.cta}</button>
 						</form>
 					{/if}
-					<p class="ed-news__privacy">{ed.newsletter.privacy}</p>
+					<p class="ed-news__privacy">
+						{ed.newsletter.privacy}{#if privacyLinked}{' '}<a href="/privacy-policy">{privacyLabel}</a>.{/if}
+					</p>
 				</div>
 			</section>
 		{/if}
@@ -1342,6 +1349,23 @@
 		margin: 12px 0 0;
 		color: var(--ed-soft);
 		font-size: 0.78rem;
+	}
+
+	.ed-news__privacy a {
+		color: hsl(var(--foreground));
+		text-decoration: underline;
+		text-underline-offset: 2px;
+		transition: opacity 150ms ease;
+	}
+
+	.ed-news__privacy a:hover {
+		opacity: 0.7;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ed-news__privacy a {
+			transition: none;
+		}
 	}
 
 	.sr-only {

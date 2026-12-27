@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import PolicyLink from '$lib/components/common/policy-link.svelte'
+	import PrivacyNotice from '$lib/components/common/privacy-notice.svelte'
 	import { isCmsPageResolvable } from '$lib/components/common/cms-pages.js'
 	import { ArrowLeft, Check, LoaderIcon, X, Phone, Mail } from '@lucide/svelte'
 	import * as InputOTP from '$lib/components/ui/input-otp/index.js'
@@ -555,6 +556,9 @@
 							{/if}
 						</p>
 					{/if}
+					<!-- A phone code creates the account on first use, so this step is where details are
+					     collected: the notice belongs here, not only on the separate sign-up page. -->
+					<PrivacyNotice text="We use your details to run your account and orders." class="text-center" onnavigate={() => (show = false)} />
 				</div>
 			</form>
 		{:else if loginModule.step === 2}
