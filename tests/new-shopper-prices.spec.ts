@@ -16,7 +16,8 @@ const SLUG = 'new-shopper-mug'
 const CATEGORY = 'new-shopper-cups'
 const TITLE = 'New shopper mug'
 const LISTINGS = ['/', '/products', `/categories/${CATEGORY}`, '/search?q=new%20shopper%20mug']
-const PASSWORD = 'new-shopper-pass1'
+// Meets the sign-up page's rules: upper and lower case, a digit and a special character.
+const PASSWORD = 'New-shopper-pass1'
 // The store's Android app is this storefront in a WebView that adds ShopNxApp to its user agent, and
 // the storefront serves it without a service worker; the shopper who reported this used the app.
 const APP_UA =
