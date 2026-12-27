@@ -2,6 +2,7 @@ import type { Cookies, RequestEvent } from '@sveltejs/kit'
 import { services } from 'kitcommerce.config'
 import { REF_COOKIE, affiliateWindow, readRef, refCookieValue, refFromUrl } from '$lib/affiliate'
 import { gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
+import { clientAddress } from '$lib/server/api-proxy'
 
 type Engine = (path: string, init?: RequestInit) => Promise<Response>
 
@@ -41,7 +42,7 @@ export async function storeWindow(): Promise<number | null> {
  * the engine counts the click. Nothing happens while the programme is off.
  */
 export async function captureRef(
-	event: Pick<RequestEvent, 'url' | 'cookies'>,
+	event: Pick<RequestEvent, 'url' | 'cookies'> & Partial<Pick<RequestEvent, 'getClientAddress' | 'request'>>,
 	deps: { window?: () => Promise<number | null>; engine?: Engine | null; now?: Date } = {}
 ) {
 	const ref = refFromUrl(event.url)
@@ -57,7 +58,9 @@ export async function captureRef(
 		httpOnly: false,
 		secure: event.url.protocol === 'https:'
 	})
-	const engine = deps.engine === undefined ? engineFor(event.url.hostname) : deps.engine
+	// The shopper's address, so the engine counts clicks per shopper and not per this server.
+	const client = event.getClientAddress ? clientAddress({ getClientAddress: event.getClientAddress, request: event.request }) : undefined
+	const engine = deps.engine === undefined ? engineFor(event.url.hostname, fetch, client) : deps.engine
 	// Not awaited: the page must not wait on a count.
 	void engine?.('/x/affiliates/clicks', { method: 'POST', body: JSON.stringify({ ref }) }).catch(() => undefined)
 }
