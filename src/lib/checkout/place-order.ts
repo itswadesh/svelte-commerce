@@ -5,7 +5,8 @@ import { REF_COOKIE } from '$lib/affiliate'
 import { coveredByGiftCard } from '$lib/utils/price'
 import { offerEngineMethod, offerWhatsApp, placeWhatsAppOrder, WHATSAPP } from '$lib/checkout/whatsapp'
 import type { LiveQuote } from '$lib/checkout/quote.svelte'
-import { keepTableOnCart, tableMetadata } from '$lib/order/table'
+import { keepTableOnCart } from '$lib/order/table'
+import { checkoutMetadata } from '$lib/checkout/metadata'
 import { BRAINTREE, canPayByBraintree, cardPayment, openCardSession } from '$lib/checkout/braintree.svelte'
 
 // What placing an order needs from core's PaymentModule. Shared by the payment step and the
@@ -127,7 +128,7 @@ async function placeCovered(paymentModule: PaymentModule, quote: LiveQuote) {
 	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string }> }
 	paymentModule.paymentLoader = true
 	try {
-		const placed = await svc.checkout(method?.engineCode || method?.code || 'cod', { cartId, metadata: tableMetadata() })
+		const placed = await svc.checkout(method?.engineCode || method?.code || 'cod', { cartId, metadata: checkoutMetadata() })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
@@ -151,7 +152,7 @@ async function placeUpi(paymentModule: PaymentModule) {
 	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string }> }
 	paymentModule.paymentLoader = true
 	try {
-		const placed = await svc.checkout('upi', { cartId, metadata: tableMetadata() })
+		const placed = await svc.checkout('upi', { cartId, metadata: checkoutMetadata() })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
@@ -164,7 +165,7 @@ async function placeAtShop(paymentModule: PaymentModule) {
 	const svc = checkoutService as unknown as { checkout: (code: string, args: { cartId?: string; metadata?: object }) => Promise<{ orderNo: string }> }
 	paymentModule.paymentLoader = true
 	try {
-		const placed = await svc.checkout('pay_at_shop', { cartId, metadata: tableMetadata() })
+		const placed = await svc.checkout('pay_at_shop', { cartId, metadata: checkoutMetadata() })
 		await success(placed.orderNo, cartId)
 	} catch (err) {
 		toast.error((err as Error)?.message || 'Your order could not be placed. Please try again.')
@@ -193,7 +194,7 @@ async function placeStripe(paymentModule: PaymentModule) {
 			cartId,
 			returnUrl: `${origin}/checkout/success?${back}`,
 			paymentData: { cancel_url: `${origin}/checkout/failed?${back}` },
-			metadata: tableMetadata()
+			metadata: checkoutMetadata()
 		})
 		const url = placed.payment?.kind === 'redirect' ? placed.payment.redirectUrl : null
 		if (!url) throw new Error('The payment page did not open. Please try again.')
