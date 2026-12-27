@@ -4,16 +4,16 @@
 	import { splitHeaderCode } from '$lib/store-scripts'
 
 	// The store's own pasted code that can run (store-header-code.svelte), or thank-you page code.
-	const runsStoreCode = (p: Record<string, any> | null | undefined) =>
-		!!p?.headerScripts?.active && (!!splitHeaderCode(p.headerScripts.html).code || !!String(p.headerScripts.thankYouHtml ?? '').trim())
+	const runsStoreCode = (p: Record<string, any> | null | undefined, origin?: string) =>
+		!!p?.headerScripts?.active && (!!splitHeaderCode(p.headerScripts.html, origin).code || !!String(p.headerScripts.thankYouHtml ?? '').trim())
 
 	/**
 	 * A store that runs anything that tracks has something to ask about: a tag or pixel
 	 * (ad-tags.svelte), Klaviyo (klaviyo-consent.svelte), or code the store pasted in itself. Every
 	 * one of them waits for the answer.
 	 */
-	export const asksConsent = (plugins: Record<string, any> | null | undefined) =>
-		Object.keys(enabledTags(plugins)).length > 0 || resolveKlaviyoConfig(plugins ?? undefined).active || runsStoreCode(plugins)
+	export const asksConsent = (plugins: Record<string, any> | null | undefined, origin?: string) =>
+		Object.keys(enabledTags(plugins)).length > 0 || resolveKlaviyoConfig(plugins ?? undefined).active || runsStoreCode(plugins, origin)
 
 	/** Shows the banner again, so a choice is as easy to change or take back as it was to make. */
 	export const openConsentBanner = () => window.dispatchEvent(new Event('consentopen'))
@@ -29,7 +29,7 @@
 	import { onFirstInteraction } from '$lib/utils/on-first-interaction'
 	import { parseConsent, saveConsent, savedConsent, type Consent } from '$lib/consent'
 
-	const tracking = $derived(asksConsent(page.data?.store?.plugins))
+	const tracking = $derived(asksConsent(page.data?.store?.plugins, page.url.origin))
 
 	let showBanner = $state(false)
 	// The per-kind choice, shown when the shopper asks to choose rather than take all or nothing.

@@ -24,7 +24,7 @@ describe('header code: what the server may write before consent', () => {
 	it('keeps icons, canonical, alternates, the manifest, a title and a plain style', () => {
 		const html = [
 			'<link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">',
-			'<link rel="shortcut icon" href="https://cdn.example/f.ico">',
+			'<link rel="shortcut icon" href="/f.ico">',
 			'<link rel="canonical" href="https://shop.example/">',
 			'<link rel="alternate" hreflang="hi" href="/hi/">',
 			'<link rel="manifest" href="/manifest.webmanifest">',
@@ -104,5 +104,56 @@ describe('header code: what the server may write before consent', () => {
 
 	it('writes attribute values escaped, never as the store typed them', () => {
 		expect(inertOf(`<meta name="x" content='a"><script>1</script>'>`)).toBe('<meta name="x" content="a&quot;&gt;&lt;script&gt;1&lt;/script&gt;">')
+	})
+
+	it('decodes character references once and escapes once, so "&amp;" stays one "&"', () => {
+		expect(inertOf('<link rel="canonical" href="https://shop.example/?a=1&amp;b=2">')).toBe(
+			'<link rel="canonical" href="https://shop.example/?a=1&amp;b=2">'
+		)
+		expect(inertOf('<meta property="og:title" content="Tea &amp; Biscuits &#8212; &#x2014;">')).toBe(
+			'<meta property="og:title" content="Tea &amp; Biscuits \u2014 \u2014">'
+		)
+		expect(inertOf('<title>Tea &amp; Biscuits</title>')).toBe('<title>Tea &amp; Biscuits</title>')
+		// An unknown reference is text, and shown as written.
+		expect(inertOf('<title>A &unknown; B</title>')).toBe('<title>A &amp;unknown; B</title>')
+	})
+
+	it('checks an address after decoding it', () => {
+		held('<link rel="icon" href="&#106;avascript:alert(1)">')
+		held('<link rel="canonical" href="javascript&#58;alert(1)">')
+		held('<link rel="canonical" href="&#x6A;avascript:alert(1)">')
+	})
+
+	it('holds a style with src()', () => {
+		held('<style>@font-face{font-family:x;src(//t.example/f.woff2)}</style>')
+		held('<style>a{background:SRC ("//t.example/p")}</style>')
+	})
+
+	it('writes an icon or manifest only from the store itself', () => {
+		expect(inertOf('<link rel="icon" href="/favicon.png">')).toContain('rel="icon"')
+		expect(inertOf('<link rel="manifest" href="manifest.webmanifest">')).toContain('rel="manifest"')
+		held('<link rel="icon" href="https://cdn.tracker.example/f.ico">')
+		held('<link rel="shortcut icon" href="//cdn.tracker.example/f.ico">')
+		held('<link rel="apple-touch-icon" href="https://cdn.tracker.example/t.png">')
+		held('<link rel="manifest" href="https://other.example/m.json">')
+		held('<link rel="icon" href="/\\other.example/f.ico">')
+		// On the store's own address, absolute is fine when the address is known.
+		expect(splitHeaderCode('<link rel="icon" href="https://shop.example/f.ico">', 'https://shop.example').inert).toContain('rel="icon"')
+		expect(splitHeaderCode('<link rel="icon" href="https://shop.example.evil/f.ico">', 'https://shop.example').inert).toBe('')
+		// The canonical address and alternates are not fetched, so another site is fine there.
+		expect(inertOf('<link rel="alternate" hreflang="en" href="https://other.example/en/">')).toContain('rel="alternate"')
+	})
+
+	it('reads "<!-->" as an empty comment, as a browser does', () => {
+		const html = '<!--> <script>track()</script>'
+		const { inert, code } = splitHeaderCode(html)
+		expect(inert).toBe('')
+		expect(code).toBe('<script>track()</script>')
+		expect(splitHeaderCode('<!---><meta name="a" content="b">').inert).toBe('<meta name="a" content="b">')
+	})
+
+	it('never takes a tag out of a script whose "<!--" moves its end', () => {
+		const html = '<script><!--<script>//</script><meta name="a" content="b">'
+		expect(splitHeaderCode(html)).toEqual({ inert: '', code: html })
 	})
 })
