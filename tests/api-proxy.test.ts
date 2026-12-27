@@ -95,6 +95,31 @@ describe('proxyApiRequest', () => {
 		expect(new Headers(fetchFn.mock.calls[0][1]?.headers).has('x-forwarded-for')).toBe(false)
 	})
 
+	it('names its own host and scheme, never the ones the browser sent', async () => {
+		const fetchFn = vi.fn<typeof fetch>(async () => new Response('{}'))
+		const request = new Request('http://shop.example/backend/x/feeds/google.xml', {
+			headers: { 'x-forwarded-host': 'evil.example', 'x-forwarded-proto': 'http', 'x-forwarded-port': '81', forwarded: 'host=evil.example' }
+		})
+
+		await proxyApiRequest(request, 'https://engine.example', fetchFn, '/backend')
+
+		const sent = new Headers(fetchFn.mock.calls[0][1]?.headers)
+		expect(sent.get('x-forwarded-host')).toBe('shop.example')
+		// TLS ends at the proxy in front, so a store heard on http is still an https store.
+		expect(sent.get('x-forwarded-proto')).toBe('https')
+		expect(sent.has('x-forwarded-port')).toBe(false)
+		expect(sent.has('forwarded')).toBe(false)
+	})
+
+	it('says http for a local or bare-address host', async () => {
+		const fetchFn = vi.fn<typeof fetch>(async () => new Response('{}'))
+		await proxyApiRequest(new Request('http://localhost:5173/backend/api/menu'), 'https://engine.example', fetchFn, '/backend')
+		await proxyApiRequest(new Request('http://192.168.1.4:3000/backend/api/menu'), 'https://engine.example', fetchFn, '/backend')
+		expect(new Headers(fetchFn.mock.calls[0][1]?.headers).get('x-forwarded-proto')).toBe('http')
+		expect(new Headers(fetchFn.mock.calls[0][1]?.headers).get('x-forwarded-host')).toBe('localhost:5173')
+		expect(new Headers(fetchFn.mock.calls[1][1]?.headers).get('x-forwarded-proto')).toBe('http')
+	})
+
 	it('cuts the storefront-side mount off before forwarding', async () => {
 		const fetchFn = vi.fn<typeof fetch>(async () => new Response('{}'))
 		await proxyApiRequest(new Request('https://shop.example/backend/api/carts?x=1'), 'https://engine.example/', fetchFn, '/backend')
