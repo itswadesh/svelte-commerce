@@ -19,7 +19,7 @@
 	import { authService, profileService, type User } from '$lib/core/services/index.js'
 	import { fly } from '$lib/motion'
 	import { withDialCode } from '$lib/utils/phone-number'
-	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, isCodeShape } from '$lib/utils/code-length'
+	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, codeLockedMessage, isCodeShape } from '$lib/utils/code-length'
 
 	let { show = $bindable(false), manageHistory = true } = $props()
 
@@ -88,7 +88,7 @@
 			codeLength = codeLengthFrom(await authService.getOtp({ phone: loginModule.identifier }))
 		} catch (e: any) {
 			if (!codeAlreadySent(e)) {
-				toast.error(e.message || 'Could not send the code')
+				toast.error(codeLockedMessage(e) ?? (e.message || 'Could not send the code'))
 				return
 			}
 			toast.info(e.message)
@@ -122,7 +122,7 @@
 				startResendCooldown()
 				return
 			}
-			toast.error(e.message || 'Failed to resend OTP')
+			toast.error(codeLockedMessage(e) ?? (e.message || 'Failed to resend OTP'))
 		}
 	}
 
@@ -299,7 +299,7 @@
 				finishSignIn(res as User)
 			}
 		} catch (e: any) {
-			toast.error(e.message || 'Could not check the code')
+			toast.error(codeLockedMessage(e) ?? (e.message || 'Could not check the code'))
 		} finally {
 			busy = false
 		}
