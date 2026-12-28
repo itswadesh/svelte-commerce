@@ -37,8 +37,16 @@ export function sameOriginFontCss(css: string): string {
 // The only files fetched on a shopper's behalf: Google's font files, by the path its stylesheets
 // name (s/<family>/v<n>/<file>.woff2), so the route cannot be pointed anywhere else.
 const FONT_FILE = /^s\/[a-z0-9]+\/v\d+\/[\w-]+\.(woff2|woff|ttf)$/
+// Google also names some files by kit (l/font?kit=…&skey=…&v=v24) rather than by path; a stylesheet
+// that did so cost Hearth its body face behind a 404 (phase 1 audit, 28 Dec 2026).
+const KIT_FILE = /^l\/font\?kit=[\w-]{8,200}(&skey=[0-9a-f]{8,40})?(&v=v\d{1,4})?$/
 
-/** The fonts.gstatic.com address of a font file the store serves, or '' when the path is not one. */
-export function googleFontFile(path: string): string {
-	return FONT_FILE.test(path) ? GOOGLE_FILES + path : ''
+/**
+ * The fonts.gstatic.com address of a font file the store serves, or '' when the path is not one.
+ * `search` is the query the request came with, which only a kit file carries.
+ */
+export function googleFontFile(path: string, search = ''): string {
+	if (FONT_FILE.test(path)) return GOOGLE_FILES + path
+	const kit = path + search
+	return path === 'l/font' && KIT_FILE.test(kit) ? GOOGLE_FILES + kit : ''
 }

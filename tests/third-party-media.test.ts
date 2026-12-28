@@ -28,6 +28,16 @@ describe('Google fonts from the store’s own address', () => {
 		expect(googleFontFile('s/Poppins/v22/a/../b.woff2')).toBe('')
 	})
 
+	it('serves a file Google names by kit, and nothing else under l/', () => {
+		const kit = '?kit=QGYsz_wNahGAdqQ43RhPfrLv_por&skey=a19f1b3d756da88c&v=v24'
+		expect(googleFontFile('l/font', kit)).toBe('https://fonts.gstatic.com/l/font' + kit)
+		expect(googleFontFile('l/font', '?kit=QGYsz_wNahGAdqQ43RhPfrLv_por')).toBe('https://fonts.gstatic.com/l/font?kit=QGYsz_wNahGAdqQ43RhPfrLv_por')
+		expect(googleFontFile('l/font', '')).toBe('')
+		expect(googleFontFile('l/font', '?kit=abcdefgh&next=https://evil.example')).toBe('')
+		expect(googleFontFile('l/other', kit)).toBe('')
+		expect(googleFontFile('s/poppins/v22/a.woff2', kit)).toBe('https://fonts.gstatic.com/s/poppins/v22/a.woff2')
+	})
+
 	it('rewrites a stylesheet’s files, and still preloads the Latin ones', () => {
 		const css = "/* latin */\n@font-face { font-family: 'Poppins'; src: url(https://fonts.gstatic.com/s/poppins/v22/a.woff2) format('woff2'); }"
 		const ours = sameOriginFontCss(css)
