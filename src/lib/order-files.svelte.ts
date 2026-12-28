@@ -123,7 +123,12 @@ export async function refreshBag(cart: Bag, force = false) {
 	const key = `${cartId}|${products.join(',')}`
 	if (!force && key === bagFiles.key) return
 	bagFiles.key = key
-	const [asks, files] = await Promise.all([loadAsks(products), listFiles(cartId)])
+	// The bag's files are read only when the store asks for one. A store without the module (asks
+	// answers nothing without a request) used to get a 404 for every bag read, and the order's
+	// confirmation page logged one for the bag the order had just used up (theme audit, 28 Dec 2026).
+	const asks = await loadAsks(products)
+	const asked = !!asks.order || asks.products.length > 0
+	const files = asked ? await listFiles(cartId) : []
 	if (bagFiles.key !== key) return
 	bagFiles.cartId = cartId
 	bagFiles.asks = asks

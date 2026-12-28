@@ -175,6 +175,64 @@
 	transition: transform 300ms var(--gn-ease);
 }
 
+/* Garnet's own opening, drawn rather than photographed. It used to open on the jewellery look's
+   photograph, the one Heirloom opens on (theme audit, 28 Dec 2026); its home page now asks for no
+   picture (theme.json), so the bare spotlight becomes a wine ground cut with faint facet lines,
+   cream capitals and a hairline frame inset like a jeweller's box. A store that adds its own
+   picture gets the photograph treatment above instead. */
+[data-layout='garnet'] .cmp-spot--bare {
+	--spot-ground: var(--primary);
+	--spot-ink: var(--muted);
+}
+[data-layout='garnet'] .cmp-spot--bare .cmp-spot__frame {
+	background:
+		linear-gradient(115deg, hsl(var(--muted) / 0) 36%, hsl(var(--muted) / 0.08) 50%, hsl(var(--muted) / 0) 64%),
+		repeating-linear-gradient(60deg, hsl(var(--muted) / 0.05) 0 1px, transparent 1px 34px),
+		repeating-linear-gradient(-60deg, hsl(var(--muted) / 0.05) 0 1px, transparent 1px 34px),
+		hsl(var(--primary));
+}
+[data-layout='garnet'] .cmp-spot--bare .cmp-spot__frame::before {
+	content: '';
+	position: absolute;
+	inset: clamp(10px, 1.6vw, 22px);
+	z-index: -1;
+	border: 1px solid hsl(var(--muted) / 0.45);
+	pointer-events: none;
+}
+[data-layout='garnet'] .cmp-spot--bare .cmp-spot__content {
+	padding: clamp(40px, 6vw, 96px) clamp(30px, 5vw, 80px);
+}
+[data-layout='garnet'] .cmp-spot--bare .cmp-btn--primary {
+	border-color: hsl(var(--muted));
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	transition:
+		background-color 200ms var(--gn-ease),
+		color 200ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .cmp-spot--bare .cmp-btn--primary:hover {
+	background: transparent;
+	color: hsl(var(--muted));
+}
+[data-layout='garnet'] .cmp-spot--bare .cmp-btn:active {
+	transform: scale(0.97);
+}
+@media (max-width: 767.98px) {
+	/* A whole screen of colour with no picture reads as an empty page on a phone. */
+	[data-layout='garnet'] .cmp-spot--bare.cmp-spot--screen .cmp-spot__frame {
+		min-height: min(72svh, 620px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='garnet'] .cmp-spot--bare .cmp-btn {
+		transition: none;
+	}
+	[data-layout='garnet'] .cmp-spot--bare .cmp-btn:active {
+		transform: none;
+	}
+}
+
 /* Section heads: the title left, "View all" right as underlined capitals. */
 [data-layout='garnet'] .cmp-head {
 	text-align: left;
