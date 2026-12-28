@@ -7,7 +7,7 @@
 	import { slide } from '$lib/motion'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { measureLabel } from '$lib/product/measure.js'
-	import { chosenPack, packBarcode, packSku } from '$lib/product/packs.svelte'
+	import { chosenPack, packBarcode, packSku, packWeight } from '$lib/product/packs.svelte'
 
 	const productState = useProductState()
 	const settingState = getSettingState()
@@ -34,8 +34,12 @@
 	// GoCommerce gives each variant's weight in the unit it was saved in, "500 ml" or "1.5 L"
 	// (connector 0.113.0; before it, always grams, so a bottle read "1500 g"); other backends name
 	// one store-wide.
-	const weightUnit = $derived(pick('weightUnit') || page?.data?.store?.weight_unit || settingState?.selectedStore?.weight_unit || '')
-	const weight = $derived(weightUnit ? pick('weight') : '')
+	// A chosen pack shows its own weight (the variant's 34 g is one biscuit, not the box of 12).
+	const measure = $derived(
+		packWeight(pack, pick('weight'), pick('weightUnit') || page?.data?.store?.weight_unit || settingState?.selectedStore?.weight_unit || '')
+	)
+	const weightUnit = $derived(measure.unit)
+	const weight = $derived(measure.weight)
 	const qrcode = $derived(pick('qrcode'))
 	const originCountry = $derived(product?.originCountry)
 
@@ -116,7 +120,10 @@
 					{#if weight}
 						<div class="edp-spec-row">
 							<dt class="edp-spec-key">{measureLabel(weightUnit)}</dt>
-							<dd class="edp-spec-val">{weight} {weightUnit}</dd>
+							<!-- Keyed like the SKU, so a pack's own weight fades in when it is picked. -->
+							{#key `${weight} ${weightUnit}`}
+								<dd class="edp-spec-val sku-swap" data-testid="spec-weight">{weight} {weightUnit}</dd>
+							{/key}
 						</div>
 					{/if}
 

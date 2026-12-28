@@ -67,6 +67,19 @@ export function packGallery(pack: Pack | null, images: string[]): string[] {
 	return [photo, ...images.filter((img) => img !== photo)]
 }
 
+/**
+ * The weight the specifications row shows: a chosen pack's own (or the engine's units × the single's)
+ * once it has one, else the variant's in the variant's unit. The pack's figure is grams, so it reads
+ * in kilograms only when the variant is weighed in kilograms; a bottle's pack reads as a weight in
+ * grams, since that is what the store saved for it.
+ */
+export function packWeight(pack: Pack | null, weight: unknown, unit: string): { weight: string; unit: string } {
+	const grams = Number(pack?.weightGrams)
+	if (!pack || !Number.isFinite(grams) || grams <= 0) return { weight: unit && weight ? String(weight) : '', unit }
+	if (unit.trim().toLowerCase() === 'kg') return { weight: String(Math.round(grams) / 1000), unit }
+	return { weight: String(Math.round(grams)), unit: 'g' }
+}
+
 function ownOr(own: unknown, fallback: unknown): string {
 	const mine = typeof own === 'string' ? own.trim() : ''
 	return mine || (fallback ? String(fallback) : '')
