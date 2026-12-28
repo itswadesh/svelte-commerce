@@ -370,6 +370,10 @@
 [data-layout='runway'] footer.ed :is(.text-foreground, h2, h3) {
 	color: var(--foot-set-ink, #fff);
 }
+/* The newsletter's field label took the page's muted grey, 2.6:1 on the black band. */
+[data-layout='runway'] footer.ed label {
+	color: var(--foot-set-ink, var(--ed-soft));
+}
 [data-layout='runway'] footer.ed :is(.border-t, .border-b) {
 	border-color: var(--ed-line);
 }
@@ -1573,11 +1577,13 @@
 	border-radius: 0 !important;
 	background: transparent !important;
 	padding-inline: 0 !important;
-	color: var(--rw-ink) !important;
 	font-size: 0.6875rem;
 	font-weight: 600;
 	letter-spacing: var(--rw-track);
 	text-transform: uppercase;
+}
+[data-layout='runway'] .edp-avail :is(span, div):not([class*='text-destructive'], [class*='text-sale'], [class*='text-warning'], [class*='text-amber'], [class*='text-orange']) {
+	color: var(--rw-ink) !important;
 }
 [data-layout='runway'] :is(.edp-opt-label, .edp-acc-label, .edp-acc-btn, .edp-related-eyebrow, .edp-review-empty) {
 	font-size: 0.6875rem;
