@@ -29,6 +29,12 @@ const TOKEN = process.env.THEMES_TOKEN ?? ''
 
 test.skip(!STORE || !ENGINE || !TOKEN, 'THEMES_STORE, THEMES_ENGINE and THEMES_TOKEN are not set')
 
+// The bag walk below changes a store setting and signs up shoppers, so it runs only against a throwaway
+// engine on this machine, never a live one.
+if (ENGINE && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(ENGINE).hostname)) {
+	throw new Error(`THEMES_ENGINE must be a local engine (127.0.0.1, localhost or [::1]), not ${ENGINE}`)
+}
+
 const THEMES = ['circuit', 'garnet', 'glow', 'hearth', 'market-day', 'playground', 'ribbon', 'runway']
 const VIEWPORTS = [
 	{ name: '360', width: 360, height: 780 },
@@ -274,16 +280,27 @@ function watchProblems(page: Page) {
 
 const defaultLooks: Record<string, Looks> = {}
 test.describe('the bag, search and account pages', () => {
-	test.describe.configure({ timeout: 120_000 })
+	// One worker walks these in turn, so the setting below is turned off once and put back once, after
+	// the last of them, rather than by each worker while another is still mid-walk.
+	test.describe.configure({ mode: 'default', timeout: 120_000 })
+	let signInToShop: boolean | null = null
 
 	test.beforeAll(async ({ browser }) => {
 		test.setTimeout(240_000)
-		// The members flow leaves "sign in to shop" on, and a guest has no Add to bag then.
-		await fetch(`${ENGINE}/api/admin/plugins/sign-in-to-shop`, {
-			method: 'PATCH',
-			headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-			body: JSON.stringify({ enabled: false })
-		})
+		// The members flow leaves "sign in to shop" on, and a guest has no Add to bag then. Its value now
+		// is kept, and afterAll puts it back.
+		const plugin = `${ENGINE}/api/admin/plugins/sign-in-to-shop`
+		const was = await fetch(plugin, { headers: { authorization: `Bearer ${TOKEN}` } })
+		expect(was.status, 'read "sign in to shop"').toBe(200)
+		signInToShop = ((await was.json()) as { data: { enabled: boolean } }).data.enabled
+		if (signInToShop) {
+			const off = await fetch(plugin, {
+				method: 'PATCH',
+				headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
+				body: JSON.stringify({ enabled: false })
+			})
+			expect(off.status, 'turn "sign in to shop" off').toBe(200)
+		}
 		// The storefront keeps the store and its settings for up to a minute.
 		const product = await singleVariantPath()
 		for (let i = 0; i < 40; i++) {
@@ -299,6 +316,16 @@ test.describe('the bag, search and account pages', () => {
 			defaultLooks[vp.name] = await walkPages(page, null, vp)
 			await context.close()
 		}
+	})
+
+	test.afterAll(async () => {
+		if (signInToShop !== true) return
+		const back = await fetch(`${ENGINE}/api/admin/plugins/sign-in-to-shop`, {
+			method: 'PATCH',
+			headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
+			body: JSON.stringify({ enabled: true })
+		})
+		expect(back.status, 'put "sign in to shop" back on').toBe(200)
 	})
 
 	for (const theme of PAGE_THEMES) {
