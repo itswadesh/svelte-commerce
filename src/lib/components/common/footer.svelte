@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChevronDown, ShieldCheck, Lock, Truck, RefreshCw, Link as LinkIcon } from '@lucide/svelte'
+	import { ChevronDown, ShieldCheck, Lock, Truck, RefreshCw, Download, Link as LinkIcon } from '@lucide/svelte'
 	import { version } from '$app/environment'
 	import WhatsappChatButton from '$lib/core/components/plugins/whatsapp-chat-button.svelte'
 	import { page } from '$app/state'
@@ -125,6 +125,8 @@
 				: []
 	)
 	const newsletterShown = $derived(!!page.data?.store?.plugins?.newsletter?.active && (chromeFooter?.newsletter ?? true))
+	// The store's Android app, from the layout load (server/store-app.ts): null offers nothing.
+	const storeApp = $derived(page.data?.storeApp as { version: string | null; qr: string | null } | null | undefined)
 	const copyright = $derived(chromeFooter?.copyright ?? themeFooter?.copyright ?? '')
 </script>
 
@@ -276,6 +278,28 @@
 						</nav>
 					{/if}
 
+					{#if storeApp}
+						<!-- The store's own Android app (the engine's store-app module), only once it has a build
+						     and the footer switch is on. A phone downloads it here; a desktop visitor scans the QR,
+						     which points at the same /app.apk on this host. -->
+						<section aria-labelledby="footer-app-title" class="flex items-center gap-4 border-t py-4 md:gap-6">
+							{#if storeApp.qr}
+								<img src={storeApp.qr} alt="QR code for our Android app" width="96" height="96" loading="lazy" class="hidden size-24 shrink-0 rounded-sm md:block" />
+							{/if}
+							<div class="flex min-w-0 flex-col items-start gap-1">
+								<h2 id="footer-app-title" class="text-sm font-semibold text-foreground">Get our Android app</h2>
+								{#if storeApp.qr}
+									<p class="hidden text-xs text-muted-foreground md:block">Scan with your phone's camera, or download it here.</p>
+								{/if}
+								<a href="/app.apk" download data-sveltekit-reload class="app-link">
+									<Download class="size-4" aria-hidden="true" />
+									Download App Now
+								</a>
+								<p class="text-xs text-muted-foreground">{storeApp.version ? `Version ${storeApp.version}. ` : ''}Android asks you to allow installs from this source the first time.</p>
+							</div>
+						</section>
+					{/if}
+
 					<div class="foot-bottom flex flex-col gap-6 border-t py-6 md:gap-8 md:py-8 lg:flex-row lg:items-center lg:justify-between">
 						<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8">
 							<!-- One sentence, sentence case. The uppercase treatment plus a line break before the full
@@ -351,6 +375,49 @@
 	@media (prefers-reduced-motion: reduce) {
 		.trade-link {
 			transition: none;
+		}
+	}
+	/* The app's download link: a 44px target, its icon nudging down on hover as a download does, and a
+	   press that gives under the finger. Transform and opacity only, 150 ms. */
+	.app-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: hsl(var(--foreground));
+		text-underline-offset: 2px;
+		transition:
+			transform 150ms ease-out,
+			opacity 150ms ease-out;
+	}
+	.app-link :global(svg) {
+		transition: transform 150ms ease-out;
+	}
+	.app-link:hover {
+		text-decoration: underline;
+	}
+	.app-link:hover :global(svg) {
+		transform: translateY(2px);
+	}
+	.app-link:active {
+		transform: scale(0.97);
+		opacity: 0.7;
+	}
+	.app-link:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 2px;
+	}
+	/* No movement: the underline and the press's fade still answer. */
+	@media (prefers-reduced-motion: reduce) {
+		.app-link,
+		.app-link :global(svg) {
+			transition: none;
+		}
+		.app-link:hover :global(svg),
+		.app-link:active {
+			transform: none;
 		}
 	}
 	/* The page's section gap above the footer, the same space the home page leaves between its
