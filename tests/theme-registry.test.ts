@@ -147,8 +147,8 @@ describe('theme packages', () => {
 			if (t.kind === 'legacy') continue
 			const { NotFound } = await loadThemeComponents(t.id)
 			expect(NotFound, t.id).toBeTruthy()
-			// Heirloom and the store themes draw their own.
-			if (t.id === 'heirloom' || t.kind === 'store') continue
+			// The full themes (Heirloom, Runway) and the store themes draw their own.
+			if (t.full || t.kind === 'store') continue
 			expect(NotFound, t.id).toBe(shared)
 			// The shared markup is plain; the look is the theme's, so each one dresses the hooks.
 			expect(fs.readFileSync(path.join(themesDir, t.id, 'styles.css'), 'utf8'), t.id).toContain(`[data-layout='${t.id}'] .tnf__`)

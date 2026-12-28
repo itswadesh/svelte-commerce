@@ -832,15 +832,10 @@
 			"name": "Runway",
 			"niche": "Fashion",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 2,
 			"summary": "Editorial black and white, tall pictures, bold capitals and a full-screen opening — clothes first, everything else quiet.",
-			"signature": {
-				"heading_font": "montserrat",
-				"body_font": "inter",
-				"background": "#ffffff",
-				"accent": "#0b0b0b"
-			},
+			"signature": null,
 			"options": {
 				"list_filters_desktop": "drawer",
 				"pdp_gallery": "grid"
@@ -918,7 +913,7 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
+			"notes": "A full theme since 28 Dec 2026 (phase 2a): the engine activates it for a granted store and it is drawn on every page, with its own missing page. Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
 		},
 		{
 			"id": "wine",
