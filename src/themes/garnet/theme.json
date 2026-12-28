@@ -45,7 +45,10 @@
 					"height": "screen",
 					"position": "bottom-left",
 					"shade": "strong",
-					"frame": "full"
+					"frame": "full",
+					"image": "",
+					"mobile_image": "",
+					"image_alt": ""
 				}
 			},
 			{
