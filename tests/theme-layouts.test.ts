@@ -54,10 +54,13 @@ describe('themeLayout', () => {
 		expect(themeLayout(circuit)).toBe('circuit')
 		expect(withLayoutOptions(circuit)).toMatchObject({ list_filters_desktop: 'sidebar' })
 	})
-	it('names Hearth from its signature and keeps its cards three across', () => {
+	it('draws Hearth only when the engine names it, and keeps its cards three across', () => {
 		const hearth = { heading_font: 'libre-baskerville', body_font: 'work-sans', background: '#f6f1ea', accent: '#a4532c', list_columns_desktop: 'five' }
-		expect(themeLayout(hearth)).toBe('hearth')
-		expect(withLayoutOptions(hearth)).toMatchObject({ list_columns_desktop: 'three', pdp_gallery: 'carousel' })
+		// A full theme since 28 Dec 2026: its colours and faces alone name nothing.
+		expect(FULL_THEMES).toContain('hearth')
+		expect(themeLayout(hearth)).toBeNull()
+		expect(themeLayout({ store_theme: 'hearth' })).toBe('hearth')
+		expect(withLayoutOptions({ ...hearth, store_theme: 'hearth' })).toMatchObject({ list_columns_desktop: 'three', pdp_gallery: 'carousel' })
 	})
 	it('names Playground from its signature and gives its cards a filled add button', () => {
 		const playground = { heading_font: 'nunito', body_font: 'nunito', background: '#fffdf6', accent: '#d6461f', card_add_to_cart: false }

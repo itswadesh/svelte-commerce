@@ -206,40 +206,174 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). Warm and quiet: a light serif number
- * between terracotta rules, square corners, and links underlined like the menu. */
-[data-layout='hearth'] .tnf__code {
+/* Missing page: Hearth's own (NotFound.svelte). An empty arched alcove drawn in a terracotta line, a low
+ * shelf with one small vase, the number in a light serif inside the arch; the lines draw in once, then
+ * the number settles. Square-ish fields, links underlined like the menu. */
+[data-layout='hearth'] .he-missing {
 	display: flex;
-	width: min(20rem, 80vw);
+	min-height: calc(100svh - 14rem);
+	flex-direction: column;
 	align-items: center;
-	gap: 1.25rem;
-	font-weight: 400;
+	justify-content: center;
+	gap: 1rem;
+	width: min(40rem, 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+	padding-block: 2.5rem 4.5rem;
+	text-align: center;
 }
-[data-layout='hearth'] .tnf__code::before,
-[data-layout='hearth'] .tnf__code::after {
-	content: '';
-	height: 1px;
-	flex: 1;
-	background: var(--he-rule);
+[data-layout='hearth'] .he-missing__alcove {
+	position: relative;
+	width: min(13rem, 56vw);
+	aspect-ratio: 200 / 240;
 }
-[data-layout='hearth'] .tnf__title {
+[data-layout='hearth'] .he-missing__alcove svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+[data-layout='hearth'] .he-draw {
+	fill: none;
+	stroke: hsl(var(--primary));
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-dasharray: 600;
+	stroke-dashoffset: 0;
+	animation: he-draw 300ms var(--he-ease) both;
+}
+[data-layout='hearth'] .he-draw--late {
+	animation-delay: 120ms;
+}
+[data-layout='hearth'] .he-draw--last {
+	animation-delay: 220ms;
+}
+@keyframes he-draw {
+	from {
+		stroke-dashoffset: 600;
+		opacity: 0;
+	}
+}
+[data-layout='hearth'] .tnf__code.he-missing__code {
+	position: absolute;
+	inset: 34% 0 auto;
+	display: block;
+	width: auto;
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: clamp(2.25rem, 9vw, 3.25rem);
 	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0.04em;
+	color: hsl(var(--foreground));
+}
+[data-layout='hearth'] .he-missing__code span {
+	display: inline-block;
+	animation: he-settle 260ms var(--he-ease) 200ms both;
+}
+@keyframes he-settle {
+	from {
+		opacity: 0;
+		transform: translateY(0.25em);
+	}
+}
+[data-layout='hearth'] .tnf__title.he-missing__title {
+	margin: 0.5rem 0 0;
+	font-family: var(--font-heading);
 	font-size: clamp(1.625rem, 4.5vw, 2.25rem);
+	font-weight: 400;
+	line-height: 1.2;
 }
-[data-layout='hearth'] :is(.tnf__input, .tnf__btn) {
+[data-layout='hearth'] .he-missing__lede {
+	max-width: 40ch;
+	margin: 0;
+	color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='hearth'] .he-missing__search {
+	display: flex;
+	width: 100%;
+	max-width: 30rem;
+	margin-top: 0.5rem;
+	border: 1px solid hsl(var(--foreground) / 0.5);
+	border-radius: 6px;
+	background: hsl(var(--background));
+	overflow: hidden;
+	transition: border-color 180ms var(--he-ease);
+}
+[data-layout='hearth'] .he-missing__search:focus-within {
+	border-color: hsl(var(--primary));
+	outline: 3px solid var(--he-ring);
+	outline-offset: 2px;
+}
+[data-layout='hearth'] .he-missing__search input {
+	flex: 1;
+	min-width: 0;
+	min-height: 3rem;
+	padding-inline: 1rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 1rem;
+}
+[data-layout='hearth'] .he-missing__search input:focus-visible {
+	outline: none;
+}
+[data-layout='hearth'] .he-missing__search button {
+	min-height: 3rem;
+	padding-inline: 1.375rem;
+	border: 0;
 	border-radius: 0;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-weight: 500;
+	transition:
+		filter 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
 }
-[data-layout='hearth'] .tnf__input {
-	border-color: var(--he-rule);
+[data-layout='hearth'] .he-missing__search button:hover {
+	filter: brightness(0.9);
 }
-[data-layout='hearth'] .tnf__btn--ghost {
-	border-color: var(--he-rule);
+[data-layout='hearth'] .he-missing__search button:active {
+	transform: scale(0.97);
 }
-[data-layout='hearth'] .tnf__link:hover {
-	text-decoration-color: hsl(var(--primary));
+[data-layout='hearth'] .he-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.25rem 2rem;
+	font-family: var(--font-heading);
 }
-[data-layout='hearth'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
-	outline-color: var(--he-ring);
+[data-layout='hearth'] .he-missing__links a {
+	position: relative;
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	color: inherit;
+	text-decoration: none;
+}
+[data-layout='hearth'] .he-missing__links a::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0.55rem;
+	height: 1px;
+	background: hsl(var(--primary));
+	transform-origin: left;
+	transition: transform 250ms var(--he-ease);
+}
+[data-layout='hearth'] .he-missing__links a:hover::after {
+	transform: scaleX(0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='hearth'] :is(.he-draw, .he-missing__code span) {
+		animation: none;
+	}
+	[data-layout='hearth'] :is(.he-missing__search, .he-missing__search button, .he-missing__links a::after) {
+		transition: none;
+	}
+	[data-layout='hearth'] .he-missing__search button:active {
+		transform: none;
+	}
 }
 
 /* ---------- Checkout (/checkout/*): warm and room-led: soft 6 px corners, the thin terracotta rule for lines, serif headings and a sand tint on the chosen option. ----------
@@ -952,3 +1086,329 @@
 	}
 }
 /* ---------- end of pages, orders, phone menu and loading ---------- */
+
+/* ---------- Full theme (28 Dec 2026): the product page, listing and bag in Hearth's own dress ----------
+   Hearth became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. Before, these three pages were the default theme's parts in Hearth's colours; now they read as a
+   styled room: a serif price set like a label on a shelf, soft 6 px tabs that take a sand ground when
+   chosen, round fabric chips with a terracotta ring, dotted leaders on the measurements, and the sand
+   panel with the thin terracotta rule wherever a bar is pinned. Hooks only (edp-*, dpc*, qf__*, ed-mf__*,
+   cart-*, ccs-*, fdb-*), so every feature those parts draw keeps working. */
+
+/* Product page: the title and price in the serif, a short terracotta rule between them and the options. */
+[data-layout='hearth'] .edp-title {
+	font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem);
+	line-height: 1.2;
+	letter-spacing: 0.005em;
+}
+[data-layout='hearth'] .edp-price {
+	font-family: var(--font-heading) !important;
+	font-size: 1.375rem !important;
+	font-weight: 400 !important;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+[data-layout='hearth'] .edp-pricewrap {
+	position: relative;
+	padding-bottom: 1rem;
+}
+[data-layout='hearth'] .edp-pricewrap::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 3rem;
+	height: 1px;
+	background: hsl(var(--primary));
+}
+[data-layout='hearth'] :is(.edp-opt-label, .edp-acc-label, .edp-related-eyebrow) {
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: hsl(var(--foreground) / 0.8);
+}
+[data-layout='hearth'] .edp-opt-value {
+	font-family: var(--font-heading);
+	font-size: 0.9375rem;
+	letter-spacing: 0;
+	text-transform: none;
+	color: hsl(var(--foreground));
+}
+/* Stock: a small serif line with a terracotta dot, not a badge. */
+[data-layout='hearth'] .edp-avail :is(span, div) {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding-inline: 0 !important;
+	font-family: var(--font-heading);
+	font-size: 0.875rem;
+	font-style: italic;
+}
+/* Sizes and other options: soft tabs; the chosen one takes the sand ground and a terracotta edge. */
+/* The default theme sets these with !important (product-variation.svelte), so Hearth's must too. */
+[data-layout='hearth'] .edp-pill {
+	min-width: 3rem;
+	border-radius: 6px !important;
+	border-color: hsl(var(--foreground) / 0.35) !important;
+	background: hsl(var(--background)) !important;
+	color: hsl(var(--foreground)) !important;
+	font-size: 0.8125rem;
+	transition:
+		background-color 180ms var(--he-ease),
+		border-color 180ms var(--he-ease),
+		box-shadow 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .edp-pill:hover:not(:disabled) {
+	border-color: hsl(var(--primary)) !important;
+}
+[data-layout='hearth'] .edp-pill.edp-on {
+	border-color: hsl(var(--primary)) !important;
+	background: hsl(var(--muted)) !important;
+	color: hsl(var(--foreground)) !important;
+}
+/* The terracotta underline only while not focused, so the focus ring still shows on the chosen one. */
+[data-layout='hearth'] .edp-pill.edp-on:not(:focus-visible) {
+	box-shadow: inset 0 -3px 0 hsl(var(--primary)) !important;
+}
+/* Colours: round fabric chips, a terracotta ring a step away from the one chosen. */
+[data-layout='hearth'] .edp-swatch {
+	border-radius: 999px;
+	/* A hairline, so a cream or white chip still shows on the cream page. */
+	border-color: hsl(var(--foreground) / 0.3) !important;
+	transition:
+		border-color 180ms var(--he-ease),
+		box-shadow 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .edp-swatch > span {
+	border-radius: 999px !important;
+}
+[data-layout='hearth'] .edp-swatch:hover {
+	border-color: hsl(var(--primary) / 0.5) !important;
+}
+[data-layout='hearth'] .edp-swatch.edp-on {
+	border: 2px solid hsl(var(--primary)) !important;
+	box-shadow: 0 0 0 2px hsl(var(--background)) inset;
+}
+[data-layout='hearth'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add):active {
+	transform: scale(0.96);
+}
+/* Add to bag: the terracotta block with soft corners; the wishlist a sand tile beside it. */
+[data-layout='hearth'] .edp-atc {
+	min-height: 3.25rem;
+	border-radius: 6px !important;
+	font-size: 0.9375rem !important;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	transition:
+		filter 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .edp-atc:hover:not(:disabled) {
+	filter: brightness(0.92);
+}
+[data-layout='hearth'] .edp-atc:active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-layout='hearth'] .edp-wish {
+	min-width: 3.25rem;
+	min-height: 3.25rem;
+	border: 1px solid var(--he-rule) !important;
+	border-radius: 6px !important;
+	background: hsl(var(--muted)) !important;
+	transition:
+		border-color 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .edp-wish:hover {
+	border-color: hsl(var(--primary)) !important;
+}
+[data-layout='hearth'] .edp-wish:active {
+	transform: scale(0.94);
+}
+[data-layout='hearth'] .edp-buybox .ed-btn-base:not(.edp-atc, .edp-wish, .edp-pill, .edp-swatch) {
+	border-radius: 6px;
+}
+[data-layout='hearth'] .edp-share :is(a, button) {
+	border-radius: 999px;
+	background: hsl(var(--background) / 0.9);
+}
+/* Description and specifications: the thin terracotta rule between rows, the open sign turning; the
+   measurements as a room card's list, each name joined to its value by a dotted leader. */
+[data-layout='hearth'] .edp-acc-btn {
+	font-family: var(--font-heading);
+	font-size: 1rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	text-transform: none;
+}
+[data-layout='hearth'] .edp-acc-btn svg {
+	color: hsl(var(--primary));
+	transition: transform 220ms var(--he-ease);
+}
+[data-layout='hearth'] .edp-spec {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .edp-spec-key {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	color: hsl(var(--foreground) / 0.8);
+}
+[data-layout='hearth'] .edp-spec-key::after {
+	content: '';
+	flex: 1;
+	min-width: 1rem;
+	border-bottom: 1px dotted hsl(var(--foreground) / 0.4);
+}
+[data-layout='hearth'] .edp-rev :is(.rounded-full):has(svg) {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+/* Phones: the pinned buy bar is the sand panel under the thin rule, as the phone bar is. */
+@media (max-width: 1023.98px) {
+	[data-layout='hearth'] .edp-mobilebar {
+		border-top: 1px solid var(--he-rule) !important;
+		background: hsl(var(--muted)) !important;
+		box-shadow: none;
+	}
+	[data-layout='hearth'] .edp-mobilebar .edp-wish {
+		background: hsl(var(--background)) !important;
+	}
+}
+
+/* Listing: the title over a short terracotta rule, quick filters as soft sand tabs, and a picture with
+   no photo shown as an empty sand frame inside a hairline. */
+[data-layout='hearth'] .ed-lh__title {
+	position: relative;
+	padding-bottom: 0.75rem;
+	letter-spacing: 0.005em;
+}
+[data-layout='hearth'] .ed-lh__title::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 3rem;
+	height: 1px;
+	background: hsl(var(--primary));
+}
+/* Search results carry the bag and account heading's own double rule (above), so no second one. */
+[data-layout='hearth'] .ed-plp--search .ed-lh__title::after {
+	content: none;
+}
+[data-layout='hearth'] .qf__chip {
+	border-radius: 6px;
+	border-color: var(--he-rule);
+	background: hsl(var(--background));
+	transition:
+		background-color 180ms var(--he-ease),
+		border-color 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .qf__chip:hover {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--muted));
+}
+[data-layout='hearth'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--muted));
+	box-shadow: inset 0 -2px 0 hsl(var(--primary));
+}
+[data-layout='hearth'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: 6px;
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .dpc__empty {
+	border: 0;
+	background: hsl(var(--muted));
+	box-shadow: inset 0 0 0 0.75rem hsl(var(--muted)), inset 0 0 0 calc(0.75rem + 1px) var(--he-rule);
+}
+[data-layout='hearth'] .dpc__price-now {
+	font-family: var(--font-heading);
+	font-variant-numeric: lining-nums tabular-nums;
+}
+[data-layout='hearth'] .dpc__oos {
+	border: 0;
+	border-radius: 6px;
+	background: hsl(var(--background) / 0.92);
+	color: hsl(var(--foreground));
+	font-family: var(--font-heading);
+	font-style: italic;
+}
+[data-layout='hearth'] .ed-end {
+	font-family: var(--font-heading);
+	font-style: italic;
+}
+/* The phone's Sort / Filter bar: the sand panel under the thin rule, as the phone bar. */
+[data-layout='hearth'] .ed-mf__bar.fixed {
+	border-top: 1px solid var(--he-rule) !important;
+	background: hsl(var(--muted)) !important;
+	box-shadow: none !important;
+}
+[data-layout='hearth'] .ed-mf__bar.fixed > .border-r {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .ed-mf__bar :is(button, [role='button']) {
+	font-family: var(--font-heading);
+	transition: opacity 180ms var(--he-ease);
+}
+[data-layout='hearth'] .ed-mf__bar :is(button, [role='button']) span + span {
+	font-family: var(--font-body, inherit);
+}
+[data-layout='hearth'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: the free-delivery line as a terracotta thread on a sand track; the suggestions as paper cards. */
+[data-layout='hearth'] .fdb-track {
+	height: 4px;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+}
+[data-layout='hearth'] .fdb-fill {
+	border-radius: 999px;
+	background: hsl(var(--primary));
+}
+[data-layout='hearth'] .cart-page :is(.text-success, .text-green-600, .text-green-700) {
+	color: hsl(var(--primary));
+}
+[data-layout='hearth'] .ccs-rail > li > * {
+	border-radius: 6px;
+	border-color: var(--he-rule);
+	background: hsl(var(--background));
+	box-shadow: none;
+}
+[data-layout='hearth'] .ccs-add {
+	border-radius: 6px;
+	border-color: hsl(var(--primary));
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+	transition:
+		background-color 180ms var(--he-ease),
+		transform 150ms var(--he-ease);
+}
+[data-layout='hearth'] .ccs-add:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='hearth'] .cart-page select {
+	border-radius: 6px;
+	border-color: hsl(var(--foreground) / 0.5);
+}
+/* "Free" delivery in the summary: a sand tag with a terracotta ring, not the shared green. */
+[data-layout='hearth'] :is(.cart-summary, .checkout-summary) :is(.bg-success\/5, .bg-success\/10, [class*='bg-green']) {
+	--tw-ring-color: hsl(var(--primary) / 0.5);
+	border-color: var(--he-rule);
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='hearth'] :is(.edp-pill, .edp-swatch, .edp-atc, .edp-wish, .edp-acc-btn svg, .qf__chip, .ed-mf__bar button, .ccs-add) {
+		transition: none;
+	}
+	[data-layout='hearth'] :is(.edp-pill, .edp-swatch, .edp-atc, .edp-wish, .qf__chip, .ccs-add):active {
+		transform: none;
+	}
+}

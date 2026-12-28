@@ -233,7 +233,17 @@ footer (no such store field).
 - Footer: five columns with support hours and service contacts first.
 - Phone bar: square icons, blue active underline.
 
-### 6. Hearth (home decor) - built
+### 6. Hearth (home decor) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing
+page (`NotFound.svelte`, an empty arched alcove drawn in a terracotta line with the number in a light
+serif inside the arch), and its own dress for the product page (a serif price over a short terracotta
+rule, soft tabs that take the sand ground when chosen, round fabric chips with a terracotta ring,
+dotted leaders on the measurements, the phone buy bar as the sand panel), the listing (the title over
+a short rule, soft sand quick filters, an empty sand frame for a product with no picture, the phone
+Sort / Filter bar as the sand panel) and the bag (a terracotta free-delivery thread, paper-card
+suggestions). Checkout and account kept their T103/T125 dress. A store that copied Hearth's home page
+before then and has not activated it no longer wears the layout from its colours alone.
 
 Warm, room-led, landscape pictures. Its `options` keeps cards three across and one picture at
 a time on the product page. Not built, for want of markup or data: "shop the room" banner rows in
