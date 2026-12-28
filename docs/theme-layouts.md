@@ -68,7 +68,7 @@ Garden Bazaar and Aurum become `data-theme`; a built premium layout becomes `the
 default theme, whatever the store payload says. The shell, the product gallery and the error pages read
 `theme.layout`; nothing else works a layout out.
 
-**Full themes** (`full: true` in `theme.json`: Heirloom, then Runway, Ribbon and Circuit from 28 Dec 2026) are drawn only when the engine names them, never guessed
+**Full themes** (`full: true` in `theme.json`: Heirloom, then Runway, Hearth, Ribbon, Circuit, Garnet, Glow, Market Day and Playground from 28 Dec 2026) are drawn only when the engine names them, never guessed
 from colours or faces. The engine activates them in the same store slot as Garden Bazaar and Aurum after
 a granted request, lays the theme's own tokens over the store's while it is on show, and switches back to
 Default. The other five still fall back to their token signature for stores that copied one into their
@@ -191,7 +191,17 @@ or skin-type fields to make chips from.
 - Footer: blush panel with rounded corners inset from the page edges.
 - Phone bar: floating pill bar above the page edge, plum active icon.
 
-### 4. Market Day (grocery) - built
+### 4. Market Day (grocery) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`, an empty shelf: the number on a shelf-edge price tag that swings in, a green shelf
+rule, a full-width search and the aisles as big tiles), and its own dress for the product page (the price
+on a shelf-edge tag with a green edge, the stock as a green tick, sizes as pills that go green, a big
+green add button, each section a white tile, the specifications as a shelf label with striped rows), the
+listing (quick filters as leaf pills that go green, the count as a tag, the phone Sort / Filter bar on the
+leaf panel above the bottom bar) and the bag (a thick leaf free-delivery track, suggestions as white
+tiles with a green outline add). A store that copied its home page before then and has not activated it
+no longer wears the layout from its colours alone.
 
 Quick lists and big add buttons. Its `options` turns on the card add button (filled), the phone
 bar, and the Categories page's side list with round pictures on phones. Not built, for want of
@@ -284,7 +294,16 @@ none) and a story band with a picture in the footer (no such store field).
 - Footer: a band of the store's story with a picture, then columns.
 - Phone bar: warm panel, terracotta active icon.
 
-### 7. Playground (kids) - built
+### 7. Playground (kids) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`: three toy blocks that tumble in, a sticker "Oops!", a fat pill search and pill links
+that hop), and its own dress for the product page (the price on a tilted sunny sticker, sizes and the add
+button as ink-outlined pills with a hard shadow that a press pushes in, the chevrons in sunny buttons,
+dashed spec rows, the phone buy bar as a cream band with the wavy edge), the listing (quick filters as
+chunky pills that turn sunny, the count on a sticker, confetti dots where a card has no photo) and the bag
+(a candy-striped free-delivery track, suggestions as chunky cards). A store that copied its home page
+before then and has not activated it no longer wears the layout from its colours alone.
 
 Bold, friendly, chunky targets. Its `options` gives every card a filled add button. The menu
 chips are the store's own menu links. Not built, for want of markup or data: age chips and the

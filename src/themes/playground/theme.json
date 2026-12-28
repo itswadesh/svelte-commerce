@@ -4,15 +4,10 @@
 	"name": "Playground",
 	"niche": "Kids",
 	"kind": "layout",
-	"full": false,
+	"full": true,
 	"order": 7,
 	"summary": "Bright and friendly: big rounded shapes, large text and cheerful colour that parents can shop quickly.",
-	"signature": {
-		"heading_font": "nunito",
-		"body_font": "nunito",
-		"background": "#fffdf6",
-		"accent": "#d6461f"
-	},
+	"signature": null,
 	"options": {
 		"card_add_to_cart": true,
 		"card_add_style": "filled"
@@ -90,5 +85,5 @@
 	"components": [
 		"NotFound"
 	],
-	"notes": "Kids: every card has a bold, filled add button."
+	"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (three toy blocks). Kids: every card has a bold, filled add button."
 }

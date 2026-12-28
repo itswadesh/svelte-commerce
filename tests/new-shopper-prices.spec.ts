@@ -106,9 +106,11 @@ async function tapTo(page: Page, path: string) {
 		a.href = href
 		a.dataset.tap = ''
 		a.textContent = 'go'
-		document.body.append(a)
+		// First in the body, not last: a theme with the phone bottom bar on (Market Day) keeps the page's own
+		// content clear of it, but a link added after everything else sits under the fixed bar.
+		document.body.prepend(a)
 	}, path)
-	await page.locator('a[data-tap]').last().click()
+	await page.locator('a[data-tap]').first().click()
 	await page.waitForURL((u) => u.pathname === path, { timeout: 20_000 })
 }
 
