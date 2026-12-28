@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state'
+	import { appendUnique } from '$lib/utils/append-unique'
 	import { untrack } from 'svelte'
 	import { browser } from '$app/environment'
 	import { invalidate } from '$app/navigation'
@@ -34,7 +35,7 @@
 		})
 	})
 	const shownPage = $derived((collection?.page || 1) + pagesAdded)
-	const products = $derived([...firstProducts, ...more])
+	const products = $derived(appendUnique(firstProducts, more))
 	const hasMore = $derived(shownPage < (collection?.noOfPage || 1))
 	const nextHref = $derived(`${page.url.pathname}?page=${shownPage + 1}`)
 
@@ -45,7 +46,7 @@
 		loadFailed = false
 		try {
 			const next = await new CollectionService(fetch).getOne(page.params.slug!, { page: shownPage + 1 })
-			more = [...more, ...(next.products || [])]
+			more = appendUnique(more, next.products)
 			pagesAdded += 1
 		} catch {
 			loadFailed = true

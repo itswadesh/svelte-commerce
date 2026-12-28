@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { navigating, page } from '$app/state'
+	import { appendUnique } from '$lib/utils/append-unique'
 	import { afterNavigate, beforeNavigate } from '$app/navigation'
 	import Pagination from '$lib/components/common/pagination.svelte'
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
@@ -138,7 +139,7 @@
 			const nextUrl = new URL(page.url)
 			nextUrl.searchParams.set('page', String(currentPage + 1))
 			const result = await searchService.searchWithUrl(nextUrl, page.params.slug)
-			products = [...products, ...result.data]
+			products = appendUnique(products, result.data)
 			currentPage += 1
 			writeScrollCache(listingQueryKey)
 		} catch (e) {
