@@ -65,13 +65,8 @@
 		"id": "garnet",
 		"name": "Garnet",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "oswald",
-			"body_font": "dm-sans",
-			"background": "#ffffff",
-			"accent": "#520d12"
-		},
+		"full": true,
+		"signature": null,
 		"options": {},
 		"components": [
 			"NotFound"
@@ -81,13 +76,8 @@
 		"id": "glow",
 		"name": "Glow",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "playfair-display",
-			"body_font": "nunito",
-			"background": "#fff7f5",
-			"accent": "#a8456b"
-		},
+		"full": true,
+		"signature": null,
 		"options": {},
 		"components": [
 			"NotFound"

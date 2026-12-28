@@ -372,58 +372,158 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). Soft and round: the number in a blush
- * disc, a pill search field with the button inside it, pill buttons that lift a little on hover. */
-[data-layout='glow'] .tnf__code {
-	display: grid;
-	width: 9rem;
-	height: 9rem;
-	place-items: center;
-	border-radius: 999px;
-	background: hsl(var(--muted));
-	font-size: 2.75rem;
+/* Missing page: Glow's own (NotFound.svelte). A pocket mirror: a round blush compact with a soft plum
+ * halo that blooms in once, the number in the serif, a pill search field with its button inside, and
+ * the way back as three numbered pill steps, as a routine is written out. */
+[data-layout='glow'] .gl-missing {
+	display: flex;
+	min-height: calc(100svh - 16rem);
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	width: min(40rem, 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+	padding-block: 3rem 4.5rem;
+	text-align: center;
 }
-[data-layout='glow'] .tnf__search {
+[data-layout='glow'] .gl-missing__mirror {
+	display: grid;
+	width: clamp(9rem, 38vw, 12rem);
+	aspect-ratio: 1;
+	place-items: center;
+	border: 6px solid hsl(var(--background));
+	border-radius: 999px;
+	background: radial-gradient(circle at 34% 30%, #fff 0, hsl(var(--muted)) 46%, hsl(var(--primary) / 0.18) 100%);
+	box-shadow:
+		0 0 0 1px var(--gl-line),
+		0 18px 48px hsl(var(--primary) / 0.18);
+	color: hsl(var(--primary));
+	font-family: var(--font-heading);
+	font-size: clamp(2.5rem, 9vw, 3.5rem);
+	font-style: italic;
+	font-weight: 600;
+	animation: gl-bloom 300ms var(--gl-ease) both;
+}
+@keyframes gl-bloom {
+	from {
+		opacity: 0;
+		transform: scale(0.92);
+	}
+}
+[data-layout='glow'] .tnf__title.gl-missing__title {
+	max-width: 24ch;
+	margin: 0.5rem 0 0;
+	color: hsl(var(--foreground));
+	font-family: var(--font-heading);
+	font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+	font-weight: 600;
+	line-height: 1.2;
+}
+[data-layout='glow'] .tnf__lede.gl-missing__lede {
+	max-width: 42ch;
+	margin: 0;
+	color: hsl(var(--foreground) / 0.74);
+}
+[data-layout='glow'] .gl-missing__search {
+	display: flex;
+	width: min(30rem, 100%);
 	gap: 0.25rem;
+	margin-top: 0.5rem;
+	padding: 0.25rem;
 	border: 1px solid var(--gl-line);
 	border-radius: 999px;
-	background: hsl(var(--background));
-	padding: 0.25rem;
-	transition: border-color 200ms var(--gl-ease);
+	background: #fff;
+	box-shadow: 0 2px 10px hsl(var(--primary) / 0.08);
+	transition:
+		border-color 200ms var(--gl-ease),
+		box-shadow 200ms var(--gl-ease);
 }
-[data-layout='glow'] .tnf__search:focus-within {
+[data-layout='glow'] .gl-missing__search:focus-within {
 	border-color: var(--gl-ring);
+	box-shadow: 0 0 0 3px hsl(var(--primary) / 0.16);
 }
-[data-layout='glow'] .tnf__input {
+[data-layout='glow'] .gl-missing__search input {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding-inline: 1rem;
 	border: 0;
 	border-radius: 999px;
+	background: transparent;
+	color: hsl(var(--foreground));
+	font-size: 1rem;
+}
+[data-layout='glow'] .gl-missing__search input:focus-visible {
 	outline: none;
 }
-[data-layout='glow'] .tnf__btn {
+[data-layout='glow'] .gl-missing__search button {
+	min-height: 2.75rem;
+	padding-inline: 1.375rem;
+	border: 0;
 	border-radius: 999px;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-weight: 600;
 	transition:
 		transform 200ms var(--gl-ease),
 		opacity 200ms var(--gl-ease);
 }
-[data-layout='glow'] .tnf__btn--ghost {
-	border-color: var(--gl-line);
-	background: hsl(var(--muted));
-}
-[data-layout='glow'] .tnf__btn:hover {
+[data-layout='glow'] .gl-missing__search button:hover {
+	opacity: 0.92;
 	transform: translateY(-1px);
 }
-[data-layout='glow'] .tnf__btn:active {
+[data-layout='glow'] .gl-missing__search button:active {
 	transform: scale(0.97);
 }
-[data-layout='glow'] .tnf__link {
-	border-radius: 999px;
-	padding: 0 0.875rem;
+[data-layout='glow'] .gl-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
 }
-[data-layout='glow'] :is(.tnf__btn, .tnf__link):focus-visible {
-	outline-color: var(--gl-ring);
+[data-layout='glow'] .gl-missing__links a {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0 1rem 0 0.375rem;
+	border: 1px solid var(--gl-line);
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	font-weight: 600;
+	text-decoration: none;
+	transition:
+		transform 200ms var(--gl-ease),
+		border-color 200ms var(--gl-ease);
+}
+[data-layout='glow'] .gl-missing__links a span {
+	display: grid;
+	width: 2rem;
+	height: 2rem;
+	place-items: center;
+	border-radius: 999px;
+	background: #fff;
+	color: hsl(var(--primary));
+	font-size: 0.8125rem;
+}
+[data-layout='glow'] .gl-missing__links a:hover {
+	border-color: hsl(var(--primary) / 0.5);
+	transform: translateY(-1px);
+}
+[data-layout='glow'] .gl-missing__links a:active {
+	transform: scale(0.97);
 }
 @media (prefers-reduced-motion: reduce) {
-	[data-layout='glow'] :is(.tnf__btn:hover, .tnf__btn:active) {
+	[data-layout='glow'] .gl-missing__mirror {
+		animation: none;
+	}
+	[data-layout='glow'] :is(.gl-missing__search, .gl-missing__search button, .gl-missing__links a) {
+		transition: none;
+	}
+	[data-layout='glow'] :is(.gl-missing__search button, .gl-missing__links a):is(:hover, :active) {
 		transform: none;
 	}
 }
@@ -1204,5 +1304,273 @@
 	}
 	[data-layout='glow'] .skel {
 		animation: none;
+	}
+}
+
+/* ---------- Full theme (28 Dec 2026): the product page, listing and bag in Glow's own dress ----------
+   Glow became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. These three pages now read as a calm routine rather than the default theme in blush: round
+   pills and stones that fill with plum when chosen and lift a little when pointed at, soft blush tags
+   for stock, white cards with a plum shadow, and a rounded white sheet for the phone's bars. Hooks
+   only (edp-*, dpc*, qf__*, ed-mf__*, cart-*, fdb-*, ccs-*), so every feature those parts draw keeps
+   working. */
+
+/* Product page: the price in the serif, the stock line as a soft blush tag. */
+[data-layout='glow'] .edp-price {
+	font-family: var(--font-heading);
+	font-size: 1.625rem;
+	font-weight: 600;
+	font-variant-numeric: lining-nums;
+}
+[data-layout='glow'] .edp-avail :is(span, div):not(:has(*)) {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.25rem 0.75rem;
+	border-radius: 999px !important;
+	background: hsl(var(--muted));
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+[data-layout='glow'] :is(.edp-opt-label, .edp-related-eyebrow) {
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+[data-layout='glow'] .edp-opt-value {
+	color: hsl(var(--primary));
+	font-weight: 600;
+}
+/* Sizes: round pills on white that lift a little; the chosen one plum with a soft glow. */
+[data-layout='glow'] .edp-pill {
+	min-width: 3rem;
+	border-radius: 999px;
+	border-color: var(--gl-line);
+	background: #fff;
+	font-weight: 600;
+	transition:
+		background-color 200ms var(--gl-ease),
+		color 200ms var(--gl-ease),
+		border-color 200ms var(--gl-ease),
+		box-shadow 200ms var(--gl-ease),
+		transform 150ms var(--gl-ease);
+}
+[data-layout='glow'] .edp-pill:hover:not(:disabled) {
+	border-color: hsl(var(--primary) / 0.5);
+	transform: translateY(-1px);
+}
+[data-layout='glow'] .edp-pill.edp-on {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	box-shadow: 0 4px 14px hsl(var(--primary) / 0.28);
+}
+/* Colours: round stones with a ring set off from them round the one chosen. */
+[data-layout='glow'] .edp-swatch {
+	border-radius: 999px;
+	border-color: transparent;
+	transition:
+		box-shadow 200ms var(--gl-ease),
+		transform 150ms var(--gl-ease);
+}
+[data-layout='glow'] .edp-swatch > span {
+	border-radius: 999px !important;
+}
+[data-layout='glow'] .edp-swatch:hover {
+	transform: translateY(-1px);
+}
+[data-layout='glow'] .edp-swatch.edp-on {
+	box-shadow:
+		0 0 0 2px hsl(var(--background)),
+		0 0 0 4px hsl(var(--primary));
+}
+[data-layout='glow'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish, .edp-atc):active {
+	transform: scale(0.97);
+}
+/* Add to bag: a tall plum pill on a soft shadow; the wishlist a blush disc beside it. */
+[data-layout='glow'] .edp-atc {
+	min-height: 3.25rem;
+	border-radius: 999px;
+	font-size: 1rem;
+	font-weight: 700;
+	box-shadow: 0 6px 18px hsl(var(--primary) / 0.24);
+	transition:
+		box-shadow 200ms var(--gl-ease),
+		transform 150ms var(--gl-ease),
+		opacity 200ms var(--gl-ease);
+}
+[data-layout='glow'] .edp-atc:hover:not(:disabled) {
+	box-shadow: 0 10px 24px hsl(var(--primary) / 0.3);
+	transform: translateY(-1px);
+}
+[data-layout='glow'] .edp-wish.edp-wish {
+	min-width: 3.25rem;
+	min-height: 3.25rem;
+	border-radius: 999px;
+	border-color: transparent;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	transition:
+		background-color 200ms var(--gl-ease),
+		transform 150ms var(--gl-ease);
+}
+[data-layout='glow'] .edp-wish:hover {
+	background: hsl(var(--primary) / 0.14);
+}
+[data-layout='glow'] .edp-buybox .ed-btn-base:not(.edp-atc, .edp-wish, .edp-pill, .edp-swatch),
+[data-layout='glow'] .edp-share :is(a, button) {
+	border-radius: 999px;
+}
+/* Specifications: the open sign turning as its panel opens; the rows on white with soft rules. */
+[data-layout='glow'] .edp-acc-btn svg {
+	color: hsl(var(--primary));
+	transition: transform 220ms var(--gl-ease);
+}
+[data-layout='glow'] .edp-spec {
+	border-color: var(--gl-line);
+}
+[data-layout='glow'] .edp-spec-key {
+	color: hsl(var(--foreground) / 0.74);
+	font-weight: 600;
+}
+/* Reviews with none yet: the star on a blush disc. */
+[data-layout='glow'] .edp-rev :is(.rounded-full):has(svg) {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+/* Phones: the pinned buy bar is a white sheet with rounded top corners on a soft plum shadow. */
+@media (max-width: 1023.98px) {
+	[data-layout='glow'] .edp-mobilebar {
+		border-top-color: transparent;
+		border-radius: var(--gl-round) var(--gl-round) 0 0;
+		background: #fff;
+		box-shadow: 0 -6px 24px hsl(var(--primary) / 0.12);
+	}
+	[data-layout='glow'] .edp-mobilebar .edp-atc {
+		box-shadow: none;
+	}
+}
+
+/* Listing: quick filters as white pills; the chosen one plum. */
+[data-layout='glow'] .qf__chip {
+	border-radius: 999px;
+	border-color: var(--gl-line);
+	background: #fff;
+	font-weight: 600;
+	transition:
+		background-color 200ms var(--gl-ease),
+		color 200ms var(--gl-ease),
+		border-color 200ms var(--gl-ease),
+		transform 150ms var(--gl-ease);
+}
+[data-layout='glow'] .qf__chip:hover {
+	border-color: hsl(var(--primary) / 0.5);
+	transform: translateY(-1px);
+}
+[data-layout='glow'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='glow'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: 999px;
+	border-color: var(--gl-line);
+	background: #fff;
+	font-weight: 600;
+}
+[data-layout='glow'] .dpc__empty {
+	border: 0;
+	border-radius: calc(var(--gl-round) - 0.375rem);
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground) / 0.74);
+}
+[data-layout='glow'] .dpc__price-now {
+	font-weight: 700;
+}
+[data-layout='glow'] .dpc__oos {
+	border: 0;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+[data-layout='glow'] .ed-end {
+	color: hsl(var(--foreground) / 0.74);
+	font-family: var(--font-heading);
+	font-style: italic;
+}
+/* The phone's Sort / Filter bar: a white sheet with rounded top corners, plum words. */
+[data-layout='glow'] .ed-mf__bar.fixed {
+	border-top-color: transparent;
+	border-radius: var(--gl-round) var(--gl-round) 0 0;
+	background: #fff;
+	box-shadow: 0 -6px 24px hsl(var(--primary) / 0.12);
+}
+[data-layout='glow'] .ed-mf__bar.fixed > .border-r {
+	border-color: var(--gl-line);
+}
+[data-layout='glow'] .ed-mf__bar :is(button, [role='button']) {
+	color: hsl(var(--primary));
+	font-weight: 700;
+	transition: opacity 180ms var(--gl-ease);
+}
+[data-layout='glow'] .ed-mf__bar :is(button, [role='button']) span + span {
+	color: hsl(var(--foreground) / 0.74);
+	font-weight: 500;
+}
+[data-layout='glow'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: the free-delivery pill filling plum to rose; suggestions as white rounded cards. */
+[data-layout='glow'] .cart-page :is(.text-success, .text-green-600, .text-green-700) {
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .fdb-track {
+	height: 0.5rem;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .fdb-fill {
+	border-radius: 999px;
+	background: linear-gradient(90deg, hsl(var(--primary)), color-mix(in srgb, hsl(var(--primary)) 55%, #f4a3b8));
+}
+[data-layout='glow'] .cart-summary :is(.bg-success\/10, [class*='bg-green'], .rounded-sm) {
+	border-radius: 999px;
+	border-color: transparent;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .ccs-rail > li > * {
+	border-radius: var(--gl-round);
+	border-color: transparent;
+	background: #fff;
+	box-shadow: 0 1px 3px hsl(var(--primary) / 0.08);
+}
+[data-layout='glow'] .ccs-add {
+	border-radius: 999px;
+	border-color: var(--gl-line);
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	font-weight: 600;
+	transition:
+		background-color 200ms var(--gl-ease),
+		color 200ms var(--gl-ease),
+		transform 150ms var(--gl-ease);
+}
+[data-layout='glow'] .ccs-add:hover {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='glow'] .cart-page select {
+	border-radius: 999px;
+	border-color: var(--gl-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='glow'] :is(.edp-pill, .edp-swatch, .edp-wish, .edp-atc, .edp-acc-btn svg, .qf__chip, .ed-mf__bar button, .ccs-add) {
+		transition: none;
+	}
+	[data-layout='glow'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish, .edp-atc):is(:hover, :active) {
+		transform: none;
 	}
 }

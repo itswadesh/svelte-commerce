@@ -33,21 +33,23 @@ describe('themeLayout', () => {
 		expect(themeLayout({ store_theme: 'heirloom' })).toBe('heirloom')
 		expect(themeLayout({ ...heirloom, store_theme: 'garden-bazaar' })).toBeNull()
 	})
-	it('names Garnet from its signature or from the engine', () => {
+	it('draws Garnet only when the engine names it, as a full theme', () => {
 		const garnet = { heading_font: 'oswald', body_font: 'dm-sans', background: '#FFFFFF', accent: '#520d12', radius: 'none' }
-		expect(themeLayout(garnet)).toBe('garnet')
+		// A full theme since 28 Dec 2026: its old signature names nothing; only the engine names it.
+		expect(FULL_THEMES).toContain('garnet')
+		expect(themeLayout(garnet)).toBeNull()
 		expect(themeLayout({ store_theme: 'Garnet' })).toBe('garnet')
-		expect(themeLayout({ ...garnet, accent: '#7a1520' })).toBeNull()
-		// Runway shares the white ground; only Garnet's wine and faces make it Garnet. Runway's own faces name
-		// nothing now that Runway is a full theme (28 Dec 2026): only the engine names it.
-		expect(themeLayout({ ...garnet, heading_font: 'montserrat', body_font: 'inter', accent: '#0b0b0b' })).toBeNull()
+		expect(themeLayout({ ...ribbon, store_theme: 'garnet' })).toBe('garnet')
 	})
 	it('leaves a premium theme without a built layout as it is today', () => {
 		expect(themeLayout({ store_theme: 'a-theme-with-no-layout' })).toBeNull()
 		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#ffffff', accent: '#000000' })).toBeNull()
 	})
-	it('names Glow from its signature', () => {
-		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBe('glow')
+	it('draws Glow only when the engine names it, as a full theme', () => {
+		// A full theme since 28 Dec 2026: its old signature names nothing; only the engine names it.
+		expect(FULL_THEMES).toContain('glow')
+		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBeNull()
+		expect(themeLayout({ store_theme: 'glow' })).toBe('glow')
 	})
 	it('names Circuit from its signature and keeps its filters open', () => {
 		const circuit = { heading_font: 'dm-sans', body_font: 'inter', background: '#f4f6f9', accent: '#2353d9', list_filters_desktop: 'drawer' }

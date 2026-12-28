@@ -161,7 +161,16 @@ sets `list_filters_desktop: 'drawer'` and `pdp_gallery: 'grid'` for it; the head
 - Footer: black, four columns of small capitals, giant wordmark across the bottom.
 - Phone bar: black, white icons, no labels; a white dot under the current page.
 
-### 3. Glow (beauty) - built
+### 3. Glow (beauty) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing
+page (`NotFound.svelte`, a pocket mirror: the number in the serif inside a round blush compact, a pill
+search and the way back as three numbered pill steps), and its own dress for the product page (round
+pills and stones that fill with plum, the stock line as a blush tag, a tall plum add pill on a soft
+shadow, the phone buy bar as a white sheet with rounded top corners), the listing (white quick-filter
+pills, the phone Sort / Filter bar as the same sheet) and the bag (a plum-to-rose free delivery pill,
+suggestions as white rounded cards). A store that copied Glow's home page before then and has not
+activated it no longer wears the layout from its colours alone.
 
 Soft and rounded, made for routines. Not built, for want of markup: the product page's sections
 stay accordions, drawn as rounded panels, rather than tabs; the phone carousel has no dots (it
@@ -301,7 +310,16 @@ Occasion-led, a gift-box feel.
 - Footer: a centred "send a gift" panel, then columns.
 - Phone bar: burgundy active icon on a cream panel.
 
-### 9. Garnet (jewellery) - built
+### 9. Garnet (jewellery) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, a drawn opening
+with no picture (theme audit quick fixes), its own missing page (`NotFound.svelte`, an open ring box:
+the wine panel with facet lines and an inset hairline, the number in cream capitals over a gold rule),
+and its own dress for the product page (square settings that fill with wine and take a gold foot,
+stones in a wine frame with a gold inner line, a tall wine add block, the phone buy bar as the wine
+band), the listing (square wine-edged quick filters, the phone Sort / Filter bar as the wine band) and
+the bag (a wine free delivery fill tipped in gold, square suggestions). A store that copied Garnet's
+home page before then and has not activated it no longer wears the layout from its colours alone.
 
 Owner, 21 Dec 2026 (Telegram): "Build this new theme", with the Garnet design preview. A bold
 boutique: deep wine (#520d12), cream (#fbf4e6) and a gold focus mark; Oswald capitals over DM Sans.
