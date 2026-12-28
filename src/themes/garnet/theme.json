@@ -4,15 +4,10 @@
 	"name": "Garnet",
 	"niche": "Jewellery",
 	"kind": "layout",
-	"full": false,
+	"full": true,
 	"order": 9,
 	"summary": "Deep wine and cream with bold condensed capitals, square buttons and tall picture tiles — a confident boutique for fine jewellery.",
-	"signature": {
-		"heading_font": "oswald",
-		"body_font": "dm-sans",
-		"background": "#ffffff",
-		"accent": "#520d12"
-	},
+	"signature": null,
 	"options": {},
 	"tokens": {
 		"background": "#ffffff",
@@ -89,5 +84,6 @@
 	},
 	"components": [
 		"NotFound"
-	]
+	],
+	"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (an open ring box) and its own product page, listing and bag dress. Its opening is drawn, not photographed: the hero asks for no picture."
 }

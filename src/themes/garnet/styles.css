@@ -563,56 +563,185 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). A bold boutique card: condensed capitals,
- * a cream panel, square wine buttons and a wine focus ring (the gold is too light to read as one
- * on cream). */
-[data-layout='garnet'] .tnf {
-	margin: 2rem auto;
-	width: min(44rem, calc(100% - 2rem));
-	min-height: 0;
-	border: 1px solid var(--gn-line);
-	background: hsl(var(--muted));
-	padding: 3.5rem 1.25rem;
+/* Missing page: Garnet's own (NotFound.svelte). An open ring box: the wine panel of Garnet's drawn
+ * opening (facet lines, the inset cream hairline), the number in condensed cream capitals over a
+ * gold rule that draws itself in, one square search field with the wine button and two ways back in
+ * spaced capitals. The gold focus ring reads on the wine; the field's ring is the cream. */
+[data-layout='garnet'] .gn-missing {
+	display: flex;
+	justify-content: center;
+	padding: clamp(1rem, 4vw, 3rem) var(--container-gutter, 16px) clamp(2.5rem, 6vw, 5rem);
 }
-[data-layout='garnet'] .tnf__code {
-	color: hsl(var(--primary));
-	font-size: clamp(4rem, 14vw, 6rem);
+[data-layout='garnet'] .gn-missing__box {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	width: min(46rem, 100%);
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	padding: clamp(3rem, 8vw, 5.5rem) clamp(1.5rem, 6vw, 4rem);
+	background:
+		linear-gradient(115deg, hsl(var(--muted) / 0) 36%, hsl(var(--muted) / 0.08) 50%, hsl(var(--muted) / 0) 64%),
+		repeating-linear-gradient(60deg, hsl(var(--muted) / 0.05) 0 1px, transparent 1px 34px),
+		repeating-linear-gradient(-60deg, hsl(var(--muted) / 0.05) 0 1px, transparent 1px 34px),
+		hsl(var(--primary));
+	color: hsl(var(--muted));
+	text-align: center;
+	animation: gn-open 260ms var(--gn-ease) both;
+}
+[data-layout='garnet'] .gn-missing__box::before {
+	content: '';
+	position: absolute;
+	inset: clamp(10px, 1.6vw, 18px);
+	z-index: -1;
+	border: 1px solid hsl(var(--muted) / 0.45);
+	pointer-events: none;
+}
+@keyframes gn-open {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+[data-layout='garnet'] .gn-missing__code {
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: clamp(5rem, 22vw, 9rem);
+	font-weight: 600;
+	line-height: 0.9;
+	letter-spacing: 0.06em;
+}
+[data-layout='garnet'] .gn-missing__code span {
+	position: relative;
+	display: inline-block;
+	padding-bottom: 0.5rem;
+}
+[data-layout='garnet'] .gn-missing__code span::after {
+	content: '';
+	position: absolute;
+	left: 25%;
+	right: 25%;
+	bottom: 0;
+	height: 3px;
+	background: var(--gn-gold);
+	transform-origin: center;
+	animation: gn-rule 300ms 120ms var(--gn-ease) both;
+}
+@keyframes gn-rule {
+	from {
+		transform: scaleX(0);
+	}
+}
+[data-layout='garnet'] .tnf__title.gn-missing__title {
+	max-width: 26ch;
+	margin: 0;
+	color: hsl(var(--muted));
+	font-family: var(--font-heading);
+	font-size: clamp(1.25rem, 1rem + 1.4vw, 1.875rem);
+	font-weight: 600;
+	line-height: 1.2;
 	letter-spacing: var(--gn-track);
 	text-transform: uppercase;
 }
-[data-layout='garnet'] .tnf__title {
-	max-width: 28ch;
-	font-size: clamp(1.25rem, 4vw, 1.75rem);
-	font-weight: 700;
-	letter-spacing: var(--gn-track);
-	text-transform: uppercase;
+[data-layout='garnet'] .tnf__lede.gn-missing__lede {
+	max-width: 44ch;
+	margin: 0;
+	color: hsl(var(--muted) / 0.86);
 }
-[data-layout='garnet'] .tnf__lede {
-	color: hsl(var(--foreground) / 0.78);
+[data-layout='garnet'] .gn-missing__search {
+	display: flex;
+	width: min(32rem, 100%);
+	margin-top: 0.75rem;
+	border: 1px solid hsl(var(--muted) / 0.7);
+	background: hsl(var(--background));
+	transition: box-shadow 200ms var(--gn-ease);
 }
-[data-layout='garnet'] :is(.tnf__input, .tnf__btn) {
+[data-layout='garnet'] .gn-missing__search:focus-within {
+	box-shadow: 0 0 0 3px var(--gn-gold);
+}
+[data-layout='garnet'] .gn-missing__search input {
+	flex: 1;
+	min-width: 0;
+	min-height: 3rem;
+	padding-inline: 1rem;
+	border: 0;
 	border-radius: 0;
+	background: transparent;
+	color: hsl(var(--foreground));
+	font-size: 1rem;
 }
-[data-layout='garnet'] .tnf__input {
-	border-color: var(--gn-line);
+[data-layout='garnet'] .gn-missing__search input:focus-visible {
+	outline: none;
 }
-[data-layout='garnet'] .tnf__btn {
+[data-layout='garnet'] .gn-missing__search button {
+	min-height: 3rem;
+	padding-inline: 1.5rem;
+	border: 0;
+	border-left: 1px solid hsl(var(--primary));
+	border-radius: 0;
+	background: var(--gn-wine-deep);
+	color: hsl(var(--muted));
 	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: var(--gn-track);
 	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
 }
-[data-layout='garnet'] .tnf__btn--ghost {
-	border-color: hsl(var(--primary));
-	color: hsl(var(--primary));
+[data-layout='garnet'] .gn-missing__search button:hover {
+	background: #000;
 }
-[data-layout='garnet'] .tnf__link {
+[data-layout='garnet'] .gn-missing__search button:active {
+	transform: scale(0.97);
+}
+[data-layout='garnet'] .gn-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.25rem 1.5rem;
+	margin-top: 0.25rem;
+}
+[data-layout='garnet'] .gn-missing__links a {
+	position: relative;
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	color: hsl(var(--muted));
 	font-size: 0.75rem;
+	font-weight: 600;
 	letter-spacing: var(--gn-track);
+	text-decoration: none;
 	text-transform: uppercase;
 }
-[data-layout='garnet'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
-	outline-color: var(--gn-wine-deep);
+[data-layout='garnet'] .gn-missing__links a::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0.6rem;
+	height: 1px;
+	background: var(--gn-gold);
+	transform: scaleX(0.35);
+	transform-origin: left;
+	transition: transform 220ms var(--gn-ease);
+}
+[data-layout='garnet'] .gn-missing__links a:hover::after {
+	transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='garnet'] .gn-missing__box,
+	[data-layout='garnet'] .gn-missing__code span::after {
+		animation: none;
+	}
+	[data-layout='garnet'] :is(.gn-missing__search, .gn-missing__search button),
+	[data-layout='garnet'] .gn-missing__links a::after {
+		transition: none;
+	}
+	[data-layout='garnet'] .gn-missing__search button:active {
+		transform: none;
+	}
 }
 
 /* ---------- Checkout (/checkout/*): a bold boutique: square corners, condensed capitals for headings and labels, square wine buttons and the cream summary under a wine bar, as on the bag. ----------
@@ -1495,5 +1624,298 @@
 	}
 	[data-layout='garnet'] .skel {
 		animation: none;
+	}
+}
+
+/* ---------- Full theme (28 Dec 2026): the product page, listing and bag in Garnet's own dress ----------
+   Garnet became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. These three pages now read as the boutique's counter rather than the default theme in wine:
+   square settings that fill with wine when chosen and take a gold rule when pointed at, condensed
+   capitals for every label, prices set in the heading face, and the wine band for what matters on a
+   phone. Hooks only (edp-*, dpc*, qf__*, ed-mf__*, cart-*, fdb-*, ccs-*), so every feature those
+   parts draw keeps working. */
+
+/* Product page: the stock line as small wine capitals on a cream tag, the options' names in capitals. */
+[data-layout='garnet'] .edp-avail :is(span, div) {
+	border-radius: 0 !important;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] :is(.edp-opt-label, .edp-acc-label, .edp-acc-btn, .edp-review-empty) {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .edp-opt-value {
+	color: hsl(var(--primary));
+	font-size: 0.8125rem;
+	letter-spacing: 0;
+	text-transform: none;
+}
+/* Sizes: square settings with a gold rule along the foot when pointed at; the chosen one in wine. */
+[data-layout='garnet'] .edp-pill {
+	min-width: 3.25rem;
+	border-color: var(--gn-line);
+	background: hsl(var(--background));
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	box-shadow: inset 0 0 0 transparent;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		border-color 180ms var(--gn-ease),
+		box-shadow 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .edp-pill:hover:not(:disabled) {
+	border-color: hsl(var(--primary));
+	box-shadow: inset 0 -3px 0 var(--gn-gold);
+}
+[data-layout='garnet'] .edp-pill.edp-on.edp-on {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	box-shadow: inset 0 -3px 0 var(--gn-gold);
+}
+/* Colours: square stones set in a wine frame with a gold inner line round the one chosen. */
+[data-layout='garnet'] .edp-swatch {
+	border-color: transparent;
+	transition:
+		border-color 180ms var(--gn-ease),
+		box-shadow 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+/* Doubled: the shared swatch's round corners weigh more than one class. */
+[data-layout='garnet'] :is(.edp-swatch.edp-swatch, .edp-swatch.edp-swatch > *) {
+	border-radius: 0 !important;
+}
+[data-layout='garnet'] .edp-swatch:hover {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .edp-swatch.edp-on {
+	border-color: hsl(var(--primary));
+	box-shadow: inset 0 0 0 2px var(--gn-gold);
+}
+[data-layout='garnet'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish):active {
+	transform: scale(0.96);
+}
+/* Add to bag: a tall wine block in spaced capitals; the wishlist a wine-edged square beside it. */
+[data-layout='garnet'] .edp-atc {
+	min-height: 3.5rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .edp-wish {
+	min-width: 3.5rem;
+	min-height: 3.5rem;
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .edp-wish:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='garnet'] .edp-buybox .ed-btn-base:not(.edp-atc, .edp-wish, .edp-pill, .edp-swatch),
+[data-layout='garnet'] .edp-share :is(a, button) {
+	border-radius: 0;
+}
+/* Specifications and description: cream panels under a wine rule, the open sign turning as it opens. */
+[data-layout='garnet'] .edp-acc {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .edp-acc:first-of-type {
+	border-top: 2px solid hsl(var(--primary));
+}
+[data-layout='garnet'] .edp-acc-btn svg {
+	color: hsl(var(--primary));
+	transition: transform 220ms var(--gn-ease);
+}
+[data-layout='garnet'] .edp-spec {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .edp-spec-key {
+	color: hsl(var(--primary));
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+/* Reviews with none yet: the star in a cream square. */
+[data-layout='garnet'] .edp-rev :is(.rounded-full):has(svg) {
+	border-radius: 0;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+/* Phones: the pinned buy bar is the wine band with a gold hairline, the add button cream on it. */
+@media (max-width: 1023.98px) {
+	[data-layout='garnet'] .edp-mobilebar {
+		border-top: 2px solid var(--gn-gold);
+		background: hsl(var(--primary));
+		color: hsl(var(--primary-foreground));
+	}
+	[data-layout='garnet'] .edp-mobilebar .edp-atc {
+		background: hsl(var(--muted));
+		color: hsl(var(--primary));
+	}
+	[data-layout='garnet'] .edp-mobilebar .edp-wish {
+		border-color: hsl(var(--muted) / 0.7);
+		background: transparent;
+		color: hsl(var(--muted));
+	}
+	[data-layout='garnet'] .edp-mobilebar :is(.edp-price, .text-muted-foreground) {
+		color: hsl(var(--muted)) !important;
+	}
+}
+
+/* Listing: quick filters as square wine-edged tags; the chosen one in wine with a gold foot. */
+[data-layout='garnet'] .qf__chip {
+	border-radius: 0;
+	border-color: var(--gn-line);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		border-color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .qf__chip:hover {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	box-shadow: inset 0 -2px 0 var(--gn-gold);
+}
+[data-layout='garnet'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .dpc__empty {
+	border: 0;
+	background: #f8f6f2;
+	color: hsl(var(--primary) / 0.8);
+}
+[data-layout='garnet'] .dpc__price-now {
+	font-family: var(--font-heading);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+}
+[data-layout='garnet'] .dpc__oos {
+	border: 0;
+	border-radius: 0;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-size: 0.625rem;
+	font-weight: 700;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+[data-layout='garnet'] .ed-end {
+	color: hsl(var(--primary));
+	font-size: 0.75rem;
+	letter-spacing: var(--gn-track);
+	text-transform: uppercase;
+}
+/* The phone's Sort / Filter bar: the wine band with a gold hairline, cream capitals. */
+[data-layout='garnet'] .ed-mf__bar.fixed {
+	border-top: 2px solid var(--gn-gold);
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	box-shadow: none;
+}
+[data-layout='garnet'] .ed-mf__bar.fixed :is(button, [role='button'], span, svg) {
+	color: inherit;
+}
+[data-layout='garnet'] .ed-mf__bar.fixed > .border-r {
+	border-color: hsl(var(--primary-foreground) / 0.24);
+}
+[data-layout='garnet'] .ed-mf__bar :is(button, [role='button']) {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	transition: opacity 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .ed-mf__bar :is(button, [role='button']) span + span {
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+}
+[data-layout='garnet'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: the free-delivery line on cream with a wine fill tipped in gold; suggestions as square tiles. */
+[data-layout='garnet'] .cart-page :is(.text-success, .text-green-600, .text-green-700) {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .fdb-track {
+	border-radius: 0;
+	background: hsl(var(--muted));
+	box-shadow: inset 0 0 0 1px var(--gn-line);
+}
+[data-layout='garnet'] .fdb-fill {
+	border-radius: 0;
+	background: hsl(var(--primary));
+	box-shadow: inset -3px 0 0 var(--gn-gold);
+}
+[data-layout='garnet'] .cart-summary :is(.bg-success\/10, [class*='bg-green'], .rounded-sm) {
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+	background: hsl(var(--background));
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] :is(.ccs-rail > li, .ccs-rail > li > *) {
+	border-radius: 0;
+	border-color: var(--gn-line);
+	box-shadow: none;
+}
+[data-layout='garnet'] .ccs-add {
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+	background: hsl(var(--background));
+	color: hsl(var(--primary));
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .ccs-add:hover {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='garnet'] .cart-page select {
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='garnet'] :is(.edp-pill, .edp-swatch, .edp-wish, .edp-acc-btn svg, .qf__chip, .ed-mf__bar button, .ccs-add) {
+		transition: none;
+	}
+	[data-layout='garnet'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish):active {
+		transform: none;
 	}
 }
