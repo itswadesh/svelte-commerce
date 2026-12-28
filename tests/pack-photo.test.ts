@@ -1,10 +1,12 @@
 import { describe, expect, it, vi, beforeAll } from 'vitest'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { packGallery } from '../src/lib/product/packs.svelte'
+import { packGallery, packPhotosOf } from '../src/lib/product/packs.svelte'
 
-// A pack size saved with its own photo (GoCommerce, connector 0.127.0) leads the gallery once it is
-// chosen: a shopper picking "Pack of 12" sees the box, not the single.
+// Each choice shows only its own pictures. A pack size saved with its own photo (GoCommerce,
+// connector 0.127.0) is the whole gallery once it is chosen: a shopper picking "Pack of 12" sees the
+// box, not the single beside it. Single never shows a pack's photo, even when the variant falls back
+// to the product's pictures and those include it.
 
 const single = 'https://cdn.example/single.jpg'
 const side = 'https://cdn.example/side.jpg'
@@ -25,18 +27,35 @@ beforeAll(() => {
 })
 
 describe('packGallery', () => {
-	it('puts the pack’s photo first, once', () => {
-		expect(packGallery(box, [single, side, boxShot])).toEqual([boxShot, single, side])
+	it('shows only the chosen pack’s photo', () => {
+		expect(packGallery(box, [single, side, boxShot], [boxShot])).toEqual([boxShot])
+		expect(packGallery(box, [single], [boxShot])).toEqual([boxShot])
 	})
-	it('adds a photo the shown colour does not list', () => {
-		expect(packGallery(box, [single])).toEqual([boxShot, single])
+	it('shows Single without any pack’s photo', () => {
+		// A variant with no pictures of its own shows the product's, and the box is one of them.
+		expect(packGallery(null, [single, side, boxShot], [boxShot])).toEqual([single, side])
 	})
-	it('leaves the gallery alone with no pack, or a pack with no photo', () => {
+	it('shows a pack with no photo as the variant’s pictures, without other packs’ photos', () => {
+		expect(packGallery(carton, [single, boxShot, side], [boxShot])).toEqual([single, side])
+		expect(packGallery({ ...box, image: ' ' }, [single, side], [boxShot])).toEqual([single, side])
+		expect(packGallery({ ...box, image: undefined }, [single, side], [boxShot])).toEqual([single, side])
+	})
+	it('never empties the gallery', () => {
+		expect(packGallery(null, [boxShot], [boxShot])).toEqual([boxShot])
+		expect(packGallery(null, [], [boxShot])).toEqual([])
+	})
+	it('leaves a gallery alone when no pack has a photo', () => {
 		const images = [single, side]
 		expect(packGallery(null, images)).toBe(images)
-		expect(packGallery(carton, images)).toBe(images)
-		expect(packGallery({ ...box, image: ' ' }, images)).toBe(images)
-		expect(packGallery({ ...box, image: undefined }, images)).toBe(images)
+		expect(packGallery(carton, images, [])).toBe(images)
+	})
+})
+
+describe('packPhotosOf', () => {
+	it('collects every pack photo across the variants', () => {
+		const variants = [{ packs: [box, carton] }, { packs: [{ ...box, id: '7', image: ` ${side} ` }] }, { packs: null }, {}]
+		expect(packPhotosOf(variants)).toEqual([boxShot, side])
+		expect(packPhotosOf(undefined)).toEqual([])
 	})
 })
 
@@ -49,22 +68,28 @@ describe('the product gallery', () => {
 		return at >= 0 ? images[at] : ''
 	}
 
-	it('leads with the chosen pack’s photo, and turns to it', async () => {
-		const shown = [single, side, boxShot]
-		const { container, rerender } = render(ProductGallery, { images: shown })
-		expect(primary(container, shown)).toBe(single)
+	const slideCount = (c: HTMLElement) => c.querySelectorAll('[role="button"][tabindex="0"].sm\\:mb-5').length
 
-		// The shopper picks "Pack of 12": the box leads and is the slide on show.
-		const withBox = packGallery(box, shown)
+	it('shows only the chosen pack’s photo, and Single without it', async () => {
+		// The product's pictures, which the variant falls back to, include the box.
+		const product = [single, side, boxShot]
+		const singleShown = packGallery(null, product, [boxShot])
+		const { container, rerender } = render(ProductGallery, { images: singleShown })
+		expect(slideCount(container)).toBe(2)
+		expect(primary(container, singleShown)).toBe(single)
+
+		// The shopper picks "Pack of 12": the box alone, on show.
+		const withBox = packGallery(box, singleShown, [boxShot])
 		await rerender({ images: withBox, focus: boxShot })
 		flushSync()
-		expect(withBox[0]).toBe(boxShot)
+		expect(slideCount(container)).toBe(1)
 		expect(primary(container, withBox)).toBe(boxShot)
 
-		// "Carton of 48" has no photo: the colour's pictures as before.
-		await rerender({ images: packGallery(carton, shown), focus: '' })
+		// "Carton of 48" has no photo: the single's pictures as before.
+		await rerender({ images: packGallery(carton, singleShown, [boxShot]), focus: '' })
 		flushSync()
-		expect(primary(container, shown)).toBe(single)
+		expect(slideCount(container)).toBe(2)
+		expect(primary(container, singleShown)).toBe(single)
 	})
 
 	it('turns to a focused picture that is not first', async () => {
