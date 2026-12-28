@@ -380,11 +380,11 @@
 					<Button onclick={retryCartLoad} class="h-11 px-6">Try again</Button>
 				</div>
 			{:else if !cartState.cart?.lineItems?.length}
-				<div class="flex h-[60vh] flex-col items-center justify-center px-6 text-center">
-					<div class="mb-6 rounded-full bg-muted p-7">
+				<div class="cart-empty flex h-[60vh] flex-col items-center justify-center px-6 text-center">
+					<div class="cart-empty__icon mb-6 rounded-full bg-muted p-7">
 						<ShoppingBag class="h-10 w-10 text-muted-foreground" />
 					</div>
-					<h2 class="mb-2 text-xl font-semibold text-foreground">Your bag is empty</h2>
+					<h2 class="cart-empty__title mb-2 text-xl font-semibold text-foreground">Your bag is empty</h2>
 					<p class="mb-6 max-w-sm text-sm text-muted-foreground">Looks like you haven't added anything to your bag yet.</p>
 					<Button href="/" class="h-11 px-6">Start shopping</Button>
 				</div>
@@ -427,7 +427,7 @@
 								     interactive controls inside an anchor, and a tap on the row's empty space opened a
 								     second tab. Only the thumbnail and the title are links now, in this tab, which is
 								     the pattern the drawer row already followed. -->
-								<div class="flex gap-3 py-2.5 sm:gap-5 sm:p-5">
+								<div class="cart-line flex gap-3 py-2.5 sm:gap-5 sm:p-5">
 									{#if cartModule.partialCheckoutEnabled}
 										<label
 											for={item.id}
@@ -581,7 +581,7 @@
 						{/if}
 
 						<div class="cart-summary rounded-radius border border-border bg-background p-3 shadow-xs sm:p-4 md:p-5">
-							<h2 class="mb-2 text-sm font-semibold text-foreground sm:mb-4">Price summary</h2>
+							<h2 class="cart-summary__title mb-2 text-sm font-semibold text-foreground sm:mb-4">Price summary</h2>
 
 							<!-- The four hand-written copies of this block had drifted; this is the shared one, and
 							     it is what moves the bottom line to "Estimated total" while shipping is unknown. -->

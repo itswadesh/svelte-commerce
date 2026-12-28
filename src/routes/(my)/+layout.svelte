@@ -68,7 +68,13 @@
 {#snippet accountLinks()}
 	{#each menuItems as { href, icon: Icon, label }}
 		{@const isActive = page.url.pathname === href || (page.url.pathname.startsWith(href) && href !== '/my')}
-		<Button {href} variant={isActive ? 'default' : 'ghost'} class="h-11 w-full justify-start md:h-10" onclick={() => (isMobileMenuOpen = false)}>
+		<Button
+			{href}
+			variant={isActive ? 'default' : 'ghost'}
+			aria-current={isActive ? 'page' : undefined}
+			class="acct-nav__link h-11 w-full justify-start md:h-10"
+			onclick={() => (isMobileMenuOpen = false)}
+		>
 			<Icon class="mr-4 h-5 w-5" />
 			{label}
 		</Button>
@@ -82,17 +88,17 @@
 
 <Nav />
 
-<div class="page-width relative flex min-h-screen flex-col p-0 md:flex-row md:p-0">
+<div class="acct page-width relative flex min-h-screen flex-col p-0 md:flex-row md:p-0">
 	<!-- Desktop: a static column, not a drawer. Below `md` it is not rendered at all, which is what
 	     the old `inert` attribute was emulating on a panel that stayed in the DOM off-screen. -->
-	<aside class="hidden md:sticky md:top-0 md:block md:w-72 md:shrink-0">
+	<aside class="acct-nav hidden md:sticky md:top-0 md:block md:w-72 md:shrink-0">
 		<nav aria-label="Account" class="space-y-2 p-6 pt-12">
 			{@render accountLinks()}
 		</nav>
 	</aside>
 
 	<!-- Main content -->
-	<main id="main" class="min-w-0 flex-1 px-2 md:px-6">
+	<main id="main" class="acct-main min-w-0 flex-1 px-2 md:px-6">
 		<div class="mb-4 flex items-center justify-start gap-2">
 			<!-- The trigger used to be an unlabelled 36px icon button announced only as "button", with
 			     nothing to say whether anything had opened. -->
@@ -140,7 +146,7 @@
 		<div
 			in:drawer={{ edge: 'left' }}
 			out:drawer={{ edge: 'left' }}
-			class="relative z-10 flex h-full w-[80%] max-w-xs flex-col overflow-y-auto border-r bg-background shadow-z-10"
+			class="acct-drawer relative z-10 flex h-full w-[80%] max-w-xs flex-col overflow-y-auto border-r bg-background shadow-z-10"
 		>
 			<div class="flex items-center justify-between border-b px-5 py-4">
 				<h2 id="account-menu-drawer-title" class="text-sm font-bold text-foreground">My account</h2>

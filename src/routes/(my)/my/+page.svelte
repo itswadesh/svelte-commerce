@@ -41,9 +41,9 @@
 	<title>My dashboard</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-0 md:py-8 md:py-12">
+<div class="acct-page acct-home mx-auto max-w-7xl px-0 md:py-8 md:py-12">
 	{#if userState?.user}
-		<div class="mb-12 rounded-md border border-border bg-card p-6 md:p-8">
+		<div class="acct-card acct-hello mb-12 rounded-md border border-border bg-card p-6 md:p-8">
 			<div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
 				<div class="flex items-center gap-4">
 					<div class="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-2xl font-bold text-primary">
@@ -86,7 +86,7 @@
 		{#each importOptions as option}
 			<a
 				href={option.href}
-				class="flex flex-col rounded-md border border-border bg-card p-6 transition-all"
+				class="acct-card acct-tile flex flex-col rounded-md border border-border bg-card p-6 transition-all"
 			>
 				<div class="mb-4 flex h-12 w-12 items-center justify-center rounded bg-muted text-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
 					<svelte:component this={option.icon} class="h-6 w-6" />

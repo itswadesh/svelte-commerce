@@ -1,0 +1,116 @@
+/*
+ * Organic (a Litekart theme): its tokens are in app.css under [data-theme='organic'] and its own parts
+ * draw the header, footer and home page. This file carries only what those parts cannot reach.
+ */
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* Organic: soft green-tinted panels with 16 px corners, pill links, a leaf-green fill for where you are. */
+[data-theme='organic'] :is(.acct-card, .cart-summary, .auth-panel, .signin__panel, .ed-empty) {
+	border-radius: 1rem;
+	border: 1px solid hsl(var(--primary) / 0.2);
+	background: hsl(var(--primary) / 0.04);
+	box-shadow: none;
+}
+[data-theme='organic'] .signin__panel {
+	padding: 1.5rem 1.25rem;
+}
+[data-theme='organic'] .cart-lines {
+	border-radius: 1rem;
+	border-color: hsl(var(--primary) / 0.2);
+}
+[data-theme='organic'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading {
+	font-weight: 800;
+}
+[data-theme='organic'] .acct-nav__link {
+	border-radius: 999px;
+	background: transparent;
+	color: hsl(var(--foreground));
+}
+[data-theme='organic'] .acct-nav__link[aria-current='page'] {
+	background: hsl(104 45% 32%);
+	color: #fff;
+}
+[data-theme='organic'] .acct-nav__link:not([aria-current='page']):hover {
+	background: hsl(var(--primary) / 0.1);
+}
+[data-theme='organic'] .acct-tile:hover,
+[data-theme='organic'] .acct-address:hover {
+	transform: translateY(-2px);
+	border-color: hsl(var(--primary) / 0.5);
+}
+[data-theme='organic'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border: 0;
+	background: hsl(var(--primary) / 0.14);
+}
+[data-theme='organic'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: hsl(104 45% 32%);
+}
+[data-theme='organic'] .cart-line:hover {
+	background: hsl(var(--primary) / 0.05);
+}
+[data-theme='organic'] .cart-thumb {
+	border-radius: 0.75rem;
+}
+[data-theme='organic'] .ed-plp__chip {
+	border-radius: 999px;
+	border-color: transparent;
+	background: hsl(var(--primary) / 0.14);
+}
+[data-theme='organic'] .ed-plp__chip:hover {
+	background: hsl(var(--primary) / 0.24);
+}
+[data-theme='organic'] .search-dialog {
+	border-radius: 1rem;
+	border-color: hsl(var(--primary) / 0.25);
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-theme='organic'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-theme='organic'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.2, 0, 0, 1),
+		background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-theme='organic'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-theme='organic'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-organic 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes bsa-in-organic {
+	from {
+		opacity: 0;
+	}
+}
+[data-theme='organic'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-theme='organic'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-theme='organic'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-theme='organic'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */

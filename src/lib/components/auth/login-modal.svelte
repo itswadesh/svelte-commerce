@@ -374,7 +374,7 @@
 	     height came from. Sizes are dialog scale, not page scale: this is a doorway a shopper
 	     passes through mid-purchase, not a screen to be read. -->
 	<div
-		class="w-full space-y-5 bg-card p-5 text-foreground max-sm:flex max-sm:min-h-[100dvh] max-sm:flex-col max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:pt-[max(0.75rem,env(safe-area-inset-top))] sm:w-[380px] sm:p-6"
+		class="auth-panel w-full space-y-5 bg-card p-5 text-foreground max-sm:flex max-sm:min-h-[100dvh] max-sm:flex-col max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:pt-[max(0.75rem,env(safe-area-inset-top))] sm:w-[380px] sm:p-6"
 	>
 		<!-- The brand mark and the close control share one row, so the dialog no longer spends a
 		     44px band on the close button before any content starts. -->
@@ -403,7 +403,7 @@
 			<!-- h2, not h1: the page underneath already owns the h1, and a dialog that opens over it
 			     must not give the document a second one. -->
 			<div>
-				<h2 class="text-xl font-semibold">Sign in</h2>
+				<h2 class="auth-panel__title text-xl font-semibold">Sign in</h2>
 				<p class="mt-1 text-sm text-muted-foreground">{loginPrompt}</p>
 			</div>
 
@@ -583,7 +583,7 @@
 				</div>
 
 				<div>
-					<h2 class="text-xl font-semibold">Check your phone</h2>
+					<h2 class="auth-panel__title text-xl font-semibold">Check your phone</h2>
 					<p class="mt-1 text-sm text-muted-foreground">
 						Enter the {boxes}-digit code sent to <span class="font-medium text-foreground">{recipient}</span>.
 					</p>
@@ -660,7 +660,7 @@
 
 				{#if haveAccount}
 					<div>
-						<h2 class="text-xl font-semibold">Add this number to your account</h2>
+						<h2 class="auth-panel__title text-xl font-semibold">Add this number to your account</h2>
 						<p class="mt-1 text-sm text-muted-foreground">
 							Sign in with your email, and <span class="font-medium text-foreground">{loginModule.identifier}</span> signs in to the same account from now
 							on.
@@ -711,7 +711,7 @@
 					</form>
 				{:else}
 					<div>
-						<h2 class="text-xl font-semibold">Complete your profile</h2>
+						<h2 class="auth-panel__title text-xl font-semibold">Complete your profile</h2>
 						<p class="mt-1 text-sm text-muted-foreground">Your number is verified. Tell us your name and you are done.</p>
 					</div>
 					<form onsubmit={completeProfile} class="space-y-4">

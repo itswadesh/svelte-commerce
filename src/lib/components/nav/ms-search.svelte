@@ -98,7 +98,7 @@
 			     it that was not. The portal lands outside the shell's [data-theme] wrapper but inside
 			     <html>'s copy of it, so plain utilities resolve correctly here. -->
 				<Dialog.Content
-					class="top-4 block w-[calc(100%-2rem)] max-w-xl translate-y-0 gap-0 overflow-hidden rounded-radius border bg-popover p-0 shadow-z-10 sm:top-[12vh] {className}"
+					class="search-dialog top-4 block w-[calc(100%-2rem)] max-w-xl translate-y-0 gap-0 overflow-hidden rounded-radius border bg-popover p-0 shadow-z-10 sm:top-[12vh] {className}"
 				>
 					<Dialog.Title class="sr-only">Search products</Dialog.Title>
 					<Dialog.Description class="sr-only"
@@ -114,7 +114,7 @@
 					     control stranded in the gutter beside it. The rule under the header is the focus
 					     indicator instead: it thickens and takes the ring colour on focus-within, which is
 					     visible across the full width and belongs to the surface rather than fighting it. -->
-						<div class="border-b border-border pr-14 transition-colors focus-within:border-ring">
+						<div class="search-dialog__field border-b border-border pr-14 transition-colors focus-within:border-ring">
 							<Command.Input
 								data-testid="search-input"
 								class="h-14 text-base focus-visible:ring-0 focus-visible:ring-offset-0"

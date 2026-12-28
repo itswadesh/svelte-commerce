@@ -407,3 +407,137 @@ div[data-theme=aurum] main .qf__chip.qf__chip{border-radius:999px}
 [data-theme=aurum] :is(.edp-grid,.ed-plp__main,.cart-grid){animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 [data-theme=aurum] .text-success{color:hsl(142 65% 25%)}
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* The jeweller's paper: square panels on warm paper, one hairline rule, Prata headings, gold underline for here. */
+[data-theme='aurum'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading,
+[data-theme='aurum'] :is(.acct-empty, .cart-empty, .ed-empty) h2,
+[data-theme='aurum'] :is(.cart-empty__title, .ed-empty__title, .auth-panel__title, .acct-tile h3) {
+	font-family: var(--font-heading);
+	font-weight: 400;
+}
+[data-theme='aurum'] :is(.acct-head, .ed-plp--search .ed-lh) {
+	border-bottom: var(--au-rule, 1px solid #e7e3dc);
+	padding-bottom: 0.9rem;
+}
+[data-theme='aurum'] :is(.acct-card, .cart-summary, .auth-panel, .signin__panel, .ed-empty) {
+	border-radius: 0;
+	border: var(--au-rule, 1px solid #e7e3dc);
+	background: var(--au-paper, #faf9f7);
+	box-shadow: none;
+}
+[data-theme='aurum'] .signin__panel {
+	padding: 1.5rem 1.25rem;
+}
+[data-theme='aurum'] .acct-nav__link {
+	border-radius: 0;
+	background: transparent;
+	color: var(--ed-ink, hsl(var(--foreground)));
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-size: 0.75rem;
+	box-shadow: inset 0 -1px 0 transparent;
+}
+[data-theme='aurum'] .acct-nav__link[aria-current='page'] {
+	background: transparent;
+	color: var(--au-gold, #766143);
+	box-shadow: inset 0 -1px 0 var(--au-gold, #766143);
+}
+[data-theme='aurum'] .acct-nav__link:not([aria-current='page']):hover {
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .acct-tile:hover,
+[data-theme='aurum'] .acct-address:hover {
+	border-color: var(--au-gold, #766143);
+	transform: translateY(-2px);
+}
+[data-theme='aurum'] :is(.acct-order p.text-xs, .cart-summary__title, .acct-head p) {
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-size: 0.6875rem;
+}
+[data-theme='aurum'] .acct-card .rounded-full,
+[data-theme='aurum'] .acct-card .rounded {
+	border-radius: 0;
+}
+[data-theme='aurum'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border-radius: 0;
+	border: 1px solid var(--au-gold, #766143);
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] :is(.acct-empty, .cart-empty) .animate-pulse {
+	display: none;
+}
+[data-theme='aurum'] .cart-line:hover {
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .ed-plp__chip {
+	border-radius: 0;
+	border-color: var(--ed-line-strong, #938571);
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	font-size: 0.6875rem;
+}
+[data-theme='aurum'] .ed-plp__chip:hover {
+	border-color: var(--au-gold, #766143);
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .search-dialog {
+	border-radius: 0;
+	border-color: #e7e3dc;
+	background: #faf9f7;
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-theme='aurum'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-theme='aurum'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.2, 0, 0, 1),
+		background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-theme='aurum'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-theme='aurum'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-aurum 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes bsa-in-aurum {
+	from {
+		opacity: 0;
+	}
+}
+[data-theme='aurum'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-theme='aurum'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-theme='aurum'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-theme='aurum'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */

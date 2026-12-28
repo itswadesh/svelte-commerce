@@ -76,8 +76,8 @@
 	{#if name}<meta property="og:site_name" content={name} />{/if}
 </svelte:head>
 
-<main class="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10">
-	<div class="welcome grid w-full max-w-sm gap-6 text-center">
+<main class="signin flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10">
+	<div class="welcome signin__panel grid w-full max-w-sm gap-6 text-center">
 		<h1 class="page-heading">
 			{#if store?.logo}
 				<img src={getImageCDNUrl(store.logo, 400, 0)} alt={name} width="192" height="48" fetchpriority="high" class="mx-auto block h-12 w-48 object-contain" />

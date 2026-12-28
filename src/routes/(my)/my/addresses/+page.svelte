@@ -31,9 +31,9 @@
 	<title>Addresses | Svelte Commerce</title>
 </svelte:head>
 
-<div class="mx-auto max-w-7xl px-0 md:py-8 md:py-12">
+<div class="acct-page mx-auto max-w-7xl px-0 md:py-8 md:py-12">
 	<!-- Header -->
-	<div class="mb-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+	<div class="acct-head mb-10 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
 		<div>
 			<h1 class="page-heading">Your addresses</h1>
 			<p class="mt-2 text-sm text-muted-foreground">Manage your shipping and billing addresses.</p>
@@ -51,7 +51,7 @@
 	{:else if addressesModule.addresses}
 		<div in:fade class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 			{#if addressesModule.addresses?.data?.length === 0}
-				<div class="col-span-full flex flex-col items-center justify-center py-20 text-center">
+				<div class="acct-empty col-span-full flex flex-col items-center justify-center py-20 text-center">
 					<div class="relative mb-6">
 						<div class="absolute inset-0 scale-150 animate-pulse rounded-full bg-muted"></div>
 						<div class="relative flex h-24 w-24 items-center justify-center rounded-full border border-border bg-card">
@@ -65,7 +65,7 @@
 				{#each uniqueById(addressesModule.addresses?.data) as address, i (address.id)}
 					<div
 						in:fly={{ y: 12, delay: Math.min(i, 5) * 40 }}
-						class="group relative flex flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-fast"
+						class="acct-card acct-address group relative flex flex-col overflow-hidden rounded-md border border-border bg-card transition-[border-color,box-shadow] duration-fast"
 					>
 						<!-- Address Details -->
 						<div class="flex flex-1 flex-col p-6 pb-4">

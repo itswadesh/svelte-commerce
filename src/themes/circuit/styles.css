@@ -585,3 +585,166 @@
 		transform: none;
 	}
 }
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* Spec sheet: sharp slate panels on a cool page, a blue rail for where you are, labels in small capitals. */
+[data-layout='circuit'] :is(.acct-card, .cart-lines, .cart-summary, .auth-panel, .signin__panel) {
+	border-radius: 0;
+	border: 1px solid hsl(var(--foreground) / 0.12);
+	background: #fff;
+	box-shadow: 0 1px 0 hsl(var(--foreground) / 0.06);
+}
+[data-layout='circuit'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] :is(.acct-head, .ed-plp--search .ed-lh) {
+	border-bottom: 1px solid hsl(var(--foreground) / 0.1);
+	padding-bottom: 0.75rem;
+}
+[data-layout='circuit'] .ed-plp--search .ed-lh__title::before {
+	content: '';
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-right: 0.5rem;
+	vertical-align: middle;
+	background: hsl(var(--primary));
+}
+[data-layout='circuit'] .acct-nav__link {
+	border-radius: 0;
+	background: transparent;
+	color: hsl(var(--foreground));
+	box-shadow: inset 3px 0 0 transparent;
+	font-weight: 600;
+}
+[data-layout='circuit'] .acct-nav__link[aria-current='page'] {
+	background: hsl(var(--primary) / 0.08);
+	color: hsl(var(--primary));
+	box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+[data-layout='circuit'] .acct-nav__link:not([aria-current='page']):hover {
+	background: hsl(var(--foreground) / 0.05);
+}
+[data-layout='circuit'] .acct-tile:hover,
+[data-layout='circuit'] .acct-address:hover {
+	border-color: hsl(var(--primary));
+	transform: translateY(-2px);
+}
+[data-layout='circuit'] :is(.acct-order p.text-xs, .cart-summary__title, .acct-tile p) {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	font-size: 0.6875rem;
+}
+[data-layout='circuit'] .acct-order > div:first-child {
+	background: hsl(var(--foreground) / 0.04);
+}
+[data-layout='circuit'] .acct-card .rounded-full,
+[data-layout='circuit'] .acct-card .rounded {
+	border-radius: 0;
+}
+[data-layout='circuit'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border-radius: 0;
+	border: 1px solid hsl(var(--primary) / 0.35);
+	background: hsl(var(--primary) / 0.06);
+}
+[data-layout='circuit'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: hsl(var(--primary));
+}
+[data-layout='circuit'] :is(.acct-empty, .cart-empty) .animate-pulse {
+	display: none;
+}
+[data-layout='circuit'] .cart-line:hover {
+	background: hsl(var(--primary) / 0.03);
+}
+[data-layout='circuit'] .cart-thumb {
+	border-radius: 0;
+	background: #fff;
+	outline: 1px solid hsl(var(--foreground) / 0.08);
+}
+[data-layout='circuit'] .ed-empty {
+	border: 1px dashed hsl(var(--foreground) / 0.25);
+	background: #fff;
+}
+[data-layout='circuit'] .ed-plp__chip {
+	border-radius: 0;
+	border-color: hsl(var(--primary) / 0.4);
+	background: hsl(var(--primary) / 0.06);
+	color: hsl(var(--primary));
+}
+[data-layout='circuit'] .ed-plp__chip:hover {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary) / 0.12);
+}
+[data-layout='circuit'] .auth-panel {
+	border-top: 3px solid hsl(var(--primary));
+}
+[data-layout='circuit'] .auth-panel__title {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .auth-panel__title::before {
+	content: '';
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-right: 0.5rem;
+	vertical-align: middle;
+	background: hsl(var(--primary));
+}
+:root:has([data-layout='circuit']) .search-dialog {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.15);
+	border-top: 3px solid hsl(var(--primary));
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-layout='circuit'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-layout='circuit'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.2, 0, 0, 1),
+		background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-layout='circuit'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-layout='circuit'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-circuit 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes bsa-in-circuit {
+	from {
+		opacity: 0;
+	}
+}
+[data-layout='circuit'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='circuit'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='circuit'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-layout='circuit'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */
