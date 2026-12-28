@@ -19,28 +19,28 @@ Three kinds of theme:
 
 ## Matrix
 
-Columns: **Replaces** = shared parts the theme draws itself. **Checkout** = styles `.gb-checkout`. **Footer tokens** =
+Columns: **Replaces** = shared parts the theme draws itself. **Checkout** = styles `.gb-checkout` (every listed theme since T125, 28 Dec 2026). **Footer tokens** =
 reads `footer_background`, `footer_text`, `footer_button`, `footer_button_text`. **Settings it fixes** = `theme.json`
 `options`, laid over the store's own settings by `withLayoutOptions`. **e2e** = browser spec that visits the theme.
 
 | Theme | Kind | Replaces | Checkout | Footer tokens | Settings it fixes | e2e |
 |---|---|---|---|---|---|---|
-| `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs |
-| `aurum` | store | `Nav`, `Footer`, `CheckoutNav` (its `Nav`), `Home`, `Homepage`, `NotFound`, `BagHeading`, `CategoryRail`; `DetailTools` still a core import | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (theme.json `options`) | none (`aurum-menu.test.ts` unit) |
-| `garden-bazaar` | store | `Nav`, `Footer`, `Home` (with its `GamlaCard`), `Homepage`, `NotFound` | no | yes | none | none (`garden-identity.test.ts` unit) |
+| `default` | default | the base: `DefaultHomepage`, `DefaultProductCard`, footer in `street.css` | no | yes | none | `e2e.spec.ts` and the page specs, `theme-pages.spec.ts` |
+| `aurum` | store | `Nav`, `Footer`, `CheckoutNav` (its `Nav`), `Home`, `Homepage`, `NotFound`, `BagHeading`, `CategoryRail`; `DetailTools` still a core import | yes | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` (theme.json `options`) | `theme-pages.spec.ts` (`aurum-menu.test.ts` unit) |
+| `garden-bazaar` | store | `Nav`, `Footer`, `Home` (with its `GamlaCard`), `Homepage`, `NotFound` | yes | yes | none | `theme-pages.spec.ts` (`garden-identity.test.ts` unit) |
 | `lime` | legacy | `Nav`, `Footer`, `Homepage`, `ProductCard` | no | no | none | none (`card-stock.test.ts`, `store-logo.test.ts`) |
 | `noor` | legacy | `Nav`, `Footer`, `Homepage` (its API `layout` through `ThemeSections`), `ProductCard` | no | no | none | none (`card-stock.test.ts`, `store-logo.test.ts`) |
 | `wine` | legacy | `Homepage` | no | no | none | none |
 | `organic` | legacy | `Homepage` | no | no | none | none |
-| `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: sidebar` | `premium-themes.spec.ts` |
-| `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |
-| `glow` | layout | header, footer, NotFound (shared) via CSS | no | yes | none | `premium-themes.spec.ts` |
-| `hearth` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `list_columns_desktop: three`, `pdp_gallery: carousel` | `premium-themes.spec.ts` |
-| `heirloom` | layout, full | header, footer, own `NotFound.svelte`, home sections | yes | yes | none | `heirloom-theme.spec.ts` (not in `premium-themes.spec.ts`) |
-| `market-day` | layout | header, footer, NotFound (shared) via CSS | no | yes | `card_add_to_cart`, `card_add_style: filled`, `mobile_bottom_bar`, `categories_layout_mobile: sidebar`, `categories_picture_shape: circle` | `premium-themes.spec.ts` |
-| `playground` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `card_add_to_cart`, `card_add_style: filled` | `premium-themes.spec.ts` |
-| `ribbon` | layout | header, footer, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts` |
-| `runway` | layout | header, footer, NotFound (shared) via CSS | no | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` | `premium-themes.spec.ts` |
+| `circuit` | layout | header, footer, bottom bar, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: sidebar` | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `garnet` | layout | header, footer, announcement strip, bottom bar, collection cards, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `glow` | layout | header, footer, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `hearth` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `list_columns_desktop: three`, `pdp_gallery: carousel` | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `heirloom` | layout, full | header, footer, own `NotFound.svelte`, home sections | yes | yes | none | `heirloom-theme.spec.ts` (not in `premium-themes.spec.ts`), `theme-pages.spec.ts` |
+| `market-day` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `card_add_to_cart`, `card_add_style: filled`, `mobile_bottom_bar`, `categories_layout_mobile: sidebar`, `categories_picture_shape: circle` | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `playground` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `card_add_to_cart`, `card_add_style: filled` | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `ribbon` | layout | header, footer, NotFound (shared) via CSS | yes | yes | none | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
+| `runway` | layout | header, footer, NotFound (shared) via CSS | yes | yes | `list_filters_desktop: drawer`, `pdp_gallery: grid` | `premium-themes.spec.ts`, `theme-pages.spec.ts` |
 
 Facts behind the columns:
 
@@ -66,12 +66,60 @@ Facts behind the columns:
 - **Plugins and sections.** No layout theme removes a plugin or a section; they restyle shared hooks (`.bottom-bar`,
   `.announce-strip`, `site-brand`, `head-*`, `foot-*`). The only plugin behaviour a theme changes is through its
   `options` column (Market Day turns the phone bar on).
-- **Checkout.** Six themes style the checkout (`5ca94fe91`, svelte-commerce #605). Glow, Market Day and Runway pass
-  only their colours, so checkout there looks like the default.
+- **Checkout.** Every layout theme styles the checkout steps (svelte-commerce #605, then the others), and since
+  T125 Aurum and Garden Bazaar do too, along with the order confirmation, failed payment, status and lookup pages.
 - **NotFound.** Every layout theme exports `NotFound` (the shared `ThemeNotFound.svelte`, except Heirloom's own).
+  Heirloom's, Aurum's and Garden Bazaar's own missing pages carry the same `tnf`, `tnf__code`, `tnf__title` and
+  `tnf__lede` hooks (T125).
 - **e2e.** `premium-themes.spec.ts` walks eight layout themes at 360 and 1440 px, and skips unless `THEMES_STORE`,
   `THEMES_ENGINE` and `THEMES_TOKEN` are set, so it does not run in a plain `bun run test`. Heirloom is covered by
   `heirloom-theme.spec.ts` (preview, activation, switch back).
+
+## Whole-store coverage (T125, 28 Dec 2026)
+
+The panel's Themes screen lists 12 themes: Default, the store themes Aurum and Garden Bazaar, and the nine
+premium layouts. (It also lists 22 demo designs, `demo-01` to `demo-22`, which are other sites with their
+own live demo; the engine cannot put them on a store, so they are not themes of this storefront. The
+Litekart themes Lime, Noor, Wine and Organic are not listed in the panel.) Each of the 11 non-default themes
+was walked page by page on a local engine before T125 (`tests/theme-pages.spec.ts`, which checks that a rule
+in the theme's own `styles.css` reaches each page's hook element). **gap** = the page wore the default look;
+**ok** = already dressed. **ok\*** = reached only by Garden Bazaar's broad element rules (its headings,
+fields and cards), with no deliberate look for that page; T125 gave those pages one, its checkout first.
+
+| Page                                         | Aurum        | Garden Bazaar | Circuit | Garnet | Glow | Hearth | Heirloom | Market Day | Playground | Ribbon | Runway |
+| -------------------------------------------- | ------------ | ------------- | ------- | ------ | ---- | ------ | -------- | ---------- | ---------- | ------ | ------ |
+| Home, header, footer                         | ok           | ok            | ok      | ok     | ok   | ok     | ok       | ok         | ok         | ok     | ok     |
+| Listing title                                | ok           | ok            | gap     | gap    | gap  | gap    | ok       | gap        | gap        | gap    | gap    |
+| Category index (`/categories`)               | ok           | ok            | gap     | gap    | gap  | gap    | gap      | gap        | gap        | gap    | gap    |
+| Collection index and page                    | gap (page)   | ok            | gap     | gap    | gap  | gap    | gap      | gap        | gap        | gap    | gap    |
+| Product, bag, search, account                | ok           | ok            | ok      | ok     | ok   | ok     | ok       | ok         | ok         | ok     | ok     |
+| Checkout: address, delivery, payment, review | gap          | ok*           | ok      | ok     | ok   | ok     | ok       | ok         | ok         | ok     | ok     |
+| Order confirmation                           | gap          | ok*           | gap     | gap    | gap  | gap    | ok       | gap        | gap        | gap    | gap    |
+| Order status and lookup                      | gap (lookup) | ok*           | gap     | gap    | gap  | gap    | gap      | gap        | gap        | gap    | gap    |
+| Failed payment                               | gap          | ok*           | gap     | gap    | gap  | gap    | gap      | gap        | gap        | gap    | gap    |
+| About, policies                              | gap          | ok*           | gap     | gap    | gap  | gap    | ok       | gap        | gap        | gap    | gap    |
+| Contact                                      | gap          | ok*           | gap     | gap    | gap  | gap    | gap      | gap        | gap        | gap    | gap    |
+| FAQ                                          | ok           | ok            | gap     | gap    | gap  | gap    | ok       | gap        | gap        | gap    | gap    |
+| Missing page title (`tnf__title`)            | own part     | own part      | gap     | ok     | gap  | gap    | own part | gap        | gap        | gap    | gap    |
+| Phone menu drawer                            | own menu     | own menu      | gap     | gap    | gap  | gap    | ok       | gap        | gap        | gap    | gap    |
+| Loading skeletons (`.skel`)                  | gap          | gap           | gap     | gap    | gap  | gap    | gap      | gap        | gap        | gap    | gap    |
+
+T125 added the hook classes these pages lacked (`legal-page*`, `faq-page`, `contact-page`, `coll-index`,
+`coll-tile*`, `coll-page`, `order-done*`, `ord-track`, `ord-card*`, `ord-lookup*`, `skel`), put the `tnf*`
+hooks on the three themes' own missing pages, and dressed every gap above in each theme's own idiom, with
+150-300 ms feedback and a reduced-motion path. Checkout kept its markup and logic: only classes changed.
+`tests/theme-pages.spec.ts` now places a cash-on-delivery order in every theme at 390 and 1440 px and fails
+on an undressed page, a console error or sideways scroll; `tests/theme-registry.test.ts` fails when a
+theme's `styles.css` drops one of the hooks.
+
+**Preview before purchase.** Every listed theme but Default has a Preview on the Themes screen, whatever
+the store has bought, requested or been granted. It asks the engine for a short-lived preview key
+(`POST /api/admin/x/layouts/premium-themes/{id}/preview`, for the store themes too) and opens the store's
+own storefront with `?theme_preview=<key>`; the key lives in that browser's cookie alone, so shoppers and
+the live theme setting are untouched. Using a premium theme still goes through the paywall
+(`premium_theme_payment_required` until bought); Aurum and Garden Bazaar keep their request and grant flow.
+The last two tests in `tests/theme-pages.spec.ts` check all of this against a local engine with
+`GOCOMMERCE_PREMIUM_THEME_PRICE` on, and click each Preview on the panel when the engine serves one.
 
 ## What a theme needs from the engine
 
