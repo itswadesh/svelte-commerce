@@ -14,6 +14,8 @@
 [data-layout='circuit'] {
 	--ci-ease: cubic-bezier(0.2, 0, 0, 1);
 	--ci-line: hsl(var(--foreground) / 0.1);
+	/* Figures, codes and labels: the system's monospaced face, nothing to download. */
+	--ci-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
 }
 
 /* Focus: every link, button, field and product card shows a 3 px ring in the theme's own colour, offset so
@@ -374,54 +376,171 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). Spec-sheet plain: the number set like a
- * part code over a short blue bar, small capitals on the controls, tight square corners. */
-[data-layout='circuit'] .tnf__code {
-	position: relative;
-	padding-bottom: 0.75rem;
+/* Missing page: Circuit's own (NotFound.svelte). A readout panel on a fine measuring grid: a status
+ * line with a blue light that blinks once, the number in monospaced figures inside a framed display,
+ * the title plain, one search field and two links. */
+[data-layout='circuit'] .ci-missing {
+	display: flex;
+	min-height: calc(100svh - 14rem);
+	align-items: center;
+	justify-content: center;
+	padding: 2.5rem var(--container-gutter, 16px) 5rem;
+	background-color: hsl(var(--background));
+	background-image:
+		linear-gradient(hsl(var(--primary) / 0.07) 1px, transparent 1px),
+		linear-gradient(90deg, hsl(var(--primary) / 0.07) 1px, transparent 1px);
+	background-size: 24px 24px;
 	color: hsl(var(--foreground));
-	font-variant-numeric: tabular-nums;
-	letter-spacing: 0.04em;
 }
-[data-layout='circuit'] .tnf__code::after {
-	content: '';
-	position: absolute;
-	left: 50%;
-	bottom: 0;
-	width: 3rem;
-	height: 3px;
-	margin-left: -1.5rem;
-	background: hsl(var(--primary));
+[data-layout='circuit'] .ci-missing__panel {
+	display: grid;
+	/* One column that may shrink below the search field's natural width, so 360 px never scrolls sideways. */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	width: min(36rem, 100%);
+	padding: 1.25rem;
+	border: 1px solid hsl(var(--foreground) / 0.16);
+	border-top: 3px solid hsl(var(--foreground));
+	background: #fff;
 }
-[data-layout='circuit'] .tnf__title {
-	font-size: clamp(1.375rem, 3.5vw, 1.75rem);
-}
-[data-layout='circuit'] .tnf__search {
-	gap: 0;
-	border: 1px solid var(--ci-line);
-	border-radius: 0.25rem;
-	transition: border-color 200ms var(--ci-ease);
-}
-[data-layout='circuit'] .tnf__search:focus-within {
-	border-color: var(--ci-ring);
-}
-[data-layout='circuit'] .tnf__input {
-	border: 0;
-	border-radius: 0;
-	outline: none;
-}
-[data-layout='circuit'] .tnf__btn {
-	border-radius: 0.25rem;
+[data-layout='circuit'] .ci-missing__status {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	margin: 0;
+	padding-bottom: 0.75rem;
+	border-bottom: 1px solid var(--ci-line);
+	font-family: var(--ci-mono);
 	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
-[data-layout='circuit'] .tnf__search .tnf__btn {
-	border-radius: 0 0.1875rem 0.1875rem 0;
+[data-layout='circuit'] .ci-missing__status span:last-child {
+	margin-left: auto;
+	color: hsl(var(--primary));
+	font-weight: 700;
 }
-[data-layout='circuit'] :is(.tnf__btn, .tnf__link):focus-visible {
-	outline-color: var(--ci-ring);
+[data-layout='circuit'] .ci-missing__dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	background: hsl(var(--primary));
+	animation: ci-blink 300ms steps(2, jump-none) 2;
+}
+@keyframes ci-blink {
+	50% {
+		opacity: 0.2;
+	}
+}
+[data-layout='circuit'] .tnf__code.ci-missing__code {
+	margin: 0;
+	padding: 0.75rem 1rem;
+	border: 1px solid hsl(var(--foreground) / 0.16);
+	background: hsl(var(--muted) / 0.6);
+	font-family: var(--ci-mono);
+	font-size: clamp(4rem, 22vw, 7.5rem);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	font-variant-numeric: tabular-nums slashed-zero;
+	color: hsl(var(--foreground));
+	animation: ci-rise 250ms var(--ci-ease) both;
+}
+@keyframes ci-rise {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+[data-layout='circuit'] .tnf__title.ci-missing__title {
+	max-width: none;
+	margin: 0;
+	font-size: clamp(1.375rem, 1.1rem + 1.4vw, 1.875rem);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .ci-missing__lede {
+	margin: 0;
+	color: hsl(var(--muted-foreground));
+}
+[data-layout='circuit'] .ci-missing__search {
+	display: flex;
+	border: 1px solid hsl(var(--foreground) / 0.24);
+	border-radius: 0.25rem;
+	transition: border-color 200ms var(--ci-ease), box-shadow 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .ci-missing__search:focus-within {
+	border-color: hsl(var(--primary));
+	box-shadow: 0 0 0 3px hsl(var(--primary) / 0.18);
+}
+[data-layout='circuit'] .ci-missing__search input {
+	flex: 1;
+	min-width: 0;
+	width: 0;
+	min-height: 3rem;
+	padding-inline: 0.875rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 1rem;
+}
+[data-layout='circuit'] .ci-missing__search input:focus-visible {
+	outline: none;
+}
+[data-layout='circuit'] .ci-missing__search button {
+	min-height: 3rem;
+	margin: -1px;
+	padding-inline: 1.25rem;
+	border: 0;
+	border-radius: 0 0.25rem 0.25rem 0;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	transition: opacity 180ms var(--ci-ease), transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .ci-missing__search button:hover {
+	opacity: 0.88;
+}
+[data-layout='circuit'] .ci-missing__search button:active {
+	transform: scale(0.97);
+}
+[data-layout='circuit'] .ci-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	font-family: var(--ci-mono);
+	font-size: 0.8125rem;
+	text-transform: uppercase;
+}
+[data-layout='circuit'] .ci-missing__links a {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 0.375rem;
+	color: hsl(var(--primary));
+	font-weight: 600;
+}
+[data-layout='circuit'] .ci-missing__links a::before {
+	content: '>';
+	content: '>' / '';
+	transition: transform 180ms var(--ci-ease);
+}
+[data-layout='circuit'] .ci-missing__links a:hover::before {
+	transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='circuit'] :is(.ci-missing__dot, .ci-missing__code) {
+		animation: none;
+	}
+	[data-layout='circuit'] :is(.ci-missing__search, .ci-missing__search button, .ci-missing__links a::before) {
+		transition: none;
+	}
+	[data-layout='circuit'] :is(.ci-missing__search button:active, .ci-missing__links a:hover::before) {
+		transform: none;
+	}
 }
 
 /* ---------- Checkout (/checkout/*): square, dense and spec-like: cool grey lines, 4 px corners, uppercase small headings and a blue bar on the chosen option. ----------
@@ -1174,3 +1293,444 @@
 	}
 }
 /* ---------- end of pages, orders, phone menu and loading ---------- */
+
+/* ---------- Full theme (28 Dec 2026): Circuit's own identity across the store ----------
+   Circuit became a full theme here: the engine activates it for a granted store and it is drawn on
+   every page. Phase 1 found it the closest of all to the default look, so it now reads as a bench
+   instrument rather than a white shop: a dark menu rail across the page, every price and code in
+   monospaced figures, pictures on a fine measuring grid, cards with blue corner marks, section heads
+   numbered like a data sheet, a status light on the stock line, sizes as square keys, a segmented
+   meter for free delivery and dark bands for the phone buy bar and the Sort / Filter bar. Hooks
+   only (site-menu, cmp-*, dpc*, edp-*, qf__*, ed-lh__*, ed-mf__*, fdb-*, ccs-*, cart-*), so every
+   feature those parts draw keeps working. */
+[data-layout='circuit'] {
+	--ci-ink: hsl(var(--foreground));
+	--ci-on-ink: hsl(var(--background));
+	/* The page's two colours as triplets, so a dark band can swap them and every part inside it
+	   (utility classes included) reads light on dark. */
+	--ci-fg-t: var(--foreground);
+	--ci-bg-t: var(--background);
+	--ci-grid:
+		linear-gradient(hsl(var(--primary) / 0.06) 1px, transparent 1px) 0 0 / 16px 16px,
+		linear-gradient(90deg, hsl(var(--primary) / 0.06) 1px, transparent 1px) 0 0 / 16px 16px;
+}
+
+/* Dark bands: ink and paper swapped for everything inside them (utility classes included). */
+[data-layout='circuit'] .ed-mf__bar.fixed {
+	--foreground: var(--ci-bg-t);
+	--background: var(--ci-fg-t);
+	--muted-foreground: var(--ci-bg-t);
+	--border: var(--ci-bg-t);
+}
+@media (max-width: 1023.98px) {
+	[data-layout='circuit'] .edp-mobilebar {
+		--foreground: var(--ci-bg-t);
+		--background: var(--ci-fg-t);
+		--muted-foreground: var(--ci-bg-t);
+		--border: var(--ci-bg-t);
+	}
+}
+@media (min-width: 1024px) {
+	[data-layout='circuit'] header .site-menu {
+		--foreground: var(--ci-bg-t);
+		--background: var(--ci-fg-t);
+		--muted-foreground: var(--ci-bg-t);
+	}
+}
+
+/* Computers: the menu row is a dark rail across the whole page, the Menu key on the blue. */
+@media (min-width: 1024px) {
+	[data-layout='circuit'] header .site-menu {
+		position: relative;
+		border-top-color: transparent;
+		background: var(--ci-ink);
+		/* Full bleed without overflow: the rail's colour runs to both edges of the window. */
+		box-shadow: 0 0 0 100vmax var(--ci-ink);
+		clip-path: inset(0 -100vmax);
+	}
+	[data-layout='circuit'] header .menu-btn {
+		position: relative;
+		z-index: 1;
+		border-top-color: transparent;
+	}
+	[data-layout='circuit'] header .site-menu .ed-nav-link {
+		color: var(--ci-on-ink);
+		font-family: var(--ci-mono);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	[data-layout='circuit'] header .site-menu .ed-nav-link::after {
+		bottom: -0.75rem;
+		height: 3px;
+		background: hsl(214 100% 70%);
+	}
+	[data-layout='circuit'] header .site-menu :focus-visible {
+		outline-color: var(--ci-on-ink);
+	}
+	[data-layout='circuit'] header.ed {
+		border-bottom: 0;
+	}
+}
+
+/* Phones and tablets: the header closes on the ink line the rail draws on computers. */
+@media (max-width: 1023.98px) {
+	[data-layout='circuit'] header.ed {
+		border-bottom: 3px solid var(--ci-ink);
+	}
+}
+
+/* Home and listing: section heads numbered like a data sheet (01, 02 ...), the number for the eye only. */
+[data-layout='circuit'] .cmp-home {
+	counter-reset: ci-sec;
+}
+[data-layout='circuit'] .cmp-home .cmp-head {
+	counter-increment: ci-sec;
+}
+[data-layout='circuit'] .cmp-home .cmp-head h2::before {
+	content: counter(ci-sec, decimal-leading-zero);
+	content: counter(ci-sec, decimal-leading-zero) / '';
+	display: block;
+	margin-bottom: 0.25rem;
+	color: hsl(var(--primary));
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+}
+
+/* Cards: blue corner marks, the picture on the measuring grid, prices and codes in monospaced figures. */
+[data-layout='circuit'] .dpc {
+	background:
+		linear-gradient(hsl(var(--primary)), hsl(var(--primary))) 0 0 / 10px 2px no-repeat,
+		linear-gradient(hsl(var(--primary)), hsl(var(--primary))) 0 0 / 2px 10px no-repeat,
+		linear-gradient(hsl(var(--primary)), hsl(var(--primary))) 100% 100% / 10px 2px no-repeat,
+		linear-gradient(hsl(var(--primary)), hsl(var(--primary))) 100% 100% / 2px 10px no-repeat,
+		#fff;
+	transition:
+		transform 200ms var(--ci-ease),
+		border-color 200ms var(--ci-ease);
+}
+@media (hover: hover) {
+	[data-layout='circuit'] .dpc:hover {
+		border-color: hsl(var(--primary) / 0.5);
+	}
+}
+[data-layout='circuit'] :is(.dpc__media, .dpc__empty) {
+	background: var(--ci-grid), #fff;
+}
+[data-layout='circuit'] .dpc__empty {
+	border-color: var(--ci-line);
+}
+[data-layout='circuit'] :is(.dpc__price-now, .dpc__price-was) {
+	font-family: var(--ci-mono);
+	font-variant-numeric: tabular-nums slashed-zero;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .dpc__tag {
+	border-radius: 0 !important;
+	font-family: var(--ci-mono);
+	font-size: 0.6875rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+[data-layout='circuit'] .dpc__oos {
+	border: 1px solid var(--ci-line);
+	border-radius: 0;
+	background: repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.05) 0 6px, transparent 6px 12px);
+	font-family: var(--ci-mono);
+	font-size: 0.6875rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+/* Product page: the price as a readout, a status light on the stock line, labels as monospaced keys. */
+[data-layout='circuit'] .edp-pricewrap .edp-price {
+	font-family: var(--ci-mono);
+	font-size: 1.5rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums slashed-zero;
+}
+[data-layout='circuit'] .edp-avail :is(span, div) {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding-inline: 0 !important;
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+/* A status light, where the line has no icon of its own. */
+[data-layout='circuit'] .edp-avail > :is(span, div):not(:has(svg))::before {
+	content: '';
+	width: 0.5rem;
+	height: 0.5rem;
+	flex: none;
+	background: currentColor;
+	box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent);
+}
+[data-layout='circuit'] :is(.edp-opt-label, .edp-acc-label, .edp-acc-btn, .edp-related-eyebrow, .edp-spec-key) {
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+[data-layout='circuit'] .edp-opt-value {
+	font-family: var(--font-body);
+	font-size: 0.875rem;
+	letter-spacing: 0;
+	text-transform: none;
+}
+/* Sizes and versions: square keys, the chosen one dark with a blue edge under it. */
+[data-layout='circuit'] .edp-pill {
+	min-width: 3.25rem;
+	border-radius: 0.125rem;
+	border-color: hsl(var(--foreground) / 0.22);
+	background: #fff;
+	box-shadow: inset 0 -2px 0 hsl(var(--foreground) / 0.08);
+	font-family: var(--ci-mono);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--ci-ease),
+		color 180ms var(--ci-ease),
+		border-color 180ms var(--ci-ease),
+		box-shadow 180ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .edp-pill:hover:not(:disabled) {
+	border-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .edp-pill.edp-on {
+	border-color: var(--ci-ink);
+	background: var(--ci-ink);
+	color: var(--ci-on-ink);
+	box-shadow: inset 0 -3px 0 hsl(var(--primary));
+}
+[data-layout='circuit'] .edp-swatch {
+	border-radius: 0.125rem;
+	transition:
+		box-shadow 180ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .edp-swatch > span {
+	border-radius: 0 !important;
+}
+[data-layout='circuit'] .edp-swatch.edp-on {
+	border-color: #fff;
+	box-shadow:
+		0 0 0 1px hsl(var(--primary)),
+		0 0 0 3px hsl(var(--primary) / 0.25);
+}
+[data-layout='circuit'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish):active {
+	transform: scale(0.96);
+}
+[data-layout='circuit'] .edp-atc {
+	min-height: 3.25rem;
+	border-radius: 0.25rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	transition:
+		opacity 180ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .edp-atc:hover:not(:disabled) {
+	opacity: 0.9;
+}
+[data-layout='circuit'] .edp-atc:active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-layout='circuit'] .edp-wish {
+	min-width: 3.25rem;
+	min-height: 3.25rem;
+	border-radius: 0.25rem;
+	transition:
+		border-color 180ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .edp-wish:hover {
+	border-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .edp-share :is(a, button) {
+	border-radius: 0.125rem;
+}
+/* The pictures sit on the measuring grid, as on the bench. */
+[data-layout='circuit'] .edp-gallery__frame {
+	background: var(--ci-grid), #fff;
+}
+/* Specification: a dark head line over the striped table; the open sign turns as it opens. */
+[data-layout='circuit'] .edp-spec {
+	border-top: 3px solid var(--ci-ink);
+}
+[data-layout='circuit'] .edp-spec-val {
+	font-variant-numeric: tabular-nums;
+}
+[data-layout='circuit'] .edp-acc {
+	border-color: var(--ci-line);
+}
+[data-layout='circuit'] .edp-acc-btn svg {
+	color: hsl(var(--primary));
+	transition: transform 220ms var(--ci-ease);
+}
+[data-layout='circuit'] .edp-rev :is(.rounded-full):has(svg) {
+	border-radius: 0.125rem;
+}
+/* Phones and tablets: the pinned buy bar is a dark band with the blue key. */
+@media (max-width: 1023.98px) {
+	[data-layout='circuit'] .edp-mobilebar {
+		border-top-color: transparent;
+		background: var(--ci-ink);
+		color: var(--ci-on-ink);
+	}
+	[data-layout='circuit'] .edp-mobilebar .edp-price {
+		color: var(--ci-on-ink);
+	}
+	[data-layout='circuit'] .edp-mobilebar .edp-wish {
+		border-color: hsl(var(--background) / 0.4);
+		background: transparent;
+		color: var(--ci-on-ink);
+	}
+	[data-layout='circuit'] .edp-mobilebar :focus-visible {
+		outline-color: var(--ci-on-ink);
+	}
+}
+
+/* Listing: square keys for the quick filters, the controls in monospaced capitals. */
+[data-layout='circuit'] .ed-lh__title::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 3px;
+	margin-top: 0.5rem;
+	background: hsl(var(--primary));
+}
+[data-layout='circuit'] .qf__chip {
+	border-radius: 0.125rem;
+	border-color: hsl(var(--foreground) / 0.22);
+	background: #fff;
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--ci-ease),
+		color 180ms var(--ci-ease),
+		border-color 180ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .qf__chip:hover {
+	border-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: var(--ci-ink);
+	background: var(--ci-ink);
+	color: var(--ci-on-ink);
+}
+[data-layout='circuit'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: 0.125rem;
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	text-transform: uppercase;
+}
+[data-layout='circuit'] .ed-df__panel {
+	border-top: 3px solid var(--ci-ink);
+}
+[data-layout='circuit'] .ed-end {
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	text-transform: uppercase;
+}
+/* The phone's Sort / Filter bar: the dark band. */
+[data-layout='circuit'] .ed-mf__bar.fixed {
+	border-top-color: transparent;
+	background: var(--ci-ink);
+	color: var(--ci-on-ink);
+	box-shadow: none;
+}
+[data-layout='circuit'] .ed-mf__bar.fixed :is(button, [role='button'], span, svg) {
+	color: inherit;
+}
+[data-layout='circuit'] .ed-mf__bar.fixed > .border-r {
+	border-color: hsl(var(--background) / 0.24);
+}
+[data-layout='circuit'] .ed-mf__bar.fixed :focus-visible {
+	outline-color: var(--ci-on-ink);
+}
+[data-layout='circuit'] .ed-mf__bar :is(button, [role='button']) {
+	font-family: var(--ci-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	transition: opacity 180ms var(--ci-ease);
+}
+[data-layout='circuit'] .ed-mf__bar :is(button, [role='button']) span + span {
+	font-family: var(--font-body);
+	font-weight: 500;
+	text-transform: none;
+}
+[data-layout='circuit'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: free delivery as a segmented meter, a dark head line on the summary, monospaced sums. */
+[data-layout='circuit'] .fdb-track {
+	height: 0.5rem;
+	border-radius: 0;
+	background: hsl(var(--foreground) / 0.1);
+	-webkit-mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
+	mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 12px);
+}
+[data-layout='circuit'] .fdb-fill {
+	border-radius: 0;
+	background: hsl(var(--primary));
+}
+[data-layout='circuit'] .cart-summary {
+	border-top: 3px solid var(--ci-ink);
+	font-variant-numeric: tabular-nums slashed-zero;
+}
+[data-layout='circuit'] .cart-summary h2 {
+	font-family: var(--ci-mono);
+}
+[data-layout='circuit'] :is(.ccs-rail > li, .ccs-rail > li > *) {
+	border-radius: 0;
+	box-shadow: none;
+}
+[data-layout='circuit'] .ccs-add {
+	border-radius: 0.125rem;
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+	font-family: var(--ci-mono);
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--ci-ease),
+		color 180ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .ccs-add:hover {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='circuit'] .cart-page select {
+	border-radius: 0.125rem;
+	font-family: var(--ci-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='circuit'] :is(.edp-pill, .edp-swatch, .edp-atc, .edp-wish, .edp-acc-btn svg, .qf__chip, .ed-mf__bar button, .ccs-add, .site-menu .ed-nav-link::after) {
+		transition: none;
+	}
+	[data-layout='circuit'] :is(.edp-pill, .edp-swatch, .edp-atc, .edp-wish, .qf__chip, .ccs-add):active {
+		transform: none;
+	}
+}

@@ -28,13 +28,8 @@
 		"id": "circuit",
 		"name": "Circuit",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "dm-sans",
-			"body_font": "inter",
-			"background": "#f4f6f9",
-			"accent": "#2353d9"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"list_filters_desktop": "sidebar"
 		},
@@ -213,13 +208,8 @@
 		"id": "ribbon",
 		"name": "Ribbon",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "eb-garamond",
-			"body_font": "source-sans-3",
-			"background": "#fff8f3",
-			"accent": "#8f1d33"
-		},
+		"full": true,
+		"signature": null,
 		"options": {},
 		"components": [
 			"NotFound"
