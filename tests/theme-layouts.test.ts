@@ -13,10 +13,9 @@ describe('themeLayout', () => {
 		expect(themeLayout(null)).toBeNull()
 		expect(themeLayout({})).toBeNull()
 	})
-	it('names a built layout from its signature', () => {
-		expect(themeLayout(glow)).toBe('glow')
-	})
-	it('drops the layout once the store changed part of the signature', () => {
+	it('names nothing from a signature now that every layout is a full theme', () => {
+		for (const id of BUILT_LAYOUTS) expect(FULL_THEMES, id).toContain(id)
+		expect(themeLayout(glow)).toBeNull()
 		expect(themeLayout({ ...glow, accent: '#b08d57' })).toBeNull()
 		expect(themeLayout({ ...glow, heading_font: 'lora' })).toBeNull()
 	})
