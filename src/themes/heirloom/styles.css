@@ -1014,3 +1014,145 @@
 		transform: none;
 	}
 }
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* Night and antique gold: no fills, gold hairlines, tracked capitals, square corners. */
+[data-layout='heirloom'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading,
+[data-layout='heirloom'] :is(.acct-empty, .cart-empty, .ed-empty) h2,
+[data-layout='heirloom'] :is(.cart-empty__title, .ed-empty__title, .auth-panel__title) {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	letter-spacing: 0.04em;
+}
+[data-layout='heirloom'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading::after {
+	content: '';
+	display: block;
+	width: 4rem;
+	height: 1px;
+	margin-top: 0.75rem;
+	background: hsl(var(--primary) / 0.55);
+}
+[data-layout='heirloom'] .acct-head p,
+[data-layout='heirloom'] :is(.acct-order p.text-xs, .cart-summary__title) {
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] :is(.acct-card, .cart-lines, .cart-summary, .auth-panel, .signin__panel, .ed-empty) {
+	border-radius: 0;
+	border: 1px solid hsl(var(--primary) / 0.28);
+	background: transparent;
+	box-shadow: none;
+}
+[data-layout='heirloom'] .acct-nav__link {
+	border-radius: 0;
+	background: transparent;
+	color: hsl(var(--foreground));
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+	font-size: 0.75rem;
+	box-shadow: inset 1px 0 0 hsl(var(--primary) / 0.2);
+}
+[data-layout='heirloom'] .acct-nav__link[aria-current='page'] {
+	background: transparent;
+	color: hsl(var(--primary));
+	box-shadow: inset 2px 0 0 hsl(var(--primary));
+}
+[data-layout='heirloom'] .acct-nav__link:not([aria-current='page']):hover {
+	background: hsl(var(--primary) / 0.06);
+}
+[data-layout='heirloom'] .acct-tile:hover,
+[data-layout='heirloom'] .acct-address:hover {
+	border-color: hsl(var(--primary) / 0.55);
+	transform: translateY(-2px);
+}
+[data-layout='heirloom'] .acct-card .rounded-full,
+[data-layout='heirloom'] .acct-card .rounded,
+[data-layout='heirloom'] .cart-thumb {
+	border-radius: 0;
+}
+[data-layout='heirloom'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border-radius: 0;
+	border: 1px solid hsl(var(--primary) / 0.55);
+	background: transparent;
+	transform: rotate(45deg);
+}
+[data-layout='heirloom'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: hsl(var(--primary));
+	transform: rotate(-45deg);
+}
+[data-layout='heirloom'] :is(.acct-empty, .cart-empty) .animate-pulse {
+	display: none;
+}
+[data-layout='heirloom'] .cart-line {
+	border-color: hsl(var(--primary) / 0.2);
+}
+[data-layout='heirloom'] .cart-line:hover {
+	background: hsl(var(--primary) / 0.04);
+}
+[data-layout='heirloom'] .ed-plp__chip {
+	border-radius: 0;
+	border-color: hsl(var(--primary) / 0.55);
+	background: transparent;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] .ed-plp__chip:hover {
+	background: hsl(var(--primary) / 0.1);
+}
+:root:has([data-layout='heirloom']) .search-dialog {
+	border-radius: 0;
+	border-color: hsl(var(--primary) / 0.4);
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-layout='heirloom'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-layout='heirloom'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.2, 0, 0, 1),
+		background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-layout='heirloom'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-layout='heirloom'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-heirloom 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes bsa-in-heirloom {
+	from {
+		opacity: 0;
+	}
+}
+[data-layout='heirloom'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='heirloom'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='heirloom'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-layout='heirloom'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */

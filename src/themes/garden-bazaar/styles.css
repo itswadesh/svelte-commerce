@@ -539,3 +539,132 @@ header .primary a:hover::after, header .primary a[aria-current]::after { backgro
 [data-theme='garden-bazaar'] .gnf button {background:#176747;color:white;font-weight:700}
 [data-theme='garden-bazaar'] .gnf nav a {display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:#176747;font-weight:700}
 [data-theme='garden-bazaar'] .gnf a:hover {text-decoration:underline}
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* A nursery: mint panels shaped like leaves, deep green for where you are, rounded chips like plant tags. */
+[data-theme='garden-bazaar'] :is(.acct-card, .cart-summary, .auth-panel, .signin__panel, .ed-empty) {
+	border-radius: 1.5rem 0.375rem 1.5rem 0.375rem;
+	border: 1px solid hsl(var(--primary) / 0.18);
+	background: hsl(var(--secondary) / 0.55);
+	box-shadow: none;
+}
+[data-theme='garden-bazaar'] .signin__panel {
+	padding: 1.5rem 1.25rem;
+}
+[data-theme='garden-bazaar'] .cart-lines {
+	border-radius: 1rem;
+	border-color: hsl(var(--primary) / 0.18);
+	background: #fff;
+}
+[data-theme='garden-bazaar'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading {
+	color: hsl(var(--primary));
+	font-weight: 700;
+}
+[data-theme='garden-bazaar'] .acct-nav__link {
+	border-radius: 999px;
+	background: transparent;
+	color: hsl(var(--foreground));
+	font-weight: 600;
+}
+[data-theme='garden-bazaar'] .acct-nav__link[aria-current='page'] {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-theme='garden-bazaar'] .acct-nav__link:not([aria-current='page']):hover {
+	background: hsl(var(--secondary));
+}
+[data-theme='garden-bazaar'] .acct-tile:hover,
+[data-theme='garden-bazaar'] .acct-address:hover {
+	border-color: hsl(var(--primary) / 0.5);
+	transform: translateY(-2px);
+}
+[data-theme='garden-bazaar'] .acct-tile > div:first-child {
+	border-radius: 999px 999px 999px 0.25rem;
+	background: #fff;
+	color: hsl(var(--primary));
+}
+[data-theme='garden-bazaar'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border-radius: 999px 999px 999px 0.375rem;
+	border: 0;
+	background: hsl(var(--secondary));
+}
+[data-theme='garden-bazaar'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: hsl(var(--primary));
+}
+[data-theme='garden-bazaar'] :is(.acct-empty, .cart-empty, .ed-empty) h2,
+[data-theme='garden-bazaar'] :is(.cart-empty__title, .ed-empty__title, .auth-panel__title) {
+	color: hsl(var(--primary));
+}
+[data-theme='garden-bazaar'] .cart-line:hover {
+	background: hsl(var(--secondary) / 0.5);
+}
+[data-theme='garden-bazaar'] .cart-thumb {
+	border-radius: 0.75rem;
+}
+[data-theme='garden-bazaar'] .ed-plp__chip {
+	border-radius: 999px 999px 999px 0.25rem;
+	border-color: hsl(var(--primary) / 0.3);
+	background: hsl(var(--secondary));
+	color: hsl(var(--primary));
+}
+[data-theme='garden-bazaar'] .ed-plp__chip:hover {
+	border-color: hsl(var(--primary));
+}
+[data-theme='garden-bazaar'] .ed-plp__chip svg {
+	color: inherit;
+}
+[data-theme='garden-bazaar'] .search-dialog {
+	border-radius: 1.25rem;
+	border-color: hsl(var(--primary) / 0.2);
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-theme='garden-bazaar'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-theme='garden-bazaar'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.2, 0, 0, 1),
+		background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-theme='garden-bazaar'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-garden-bazaar 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes bsa-in-garden-bazaar {
+	from {
+		opacity: 0;
+	}
+}
+[data-theme='garden-bazaar'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-theme='garden-bazaar'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-theme='garden-bazaar'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-theme='garden-bazaar'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */

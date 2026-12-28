@@ -43,7 +43,15 @@ rearranges the shared components through hook classes they carry:
 - header: `site-brand`, `site-menu`, `brand-wrap`, `brand-inner`, `head-start`, `head-search`,
   `head-wish`, `head-cart`, `head-account` (flattened with `display: contents` and reordered)
 - footer: `foot-top`, `foot-brand`, `foot-cols`, `foot-bottom`
-- bag: `cart-page`, `cart-grid`, `cart-lines`, `cart-side`, `cart-summary`
+- bag: `cart-page`, `cart-grid`, `cart-lines`, `cart-line`, `cart-thumb`, `cart-side`, `cart-summary`
+  (`cart-summary__title`), `cart-empty` (`__icon`, `__title`)
+- search: `ed-plp--search` (the listing under `?search=`), `ed-empty`, `ed-plp__chip`, and the header's
+  `search-dialog` (`__field`), which is portalled outside the shell, so a layout reaches it as
+  `:root:has([data-layout='<id>']) .search-dialog`
+- account: `acct`, `acct-nav`, `acct-nav__link` (`aria-current='page'` on the open one), `acct-drawer`,
+  `acct-main`, `acct-page`, `acct-head`, `acct-card` (`acct-hello`, `acct-tile`, `acct-order`,
+  `acct-address`, `acct-form`), `acct-empty`; sign-in and sign-up: `auth-panel` (`__title`), `auth-page`,
+  `signin` (`__panel`)
 - existing: `ed-lh*`, `ed-plp*`, `ed-df*` (listing), `dpc*` (cards), `edp-*` (product page),
   `cmp-*` (home sections), `bottom-bar*`
 

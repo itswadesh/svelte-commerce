@@ -102,10 +102,10 @@
 	<title>My Profile | Svelte Commerce</title>
 </svelte:head>
 
-<div class="mx-auto max-w-6xl md:py-12 md:py-8">
+<div class="acct-page mx-auto max-w-6xl md:py-12 md:py-8">
 	<div in:fly={{ y: 12 }} class="space-y-10">
 		<!-- Profile Header -->
-		<div class="flex items-center justify-between">
+		<div class="acct-head flex items-center justify-between">
 			<div>
 				<h1 class="page-heading">Profile settings</h1>
 				<p class="mt-2 text-sm text-muted-foreground">Manage your personal information and account security.</p>
@@ -113,7 +113,7 @@
 		</div>
 
 		<!-- Main Profile Form -->
-		<div class="overflow-hidden bg-card">
+		<div class="acct-card acct-form overflow-hidden bg-card">
 			<!-- <div class="border-b pb-5 border-border bg-muted/50 ">
 				<div class="flex items-center gap-3">
 					<div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">

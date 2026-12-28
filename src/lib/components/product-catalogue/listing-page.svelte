@@ -55,7 +55,7 @@
 	const appliedFilters = $derived(readAppliedFilters(page.url, facetKeys(data?.products?.facets), (amount) => formatPrice(amount, data?.store?.currency?.code)))
 </script>
 
-<div class="ed-plp">
+<div class="ed-plp" class:ed-plp--search={!!page.url.searchParams.get('search')}>
 	<!-- Gated on the same condition Breadcrumb itself renders under. Mounted unconditionally, the
 	     wrapper's own top padding drew a 34px empty band above the title on /products and on every
 	     listing whose backend sends no hierarchy. -->
@@ -101,7 +101,7 @@
 					{#each appliedFilters as filter (filter.key + (filter.value ?? ''))}
 						<a
 							href={urlWithoutFilter(page.url, filter)}
-							class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted max-md:h-11"
+							class="ed-plp__chip inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted max-md:h-11"
 						>
 							<span class="max-w-[12rem] truncate">{filter.label}</span>
 							<X class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />

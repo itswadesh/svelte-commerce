@@ -737,3 +737,154 @@
 		transform: none;
 	}
 }
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* Boutique: cream panels edged in gold, condensed wine capitals, square everything. */
+[data-layout='garnet'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading,
+[data-layout='garnet'] :is(.acct-empty, .cart-empty, .ed-empty) h2,
+[data-layout='garnet'] :is(.cart-empty__title, .ed-empty__title, .auth-panel__title) {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 2px;
+	margin-top: 0.6rem;
+	background: #e2b13c;
+}
+[data-layout='garnet'] :is(.acct-card, .cart-lines, .cart-summary, .auth-panel, .signin__panel, .ed-empty) {
+	border-radius: 0;
+	border: 1px solid #eadfcb;
+	background: #fffaf1;
+	box-shadow: none;
+}
+[data-layout='garnet'] :is(.acct-card, .cart-summary, .auth-panel) {
+	border-top: 2px solid #e2b13c;
+}
+[data-layout='garnet'] .acct-nav__link {
+	border-radius: 0;
+	background: transparent;
+	color: hsl(var(--foreground));
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	font-size: 0.75rem;
+}
+[data-layout='garnet'] .acct-nav__link[aria-current='page'] {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='garnet'] .acct-nav__link:not([aria-current='page']):hover {
+	background: #fffaf1;
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .acct-tile:hover,
+[data-layout='garnet'] .acct-address:hover {
+	border-color: #e2b13c;
+	transform: translateY(-2px);
+}
+[data-layout='garnet'] .acct-tile h3 {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .acct-card .rounded-full,
+[data-layout='garnet'] .acct-card .rounded,
+[data-layout='garnet'] .cart-thumb {
+	border-radius: 0;
+}
+[data-layout='garnet'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border-radius: 0;
+	border: 1px solid #e2b13c;
+	background: hsl(var(--primary));
+}
+[data-layout='garnet'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: #e2b13c;
+}
+[data-layout='garnet'] :is(.acct-empty, .cart-empty) .animate-pulse {
+	display: none;
+}
+[data-layout='garnet'] .cart-line {
+	border-color: #eadfcb;
+}
+[data-layout='garnet'] .cart-line:hover {
+	background: #fff;
+}
+[data-layout='garnet'] .cart-summary__title {
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .ed-plp__chip {
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+[data-layout='garnet'] .ed-plp__chip:hover {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='garnet'] .ed-plp__chip:hover svg {
+	color: inherit;
+}
+:root:has([data-layout='garnet']) .search-dialog {
+	border-radius: 0;
+	border-color: #eadfcb;
+	border-top: 3px solid #e2b13c;
+	background: #fffaf1;
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-layout='garnet'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-layout='garnet'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.2, 0, 0, 1),
+		background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1),
+		color 200ms cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-layout='garnet'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-layout='garnet'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-garnet 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes bsa-in-garnet {
+	from {
+		opacity: 0;
+	}
+}
+[data-layout='garnet'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='garnet'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='garnet'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-layout='garnet'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */

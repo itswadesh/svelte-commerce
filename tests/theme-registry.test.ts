@@ -158,6 +158,27 @@ describe('theme packages', () => {
 		expect(fs.readFileSync(path.join(root, 'src/lib/theme/ThemeNotFound.svelte'), 'utf8')).not.toMatch(/^\s*import\s/m)
 	}, 30_000)
 
+	it('dresses the bag, search and account pages in every theme, the Litekart ones too', () => {
+		// T103 (owner, 28 Dec 2026): a theme is the whole store, not a home page. Before, only some themes
+		// touched the bag and none touched search results or the account pages, which kept the default look.
+		const hooks = ['.cart-line', '.cart-summary', '.cart-empty', '.ed-plp--search', '.ed-empty', '.search-dialog', '.acct-nav__link', '.acct-card', '.acct-empty', '.auth-panel', '.signin__panel']
+		for (const t of THEMES) {
+			const file = path.join(themesDir, t.id, 'styles.css')
+			expect(fs.existsSync(file), t.id).toBe(true)
+			const text = fs.readFileSync(file, 'utf8')
+			for (const hook of hooks) expect(text, `${t.id} ${hook}`).toContain(hook)
+			expect(text, `${t.id}: a reduced-motion path`).toContain('prefers-reduced-motion: reduce')
+			if (t.kind !== 'legacy') continue
+			// The scope rule above skips the Litekart themes; their new file still keeps to its own theme.
+			const loose: string[] = []
+			postcss.parse(text).walkRules((rule) => {
+				if (rule.parent?.type === 'atrule' && /keyframes$/.test((rule.parent as postcss.AtRule).name)) return
+				for (const s of rule.selectors) if (!s.includes(`[data-theme='${t.id}']`)) loose.push(s)
+			})
+			expect(loose, `${t.id}: rules outside its theme`).toEqual([])
+		}
+	})
+
 	it('loads a store theme by the name the engine gives it, and nothing for a store on another theme', async () => {
 		for (const id of ['aurum', 'garden-bazaar']) {
 			expect(themeManifest(id)?.kind, id).toBe('store')

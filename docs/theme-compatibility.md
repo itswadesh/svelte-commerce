@@ -14,7 +14,8 @@ Three kinds of theme:
 - **store** — Aurum and Garden Bazaar, `src/themes/<id>` like a layout, but the shell's own `data-theme='<id>'`,
   named only by the engine (`store_theme`), with parts in place of core's and a `styles.css` scoped to that theme.
 - **legacy** — the Litekart themes Lime, Noor, Wine and Organic, `src/themes/<id>` as they were: picked by the store
-  record's theme name, their tokens in `app.css` under `[data-theme='<id>']`, their styles inside their parts.
+  record's theme name, their tokens in `app.css` under `[data-theme='<id>']`, their styles inside their parts, and a
+  `styles.css` (since T103, 28 Dec 2026) that dresses only the bag, search and account pages their parts never drew.
 
 ## Matrix
 

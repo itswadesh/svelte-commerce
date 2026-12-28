@@ -86,9 +86,9 @@
 	<title>My Orders | Svelte Commerce</title>
 </svelte:head>
 
-		<div class="mx-auto max-w-6xl px-0 md:py-8 md:py-12">
+		<div class="acct-page mx-auto max-w-6xl px-0 md:py-8 md:py-12">
 			<!-- Header -->
-			<div class="mb-7">
+			<div class="acct-head mb-7">
 				<h1 class="page-heading">Order history</h1>
 				<p class="mt-2 text-sm text-muted-foreground">Check the status of recent orders and manage returns.</p>
 			</div>
@@ -109,7 +109,7 @@
 					</div>
 				</div>
 			{:else if !orders?.data?.length}
-				<div in:fade class="flex flex-col items-center justify-center py-20 text-center">
+				<div in:fade class="acct-empty flex flex-col items-center justify-center py-20 text-center">
 					<div class="relative mb-6">
 						<div class="absolute inset-0 scale-150 animate-pulse rounded-full bg-muted"></div>
 						<div class="relative flex h-24 w-24 items-center justify-center rounded-full border border-border bg-card">
@@ -133,7 +133,7 @@
 
 						<div
 							in:fly={{ y: 12, delay: Math.min(i, 5) * 40 }}
-							class="overflow-hidden rounded-md border border-muted/30 bg-background"
+							class="acct-card acct-order overflow-hidden rounded-md border border-muted/30 bg-background"
 						>
 							<!-- Order Header -->
 							<div class="border-b border-border bg-muted/10 p-3">

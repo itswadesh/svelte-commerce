@@ -466,3 +466,133 @@
 		transform: none;
 	}
 }
+
+/* ---------- Bag, search and account ---------- */
+/* The bag (/checkout/cart), search (the listing under ?search=, its empty state and the header's search
+   dialog) and the account (sign-in, sign-up, the account menu, profile, orders and addresses), dressed
+   through the hook classes those pages carry: cart-*, ed-plp--search, ed-plp__chip, ed-empty,
+   search-dialog, acct-*, auth-panel, signin. docs/theme-layouts.md lists them. */
+/* Cheerful: big round shapes with a thick outline and a hard offset shadow that springs on press. */
+[data-layout='playground'] :is(.acct-card, .cart-lines, .cart-summary, .auth-panel, .signin__panel, .ed-empty) {
+	border-radius: 1.25rem;
+	border: 2px solid hsl(var(--foreground));
+	background: #fff;
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+}
+[data-layout='playground'] :is(.acct-head, .ed-plp--search .ed-lh) .page-heading {
+	font-weight: 800;
+	font-size: clamp(1.6rem, 6vw, 2.4rem);
+}
+[data-layout='playground'] .ed-plp--search .ed-lh__title {
+	text-decoration: underline wavy hsl(var(--primary));
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.3em;
+}
+[data-layout='playground'] .acct-nav__link {
+	border-radius: 999px;
+	border: 2px solid transparent;
+	background: transparent;
+	color: hsl(var(--foreground));
+	font-weight: 800;
+}
+[data-layout='playground'] .acct-nav__link[aria-current='page'] {
+	border-color: hsl(var(--foreground));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	box-shadow: 3px 3px 0 hsl(var(--foreground));
+}
+[data-layout='playground'] .acct-nav__link:not([aria-current='page']):hover {
+	border-color: hsl(var(--foreground) / 0.4);
+}
+[data-layout='playground'] .acct-nav__link:active,
+[data-layout='playground'] .acct-tile:active {
+	transform: translate(2px, 2px);
+}
+[data-layout='playground'] .acct-tile:hover,
+[data-layout='playground'] .acct-address:hover {
+	transform: translate(-2px, -2px) rotate(-0.5deg);
+	box-shadow: 6px 6px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .acct-tile h3,
+[data-layout='playground'] :is(.acct-empty, .cart-empty, .ed-empty) h2,
+[data-layout='playground'] :is(.cart-empty__title, .ed-empty__title, .auth-panel__title, .cart-summary__title) {
+	font-weight: 800;
+}
+[data-layout='playground'] :is(.acct-empty, .cart-empty) .rounded-full {
+	border: 2px solid hsl(var(--foreground));
+	background: hsl(48 100% 85%);
+}
+[data-layout='playground'] :is(.acct-empty, .cart-empty) .rounded-full svg {
+	color: hsl(var(--foreground));
+}
+[data-layout='playground'] .cart-lines {
+	overflow: hidden;
+}
+[data-layout='playground'] .cart-line {
+	border-color: hsl(var(--foreground) / 0.15);
+}
+[data-layout='playground'] .cart-thumb {
+	border-radius: 1rem;
+	border: 2px solid hsl(var(--foreground));
+}
+[data-layout='playground'] .ed-plp__chip {
+	border-radius: 999px;
+	border: 2px solid hsl(var(--foreground));
+	font-weight: 800;
+}
+[data-layout='playground'] .ed-plp__chip:hover {
+	background: hsl(48 100% 85%);
+	transform: rotate(-2deg);
+}
+:root:has([data-layout='playground']) .search-dialog {
+	border-radius: 1.5rem;
+	border: 2px solid hsl(var(--foreground));
+	box-shadow: 6px 6px 0 hsl(var(--primary));
+}
+
+/* The profile form sits on the card the theme draws, so it needs room inside the card's edge. */
+[data-layout='playground'] .acct-form {
+	padding: clamp(1rem, 4vw, 2rem);
+}
+/* Motion: hover, press and arrival answer in 150-240 ms on transform and opacity (colours ease alongside).
+   The page itself only fades in, never moves: the bag's checkout bar is position: fixed inside it, and a
+   transform on an ancestor would carry the bar with it. */
+[data-layout='playground'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+	transition:
+		transform 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+		background-color 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+		border-color 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+		color 200ms cubic-bezier(0.34, 1.4, 0.64, 1),
+		box-shadow 200ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+[data-layout='playground'] :is(.acct-nav__link, .acct-tile, .ed-plp__chip):active {
+	transform: scale(0.98);
+}
+[data-layout='playground'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+	animation: bsa-in-playground 240ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes bsa-in-playground {
+	from {
+		opacity: 0;
+	}
+}
+[data-layout='playground'] :is(.acct-nav__link, .ed-plp__chip):focus-visible {
+	outline: 3px solid hsl(var(--foreground));
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='playground'] :is(.acct-nav__link, .acct-card, .cart-line, .ed-plp__chip) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='playground'] :is(.acct-nav__link, .acct-tile, .acct-address, .ed-plp__chip):is(:hover, :active) {
+		transform: none;
+	}
+	[data-layout='playground'] :is(.acct-page, .cart-grid, .cart-empty, .ed-empty, .signin__panel, .auth-page .auth-panel) {
+		animation: none;
+	}
+}
+/* ---------- end of bag, search and account ---------- */
