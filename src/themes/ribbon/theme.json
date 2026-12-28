@@ -4,15 +4,10 @@
 	"name": "Ribbon",
 	"niche": "Gifts",
 	"kind": "layout",
-	"full": false,
+	"full": true,
 	"order": 8,
 	"summary": "Deep berry and cream with an elegant serif and generous room — every product presented like a gift.",
-	"signature": {
-		"heading_font": "eb-garamond",
-		"body_font": "source-sans-3",
-		"background": "#fff8f3",
-		"accent": "#8f1d33"
-	},
+	"signature": null,
 	"options": {},
 	"tokens": {
 		"background": "#fff8f3",
@@ -84,5 +79,6 @@
 	},
 	"components": [
 		"NotFound"
-	]
+	],
+	"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a gift tag on a string) and its own dress for the product page, listing and bag."
 }

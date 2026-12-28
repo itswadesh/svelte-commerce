@@ -32,15 +32,10 @@
 			"name": "Circuit",
 			"niche": "Electronics",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 5,
-			"summary": "Crisp slate and electric blue, sharp corners and whole-product pictures, with ratings and highlights where buyers compare.",
-			"signature": {
-				"heading_font": "dm-sans",
-				"body_font": "inter",
-				"background": "#f4f6f9",
-				"accent": "#2353d9"
-			},
+			"summary": "Slate and electric blue on a fine measuring grid: a dark menu rail, every price in monospaced figures, numbered section heads and the specification up front.",
+			"signature": null,
 			"options": {
 				"list_filters_desktop": "sidebar"
 			},
@@ -119,7 +114,7 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Electronics: the filters stay open beside the listing on computers."
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a readout panel) and its own dress for the header rail, product page, listing and bag. Electronics: the filters stay open beside the listing on computers."
 		},
 		{
 			"id": "garden-bazaar",
@@ -740,15 +735,10 @@
 			"name": "Ribbon",
 			"niche": "Gifts",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 8,
 			"summary": "Deep berry and cream with an elegant serif and generous room — every product presented like a gift.",
-			"signature": {
-				"heading_font": "eb-garamond",
-				"body_font": "source-sans-3",
-				"background": "#fff8f3",
-				"accent": "#8f1d33"
-			},
+			"signature": null,
 			"options": {},
 			"tokens": {
 				"background": "#fff8f3",
@@ -820,7 +810,8 @@
 			},
 			"components": [
 				"NotFound"
-			]
+			],
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a gift tag on a string) and its own dress for the product page, listing and bag."
 		},
 		{
 			"id": "runway",

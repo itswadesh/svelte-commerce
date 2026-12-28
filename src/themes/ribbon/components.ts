@@ -1,5 +1,5 @@
 import type { ThemeComponents } from '$lib/theme/contract.js'
-import NotFound from '$lib/theme/ThemeNotFound.svelte'
+import NotFound from './NotFound.svelte'
 
-// The shared missing page; this theme's look for it is the tnf__* block in styles.css.
+// Ribbon's own missing page (a full theme, as Heirloom and Runway); its look is the rb-missing block in styles.css.
 export default { NotFound } satisfies ThemeComponents

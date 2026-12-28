@@ -68,10 +68,10 @@ Garden Bazaar and Aurum become `data-theme`; a built premium layout becomes `the
 default theme, whatever the store payload says. The shell, the product gallery and the error pages read
 `theme.layout`; nothing else works a layout out.
 
-**Full themes** (`full: true` in `theme.json`: Heirloom, then Runway from 28 Dec 2026) are drawn only when the engine names them, never guessed
+**Full themes** (`full: true` in `theme.json`: Heirloom, then Runway, Ribbon and Circuit from 28 Dec 2026) are drawn only when the engine names them, never guessed
 from colours or faces. The engine activates them in the same store slot as Garden Bazaar and Aurum after
 a granted request, lays the theme's own tokens over the store's while it is on show, and switches back to
-Default. The other seven still fall back to their token signature for stores that copied one into their
+Default. The other five still fall back to their token signature for stores that copied one into their
 home page before the engine named them; each drops its `signature` and sets `full: true` in its `theme.json` (and joins
 `fullPremium` in the engine) when its layout covers every page.
 
@@ -208,7 +208,16 @@ bag is not grouped by delivery slot (the bag has no slots).
 - Footer: compact, app-style links and contact first.
 - Phone bar: on by default for this layout, with the bag count badge.
 
-### 5. Circuit (electronics) - built
+### 5. Circuit (electronics) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`, a readout panel on a measuring grid). Phase 1 found it the closest to the default
+look, so it now carries its own identity on every page: a dark menu rail across the window on computers,
+every price and code in the system's monospaced face (nothing to download), section heads numbered like
+a data sheet, cards with blue corner marks and pictures on a fine grid, a status light on the stock line,
+sizes as square keys that turn dark when chosen, dark bands for the phone buy bar and Sort / Filter bar,
+and a segmented meter for free delivery. A store that copied Circuit's home page before then and has not
+activated it no longer wears the layout from its colours alone.
 
 Spec-first and dense. Its `options` keeps the filters open beside the listing. The menu row
 starts with a "Menu" button (the existing menu drawer), not "All categories", since that is what it
@@ -288,7 +297,15 @@ bag (the shared one stays).
 - Footer: coloured top edge with a wave, simple centred links.
 - Phone bar: large icons with labels, orange active pill behind the icon.
 
-### 8. Ribbon (gifts) - built
+### 8. Ribbon (gifts) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`, a gift tag hung on a string with the number in the serif). The product page, listing
+and bag are dressed as a wrapped present: double ribbon rules in place of boxes, sizes and quick filters
+as rounded tags with an eyelet, every price in the serif, the add button with a ribbon's inner edge, the
+free-delivery bar drawn as a ribbon, and a product with no photo shown as a box crossed by a ribbon. A
+store that copied Ribbon's home page before then and has not activated it no longer wears the layout
+from its colours alone.
 
 Not built, for want of markup or data: occasion and price-band chips (the menu and quick filters
 are the store's own), a separate framed card for the gift message and delivery date (the buy box

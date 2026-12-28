@@ -4,6 +4,9 @@ import { BUILT_LAYOUTS, FULL_THEMES, themeLayout, withLayoutOptions } from '../s
 const heirloom = { heading_font: 'cormorant-garamond', body_font: 'lato', background: '#15120E', accent: '#c9a45c', radius: 'none' }
 const runway = { heading_font: 'montserrat', body_font: 'inter', background: '#ffffff', accent: '#0b0b0b' }
 const ribbon = { heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' }
+const circuit = { heading_font: 'dm-sans', body_font: 'inter', background: '#f4f6f9', accent: '#2353d9' }
+// The signature example: a layout that is not a full theme yet.
+const glow = { heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' }
 
 describe('themeLayout', () => {
 	it('is the plain layout without settings', () => {
@@ -11,11 +14,11 @@ describe('themeLayout', () => {
 		expect(themeLayout({})).toBeNull()
 	})
 	it('names a built layout from its signature', () => {
-		expect(themeLayout(ribbon)).toBe('ribbon')
+		expect(themeLayout(glow)).toBe('glow')
 	})
 	it('drops the layout once the store changed part of the signature', () => {
-		expect(themeLayout({ ...ribbon, accent: '#b08d57' })).toBeNull()
-		expect(themeLayout({ ...ribbon, heading_font: 'playfair-display' })).toBeNull()
+		expect(themeLayout({ ...glow, accent: '#b08d57' })).toBeNull()
+		expect(themeLayout({ ...glow, heading_font: 'lora' })).toBeNull()
 	})
 	it('never guesses a full theme from its colours and faces', () => {
 		for (const id of FULL_THEMES) expect(BUILT_LAYOUTS).toContain(id)
@@ -25,8 +28,10 @@ describe('themeLayout', () => {
 		expect(themeLayout(runway)).toBeNull()
 	})
 	it('lets a preview name win over the signature of another theme', () => {
-		expect(themeLayout({ ...ribbon, store_theme: 'heirloom' })).toBe('heirloom')
-		expect(themeLayout({ ...ribbon, store_theme: 'runway' })).toBe('runway')
+		expect(themeLayout({ ...glow, store_theme: 'heirloom' })).toBe('heirloom')
+		expect(themeLayout({ ...glow, store_theme: 'runway' })).toBe('runway')
+		expect(themeLayout({ ...glow, store_theme: 'ribbon' })).toBe('ribbon')
+		expect(themeLayout({ ...glow, store_theme: 'circuit' })).toBe('circuit')
 		expect(themeLayout({ ...heirloom, store_theme: 'aurum' })).toBeNull()
 	})
 	it('follows the engine when it names the theme', () => {
@@ -49,10 +54,11 @@ describe('themeLayout', () => {
 	it('names Glow from its signature', () => {
 		expect(themeLayout({ heading_font: 'playfair-display', body_font: 'nunito', background: '#fff7f5', accent: '#a8456b' })).toBe('glow')
 	})
-	it('names Circuit from its signature and keeps its filters open', () => {
-		const circuit = { heading_font: 'dm-sans', body_font: 'inter', background: '#f4f6f9', accent: '#2353d9', list_filters_desktop: 'drawer' }
-		expect(themeLayout(circuit)).toBe('circuit')
-		expect(withLayoutOptions(circuit)).toMatchObject({ list_filters_desktop: 'sidebar' })
+	it('draws Circuit only when the engine names it, and keeps its filters open', () => {
+		expect(FULL_THEMES).toContain('circuit')
+		expect(themeLayout(circuit)).toBeNull()
+		expect(themeLayout({ store_theme: 'circuit' })).toBe('circuit')
+		expect(withLayoutOptions({ ...circuit, store_theme: 'circuit', list_filters_desktop: 'drawer' })).toMatchObject({ list_filters_desktop: 'sidebar' })
 	})
 	it('draws Hearth only when the engine names it, and keeps its cards three across', () => {
 		const hearth = { heading_font: 'libre-baskerville', body_font: 'work-sans', background: '#f6f1ea', accent: '#a4532c', list_columns_desktop: 'five' }
@@ -67,9 +73,11 @@ describe('themeLayout', () => {
 		expect(themeLayout(playground)).toBe('playground')
 		expect(withLayoutOptions(playground)).toMatchObject({ card_add_to_cart: true, card_add_style: 'filled' })
 	})
-	it('names Ribbon from its signature', () => {
-		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBe('ribbon')
+	it('draws Ribbon only when the engine names it, as a full theme', () => {
+		expect(FULL_THEMES).toContain('ribbon')
+		expect(themeLayout(ribbon)).toBeNull()
 		expect(themeLayout({ store_theme: 'ribbon' })).toBe('ribbon')
+		expect(themeLayout({ ...heirloom, store_theme: 'ribbon' })).toBe('ribbon')
 	})
 	it('draws Runway only when the engine names it, as a full theme', () => {
 		expect(themeLayout(runway)).toBeNull()
