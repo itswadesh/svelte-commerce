@@ -6,6 +6,7 @@ import { publishedThemeSettings } from '$lib/composer/theme-settings.js'
 import { chromePreview, fetchChrome, withChromeMenus } from '$lib/composer/site-chrome.js'
 import { gocommerceEngine, gocommerceEngineInside, gocommerceStore } from '$lib/server/gocommerce'
 import { tradeOffer } from '$lib/server/trade-portal'
+import { storeApp } from '$lib/server/store-app'
 import { pluginOn } from '$lib/server/store-plugins'
 import { googleFontCss, latinFontFiles } from '$lib/server/font-css'
 import { sameOriginFontCss } from '$lib/fonts'
@@ -43,7 +44,7 @@ export async function load(event: any) {
 	// half a minute or a minute, so a quiet store's visitor mostly meets them all cold, and awaiting
 	// the page list and the trade offer after the rest put two more engine round trips in front of
 	// every page's first byte.
-	const [data, previewedSettings, chrome, cmsPages, cmsTitles, trade] = await Promise.all([
+	const [data, previewedSettings, chrome, cmsPages, cmsTitles, trade, app] = await Promise.all([
 		layoutServer(event).catch((e: unknown) => {
 			const message = (e as { message?: string } | null | undefined)?.message || ''
 			if (/not found|404/i.test(message)) throw error(404, 'Store not found')
@@ -62,7 +63,10 @@ export async function load(event: any) {
 		publishedCmsTitles(host),
 		// Whether the footer offers the trade account and the dealer form: only while the store has
 		// B2B switched on (GoCommerce D580), so a retail shop never shows a trade link.
-		pluginOn('b2b').then((on) => (on ? tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))) : NO_TRADE))
+		pluginOn('b2b').then((on) => (on ? tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))) : NO_TRADE)),
+		// Whether the footer offers the store's Android app: only once it has a build and the footer
+		// switch is on. Remembered per store for a minute and given 1.5 s, so it never holds a page long.
+		storeApp(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, '')))
 	])
 	// A key the engine refused (expired, unknown) ends the preview: the visit is the published store.
 	let themeSettings = previewedSettings
@@ -128,6 +132,7 @@ export async function load(event: any) {
 		cmsPages,
 		cmsTitles,
 		trade,
+		storeApp: app,
 		// Whether the shopper is signed in, so the header draws their account from the first byte
 		// instead of a guest's "Login" that the browser then swaps (nav.svelte). A yes or no only:
 		// who they are stays in the browser's own cookie.
