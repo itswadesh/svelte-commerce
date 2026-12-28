@@ -33,7 +33,8 @@
 
 	// `corner`: controls drawn on the swiped picture itself, so they keep to its corners on a phone,
 	// where the picture runs past the page's margins and the dots sit under it.
-	let { images = [], corner }: { images?: string[]; corner?: Snippet } = $props()
+	/** `focus` is a picture to turn to when it changes: a chosen pack's photo, which leads `images`. */
+	let { images = [], corner, focus = '' }: { images?: string[]; corner?: Snippet; focus?: string } = $props()
 
 	// The store's own words for a picture, when it wrote some.
 	const pictureAlt = (img: string, index: number) =>
@@ -105,6 +106,20 @@
 	const [aspectWidth, aspectHeight] = $derived(page?.data?.store?.productImageAspectRatio?.split(':') || ['1', '1'])
 	// The shop's picture shape (D128), as on the cards; the store record's ratio when it set none.
 	const frameStyle = $derived(`aspect-ratio: var(--product-image-ratio, ${aspectWidth} / ${aspectHeight});`)
+
+	// Picking a pack with its own photo turns the carousel to it; clearing the pick leaves the
+	// shopper where they are. `turnedTo` is plain, so only a change of `focus` moves anything.
+	let turnedTo = ''
+	$effect(() => {
+		const want = focus || ''
+		if (want === turnedTo) return
+		turnedTo = want
+		const i = want ? images.indexOf(want) : -1
+		if (i >= 0) {
+			currentIndex = i
+			selectedImage = want
+		}
+	})
 
 	const onImageClick = (img: string) => {
 		selectedImage = img

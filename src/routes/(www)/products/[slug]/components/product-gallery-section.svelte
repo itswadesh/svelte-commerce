@@ -9,8 +9,12 @@
 	import ShareButton from '$lib/core/components/plugins/share-button.svelte'
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
+	import { chosenPack, packGallery } from '$lib/product/packs.svelte'
 
 	const productState = useProductState()
+	// A chosen pack with a photo of its own leads the gallery, and the gallery turns to it.
+	const pack = $derived(chosenPack(String(page.data?.product?.id ?? ''), productState.selectedVariant))
+	const galleryImages = $derived(packGallery(pack, productState.productImagesArray || []))
 	// The LCP element is the first gallery image, and it sits deep in the document (~246KB on jws,
 	// behind the inlined style block), so the parser did not request it until ~1.2s after TTFB even
 	// though the image itself costs far less than that to transfer. The delay is discovery, not bytes.
@@ -57,7 +61,7 @@
 	{/if}
 	{#if productState.productImagesArray?.length > 0}
 		<div class="relative">
-			<ProductGallery images={productState.productImagesArray || []}>
+			<ProductGallery images={galleryImages} focus={pack?.image?.trim() || ''}>
 				{#snippet corner()}
 					{#if productState.productsOfSameCategory?.length}
 						<!-- Phones only: 12px in from the picture's bottom corner, level with the rating
