@@ -541,3 +541,710 @@ div[data-theme=aurum] main .qf__chip.qf__chip{border-radius:999px}
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The jeweller's paper again: square panels on white or warm paper, one hairline, Prata for the page's
+   own words, the short gold rule under a title, dark block buttons, gold for "here" and for hover.
+   The phone menu is Aurum's own (.au-panel, above) and needs nothing more; .ed-drawer is never drawn. */
+[data-theme='aurum']
+	:is(.legal-page__title, .faq-page .page-heading, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title, .tnf__title) {
+	font: 400 clamp(28px, 3.2vw, 46px)/1.15 var(--font-heading);
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	color: var(--ed-ink, #292720);
+}
+[data-theme='aurum'] :is(.coll-index h1, .coll-page h1, .ord-lookup__title)::after {
+	content: '';
+	display: block;
+	width: 36px;
+	height: 1px;
+	margin-top: 16px;
+	background: #947d57;
+}
+[data-theme='aurum'] .ord-lookup__title {
+	font-size: clamp(28px, 7vw, 34px);
+}
+[data-theme='aurum'] .tnf__title {
+	margin: 18px 0 0;
+	font-size: clamp(26px, 6vw, 40px);
+}
+[data-theme='aurum'] .tnf__lede {
+	color: var(--ed-soft, #706c65);
+	font-size: 15px;
+	line-height: 1.7;
+}
+
+/* About us and the privacy policy: the title, the jeweller's short gold rule in place of the heavy bar,
+   then the prose in the body face at a reading measure. */
+[data-theme='aurum'] .legal-page__rule {
+	width: 36px;
+	margin-top: 20px;
+	border: 0;
+	border-top: 1px solid #947d57;
+}
+[data-theme='aurum'] .legal-page__body {
+	font-size: 15px;
+	line-height: 1.8;
+	color: #4a443a;
+}
+[data-theme='aurum'] .legal-page__body :is(h2, h3) {
+	font: 400 clamp(21px, 2vw, 26px)/1.3 var(--font-heading);
+	letter-spacing: -0.01em;
+	color: var(--ed-ink, #292720);
+	margin: 2.2em 0 0.7em;
+}
+[data-theme='aurum'] .legal-page__body :is(p, li) {
+	color: #4a443a;
+}
+[data-theme='aurum'] .legal-page__body li::marker {
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .legal-page__body a {
+	color: var(--au-gold, #766143);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	transition:
+		color 200ms ease,
+		opacity 200ms ease;
+}
+[data-theme='aurum'] .legal-page__body a:hover {
+	color: var(--ed-ink, #292720);
+}
+
+/* FAQs: square cards on one hairline, the question answering the pointer on warm paper; an open
+   question takes the gold edge and its chevron turns. */
+[data-theme='aurum'] .faq-page .page-heading::after {
+	content: '';
+	display: block;
+	width: 36px;
+	height: 1px;
+	margin: 18px auto 0;
+	background: #947d57;
+}
+[data-theme='aurum'] .faq {
+	border: var(--au-rule, 1px solid #e7e3dc);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: none;
+	transition:
+		border-color 200ms ease,
+		background-color 200ms ease;
+}
+[data-theme='aurum'] .faq[open] {
+	border-color: #cbb891;
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .faq > summary {
+	list-style: none;
+	min-height: 56px;
+	transition:
+		background-color 200ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .faq > summary::-webkit-details-marker {
+	display: none;
+}
+[data-theme='aurum'] .faq > summary > span:first-child {
+	font: 400 clamp(16px, 1.4vw, 19px)/1.4 var(--font-heading);
+	color: var(--ed-ink, #292720);
+}
+[data-theme='aurum'] .faq > summary:hover {
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .faq > summary:active {
+	transform: scale(0.99);
+}
+[data-theme='aurum'] .faq > summary:focus-visible {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: -2px;
+}
+[data-theme='aurum'] .faq-chevron {
+	color: var(--au-gold, #766143);
+	transition:
+		transform 250ms cubic-bezier(0.2, 0, 0, 1),
+		opacity 200ms ease;
+}
+[data-theme='aurum'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+}
+[data-theme='aurum'] .faq .prose {
+	font-size: 14px;
+	line-height: 1.75;
+	color: #4a443a;
+}
+
+/* Contact: the ways to reach the shop as square framed rows, the form on hairline fields with pill
+   topic chips (Aurum's chips stay pills), the send button the dark block. */
+[data-theme='aurum'] .contact-page header p {
+	color: var(--ed-soft, #706c65);
+}
+[data-theme='aurum'] .contact-card,
+[data-theme='aurum'] .contact-page section.border {
+	border: var(--au-rule, 1px solid #e7e3dc);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: none;
+}
+[data-theme='aurum'] .contact-card {
+	transition:
+		border-color 200ms ease,
+		background-color 200ms ease,
+		transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+[data-theme='aurum'] .contact-card:hover {
+	border-color: #cbb891;
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .contact-card:active {
+	transform: scale(0.98);
+}
+[data-theme='aurum'] .contact-card .rounded-full {
+	border-radius: 0;
+	background: var(--au-paper, #faf9f7);
+	border: 1px solid #e0d3bc;
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .contact-card__go {
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .contact-title {
+	font: 400 18px/1.3 var(--font-heading);
+	color: var(--ed-ink, #292720);
+}
+[data-theme='aurum'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea),
+[data-theme='aurum'] .ord-lookup input,
+[data-theme='aurum'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, [data-select-trigger]) {
+	border: 1px solid var(--ed-line-strong, #938571);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: none;
+	font-size: 15px;
+	color: var(--ed-ink, #292720);
+	transition:
+		border-color 200ms ease,
+		box-shadow 200ms ease;
+}
+[data-theme='aurum'] .contact-page :is(input, textarea):hover,
+[data-theme='aurum'] .ord-lookup input:hover,
+[data-theme='aurum'] .gb-checkout main :is(input, textarea, select, [data-select-trigger]):hover {
+	border-color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .contact-page :is(input, textarea):focus-visible,
+[data-theme='aurum'] .ord-lookup input:focus-visible,
+[data-theme='aurum'] .gb-checkout main :is(input, textarea, select, [data-select-trigger]):focus-visible {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: 1px;
+	border-color: var(--au-gold, #766143);
+	box-shadow: none;
+}
+[data-theme='aurum'] :is(.contact-page, .ord-lookup, .gb-checkout main) label {
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #7a6c56;
+}
+[data-theme='aurum'] .contact-page legend {
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #7a6c56;
+}
+[data-theme='aurum'] .contact-chip {
+	text-transform: none;
+	letter-spacing: 0;
+}
+div[data-theme='aurum'] main .contact-chip > span {
+	border-radius: 999px;
+	border-color: #e7e3dc;
+	font-size: 13px;
+	letter-spacing: 0;
+	text-transform: none;
+	transition:
+		border-color 200ms ease,
+		background-color 200ms ease,
+		color 200ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .contact-chip:hover input:not(:checked) ~ span {
+	border-color: #a28d69;
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .contact-chip:active > span {
+	transform: scale(0.96);
+}
+[data-theme='aurum'] .contact-chip:has(input:focus-visible) > span {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: 2px;
+}
+[data-theme='aurum'] .contact-page :is(.ed-btn-base, button[type='submit']) {
+	min-height: 48px;
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* The category and collection indexes: square pictures on warm paper, the name in the body face
+   turning gold, a press under the finger. */
+[data-theme='aurum'] :is(.cat-card, .coll-tile) {
+	border-radius: 0;
+	transition:
+		transform 150ms ease,
+		opacity 200ms ease;
+}
+[data-theme='aurum'] :is(.cat-card, .coll-tile):active {
+	transform: scale(0.98);
+}
+[data-theme='aurum'] :is(.cat-card, .coll-tile):focus-visible {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: 4px;
+}
+[data-theme='aurum'] :is(.cat-media, .coll-tile__media) {
+	border-radius: 0;
+	border: 0;
+	background: #f6f5f2;
+}
+[data-theme='aurum'] .coll-tile__media img {
+	mix-blend-mode: multiply;
+}
+[data-theme='aurum'] .cat-card span span:first-child,
+[data-theme='aurum'] .coll-tile h2 {
+	font: 400 15px/1.45 var(--font-body);
+	letter-spacing: 0.01em;
+	text-transform: capitalize;
+	color: var(--ed-ink, #292720);
+	text-decoration: none;
+	transition: color 200ms ease;
+}
+[data-theme='aurum'] :is(.cat-card, .coll-tile):hover :is(span span:first-child, h2) {
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] :is(.coll-index, .coll-page) > div > span,
+[data-theme='aurum'] .coll-index > div > div > span {
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	color: #625a4c;
+}
+[data-theme='aurum'] .load-more {
+	min-height: 48px;
+	padding: 0 30px;
+	border: 1px solid #292720;
+	border-radius: 0;
+	background: #fff;
+	color: #292720;
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	transition:
+		background-color 250ms ease,
+		color 250ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .load-more:hover:not(:disabled) {
+	background: #292720;
+	color: #fff;
+}
+[data-theme='aurum'] .load-more:active {
+	transform: scale(0.98);
+}
+
+/* Order confirmation and failed payment: one square card on the white ground, the head on warm
+   paper, the mark a thin gold ring, the progress a hairline with the shipped share in gold. */
+[data-theme='aurum'] .gb-checkout {
+	background: #fff;
+}
+[data-theme='aurum'] .gb-checkout > header {
+	border-bottom: var(--au-rule, 1px solid #e7e3dc);
+	background: #fff;
+}
+[data-theme='aurum'] .gb-checkout .min-h-screen:has(> .page-width > .order-done) {
+	background: #fff;
+}
+[data-theme='aurum'] .order-done {
+	border: var(--au-rule, 1px solid #e7e3dc);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: none;
+}
+[data-theme='aurum'] .order-done__head {
+	background: var(--au-paper, #faf9f7);
+	border-color: #e7e3dc;
+}
+[data-theme='aurum'] .order-done__head .page-heading {
+	font-size: clamp(26px, 3vw, 38px);
+}
+[data-theme='aurum'] .order-done__head p {
+	color: var(--ed-soft, #706c65);
+	line-height: 1.7;
+}
+[data-theme='aurum'] .order-done__head .rounded-full.border {
+	border-radius: 999px;
+	border-color: #e0d3bc;
+	background: #fff;
+	color: #625a4c;
+	letter-spacing: 0.04em;
+}
+[data-theme='aurum'] .order-done__mark {
+	border-radius: 999px;
+	border: 1px solid #cbb891;
+	background: #fff;
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .order-done__mark svg.text-success {
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .order-done__head .motion-safe\:animate-ping {
+	background: #cbb891;
+}
+[data-theme='aurum'] .order-done--failed {
+	padding-block: clamp(32px, 5vw, 56px);
+}
+[data-theme='aurum'] .order-done--failed .order-done__mark {
+	border-color: hsl(var(--destructive) / 0.45);
+	background: #fff;
+}
+[data-theme='aurum'] .order-done--failed :is(h1, h2) {
+	font: 400 clamp(26px, 3vw, 38px)/1.2 var(--font-heading);
+	letter-spacing: -0.02em;
+}
+[data-theme='aurum'] .order-done--failed p {
+	color: var(--ed-soft, #706c65);
+	line-height: 1.7;
+}
+[data-theme='aurum'] .order-done__track {
+	background: #fff;
+	border-color: #e7e3dc;
+}
+[data-theme='aurum'] .order-done__track .h-\[2px\] {
+	height: 1px;
+	background: #e7e3dc;
+}
+[data-theme='aurum'] .order-done__track .h-\[2px\] > div {
+	background: #947d57;
+}
+[data-theme='aurum'] .order-done__track .rounded-full {
+	border-width: 1px;
+}
+[data-theme='aurum'] .order-done__track .text-xs {
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+[data-theme='aurum'] .order-done__summary {
+	border-color: #e7e3dc;
+}
+[data-theme='aurum'] :is(.order-done__summary, .order-done__facts) h2 {
+	font: 400 22px/1.3 var(--font-heading);
+	color: var(--ed-ink, #292720);
+}
+[data-theme='aurum'] .order-done__summary .divide-y > * {
+	border-color: #e7e3dc;
+}
+[data-theme='aurum'] .order-done__summary img {
+	background: var(--au-paper, #faf9f7);
+	mix-blend-mode: multiply;
+}
+[data-theme='aurum'] .order-done__facts {
+	background: var(--au-paper, #faf9f7);
+	border-color: #e7e3dc;
+}
+[data-theme='aurum'] .order-done__facts h5 {
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0.17em;
+	text-transform: uppercase;
+	color: #7a6c56;
+}
+[data-theme='aurum'] .order-done :is(.ed-btn-base, a.border) {
+	border-radius: 0;
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	transition:
+		background-color 250ms ease,
+		color 250ms ease,
+		border-color 250ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .order-done :is(.ed-btn-base, a.border):hover {
+	border-color: #292720;
+}
+[data-theme='aurum'] .order-done :is(.ed-btn-base, a.border):active {
+	transform: scale(0.98);
+}
+[data-theme='aurum'] .order-done a:not(.ed-btn-base, .border) {
+	color: var(--au-gold, #766143);
+	transition: color 200ms ease;
+}
+[data-theme='aurum'] .order-done a:not(.ed-btn-base, .border):hover {
+	color: var(--ed-ink, #292720);
+}
+
+/* Order status and the lookup: the order as one square ruled card, its head and totals on warm paper;
+   the lookup a short form under a serif title. */
+[data-theme='aurum'] .ord-track {
+	padding-inline: clamp(16px, 4vw, 52px);
+}
+[data-theme='aurum'] .ord-card {
+	border: var(--au-rule, 1px solid #e7e3dc);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: none;
+}
+[data-theme='aurum'] .ord-card :is(.border, .border-b, .border-t, .divide-y > *) {
+	border-color: #e7e3dc;
+}
+[data-theme='aurum'] .ord-card__head {
+	border-radius: 0;
+	background: var(--au-paper, #faf9f7);
+	padding-block: 16px;
+}
+[data-theme='aurum'] .ord-card__head :is(p, span, h2, h3) {
+	letter-spacing: 0.04em;
+}
+[data-theme='aurum'] .ord-card__head :is(h2, h3) {
+	font: 400 20px/1.3 var(--font-heading);
+}
+[data-theme='aurum'] .ord-card__totals {
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .ord-card a:not(.ed-btn-base) {
+	color: var(--au-gold, #766143);
+	transition: color 200ms ease;
+}
+[data-theme='aurum'] .ord-card a:not(.ed-btn-base):hover {
+	color: var(--ed-ink, #292720);
+}
+[data-theme='aurum'] .ord-lookup > p {
+	color: var(--ed-soft, #706c65);
+	line-height: 1.6;
+	margin-top: 14px;
+}
+[data-theme='aurum'] .ord-lookup .ed-btn-base {
+	min-height: 50px;
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* Loading: square blocks in a warm paper tint that breathes, still under reduced motion. */
+[data-theme='aurum'] .skel {
+	border-radius: 0;
+	background: #f1ece3;
+}
+
+/* Checkout: the steps as square numerals on a hairline, the chosen one filled dark; the delivery and
+   payment tiles square on one hairline, gold under the pointer, the chosen one edged in ink on paper;
+   the summary on warm paper. The pages only fade in: the phone's checkout bar is position: fixed, and
+   a transform on an ancestor would carry it along. */
+[data-theme='aurum'] .gb-checkout > main,
+[data-theme='aurum'] .gb-checkout main > * {
+	animation: bsa-in-aurum 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+[data-theme='aurum'] .gb-checkout .checkout-step__dot {
+	border-radius: 0;
+	border: 1px solid var(--ed-line-strong, #938571);
+	background: #fff;
+	color: #625a4c;
+	font: 400 12px/1 var(--font-heading);
+	transition:
+		background-color 200ms ease,
+		border-color 200ms ease,
+		color 200ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .gb-checkout .checkout-step__dot.bg-primary {
+	background: #292720;
+	border-color: #292720;
+	color: #fff;
+}
+[data-theme='aurum'] .gb-checkout .checkout-steps button:not(:disabled):hover .checkout-step__dot {
+	border-color: var(--au-gold, #766143);
+	color: var(--au-gold, #766143);
+}
+[data-theme='aurum'] .gb-checkout .checkout-steps button:not(:disabled):active .checkout-step__dot {
+	transform: scale(0.94);
+}
+[data-theme='aurum'] .gb-checkout .checkout-steps span {
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+[data-theme='aurum'] .gb-checkout .checkout-steps .text-primary {
+	color: #292720;
+}
+[data-theme='aurum'] .gb-checkout .checkout-steps .text-primary span {
+	box-shadow: inset 0 -1px 0 #947d57;
+	padding-bottom: 3px;
+}
+[data-theme='aurum'] .gb-checkout .checkout-step__rule {
+	height: 1px;
+	background: #e0d3bc;
+}
+[data-theme='aurum'] .gb-checkout main h2 {
+	font: 400 clamp(20px, 2vw, 24px)/1.3 var(--font-heading);
+	letter-spacing: -0.01em;
+	color: var(--ed-ink, #292720);
+}
+[data-theme='aurum']
+	.gb-checkout
+	main
+	:is(div, section):is(.rounded-lg).border:not(
+		.checkout-option,
+		.checkout-summary,
+		.order-done,
+		[class*='destructive'],
+		[class*='warning'],
+		[class*='success']
+	) {
+	border-color: #e7e3dc;
+	box-shadow: none;
+}
+[data-theme='aurum'] .gb-checkout main [aria-invalid='true'] {
+	border-color: hsl(var(--destructive));
+}
+[data-theme='aurum'] .gb-checkout .checkout-option {
+	border: 1px solid #e7e3dc;
+	border-radius: 0;
+	background: #fff;
+	box-shadow: none;
+	transition:
+		border-color 200ms ease,
+		background-color 200ms ease,
+		box-shadow 200ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .gb-checkout .checkout-option:hover {
+	border-color: #a28d69;
+	background: var(--au-paper, #faf9f7);
+}
+[data-theme='aurum'] .gb-checkout .checkout-option:active {
+	transform: scale(0.99);
+}
+[data-theme='aurum'] .gb-checkout .checkout-option:has(input:checked) {
+	border-color: #292720;
+	background: var(--au-paper, #faf9f7);
+	box-shadow: inset 0 0 0 1px #292720;
+}
+[data-theme='aurum'] .gb-checkout .checkout-option:has(input:focus-visible) {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: 2px;
+}
+[data-theme='aurum'] .gb-checkout .checkout-option input[type='radio'] {
+	accent-color: #292720;
+}
+[data-theme='aurum'] .gb-checkout .checkout-summary {
+	border: var(--au-rule, 1px solid #e7e3dc);
+	border-radius: 0;
+	background: var(--au-paper, #faf9f7);
+	box-shadow: none;
+}
+[data-theme='aurum'] .gb-checkout .checkout-summary h2 {
+	font-size: 22px;
+}
+[data-theme='aurum'] .gb-checkout .checkout-summary :is(.border-t, .border-b, hr) {
+	border-color: #e0d3bc;
+}
+[data-theme='aurum'] .gb-checkout [data-testid='checkout-button'] {
+	min-height: 50px;
+	border-radius: 0;
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transition:
+		background-color 250ms ease,
+		color 250ms ease,
+		border-color 250ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .gb-checkout [data-testid='checkout-button']:not(:disabled):active {
+	transform: scale(0.98);
+}
+[data-theme='aurum'] .gb-checkout [data-testid='checkout-button']:focus-visible {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: 3px;
+}
+[data-theme='aurum'] .gb-checkout main .ed-btn-base {
+	border-radius: 0;
+	transition:
+		background-color 250ms ease,
+		color 250ms ease,
+		border-color 250ms ease,
+		transform 150ms ease;
+}
+[data-theme='aurum'] .gb-checkout main .ed-btn-base:not(:disabled):active {
+	transform: scale(0.98);
+}
+@media (max-width: 639.98px) {
+	[data-theme='aurum'] .gb-checkout .checkout-bar {
+		background: #fff;
+		border-top: var(--au-rule, 1px solid #e7e3dc);
+		box-shadow: 0 -3px 14px #00000008;
+	}
+}
+[data-theme='aurum'] :is(.faq > summary, .gb-checkout .checkout-steps button, .contact-page textarea):focus-visible {
+	outline: 2px solid var(--au-gold, #766143);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-theme='aurum']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-chip > span,
+			.cat-card,
+			.coll-tile,
+			.load-more,
+			.order-done a,
+			.order-done .ed-btn-base,
+			.checkout-step__dot,
+			.checkout-option,
+			[data-testid='checkout-button'],
+			.gb-checkout .ed-btn-base,
+			.legal-page__body a
+		) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-theme='aurum']
+		:is(
+			.faq > summary,
+			.contact-card,
+			.contact-chip > span,
+			.cat-card,
+			.coll-tile,
+			.load-more,
+			.order-done a,
+			.order-done .ed-btn-base,
+			.checkout-step__dot,
+			.checkout-option,
+			[data-testid='checkout-button'],
+			.gb-checkout .ed-btn-base
+		):is(:hover, :active),
+	[data-theme='aurum'] .contact-chip:active > span,
+	[data-theme='aurum'] .checkout-steps button:active .checkout-step__dot {
+		transform: none;
+	}
+	[data-theme='aurum'] .faq[open] .faq-chevron {
+		transform: rotate(180deg);
+		transition: none;
+	}
+	[data-theme='aurum'] :is(.cat-media, .coll-tile__media) img {
+		transition: none;
+		transform: none !important;
+	}
+	[data-theme='aurum'] .skel,
+	[data-theme='aurum'] .order-done__head .motion-safe\:animate-ping,
+	[data-theme='aurum'] :is(.gb-checkout > main, .gb-checkout main > *) {
+		animation: none;
+	}
+}
+/* ---------- end of pages, orders, phone menu and loading ---------- */

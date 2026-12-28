@@ -536,3 +536,419 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The same room as the rest of the shop: serif headings at a light weight, the thin terracotta rule (and
+   its double form under a page's title), small 4-6 px corners, warm paper and sand panels, no shadows.
+   Feedback is transform and opacity in 150-300 ms on --he-ease; colours ease alongside. */
+
+/* Page titles across these pages */
+[data-layout='hearth']
+	:is(.legal-page__title, .faq-page .page-heading, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title) {
+	font-family: var(--font-heading, serif);
+	font-weight: 400;
+	letter-spacing: 0.005em;
+}
+[data-layout='hearth'] :is(.legal-page, .faq-page, .contact-page, .coll-index, .coll-page, .ord-track, .ord-lookup, .order-done) {
+	animation: bsa-in-hearth 240ms var(--he-ease) both;
+}
+
+/* About us, privacy policy: a short terracotta line under the title, serif heads, links underlined in the accent */
+[data-layout='hearth'] .legal-page__rule {
+	width: 3rem;
+	border-top: 1px solid hsl(var(--primary));
+}
+[data-layout='hearth'] .legal-page__body :is(h2, h3) {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	padding-bottom: 0.4rem;
+	border-bottom: 1px solid var(--he-rule);
+}
+[data-layout='hearth'] .legal-page__body a {
+	text-decoration-line: underline;
+	text-decoration-color: var(--he-rule);
+	text-underline-offset: 3px;
+	transition:
+		text-decoration-color 200ms var(--he-ease),
+		opacity 200ms var(--he-ease);
+}
+[data-layout='hearth'] .legal-page__body a:hover {
+	text-decoration-color: hsl(var(--primary));
+}
+[data-layout='hearth'] .legal-page__body a:active {
+	opacity: 0.7;
+}
+[data-layout='hearth'] .legal-page__body li::marker {
+	color: hsl(var(--primary));
+}
+
+/* FAQs: paper cards on the thin rule; the open one takes the terracotta edge and its answer fades in */
+[data-layout='hearth'] .faq {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--primary) / 0.25);
+	background: hsl(36 45% 97%);
+	box-shadow: none;
+	transition: border-color 200ms var(--he-ease);
+}
+[data-layout='hearth'] .faq:hover {
+	border-color: hsl(var(--primary) / 0.5);
+}
+[data-layout='hearth'] .faq[open] {
+	border-color: hsl(var(--primary));
+	box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+[data-layout='hearth'] .faq > summary > span:first-child {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	transition: transform 150ms var(--he-ease);
+	transform-origin: left center;
+}
+[data-layout='hearth'] .faq > summary:active > span:first-child {
+	transform: scale(0.98);
+}
+[data-layout='hearth'] .faq > summary:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='hearth'] .faq-chevron {
+	color: hsl(var(--primary));
+	transition: transform 250ms var(--he-ease);
+}
+[data-layout='hearth'] .faq[open] > summary ~ * {
+	animation: bsa-in-hearth 240ms var(--he-ease) both;
+}
+
+/* Contact: paper cards, square-ish fields on a half-strength edge, terracotta chips and button */
+[data-layout='hearth'] .contact-page :is(section.rounded-lg, .contact-card) {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--primary) / 0.25);
+	background: hsl(36 45% 97%);
+	box-shadow: none;
+}
+[data-layout='hearth'] .contact-title {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+}
+[data-layout='hearth'] .contact-card {
+	transition:
+		transform 200ms var(--he-ease),
+		border-color 200ms var(--he-ease);
+}
+[data-layout='hearth'] .contact-card:hover {
+	border-color: hsl(var(--primary) / 0.6);
+	transform: translateY(-2px);
+}
+[data-layout='hearth'] .contact-card:active {
+	transform: scale(0.98);
+}
+[data-layout='hearth'] .contact-card .contact-card__go {
+	color: hsl(var(--primary));
+	transition: transform 200ms var(--he-ease);
+}
+[data-layout='hearth'] .contact-card:hover .contact-card__go {
+	transform: translateX(3px);
+}
+[data-layout='hearth'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea) {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--foreground) / 0.5);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--he-ease);
+}
+[data-layout='hearth'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='hearth'] :is(.contact-page, .ord-lookup) :is(input, textarea):focus-visible {
+	border-color: hsl(var(--primary));
+	outline: 3px solid var(--he-ring);
+	outline-offset: 2px;
+}
+[data-layout='hearth'] .contact-chip > span {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--primary) / 0.4);
+	font-style: italic;
+	transition:
+		transform 150ms var(--he-ease),
+		background-color 150ms var(--he-ease),
+		color 150ms var(--he-ease),
+		border-color 150ms var(--he-ease);
+}
+[data-layout='hearth'] .contact-chip:hover > span {
+	background: hsl(var(--primary) / 0.08);
+}
+[data-layout='hearth'] .contact-chip:active > span {
+	transform: scale(0.96);
+}
+[data-layout='hearth'] .contact-chip > input:checked + span {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='hearth'] .contact-chip > input:focus-visible + span {
+	outline: 3px solid var(--he-ring);
+	outline-offset: 2px;
+}
+[data-layout='hearth'] :is(.contact-page, .ord-lookup) button {
+	border-radius: 0.25rem;
+	letter-spacing: 0.02em;
+	transition:
+		transform 150ms var(--he-ease),
+		background-color 150ms var(--he-ease),
+		color 150ms var(--he-ease),
+		border-color 150ms var(--he-ease);
+}
+[data-layout='hearth'] :is(.contact-page, .ord-lookup) button:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='hearth'] :is(.contact-page, .ord-lookup) button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+
+/* Categories and collections: square-cornered pictures that ease in a touch, serif names */
+[data-layout='hearth'] :is(.cat-media, .coll-tile__media, .side-list__pic) {
+	border-radius: 0.25rem;
+}
+[data-layout='hearth'] .coll-tile__media {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] :is(.cat-card, .coll-tile) {
+	transition: transform 200ms var(--he-ease);
+}
+[data-layout='hearth'] :is(.cat-card, .coll-tile):active {
+	transform: scale(0.98);
+}
+[data-layout='hearth'] .cat-card:focus-visible {
+	outline: 3px solid var(--he-ring);
+	outline-offset: 3px;
+}
+[data-layout='hearth'] .cat-card > span > span:first-child,
+[data-layout='hearth'] .coll-tile h2,
+[data-layout='hearth'] .side-list__cat {
+	font-family: var(--font-heading, serif);
+	font-size: 0.9375rem;
+}
+[data-layout='hearth'] .coll-tile h2 {
+	text-decoration-color: hsl(var(--primary));
+	text-underline-offset: 3px;
+}
+[data-layout='hearth'] :is(.coll-index, .coll-page) h1 {
+	padding-bottom: 0.75rem;
+	border-bottom: 3px double var(--he-rule);
+}
+[data-layout='hearth'] .coll-page .load-more {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--primary) / 0.5);
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	transition:
+		transform 150ms var(--he-ease),
+		background-color 150ms var(--he-ease),
+		border-color 150ms var(--he-ease);
+}
+[data-layout='hearth'] .coll-page .load-more:hover {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary) / 0.08);
+}
+[data-layout='hearth'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+
+/* Order confirmation and failed payment: one paper card, a double rule under the head, a ringed mark */
+[data-layout='hearth'] .order-done {
+	border-radius: 0.375rem;
+	border-color: var(--he-rule);
+	background: hsl(36 45% 97%);
+	box-shadow: none;
+}
+[data-layout='hearth'] .order-done__head {
+	background: transparent;
+	border-bottom: 3px double var(--he-rule);
+}
+[data-layout='hearth'] .order-done :is(h1, h2) {
+	font-family: var(--font-heading, serif) !important;
+	font-weight: 400;
+}
+[data-layout='hearth'] .order-done__mark {
+	box-shadow:
+		0 0 0 1px hsl(var(--success) / 0.45),
+		0 0 0 6px hsl(var(--success) / 0.08);
+	animation: he-mark-in 300ms var(--he-ease) both;
+}
+[data-layout='hearth'] .order-done--failed .order-done__mark {
+	box-shadow:
+		0 0 0 1px hsl(var(--destructive) / 0.45),
+		0 0 0 6px hsl(var(--destructive) / 0.08);
+}
+@keyframes he-mark-in {
+	from {
+		opacity: 0;
+		transform: scale(0.85);
+	}
+}
+[data-layout='hearth'] .order-done__track {
+	background: hsl(var(--muted));
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] :is(.order-done__summary, .order-done__facts) {
+	border-color: var(--he-rule);
+}
+[data-layout='hearth'] .order-done :is(a, button) {
+	border-radius: 0.25rem;
+	transition:
+		transform 150ms var(--he-ease),
+		background-color 150ms var(--he-ease),
+		color 150ms var(--he-ease);
+}
+[data-layout='hearth'] .order-done :is(a, button):active {
+	transform: scale(0.97);
+}
+
+/* Order status: a paper card with a sand head and totals, the thin rule between */
+[data-layout='hearth'] .ord-card {
+	border-radius: 0.375rem;
+	border-color: var(--he-rule);
+	background: hsl(36 45% 97%);
+}
+[data-layout='hearth'] .ord-card__head {
+	border-radius: 0.375rem 0.375rem 0 0;
+	border-color: var(--he-rule);
+	font-family: var(--font-heading, serif);
+}
+[data-layout='hearth'] .ord-card__totals {
+	border-color: var(--he-rule) !important;
+	font-family: var(--font-heading, serif);
+}
+[data-layout='hearth'] .ord-track :is(h1, h2) {
+	font-family: var(--font-heading, serif);
+	font-weight: 400;
+}
+[data-layout='hearth'] .ord-track :is(a, button) {
+	transition:
+		transform 150ms var(--he-ease),
+		opacity 150ms var(--he-ease);
+}
+[data-layout='hearth'] .ord-track :is(a, button):active {
+	transform: scale(0.97);
+}
+[data-layout='hearth'] .ord-lookup__title {
+	padding-bottom: 0.6rem;
+	border-bottom: 3px double var(--he-rule);
+}
+
+/* Phone menu: a warm panel edge, serif rows on the thin rule that lean in on hover, a terracotta sign-in */
+[data-layout='hearth'] .ed-drawer {
+	border-right-color: var(--he-rule);
+}
+[data-layout='hearth'] .ed-drawer-head {
+	border-bottom: 3px double var(--he-rule);
+}
+[data-layout='hearth'] .ed-drawer-head :is(a, span, h2) {
+	font-family: var(--font-heading, serif);
+}
+[data-layout='hearth'] .ed-drawer-user {
+	background: hsl(var(--muted));
+	border-bottom-color: var(--he-rule);
+}
+[data-layout='hearth'] .ed-drawer-label {
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+[data-layout='hearth'] .ed-drawer-link {
+	border-radius: 0;
+	border-bottom: 1px solid hsl(var(--primary) / 0.12);
+	font-family: var(--font-heading, serif);
+	font-size: 0.875rem;
+	font-weight: 500;
+	transition:
+		transform 200ms var(--he-ease),
+		background-color 200ms var(--he-ease),
+		color 200ms var(--he-ease);
+}
+[data-layout='hearth'] .ed-drawer-link:hover {
+	background: hsl(var(--muted));
+	transform: translateX(3px);
+}
+[data-layout='hearth'] .ed-drawer-link:active {
+	transform: scale(0.98);
+}
+[data-layout='hearth'] :is(.ed-drawer-link, .ed-drawer-login):focus-visible {
+	outline: 3px solid var(--he-ring);
+	outline-offset: -3px;
+}
+[data-layout='hearth'] .ed-drawer-login {
+	border-radius: 0.25rem;
+	letter-spacing: 0.04em;
+	transition:
+		transform 150ms var(--he-ease),
+		background-color 150ms var(--he-ease);
+}
+[data-layout='hearth'] .ed-drawer-login:hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='hearth'] .ed-drawer-login:active {
+	transform: scale(0.97);
+}
+
+/* Loading: sand blocks with the theme's small corners */
+[data-layout='hearth'] .skel {
+	border-radius: 0.25rem;
+	background-color: hsl(var(--muted));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='hearth']
+		:is(
+			.legal-page,
+			.faq-page,
+			.contact-page,
+			.coll-index,
+			.coll-page,
+			.ord-track,
+			.ord-lookup,
+			.order-done,
+			.order-done__mark,
+			.faq[open] > summary ~ *,
+			.skel
+		) {
+		animation: none;
+	}
+	[data-layout='hearth']
+		:is(
+			.faq > summary > span,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.contact-chip > span,
+			.contact-page button,
+			.ord-lookup button,
+			.cat-card,
+			.coll-tile,
+			.load-more,
+			.order-done a,
+			.order-done button,
+			.ord-track a,
+			.ord-track button,
+			.ed-drawer-link,
+			.ed-drawer-login
+		) {
+		transition-property: background-color, border-color, color, opacity, text-decoration-color;
+	}
+	[data-layout='hearth']
+		:is(
+			.faq > summary:active > span,
+			.contact-card:is(:hover, :active),
+			.contact-card:hover .contact-card__go,
+			.contact-chip:active > span,
+			.contact-page button:active,
+			.ord-lookup button:active,
+			.cat-card:active,
+			.coll-tile:active,
+			.load-more:active,
+			.order-done :is(a, button):active,
+			.ord-track :is(a, button):active,
+			.ed-drawer-link:is(:hover, :active),
+			.ed-drawer-login:active
+		) {
+		transform: none;
+	}
+}
+/* ---------- end of pages, orders, phone menu and loading ---------- */

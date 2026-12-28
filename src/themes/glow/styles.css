@@ -724,3 +724,485 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The same soft idiom as the bag and account: white cards on blush with a soft plum shadow, pill buttons,
+   chips and links, gentle serif headings, a rounded blush rule. Motion is 150-240 ms on transform and
+   opacity (colours ease alongside), and none of the movement under reduced motion. */
+[data-layout='glow'] {
+	--gl-card-shadow: 0 1px 3px hsl(var(--primary) / 0.08), 0 8px 24px -12px hsl(var(--primary) / 0.18);
+}
+
+/* Headings: the serif, centred where the page is a reading page. */
+[data-layout='glow']
+	:is(.legal-page__title, .faq-page .page-heading, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title, .tnf__title) {
+	font-family: var(--font-heading, serif);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: hsl(var(--foreground));
+}
+[data-layout='glow'] .ed-lh__title {
+	font-family: var(--font-heading, serif);
+	letter-spacing: -0.01em;
+}
+[data-layout='glow'] .legal-page__title {
+	text-align: center;
+}
+
+/* About and privacy: a short rounded plum rule under the title, the prose on a white card. */
+[data-layout='glow'] .legal-page__rule {
+	width: 3.5rem;
+	height: 0.375rem;
+	margin-inline: auto;
+	border: 0;
+	border-radius: 999px;
+	background: hsl(var(--primary) / 0.35);
+}
+[data-layout='glow'] .legal-page__body {
+	padding: clamp(1.25rem, 5vw, 2.5rem);
+	border-radius: var(--gl-round);
+	background: #fff;
+	box-shadow: var(--gl-card-shadow);
+	overflow-wrap: anywhere;
+}
+[data-layout='glow'] .legal-page__body h2 {
+	font-family: var(--font-heading, serif);
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .legal-page__body a {
+	color: hsl(var(--primary));
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+	transition: opacity 150ms var(--gl-ease);
+}
+[data-layout='glow'] .legal-page__body a:hover {
+	opacity: 0.75;
+}
+[data-layout='glow'] .legal-page__body li::marker {
+	color: hsl(var(--primary));
+}
+
+/* FAQs: each question a white rounded card; open, it sits on blush and the chevron turns in a plum disc. */
+[data-layout='glow'] .faq {
+	border-color: transparent;
+	border-radius: var(--gl-round);
+	background: #fff;
+	box-shadow: var(--gl-card-shadow);
+	transition:
+		transform 200ms var(--gl-ease),
+		background-color 200ms var(--gl-ease),
+		box-shadow 200ms var(--gl-ease);
+}
+[data-layout='glow'] .faq > summary {
+	border-radius: var(--gl-round);
+	transition:
+		background-color 200ms var(--gl-ease),
+		opacity 200ms var(--gl-ease);
+}
+[data-layout='glow'] .faq > summary:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .faq > summary:active {
+	opacity: 0.8;
+}
+[data-layout='glow'] .faq > summary:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='glow'] .faq[open] {
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .faq[open] > summary span:first-child {
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .faq-chevron {
+	display: grid;
+	width: 2rem;
+	height: 2rem;
+	place-items: center;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	transition:
+		transform 220ms var(--gl-ease),
+		background-color 220ms var(--gl-ease),
+		color 220ms var(--gl-ease);
+}
+[data-layout='glow'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='glow'] .faq[open] .prose {
+	color: hsl(var(--foreground) / 0.8);
+}
+
+/* Contact: rounded white cards for the ways to reach the shop, pill chips and button, soft rounded fields. */
+[data-layout='glow'] .contact-page :is(.contact-card, section.border) {
+	border-color: transparent;
+	border-radius: var(--gl-round);
+	background: #fff;
+	box-shadow: var(--gl-card-shadow);
+}
+[data-layout='glow'] .contact-card {
+	transition:
+		transform 200ms var(--gl-ease),
+		box-shadow 200ms var(--gl-ease);
+}
+[data-layout='glow'] .contact-card > span:first-child {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .contact-card :is(.contact-card__go) {
+	transition: transform 200ms var(--gl-ease);
+}
+@media (hover: hover) {
+	[data-layout='glow'] .contact-card:hover {
+		transform: translateY(-2px);
+		box-shadow:
+			0 2px 6px hsl(var(--primary) / 0.1),
+			0 16px 32px -16px hsl(var(--primary) / 0.3);
+	}
+	[data-layout='glow'] .contact-card:hover .contact-card__go {
+		transform: translateX(3px);
+	}
+}
+[data-layout='glow'] .contact-card:active {
+	transform: scale(0.98);
+}
+[data-layout='glow'] .contact-title {
+	font-family: var(--font-heading, serif);
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .contact-page form {
+	border-radius: var(--gl-round);
+}
+[data-layout='glow'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select) {
+	border-radius: 0.875rem;
+	border-color: hsl(var(--foreground) / 0.5);
+	background-color: hsl(var(--background));
+	transition: border-color 180ms var(--gl-ease);
+}
+[data-layout='glow'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='glow'] .contact-page :is(input, textarea, select):focus-visible {
+	border-color: hsl(var(--primary));
+}
+[data-layout='glow'] .contact-page :is(button, label:has(input[type='radio']), label:has(input[type='checkbox'])) {
+	border-radius: 999px;
+	transition:
+		transform 150ms var(--gl-ease),
+		background-color 150ms var(--gl-ease),
+		border-color 150ms var(--gl-ease),
+		color 150ms var(--gl-ease);
+}
+[data-layout='glow'] .contact-page :is(button, label:has(input[type='radio'])):active {
+	transform: scale(0.97);
+}
+[data-layout='glow'] .contact-page label:has(input:checked) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+[data-layout='glow'] .contact-page label:has(input:focus-visible) {
+	outline: 3px solid var(--gl-ring);
+	outline-offset: 2px;
+}
+[data-layout='glow'] .contact-page button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+
+/* Category and collection indexes: rounded inset pictures that lift a little, the name in plum when pointed at. */
+[data-layout='glow'] :is(.cat-media, .coll-tile__media, .side-list__pic) {
+	border: 0;
+	border-radius: var(--gl-round);
+	background: hsl(var(--muted));
+	box-shadow: 0 1px 2px hsl(var(--primary) / 0.06);
+	overflow: hidden;
+}
+[data-layout='glow'] .side-list__pic {
+	border-radius: 999px;
+}
+[data-layout='glow'] :is(.cat-card, .coll-tile, .side-list__cat) {
+	border-radius: var(--gl-round);
+	transition:
+		transform 220ms var(--gl-ease),
+		color 220ms var(--gl-ease);
+}
+[data-layout='glow'] :is(.cat-media, .coll-tile__media) img {
+	transition: transform 300ms var(--gl-ease);
+}
+@media (hover: hover) {
+	[data-layout='glow'] :is(.cat-card, .coll-tile):hover {
+		transform: translateY(-3px);
+		color: hsl(var(--primary));
+	}
+	[data-layout='glow'] :is(.cat-card, .coll-tile):hover :is(.cat-media, .coll-tile__media) img {
+		transform: scale(1.03);
+	}
+}
+[data-layout='glow'] :is(.cat-card, .coll-tile, .side-list__cat):active {
+	transform: scale(0.98);
+}
+[data-layout='glow'] :is(.cat-card, .coll-tile, .side-list__cat):focus-visible {
+	outline: 3px solid var(--gl-ring);
+	outline-offset: 3px;
+}
+[data-layout='glow'] .coll-page .load-more {
+	border-color: var(--gl-line);
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	transition:
+		transform 150ms var(--gl-ease),
+		background-color 150ms var(--gl-ease);
+}
+[data-layout='glow'] .coll-page .load-more:hover {
+	background: hsl(var(--primary) / 0.14);
+}
+[data-layout='glow'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+
+/* Order confirmation and failed payment: one white rounded card; the mark a soft disc with a halo. */
+[data-layout='glow'] .gb-checkout .order-done,
+[data-layout='glow'] .order-done {
+	border-color: transparent;
+	border-radius: calc(var(--gl-round) * 1.25);
+	background: #fff;
+	box-shadow: var(--gl-card-shadow);
+}
+[data-layout='glow'] .order-done__head {
+	border-color: var(--gl-line);
+	background: #fff;
+}
+[data-layout='glow'] .order-done__head :is(h1, h2) {
+	font-family: var(--font-heading, serif);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+[data-layout='glow'] .order-done__mark {
+	box-shadow: 0 0 0 0.5rem hsl(var(--success) / 0.06);
+	animation: t125-mark-glow 300ms var(--gl-ease) both;
+}
+[data-layout='glow'] .order-done--failed .order-done__mark {
+	box-shadow: 0 0 0 0.5rem hsl(var(--destructive) / 0.06);
+}
+@keyframes t125-mark-glow {
+	from {
+		opacity: 0;
+		transform: scale(0.85);
+	}
+}
+[data-layout='glow'] .order-done__track {
+	border-color: var(--gl-line);
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .order-done__track .rounded-full {
+	border-radius: 999px;
+}
+[data-layout='glow'] :is(.order-done__summary, .order-done__facts) {
+	border-color: var(--gl-line);
+}
+[data-layout='glow'] .order-done__facts > * {
+	border-color: var(--gl-line);
+}
+[data-layout='glow'] .order-done__summary img {
+	border-radius: 0.875rem;
+}
+[data-layout='glow'] .order-done :is(a, button):is(.rounded-md, .rounded-lg, .rounded, .ed-btn-base, [class*='btn']) {
+	border-radius: 999px;
+}
+[data-layout='glow'] .order-done :is(a, button) {
+	transition:
+		transform 150ms var(--gl-ease),
+		opacity 150ms var(--gl-ease),
+		background-color 150ms var(--gl-ease);
+}
+[data-layout='glow'] .order-done :is(a, button):active {
+	transform: scale(0.97);
+}
+
+/* Order status: the card rounded, its head and totals on blush. */
+[data-layout='glow'] .ord-card {
+	border-color: transparent;
+	border-radius: var(--gl-round);
+	background: #fff;
+	box-shadow: var(--gl-card-shadow);
+}
+[data-layout='glow'] .ord-card__head {
+	border-color: var(--gl-line);
+	border-radius: var(--gl-round) var(--gl-round) 0 0;
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .ord-card__totals {
+	border-color: var(--gl-line) !important;
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .ord-card img {
+	border-radius: 0.875rem;
+}
+[data-layout='glow'] .ord-track :is(a, button) {
+	transition:
+		transform 150ms var(--gl-ease),
+		opacity 150ms var(--gl-ease);
+}
+[data-layout='glow'] .ord-track :is(a, button):active {
+	transform: scale(0.97);
+}
+
+/* Order lookup: a white card, soft rounded fields, a pill button. */
+[data-layout='glow'] .ord-lookup {
+	margin-block: 2rem;
+	min-height: auto;
+	border-radius: calc(var(--gl-round) * 1.25);
+	background: #fff;
+	box-shadow: var(--gl-card-shadow);
+}
+[data-layout='glow'] .ord-lookup :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), select) {
+	min-height: 2.75rem;
+	border-radius: 0.875rem;
+	border-color: hsl(var(--foreground) / 0.5);
+	transition: border-color 180ms var(--gl-ease);
+}
+[data-layout='glow'] .ord-lookup input:hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='glow'] .ord-lookup button {
+	border-radius: 999px;
+	transition:
+		transform 150ms var(--gl-ease),
+		background-color 150ms var(--gl-ease);
+}
+[data-layout='glow'] .ord-lookup button:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='glow'] .ord-lookup button:active {
+	transform: scale(0.97);
+}
+
+/* Phone menu: a softly rounded drawer, the guest panel on blush, pill links that nudge when pointed at. */
+[data-layout='glow'] .ed-drawer {
+	border-color: var(--gl-line);
+	border-radius: 0 calc(var(--gl-round) * 1.25) calc(var(--gl-round) * 1.25) 0;
+	box-shadow: 0 24px 48px -20px hsl(var(--primary) / 0.35);
+}
+[data-layout='glow'] .ed-drawer-head {
+	border-color: var(--gl-line);
+}
+[data-layout='glow'] .ed-drawer-user {
+	margin: 0.5rem 0.75rem;
+	border: 0;
+	border-radius: var(--gl-round);
+	background: hsl(var(--muted));
+}
+[data-layout='glow'] .ed-drawer-label {
+	color: hsl(var(--primary));
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+[data-layout='glow'] .ed-drawer-link {
+	border-radius: 999px;
+	transition:
+		transform 180ms var(--gl-ease),
+		background-color 180ms var(--gl-ease),
+		color 180ms var(--gl-ease);
+}
+[data-layout='glow'] .ed-drawer-link:hover {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+	transform: translateX(2px);
+}
+[data-layout='glow'] .ed-drawer-link:active {
+	transform: scale(0.98);
+}
+[data-layout='glow'] .ed-drawer-link:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='glow'] .ed-drawer-login {
+	border-radius: 999px;
+	transition:
+		transform 150ms var(--gl-ease),
+		background-color 150ms var(--gl-ease);
+}
+[data-layout='glow'] .ed-drawer-login:hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='glow'] .ed-drawer-login:active {
+	transform: scale(0.97);
+}
+
+/* Loading: blush blocks with the theme's soft corners. */
+[data-layout='glow'] .skel {
+	border-radius: 0.875rem;
+	background: hsl(var(--primary) / 0.08);
+}
+
+/* Missing page title: the serif, in plum under the blush disc. */
+[data-layout='glow'] .tnf__title {
+	color: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='glow']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.cat-card,
+			.coll-tile,
+			.side-list__cat,
+			.cat-media img,
+			.coll-tile__media img,
+			.load-more,
+			.order-done a,
+			.order-done button,
+			.ord-track a,
+			.ord-track button,
+			.ord-lookup button,
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.contact-page button,
+			.contact-page label,
+			.legal-page__body a
+		) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear,
+			opacity 150ms linear;
+	}
+	[data-layout='glow']
+		:is(
+			.faq[open] .faq-chevron,
+			.contact-card,
+			.contact-card .contact-card__go,
+			.cat-card,
+			.coll-tile,
+			.side-list__cat,
+			.cat-media img,
+			.coll-tile__media img,
+			.load-more,
+			.order-done a,
+			.order-done button,
+			.ord-track a,
+			.ord-track button,
+			.ord-lookup button,
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.contact-page button,
+			.contact-page label
+		):is(*, :hover, :active) {
+		transform: none;
+	}
+	[data-layout='glow'] .order-done__mark {
+		animation: none;
+	}
+	[data-layout='glow'] .skel {
+		animation: none;
+	}
+}

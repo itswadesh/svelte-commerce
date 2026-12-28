@@ -36,7 +36,7 @@
 
 <StructuredData schema={faqSchema} />
 
-<div class="page-width py-10 md:py-16">
+<div class="faq-page page-width py-10 md:py-16">
 	<div class="mx-auto max-w-3xl">
 		<h1 class="mb-8 text-center page-heading">Frequently asked questions</h1>
 

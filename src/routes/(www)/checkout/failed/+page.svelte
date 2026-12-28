@@ -51,8 +51,8 @@
 		<CheckoutHeader step={3} />
 
 		<div class="mx-auto flex max-w-2xl flex-col gap-6">
-			<div class="rounded-lg border border-border bg-card p-6 text-center sm:p-8">
-				<div class="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-destructive/10">
+			<div class="order-done order-done--failed rounded-lg border border-border bg-card p-6 text-center sm:p-8">
+				<div class="order-done__mark mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-destructive/10">
 					<AlertCircle class="size-7 text-destructive" aria-hidden="true" />
 				</div>
 				<h1 class="page-heading">Payment not completed</h1>

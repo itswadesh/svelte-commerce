@@ -899,3 +899,565 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The static pages, the catalogue indexes, the order pages, the phone menu and the loading blocks in the
+   same editorial idiom as the rest of the theme: heavy capitals for titles, spaced small capitals for
+   labels, square corners, a 2 px ink rule over each card instead of a box, and black square buttons. */
+[data-layout='runway']
+	:is(
+		.legal-page__title,
+		.faq-page .page-heading,
+		.contact-page .page-heading,
+		.ord-lookup__title,
+		.order-done .page-heading,
+		.coll-index h1,
+		.coll-page h1
+	) {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	font-size: clamp(1.5rem, 6vw, 2.75rem);
+	line-height: 1;
+	overflow-wrap: anywhere;
+}
+[data-layout='runway'] :is(.ord-lookup__title, .order-done .page-heading) {
+	font-size: clamp(1.375rem, 5vw, 2.25rem);
+}
+
+/* Static pages: a short ink bar under the title, prose with capitals for its headings and ink links. */
+[data-layout='runway'] .legal-page__rule {
+	width: 3rem;
+	border-top-width: 3px;
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .legal-page__body :is(h2, h3) {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+[data-layout='runway'] :is(.legal-page__body, .faq, .contact-page header) a {
+	color: var(--rw-ink);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	transition: opacity 180ms var(--rw-ease);
+}
+[data-layout='runway'] :is(.legal-page__body, .faq, .contact-page header) a:hover {
+	opacity: 0.7;
+}
+[data-layout='runway'] .legal-page__body li::marker {
+	color: var(--rw-ink);
+}
+
+/* FAQs: hairline rows under one ink rule; the chevron turns and the row darkens as it opens. */
+[data-layout='runway'] .faq-page .space-y-4 {
+	border-top: 2px solid var(--rw-ink);
+}
+[data-layout='runway'] .faq-page .space-y-4 > * + * {
+	margin-top: 0;
+}
+[data-layout='runway'] .faq {
+	border-radius: 0;
+	border-width: 0 0 1px;
+	border-color: hsl(var(--foreground) / 0.14);
+	background: transparent;
+	box-shadow: none;
+}
+[data-layout='runway'] .faq > summary {
+	min-height: 3.5rem;
+	padding-inline: 0.25rem;
+	list-style: none;
+	transition:
+		background-color 200ms var(--rw-ease),
+		transform 200ms var(--rw-ease);
+}
+[data-layout='runway'] .faq > summary::-webkit-details-marker {
+	display: none;
+}
+[data-layout='runway'] .faq > summary > span:first-child {
+	font-size: 0.9375rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+[data-layout='runway'] .faq > summary:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='runway'] .faq > summary:active {
+	transform: scale(0.99);
+}
+[data-layout='runway'] .faq > summary:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='runway'] .faq > div {
+	padding-inline: 0.25rem;
+}
+[data-layout='runway'] .faq-chevron {
+	color: var(--rw-ink);
+	transition: transform 220ms var(--rw-ease);
+}
+[data-layout='runway'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+}
+[data-layout='runway'] .faq[open] > summary {
+	box-shadow: inset 3px 0 0 var(--rw-ink);
+}
+
+/* Contact: ruled cards, square fields and topic chips that fill with ink when chosen. */
+[data-layout='runway'] .contact-page :is(.rounded-lg.border, .contact-card) {
+	border-radius: 0;
+	border-width: 0;
+	border-top: 2px solid var(--rw-ink);
+	background: transparent;
+	box-shadow: none;
+}
+[data-layout='runway'] .contact-card {
+	border-top-width: 1px;
+	border-bottom: 1px solid hsl(var(--foreground) / 0.14);
+	transition:
+		background-color 200ms var(--rw-ease),
+		transform 200ms var(--rw-ease);
+}
+[data-layout='runway'] .contact-card .rounded-full {
+	border-radius: 0;
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .contact-card:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='runway'] .contact-card:active {
+	transform: scale(0.99);
+}
+[data-layout='runway'] .contact-card .contact-card__go {
+	color: var(--rw-ink);
+	transition: transform 200ms var(--rw-ease);
+}
+[data-layout='runway'] .contact-card:hover .contact-card__go {
+	transform: translateX(3px);
+}
+[data-layout='runway'] .contact-title {
+	font-family: var(--font-heading);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+}
+[data-layout='runway'] .contact-page label:not(.contact-chip) {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+[data-layout='runway'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea) {
+	min-height: 2.75rem;
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.5);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--rw-ease);
+}
+[data-layout='runway'] :is(.contact-page, .ord-lookup) :is(input, textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='runway'] :is(.contact-page, .ord-lookup) :is(input, textarea):focus-visible {
+	border-color: var(--rw-ink);
+	outline: 3px solid var(--rw-ring);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+[data-layout='runway'] :is(.contact-page, .ord-lookup) :is(input, textarea).border-destructive {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='runway'] .contact-chip > span {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.5);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	cursor: pointer;
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		border-color 180ms var(--rw-ease),
+		transform 180ms var(--rw-ease);
+}
+[data-layout='runway'] .contact-chip:hover > span {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .contact-chip:active > span {
+	transform: scale(0.97);
+}
+[data-layout='runway'] .contact-chip input:focus-visible + span {
+	outline: 3px solid var(--rw-ring);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* Buttons on these pages: black squares in small capitals whatever accent the store picked. */
+[data-layout='runway'] :is(.contact-page, .faq-page, .ord-lookup, .ord-track, .order-done, .coll-page) .ed-btn-base {
+	border-radius: 0;
+	font-family: var(--font-heading);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	box-shadow: none;
+	transition:
+		transform 160ms var(--rw-ease),
+		opacity 160ms var(--rw-ease),
+		background-color 160ms var(--rw-ease),
+		color 160ms var(--rw-ease),
+		border-color 160ms var(--rw-ease);
+}
+[data-layout='runway'] :is(.contact-page, .faq-page, .ord-lookup, .ord-track, .order-done, .coll-page) .ed-btn-base.bg-primary:not(:disabled) {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] :is(.contact-page, .faq-page, .ord-lookup, .ord-track, .order-done, .coll-page) .ed-btn-base.bg-primary:not(:disabled):hover {
+	background: color-mix(in srgb, var(--rw-ink) 82%, white);
+}
+[data-layout='runway'] :is(.contact-page, .faq-page, .ord-lookup, .ord-track, .order-done, .coll-page) .ed-btn-base.border:not(.bg-primary) {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] :is(.contact-page, .faq-page, .ord-lookup, .ord-track, .order-done, .coll-page) .ed-btn-base:not(:disabled):active {
+	transform: scale(0.97);
+	opacity: 0.85;
+}
+
+/* Catalogue indexes: square pictures that lean in on hover, names in spaced small capitals. */
+[data-layout='runway'] :is(.cat-card, .coll-tile, .cat-media, .coll-tile__media, .side-list__pic) {
+	border-radius: 0;
+}
+[data-layout='runway'] .coll-tile__media {
+	border-width: 0;
+}
+[data-layout='runway'] :is(.cat-media, .coll-tile__media) img {
+	transition:
+		transform 300ms var(--rw-ease),
+		opacity 300ms var(--rw-ease);
+}
+[data-layout='runway'] :is(.cat-card, .coll-tile):hover :is(.cat-media, .coll-tile__media) img {
+	transform: scale(1.03);
+}
+[data-layout='runway'] :is(.cat-card, .coll-tile) {
+	transition:
+		transform 180ms var(--rw-ease),
+		opacity 180ms var(--rw-ease);
+}
+[data-layout='runway'] :is(.cat-card, .coll-tile):active {
+	transform: scale(0.98);
+	opacity: 0.85;
+}
+[data-layout='runway'] :is(.cat-card, .coll-tile):focus-visible {
+	outline: 3px solid var(--rw-ring);
+	outline-offset: 2px;
+}
+[data-layout='runway'] :is(.cat-card .text-sm, .coll-tile h2) {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-weight: 700;
+	font-size: 0.75rem;
+}
+[data-layout='runway'] .side-list__cat {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	transition:
+		background-color 180ms var(--rw-ease),
+		transform 180ms var(--rw-ease);
+}
+[data-layout='runway'] .side-list__cat:active {
+	transform: scale(0.98);
+}
+[data-layout='runway'] .coll-page .load-more {
+	border-radius: 0;
+	border-color: var(--rw-ink);
+	color: var(--rw-ink);
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		transform 160ms var(--rw-ease),
+		opacity 160ms var(--rw-ease);
+}
+[data-layout='runway'] .coll-page .load-more:hover {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+
+/* Order confirmation and failed payment: a ruled card, a square ink mark, square steps in ink. */
+[data-layout='runway'] .order-done {
+	border-radius: 0;
+	border-width: 0;
+	border-top: 3px solid var(--rw-ink);
+	background: transparent;
+	box-shadow: none;
+}
+[data-layout='runway'] .order-done :is(.order-done__head, .order-done__track, .order-done__summary, .order-done__facts, .order-done__facts > div) {
+	border-color: hsl(var(--foreground) / 0.14);
+	background: transparent;
+}
+[data-layout='runway'] .order-done :is(.rounded-full, .order-done__mark) {
+	border-radius: 0;
+}
+[data-layout='runway'] .order-done__mark {
+	background: var(--rw-ink);
+}
+[data-layout='runway'] .order-done__mark svg {
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .order-done--failed .order-done__mark {
+	background: hsl(var(--destructive));
+}
+[data-layout='runway'] .order-done--failed .order-done__mark svg {
+	color: hsl(var(--destructive-foreground));
+}
+[data-layout='runway'] .order-done__head .rounded-full.border {
+	border-color: var(--rw-ink);
+	color: var(--rw-ink);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+[data-layout='runway'] .order-done__track .bg-border {
+	background: hsl(var(--foreground) / 0.14);
+}
+[data-layout='runway'] .order-done__track :is(.bg-primary) {
+	background: var(--rw-ink);
+}
+[data-layout='runway'] .order-done__track .border-primary {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .order-done__track .text-primary {
+	color: var(--rw-ink);
+}
+[data-layout='runway'] .order-done__track .text-primary-foreground {
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .order-done__track span {
+	font-size: 0.625rem;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+[data-layout='runway'] :is(.order-done__summary h2, .order-done__facts h3, .ord-card h2, .ord-card h3) {
+	font-family: var(--font-heading);
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+}
+[data-layout='runway'] .order-done__summary h2 {
+	padding-bottom: 0.625rem;
+	border-bottom: 1px solid var(--rw-ink);
+}
+[data-layout='runway'] .order-done__facts .text-primary {
+	color: var(--rw-ink);
+}
+[data-layout='runway'] .order-done :is(.order-done__summary, .order-done__head) a {
+	transition: opacity 180ms var(--rw-ease);
+}
+[data-layout='runway'] .order-done :is(.order-done__summary, .order-done__head) a:hover {
+	opacity: 0.7;
+}
+
+/* Order status and lookup */
+[data-layout='runway'] .ord-card {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.14);
+	border-top: 3px solid var(--rw-ink);
+	box-shadow: none;
+}
+[data-layout='runway'] .ord-card :is(.rounded-lg, .rounded-md) {
+	border-radius: 0;
+}
+[data-layout='runway'] :is(.ord-card__head, .ord-card__totals) {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.14);
+}
+[data-layout='runway'] .ord-card__head {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-size: 0.75rem;
+}
+[data-layout='runway'] .ord-card__totals {
+	font-weight: 700;
+}
+[data-layout='runway'] .ord-card a {
+	transition: opacity 180ms var(--rw-ease);
+}
+[data-layout='runway'] .ord-card a:hover {
+	opacity: 0.7;
+}
+[data-layout='runway'] .ord-lookup label {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+
+/* Phone menu: paper with hairline rows, small capitals, the sign-in a black square. */
+[data-layout='runway'] .ed-drawer {
+	border-color: var(--rw-ink);
+	box-shadow: none;
+}
+[data-layout='runway'] :is(.ed-drawer-head, .ed-drawer-user, .ed-drawer-foot) {
+	border-color: hsl(var(--foreground) / 0.14);
+}
+[data-layout='runway'] .ed-drawer-head {
+	border-bottom: 2px solid var(--rw-ink);
+}
+[data-layout='runway'] .ed-drawer-user {
+	background: hsl(var(--muted));
+}
+[data-layout='runway'] .ed-drawer-label {
+	font-size: 0.625rem;
+	color: hsl(var(--foreground) / 0.72);
+	text-transform: uppercase;
+	letter-spacing: var(--rw-track);
+}
+[data-layout='runway'] :is(.ed-drawer-link, .ed-drawer-signout) {
+	border-radius: 0;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	font-weight: 700;
+	box-shadow: inset 0 -1px 0 hsl(var(--foreground) / 0.08);
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		transform 180ms var(--rw-ease),
+		opacity 180ms var(--rw-ease);
+}
+[data-layout='runway'] .ed-drawer-link:hover {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] :is(.ed-drawer-link, .ed-drawer-signout, .ed-drawer-login):active {
+	transform: scale(0.98);
+	opacity: 0.85;
+}
+[data-layout='runway'] :is(.ed-drawer-link, .ed-drawer-signout, .ed-drawer-login):focus-visible {
+	outline: 3px solid var(--rw-ring);
+	outline-offset: -3px;
+}
+[data-layout='runway'] .ed-drawer-login {
+	border-radius: 0;
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	transition:
+		background-color 180ms var(--rw-ease),
+		transform 180ms var(--rw-ease),
+		opacity 180ms var(--rw-ease);
+}
+[data-layout='runway'] .ed-drawer-login:hover {
+	background: color-mix(in srgb, var(--rw-ink) 82%, white);
+}
+[data-layout='runway'] .ed-drawer-login:focus-visible {
+	outline-color: var(--rw-paper);
+}
+
+/* Loading blocks: square, a quiet ink tint. */
+[data-layout='runway'] .skel {
+	border-radius: 0;
+	background: hsl(var(--foreground) / 0.08);
+}
+
+/* Missing page title, in step with its code. */
+[data-layout='runway'] .tnf__title {
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='runway']
+		:is(
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.contact-chip > span,
+			.cat-card,
+			.coll-tile,
+			.cat-media img,
+			.coll-tile__media img,
+			.side-list__cat,
+			.load-more,
+			.ed-drawer-link,
+			.ed-drawer-signout,
+			.ed-drawer-login,
+			.legal-page__body a
+		) {
+		transition:
+			background-color 150ms linear,
+			color 150ms linear,
+			border-color 150ms linear,
+			opacity 150ms linear;
+	}
+	[data-layout='runway'] :is(.contact-page, .faq-page, .ord-lookup, .ord-track, .order-done, .coll-page) .ed-btn-base {
+		transition:
+			background-color 150ms linear,
+			color 150ms linear,
+			opacity 150ms linear;
+	}
+	[data-layout='runway']
+		:is(
+			.faq > summary,
+			.contact-card,
+			.contact-chip > span,
+			.cat-card,
+			.coll-tile,
+			.side-list__cat,
+			.load-more,
+			.ed-drawer-link,
+			.ed-drawer-signout,
+			.ed-drawer-login,
+			.ed-btn-base
+		):active,
+	[data-layout='runway'] .contact-card:hover .contact-card__go,
+	[data-layout='runway'] :is(.cat-card, .coll-tile):hover :is(.cat-media, .coll-tile__media) img {
+		transform: none;
+	}
+	[data-layout='runway'] .faq[open] .faq-chevron {
+		transition: none;
+	}
+	[data-layout='runway'] .skel {
+		animation: none;
+	}
+	[data-layout='runway'] .order-done__head .motion-safe\:animate-ping {
+		animation: none;
+	}
+}
+
+/* The categories index title has no class of its own: it is the heading beside the card grid. */
+[data-layout='runway'] .container > h1:has(~ :is(.cat-grid, section, div) .cat-card, ~ .cat-grid) {
+	text-transform: uppercase;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	font-size: clamp(1.5rem, 6vw, 2.75rem);
+	line-height: 1;
+}
+/* The order email box and the failed page's empty-bag card keep the theme's square corners. */
+[data-layout='runway'] .order-done__facts .rounded-radius {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.14);
+	background: transparent;
+}
+[data-layout='runway'] .gb-checkout main :is(.rounded-lg, .rounded-radius, .rounded-md):has(.ed-btn-base) {
+	border-radius: 0;
+}
+[data-layout='runway'] .gb-checkout main .ed-btn-base:not(.w-9) {
+	border-radius: 0;
+}
