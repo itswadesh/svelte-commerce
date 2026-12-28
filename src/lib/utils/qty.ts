@@ -23,6 +23,7 @@ export function typedStep(raw: string, min: number, max: number, last: number): 
 type Line = {
 	id?: unknown
 	productId?: unknown
+	variantId?: unknown
 	qty?: unknown
 	minQuantity?: unknown
 	variantMinQuantity?: unknown
@@ -104,40 +105,61 @@ function linePackMin(line: Line): number | null {
 	return setMin(line?.packMinQuantity) ?? setMin(line?.pack_min_quantity)
 }
 
+/** How many units one of a bag line holds: its pack's units, or 1 for a line sold singly. */
+function lineUnits(line: Line): number {
+	return Math.max(1, Math.floor(Number(line?.packUnits) || 1))
+}
+
+/** A bag line's quantity in units: packs × units on a line bought by the pack. */
+function unitsHeld(line: Line): number {
+	return (Number(line?.qty) || 0) * lineUnits(line)
+}
+
+/** A minimum counted in units, as whole packs of this line: one Pack of 12 meets a minimum of 2. */
+function inPacks(units: number, line: Line): number {
+	return Math.max(1, Math.ceil(units / lineUnits(line)))
+}
+
 /**
- * The lowest a bag line can be set to while it stays in the bag. The nearest minimum set governs it:
- * the pack's own, then the variant's own (D592), which hold for this line whatever the others hold,
- * then the product's, which counts every variant of the product as checkout does, so a line beside
- * another size of the same product can go lower.
+ * The lowest a bag line can be set to while it stays in the bag. The nearest minimum set governs it,
+ * as the engine counts it (minimumOf): the pack's own, in packs, for this line alone; then the
+ * variant's own (D592), in units, over that variant's lines no pack minimum governs; then the
+ * product's, in units, over every line of the product no nearer minimum governs, so a line beside
+ * another size of the same product can go lower. A line bought by the pack meets a minimum in units
+ * with enough whole packs, so a Pack of 12 under a Single minimum of 2 goes down to one.
  */
 export function lineFloor(line: Line, lines: Line[] = []): number {
 	const pack = linePackMin(line)
 	if (pack !== null) return pack
+	const others = lines.filter((l) => l?.id !== line.id && linePackMin(l) === null)
 	// Read raw: a variant's 1 replaces the product's minimum, and the connector sends null for none.
 	const own = setMin(line?.variantMinQuantity)
-	if (own !== null) return own
+	if (own !== null) {
+		const held = others
+			.filter((l) => line.variantId != null && String(l?.variantId) === String(line.variantId))
+			.reduce((n, l) => n + unitsHeld(l), 0)
+		return inPacks(own - held, line)
+	}
 	const min = minQtyOf(line)
 	if (min === 1) return 1
 	// Only lines the product's minimum also governs count toward it, each in units.
-	const others = lines
-		.filter(
-			(l) =>
-				l?.id !== line.id &&
-				String(l?.productId) === String(line.productId) &&
-				linePackMin(l) === null &&
-				setMin(l?.variantMinQuantity) === null
-		)
-		.reduce((n, l) => n + (Number(l?.qty) || 0) * Math.max(1, Math.floor(Number(l?.packUnits) || 1)), 0)
-	return Math.max(1, min - others)
+	const held = others
+		.filter((l) => String(l?.productId) === String(line.productId) && setMin(l?.variantMinQuantity) === null)
+		.reduce((n, l) => n + unitsHeld(l), 0)
+	return inPacks(min - held, line)
 }
 
-/** What a bag line says under its title: the minimum that governs it, nearest first. */
+/**
+ * What a bag line says under its title: the minimum that governs it, nearest first, in the line's
+ * own count. A variant's or product's minimum is in units, so a line bought by the pack says how many
+ * packs reach it, and nothing when one does.
+ */
 export function lineMinLabel(line: Line & { minQuantityMixed?: unknown }): string {
 	const pack = linePackMin(line)
 	if (pack !== null) return pack > 1 ? `Minimum order: ${pack}` : ''
 	const own = setMin(line?.variantMinQuantity)
-	if (own !== null) return own > 1 ? `Minimum order: ${own}` : ''
-	const product = minQtyOf(line)
+	if (own !== null) return inPacks(own, line) > 1 ? `Minimum order: ${inPacks(own, line)}` : ''
+	const product = inPacks(minQtyOf(line), line)
 	if (product === 1) return ''
 	return `Minimum order: ${product}${line?.minQuantityMixed === true ? ', in any mix' : ''}`
 }
