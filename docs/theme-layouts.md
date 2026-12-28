@@ -68,10 +68,10 @@ Garden Bazaar and Aurum become `data-theme`; a built premium layout becomes `the
 default theme, whatever the store payload says. The shell, the product gallery and the error pages read
 `theme.layout`; nothing else works a layout out.
 
-**Full themes** (`full: true` in `theme.json`, Heirloom first) are drawn only when the engine names them, never guessed
+**Full themes** (`full: true` in `theme.json`: Heirloom, then Runway from 28 Dec 2026) are drawn only when the engine names them, never guessed
 from colours or faces. The engine activates them in the same store slot as Garden Bazaar and Aurum after
 a granted request, lays the theme's own tokens over the store's while it is on show, and switches back to
-Default. The other eight still fall back to their token signature for stores that copied one into their
+Default. The other seven still fall back to their token signature for stores that copied one into their
 home page before the engine named them; each drops its `signature` and sets `full: true` in its `theme.json` (and joins
 `fullPremium` in the engine) when its layout covers every page.
 
@@ -130,7 +130,15 @@ The jeweller's vitrine: a centred, spaced wordmark, gold hairlines instead of bo
   links on a ruled row; legal line centred.
 - Phone bar: quiet panel, a gold mark over the current page.
 
-### 2. Runway (fashion) - built
+### 2. Runway (fashion) - full, the second pattern
+
+Full since 28 Dec 2026 (phase 2a): no signature, activated by the engine for a granted store, its own
+missing page (`NotFound.svelte`, a lookbook page with the number in giant heavy capitals), and its
+own dress for the product page (square size boxes that fill with ink, plain price and stock lines, a tall
+black add button, ink hairlines on the accordions, the phone buy bar as a black band), the listing (square
+quick filters, no box round the picture, the phone Sort / Filter bar as a black band) and the bag (ink free
+delivery line, unboxed suggestions). A store that copied Runway's home page before then and has not
+activated it no longer wears the layout from its colours alone.
 
 Editorial black and white; the picture is the page. Two of its parts need markup an option picks
 (the filter drawer, the stacked gallery), so `options` in `src/themes/runway/theme.json`

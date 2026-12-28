@@ -229,13 +229,8 @@
 		"id": "runway",
 		"name": "Runway",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "montserrat",
-			"body_font": "inter",
-			"background": "#ffffff",
-			"accent": "#0b0b0b"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"list_filters_desktop": "drawer",
 			"pdp_gallery": "grid"

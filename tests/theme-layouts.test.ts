@@ -3,6 +3,7 @@ import { BUILT_LAYOUTS, FULL_THEMES, themeLayout, withLayoutOptions } from '../s
 
 const heirloom = { heading_font: 'cormorant-garamond', body_font: 'lato', background: '#15120E', accent: '#c9a45c', radius: 'none' }
 const runway = { heading_font: 'montserrat', body_font: 'inter', background: '#ffffff', accent: '#0b0b0b' }
+const ribbon = { heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' }
 
 describe('themeLayout', () => {
 	it('is the plain layout without settings', () => {
@@ -10,19 +11,22 @@ describe('themeLayout', () => {
 		expect(themeLayout({})).toBeNull()
 	})
 	it('names a built layout from its signature', () => {
-		expect(themeLayout(runway)).toBe('runway')
+		expect(themeLayout(ribbon)).toBe('ribbon')
 	})
 	it('drops the layout once the store changed part of the signature', () => {
-		expect(themeLayout({ ...runway, accent: '#b08d57' })).toBeNull()
-		expect(themeLayout({ ...runway, heading_font: 'playfair-display' })).toBeNull()
+		expect(themeLayout({ ...ribbon, accent: '#b08d57' })).toBeNull()
+		expect(themeLayout({ ...ribbon, heading_font: 'playfair-display' })).toBeNull()
 	})
 	it('never guesses a full theme from its colours and faces', () => {
 		for (const id of FULL_THEMES) expect(BUILT_LAYOUTS).toContain(id)
 		expect(themeLayout(heirloom)).toBeNull()
 		expect(themeLayout({ ...heirloom, store_theme: 'heirloom' })).toBe('heirloom')
+		expect(FULL_THEMES).toContain('runway')
+		expect(themeLayout(runway)).toBeNull()
 	})
 	it('lets a preview name win over the signature of another theme', () => {
-		expect(themeLayout({ ...runway, store_theme: 'heirloom' })).toBe('heirloom')
+		expect(themeLayout({ ...ribbon, store_theme: 'heirloom' })).toBe('heirloom')
+		expect(themeLayout({ ...ribbon, store_theme: 'runway' })).toBe('runway')
 		expect(themeLayout({ ...heirloom, store_theme: 'aurum' })).toBeNull()
 	})
 	it('follows the engine when it names the theme', () => {
@@ -34,8 +38,9 @@ describe('themeLayout', () => {
 		expect(themeLayout(garnet)).toBe('garnet')
 		expect(themeLayout({ store_theme: 'Garnet' })).toBe('garnet')
 		expect(themeLayout({ ...garnet, accent: '#7a1520' })).toBeNull()
-		// Runway shares the white ground; only Garnet's wine and faces make it Garnet. Runway's own faces name Runway.
-		expect(themeLayout({ ...garnet, heading_font: 'montserrat', body_font: 'inter', accent: '#0b0b0b' })).toBe('runway')
+		// Runway shares the white ground; only Garnet's wine and faces make it Garnet. Runway's own faces name
+		// nothing now that Runway is a full theme (28 Dec 2026): only the engine names it.
+		expect(themeLayout({ ...garnet, heading_font: 'montserrat', body_font: 'inter', accent: '#0b0b0b' })).toBeNull()
 	})
 	it('leaves a premium theme without a built layout as it is today', () => {
 		expect(themeLayout({ store_theme: 'a-theme-with-no-layout' })).toBeNull()
@@ -63,15 +68,16 @@ describe('themeLayout', () => {
 		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBe('ribbon')
 		expect(themeLayout({ store_theme: 'ribbon' })).toBe('ribbon')
 	})
-	it('names Runway from its signature', () => {
-		expect(themeLayout(runway)).toBe('runway')
-		expect(themeLayout({ ...runway, background: '#fafafa' })).toBeNull()
+	it('draws Runway only when the engine names it, as a full theme', () => {
+		expect(themeLayout(runway)).toBeNull()
+		expect(themeLayout({ store_theme: 'runway' })).toBe('runway')
+		expect(themeLayout({ ...heirloom, store_theme: 'runway' })).toBe('runway')
 	})
 })
 
 describe('withLayoutOptions', () => {
 	it('gives Runway its filter drawer and stacked pictures over the store choice', () => {
-		const out = withLayoutOptions({ ...runway, list_filters_desktop: 'sidebar', pdp_gallery: 'carousel', radius: 'none' })
+		const out = withLayoutOptions({ ...runway, store_theme: 'runway', list_filters_desktop: 'sidebar', pdp_gallery: 'carousel', radius: 'none' })
 		expect(out).toMatchObject({ list_filters_desktop: 'drawer', pdp_gallery: 'grid', radius: 'none' })
 	})
 	it('gives Market Day its add buttons, phone bar and side list', () => {
