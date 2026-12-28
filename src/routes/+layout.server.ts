@@ -18,6 +18,8 @@ import { withThemeOptions } from '$lib/theme/registry.js'
 import { services } from 'kitcommerce.config'
 import { endThemePreview, previewThemeSettings, themePreviewFrom } from '$lib/server/theme-preview'
 import { signedInFromMeCookie } from '$lib/core/utils/session-cookie'
+import { endFestivalPreview, festivalLook, festivalPreview, festivalPreviewFrom, type FestivalManifest } from '$lib/server/festival'
+import { editorOrigin } from '$lib/composer/editor-bridge'
 
 const NO_TRADE = { companies: false, dealers: false }
 
@@ -40,11 +42,15 @@ export async function load(event: any) {
 	// A theme preview the panel opened in its own tab (theme-preview.ts): its key, from this browser's
 	// cookie, stands in for the published theme settings on every page of the visit.
 	const themeKey = event.cookies ? themePreviewFrom(event.cookies) : null
+	// Festival Mode's private preview (festival.ts): its key from the address or this browser's cookie.
+	const festivalKey = event.cookies && event.request?.url ? festivalPreviewFrom(event) : null
+	const storeId = gocommerceStore(host.replace(/:\d+$/, ''))
+	const liveFestival = () => pluginOn('festival').then((on) => (on ? festivalLook(gocommerceEngine(), storeId) : null))
 	// Everything this load asks the engine for goes out at once: each is remembered per host for
 	// half a minute or a minute, so a quiet store's visitor mostly meets them all cold, and awaiting
 	// the page list and the trade offer after the rest put two more engine round trips in front of
 	// every page's first byte.
-	const [data, previewedSettings, chrome, cmsPages, cmsTitles, trade, app] = await Promise.all([
+	const [data, previewedSettings, chrome, cmsPages, cmsTitles, trade, app, festivalRead] = await Promise.all([
 		layoutServer(event).catch((e: unknown) => {
 			const message = (e as { message?: string } | null | undefined)?.message || ''
 			if (/not found|404/i.test(message)) throw error(404, 'Store not found')
@@ -66,8 +72,43 @@ export async function load(event: any) {
 		pluginOn('b2b').then((on) => (on ? tradeOffer(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))) : NO_TRADE)),
 		// Whether the footer offers the store's Android app: only once it has a build and the footer
 		// switch is on. Remembered per store for a minute and given 1.5 s, so it never holds a page long.
-		storeApp(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, '')))
+		storeApp(gocommerceEngine(), gocommerceStore(host.replace(/:\d+$/, ''))),
+		// The festive look live now (GoCommerce ext/festival), asked only while the store has it switched
+		// on, so a store without it makes no request and draws nothing; a preview asks with its key.
+		festivalKey ? festivalPreview(gocommerceEngine(), storeId, festivalKey) : liveFestival()
 	])
+	// A key the engine refused (expired, another store's) ends the preview: the visit is the live store.
+	let festival: FestivalManifest | null = festivalRead === false ? null : festivalRead
+	const festivalPreviewing = !!festivalKey && festivalRead !== false
+	if (festivalKey && !festivalPreviewing) {
+		endFestivalPreview(event)
+		festival = await liveFestival()
+	}
+	if (festivalPreviewing) {
+		try {
+			// Only this visitor's: never kept by a cache, never indexed.
+			event.setHeaders({ 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' })
+		} catch {
+			// Already set by the page's own load, or by the theme preview below.
+		}
+		// The panel that framed the preview may frame it, and only it: a key the engine accepted is what
+		// lets the address name an editor at all.
+		const editor = editorOrigin(new URL(event.request.url).searchParams.get('editor'))
+		if (editor) {
+			try {
+				event.setHeaders({ 'content-security-policy': `frame-ancestors ${editor}` })
+			} catch {
+				// Already set.
+			}
+		}
+	} else if (festival) {
+		// A kept copy of this page must not outlive the festive look (html-cache.ts reads this).
+		try {
+			event.setHeaders({ 'x-page-expires': String(Math.min(festival.next ?? Infinity, festival.endsAt)) })
+		} catch {
+			// Already set.
+		}
+	}
 	// A key the engine refused (expired, unknown) ends the preview: the visit is the published store.
 	let themeSettings = previewedSettings
 	const themePreview = !!themeKey && previewedSettings !== null
@@ -133,6 +174,7 @@ export async function load(event: any) {
 		cmsTitles,
 		trade,
 		storeApp: app,
+		festival,
 		// Whether the shopper is signed in, so the header draws their account from the first byte
 		// instead of a guest's "Login" that the browser then swaps (nav.svelte). A yes or no only:
 		// who they are stays in the browser's own cookie.

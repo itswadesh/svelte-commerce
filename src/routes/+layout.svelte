@@ -36,6 +36,8 @@
 	import { rememberTaps, startRouteTransition } from '$lib/motion/route-transition'
 	import ChromeEditorBridge from '$lib/composer/ChromeEditorBridge.svelte'
 	import ThemePreviewBar from '$lib/components/common/theme-preview-bar.svelte'
+	import FestivalBand from '$lib/components/festival/festival-band.svelte'
+	import type { FestivalManifest } from '$lib/server/festival'
 	import { allowEarlyPictures } from '$lib/core/components/image/lazy-img.svelte'
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 
@@ -55,6 +57,8 @@
 		chromeEditor?: { origin: string; part: 'header' | 'footer' } | null
 		/** A theme preview the panel opened in its own tab, for this browser alone (theme-preview.ts). */
 		themePreview?: boolean
+		/** Festival Mode's live look, or a private preview of one (GoCommerce ext/festival), or null. */
+		festival?: FestivalManifest | null
 		error?: string
 	}
 	let { children, data }: { children: Snippet; data: LayoutData } = $props()
@@ -461,6 +465,7 @@
 	     <main>, and nesting them ships duplicate main landmarks on all 55 routes. -->
 	<div class="min-h-screen bg-background">
 		{#if data?.themePreview}<ThemePreviewBar />{/if}
+		{#if data?.festival}{#key data.festival.campaign + data.festival.revision}<FestivalBand look={data.festival} />{/key}{/if}
 		<!-- Cross-route only. Filter, sort and pagination changes navigate to the same route, and this
 		     overlay blurred the whole page behind a modal spinner for them, which said nothing about
 		     which region was updating and blocked the controls the shopper had just used. Those
