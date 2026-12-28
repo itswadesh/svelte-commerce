@@ -18,6 +18,11 @@ export type Pack = {
 	/** The pack's own minimum, in packs (packMinOf reads it); absent while the connector does not map it. */
 	minQuantity?: number | null
 	min_quantity?: number | null
+	/** The product picture the store chose for this pack; null or absent when it has none, or the connector is older than 0.127.0. */
+	image?: string | null
+	/** One pack's weight in grams, its own when `ownWeight`, else units × the variant's; null when unknown (connector 0.127.0). */
+	weightGrams?: number | null
+	ownWeight?: boolean
 }
 
 type Variant = { packs?: unknown; manageInventory?: boolean; allowBackorder?: boolean } | null | undefined
@@ -49,6 +54,17 @@ export function packSku(pack: Pack | null, variantSku: unknown): string {
  */
 export function packBarcode(pack: Pack | null, variantBarcode: unknown): string {
 	return ownOr(pack?.barcode, variantBarcode)
+}
+
+/**
+ * The gallery with the chosen pack's photo first: what the shopper sees when they pick "Pack of 12"
+ * is the box, not the single. A pack without a photo, or none chosen, leaves the gallery as it is.
+ * The photo is one of the product's own, so it is moved to the front rather than shown twice.
+ */
+export function packGallery(pack: Pack | null, images: string[]): string[] {
+	const photo = typeof pack?.image === 'string' ? pack.image.trim() : ''
+	if (!photo) return images
+	return [photo, ...images.filter((img) => img !== photo)]
 }
 
 function ownOr(own: unknown, fallback: unknown): string {
