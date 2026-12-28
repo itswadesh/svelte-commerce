@@ -35,7 +35,15 @@ const ALLOWED = /^(litekart_store_id|gc_lang|_ga|_gid|_gat|_gcl|_fbp|_fbc|_clck|
 // account pages are never kept, whatever they answer.
 const PAGES = /^\/($|(products|collections|categories|pages)\/[^/]+\/?$)/
 
-type Page = { at: number; status: number; headers: [string, string][]; body: string; nonce: string }
+type Page = { at: number; until: number; status: number; headers: [string, string][]; body: string; nonce: string }
+
+// A page can say it goes stale sooner than TTL: Festival Mode's band names the moment its festive look
+// starts or ends (+layout.server.ts), and a copy kept past it would show the wrong look for the rest of
+// TTL. The value is milliseconds since the epoch; anything unreadable is ignored.
+function expiresAt(response: Response, now: number): number {
+	const until = Number(response.headers.get('x-page-expires'))
+	return Number.isFinite(until) && until > 0 ? Math.min(now + TTL, until) : now + TTL
+}
 
 // SvelteKit's Content-Security-Policy (kit.csp, sent report-only and enforced by security-headers.ts)
 // names a nonce made for one response. A kept page handed out as it was would give every visitor the
@@ -111,7 +119,7 @@ export async function cachedPage(request: Request, render: () => Response | Prom
 	const key = pageKey(request)
 	if (!key) return render()
 	const hit = pages.get(key)
-	if (hit && now - hit.at < TTL) {
+	if (hit && now - hit.at < TTL && now < hit.until) {
 		const { headers, body } = withNonce(hit)
 		headers.set('x-page-cache', 'hit')
 		return new Response(body, { status: hit.status, headers })
@@ -125,7 +133,7 @@ export async function cachedPage(request: Request, render: () => Response | Prom
 	const nonceFound = !/'nonce-/.test(policy) || (!!nonce && body.includes(`nonce="${nonce}"`))
 	if (body.length <= MAX_BYTES && nonceFound) {
 		pages.delete(key)
-		pages.set(key, { at: now, status: response.status, headers, body, nonce })
+		pages.set(key, { at: now, until: expiresAt(response, now), status: response.status, headers, body, nonce })
 		if (pages.size > MAX_PAGES) pages.delete(pages.keys().next().value as string)
 	}
 	const out = new Response(body, { status: response.status, headers: response.headers })
