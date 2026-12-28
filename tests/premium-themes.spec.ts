@@ -66,45 +66,48 @@ async function expectNoSidewaysScroll(page: Page, where: string) {
 }
 
 let product = ''
-test.beforeAll(async () => {
-	product = await firstProductPath()
-})
 
-for (const theme of THEMES) {
-	for (const vp of VIEWPORTS) {
-		test(`${theme} at ${vp.name} px`, async ({ browser }) => {
-			const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } })
-			const page = await context.newPage()
-			const problems: string[] = []
-			page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
-			page.on('console', (m) => {
-				if (m.type() === 'error') problems.push(`console: ${m.text()}`)
+/** Home, a product, the address step and the missing page per theme; declared inside the group below. */
+function previewTests() {
+	for (const theme of THEMES) {
+		for (const vp of VIEWPORTS) {
+			test(`${theme} at ${vp.name} px`, async ({ browser }) => {
+				const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } })
+				const page = await context.newPage()
+				const problems: string[] = []
+				page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
+				page.on('console', (m) => {
+					if (m.type() === 'error') problems.push(`console: ${m.text()}`)
+				})
+
+				// The key goes into this browser's cookie and the visit moves on to the clean address.
+				await page.goto(`${STORE}/?theme_preview=${await previewKey(theme)}`)
+				await expect(shell(page)).toHaveAttribute('data-layout', theme)
+				await expectNoSidewaysScroll(page, 'home')
+
+				for (const path of [product, '/checkout/address']) {
+					const res = await page.goto(STORE + path)
+					expect(res?.status(), path).toBe(200)
+					await expect(shell(page), path).toHaveAttribute('data-layout', theme)
+					await expect(page.locator('main').first(), path).toBeVisible()
+					await expectNoSidewaysScroll(page, path)
+				}
+
+				const missing = await page.goto(STORE + '/no-such-page-' + theme)
+				expect(missing?.status(), 'unknown address').toBe(404)
+				await expect(shell(page)).toHaveAttribute('data-layout', theme)
+				await expect(page.locator('.tnf').first()).toBeVisible()
+				await expect(page.locator('.tnf__btn, .tnf__link').first()).toBeVisible()
+				await expectNoSidewaysScroll(page, '404')
+
+				// A 404 logs its own failed request in Chromium; that is the page being missing, not a fault.
+				expect(
+					problems.filter((p) => !/404 \(Not Found\)/.test(p)),
+					'console and page errors'
+				).toEqual([])
+				await context.close()
 			})
-
-			// The key goes into this browser's cookie and the visit moves on to the clean address.
-			await page.goto(`${STORE}/?theme_preview=${await previewKey(theme)}`)
-			await expect(shell(page)).toHaveAttribute('data-layout', theme)
-			await expectNoSidewaysScroll(page, 'home')
-
-			for (const path of [product, '/checkout/address']) {
-				const res = await page.goto(STORE + path)
-				expect(res?.status(), path).toBe(200)
-				await expect(shell(page), path).toHaveAttribute('data-layout', theme)
-				await expect(page.locator('main').first(), path).toBeVisible()
-				await expectNoSidewaysScroll(page, path)
-			}
-
-			const missing = await page.goto(STORE + '/no-such-page-' + theme)
-			expect(missing?.status(), 'unknown address').toBe(404)
-			await expect(shell(page)).toHaveAttribute('data-layout', theme)
-			await expect(page.locator('.tnf').first()).toBeVisible()
-			await expect(page.locator('.tnf__btn, .tnf__link').first()).toBeVisible()
-			await expectNoSidewaysScroll(page, '404')
-
-			// A 404 logs its own failed request in Chromium; that is the page being missing, not a fault.
-			expect(problems.filter((p) => !/404 \(Not Found\)/.test(p)), 'console and page errors').toEqual([])
-			await context.close()
-		})
+		}
 	}
 }
 
@@ -142,14 +145,17 @@ type Looks = Record<string, string>
 async function lookOf(page: Page, selector: string) {
 	const el = page.locator(selector).first()
 	await expect(el, selector).toBeVisible()
-	return el.evaluate((node, props) => {
-		const part = (pseudo?: string) => {
-			const cs = getComputedStyle(node, pseudo)
-			if (pseudo && (cs.content === 'none' || cs.content === 'normal')) return ''
-			return props.map((p) => `${p}=${cs[p as keyof CSSStyleDeclaration]}`).join(';') + (pseudo ? `;content=${cs.content}` : '')
-		}
-		return [part(), part('::before'), part('::after')].join('|')
-	}, LOOK as unknown as string[])
+	return el.evaluate(
+		(node, props) => {
+			const part = (pseudo?: string) => {
+				const cs = getComputedStyle(node, pseudo)
+				if (pseudo && (cs.content === 'none' || cs.content === 'normal')) return ''
+				return props.map((p) => `${p}=${cs[p as keyof CSSStyleDeclaration]}`).join(';') + (pseudo ? `;content=${cs.content}` : '')
+			}
+			return [part(), part('::before'), part('::after')].join('|')
+		},
+		LOOK as unknown as string[]
+	)
 }
 
 async function expectSettled(page: Page, where: string) {
@@ -226,7 +232,10 @@ async function walkPages(page: Page, theme: string | null, vp: { name: string; w
 	// Waits for the bag to take it; a store theme's own header has no shared bag badge to read.
 	await Promise.all([
 		page.waitForResponse((r) => r.request().method() === 'POST' && /\/carts\/[^/]+\/line-items$/.test(r.url()) && r.ok(), { timeout: 20_000 }),
-		page.getByRole('button', { name: /add to bag/i }).first().click()
+		page
+			.getByRole('button', { name: /add to bag/i })
+			.first()
+			.click()
 	])
 	await visit('/checkout/cart', 'bag', '.cart-line')
 	looks['bag'] = (await lookOf(page, '.cart-summary')) + (await lookOf(page, '.cart-lines'))
@@ -279,75 +288,85 @@ function watchProblems(page: Page) {
 }
 
 const defaultLooks: Record<string, Looks> = {}
-test.describe('the bag, search and account pages', () => {
-	// One worker walks these in turn, so the setting below is turned off once and put back once, after
-	// the last of them, rather than by each worker while another is still mid-walk.
-	test.describe.configure({ mode: 'default', timeout: 120_000 })
-	let signInToShop: boolean | null = null
 
-	test.beforeAll(async ({ browser }) => {
-		test.setTimeout(240_000)
-		// The members flow leaves "sign in to shop" on, and a guest has no Add to bag then. Its value now
-		// is kept, and afterAll puts it back.
-		const plugin = `${ENGINE}/api/admin/plugins/sign-in-to-shop`
+/** Reads or sets the "sign in to shop" plugin on the engine. */
+async function signInToShop(enabled?: boolean) {
+	const plugin = `${ENGINE}/api/admin/plugins/sign-in-to-shop`
+	if (enabled === undefined) {
 		const was = await fetch(plugin, { headers: { authorization: `Bearer ${TOKEN}` } })
 		expect(was.status, 'read "sign in to shop"').toBe(200)
-		signInToShop = ((await was.json()) as { data: { enabled: boolean } }).data.enabled
-		if (signInToShop) {
-			const off = await fetch(plugin, {
-				method: 'PATCH',
-				headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-				body: JSON.stringify({ enabled: false })
-			})
-			expect(off.status, 'turn "sign in to shop" off').toBe(200)
-		}
+		return ((await was.json()) as { data: { enabled: boolean } }).data.enabled
+	}
+	const set = await fetch(plugin, {
+		method: 'PATCH',
+		headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
+		body: JSON.stringify({ enabled })
+	})
+	expect(set.status, `turn "sign in to shop" ${enabled ? 'on' : 'off'}`).toBe(200)
+	return enabled
+}
+
+// Every test in this file needs a guest who can shop, and the members flow leaves "sign in to shop" on.
+// One worker runs them all in turn, so the setting is read once, turned off once and put back once, after
+// the last of them, rather than by each worker while another is still mid-walk.
+test.describe('with "sign in to shop" off', () => {
+	test.describe.configure({ mode: 'default', timeout: 120_000 })
+	let wasOn: boolean | null = null
+
+	test.beforeAll(async () => {
+		test.setTimeout(150_000)
+		wasOn = await signInToShop()
+		if (wasOn) await signInToShop(false)
+		product = await firstProductPath()
 		// The storefront keeps the store and its settings for up to a minute.
-		const product = await singleVariantPath()
+		const single = await singleVariantPath()
 		for (let i = 0; i < 40; i++) {
-			const html = await (await fetch(STORE + product)).text()
+			const html = await (await fetch(STORE + single)).text()
 			if (html.includes('Add to bag') && !html.includes('Sign in to see prices')) break
 			await new Promise((r) => setTimeout(r, 3000))
-		}
-		for (const vp of PAGE_VIEWPORTS) {
-			const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } })
-			const page = await context.newPage()
-			await page.goto(`${STORE}/`)
-			await expect(shell(page)).not.toHaveAttribute('data-layout', /.+/)
-			defaultLooks[vp.name] = await walkPages(page, null, vp)
-			await context.close()
 		}
 	})
 
 	test.afterAll(async () => {
-		if (signInToShop !== true) return
-		const back = await fetch(`${ENGINE}/api/admin/plugins/sign-in-to-shop`, {
-			method: 'PATCH',
-			headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' },
-			body: JSON.stringify({ enabled: true })
-		})
-		expect(back.status, 'put "sign in to shop" back on').toBe(200)
+		if (wasOn) await signInToShop(true)
 	})
 
-	for (const theme of PAGE_THEMES) {
-		for (const vp of PAGE_VIEWPORTS) {
-			test(`${theme} dresses the bag, search and account at ${vp.name} px`, async ({ browser }) => {
+	previewTests()
+
+	test.describe('the bag, search and account pages', () => {
+		test.beforeAll(async ({ browser }) => {
+			test.setTimeout(240_000)
+			for (const vp of PAGE_VIEWPORTS) {
 				const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } })
 				const page = await context.newPage()
-				const problems = watchProblems(page)
-				await page.goto(`${STORE}/?theme_preview=${await previewKey(theme)}`)
-				const looks = await walkPages(page, theme, vp)
-				const base = defaultLooks[vp.name]
-				for (const [name, look] of Object.entries(looks)) {
-					expect(look, `${theme} ${name}: looks just like the default theme`).not.toBe(base[name])
-				}
-				// Every page the default theme has, but the header's search dialog: Aurum and Garden Bazaar draw
-				// their own header, whose search is part of it (and themed with it).
-				const own = ['aurum', 'garden-bazaar'].includes(theme)
-				const want = Object.keys(base).filter((k) => !(own && k === 'search dialog'))
-				expect(Object.keys(looks).sort(), `${theme}: the same pages as the default theme`).toEqual(want.sort())
-				expect(problems(), 'console and page errors').toEqual([])
+				await page.goto(`${STORE}/`)
+				await expect(shell(page)).not.toHaveAttribute('data-layout', /.+/)
+				defaultLooks[vp.name] = await walkPages(page, null, vp)
 				await context.close()
-			})
+			}
+		})
+
+		for (const theme of PAGE_THEMES) {
+			for (const vp of PAGE_VIEWPORTS) {
+				test(`${theme} dresses the bag, search and account at ${vp.name} px`, async ({ browser }) => {
+					const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } })
+					const page = await context.newPage()
+					const problems = watchProblems(page)
+					await page.goto(`${STORE}/?theme_preview=${await previewKey(theme)}`)
+					const looks = await walkPages(page, theme, vp)
+					const base = defaultLooks[vp.name]
+					for (const [name, look] of Object.entries(looks)) {
+						expect(look, `${theme} ${name}: looks just like the default theme`).not.toBe(base[name])
+					}
+					// Every page the default theme has, but the header's search dialog: Aurum and Garden Bazaar draw
+					// their own header, whose search is part of it (and themed with it).
+					const own = ['aurum', 'garden-bazaar'].includes(theme)
+					const want = Object.keys(base).filter((k) => !(own && k === 'search dialog'))
+					expect(Object.keys(looks).sort(), `${theme}: the same pages as the default theme`).toEqual(want.sort())
+					expect(problems(), 'console and page errors').toEqual([])
+					await context.close()
+				})
+			}
 		}
-	}
+	})
 })
