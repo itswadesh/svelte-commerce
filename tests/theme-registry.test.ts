@@ -179,6 +179,35 @@ describe('theme packages', () => {
 		}
 	})
 
+	it('dresses the rest of the store in every theme the panel lists: pages, orders, menu and loading', () => {
+		// T125 (owner, 28 Dec 2026: "Build all premium themes now"): the static pages, the collection and
+		// category indexes, the order confirmation, status and lookup pages, the failed payment, the phone
+		// menu and the loading skeletons kept the default look in every theme. tests/theme-pages.spec.ts
+		// checks each of these is dressed on the page; this keeps a theme from dropping one unnoticed.
+		const hooks = [
+			'.legal-page',
+			'.faq',
+			'.contact-page',
+			'.coll-tile',
+			'.coll-page',
+			'.cat-card',
+			'.order-done',
+			'.order-done__mark',
+			'.ord-card',
+			'.ord-lookup',
+			'.ed-drawer',
+			'.skel',
+			'.checkout-option',
+			'.checkout-summary',
+			'.tnf__title'
+		]
+		for (const t of THEMES.filter((t) => t.kind !== 'legacy')) {
+			const text = fs.readFileSync(path.join(themesDir, t.id, 'styles.css'), 'utf8')
+			for (const hook of hooks) expect(text, `${t.id} ${hook}`).toContain(hook)
+			expect(text, `${t.id}: a reduced-motion path`).toContain('prefers-reduced-motion: reduce')
+		}
+	})
+
 	it('loads a store theme by the name the engine gives it, and nothing for a store on another theme', async () => {
 		for (const id of ['aurum', 'garden-bazaar']) {
 			expect(themeManifest(id)?.kind, id).toBe('store')
