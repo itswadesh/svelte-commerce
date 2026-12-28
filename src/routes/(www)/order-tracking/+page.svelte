@@ -93,9 +93,9 @@
 			<OrderListSkeleton />
 		</div>
 	{:else if order && order?.orderNo}
-		<section class="container mx-auto">
-			<div class="my-5 overflow-hidden rounded-lg border sm:mb-10">
-				<div class="flex flex-wrap items-center justify-between rounded-lg rounded-b-none border-b bg-muted px-5 py-3">
+		<section class="ord-track container mx-auto">
+			<div class="ord-card my-5 overflow-hidden rounded-lg border sm:mb-10">
+				<div class="ord-card__head flex flex-wrap items-center justify-between rounded-lg rounded-b-none border-b bg-muted px-5 py-3">
 					<div class="flex items-center gap-4">
 						<h6>Order No : #{order?.orderNo}</h6>
 						<StatusCell value={order?.status} />
@@ -380,7 +380,7 @@
 						</div>
 					</div>
 
-					<div class="order-3 col-span-full flex justify-end !border-0 !border-t border-border bg-muted p-5">
+					<div class="ord-card__totals order-3 col-span-full flex justify-end !border-0 !border-t border-border bg-muted p-5">
 						<div class="flex w-full max-w-md flex-col items-start gap-2">
 							<p class="flex items-center">
 								<span class="mr-2 w-32 sm:w-48">Subtotal</span>
@@ -485,8 +485,8 @@
 			{/if}
 		</section>
 	{:else}
-		<section class="mx-auto flex min-h-[60vh] w-full max-w-sm flex-col justify-center px-4 py-10">
-			<h2 class="mb-1 text-2xl font-semibold text-foreground">Track your order</h2>
+		<section class="ord-lookup mx-auto flex min-h-[60vh] w-full max-w-sm flex-col justify-center px-4 py-10">
+			<h2 class="ord-lookup__title mb-1 text-2xl font-semibold text-foreground">Track your order</h2>
 			<p class="mb-6 text-sm text-muted-foreground">Enter your order number and the email or phone you ordered with.</p>
 			<form class="flex flex-col gap-4" onsubmit={open} in:fade={{ duration: 200 }}>
 				<div class="flex flex-col gap-1.5">

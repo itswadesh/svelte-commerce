@@ -4,7 +4,7 @@
  let { product = false }: { product?: boolean } = $props()
 </script>
 
-<section class="gnf" aria-labelledby="garden-missing">
+<section class="tnf gnf" aria-labelledby="garden-missing">
  <div class="gnf-panel">
   <a class="gnf-store" href="/">{page.data?.store?.name || 'Home'}</a>
   <svg aria-hidden="true" viewBox="0 0 160 130" fill="none" width="152" height="124">
@@ -15,9 +15,9 @@
    <path d="M45 71H115L105 114H55Z" fill="#c26742"/>
    <rect x="39" y="62" width="82" height="16" rx="5" fill="#ec996c"/>
   </svg>
-  <p class="gnf-code">404</p>
-  <h1 id="garden-missing">{product ? 'Product not found' : 'Page not found'}</h1>
-  <p>Try searching the store or browse the collection.</p>
+  <p class="tnf__code gnf-code">404</p>
+  <h1 id="garden-missing" class="tnf__title">{product ? 'Product not found' : 'Page not found'}</h1>
+  <p class="tnf__lede">Try searching the store or browse the collection.</p>
   <form action="/products" method="get" role="search" aria-label="Find another product">
    <input type="search" aria-label="Search products" placeholder="Search products" name="search" required />
    <button type="submit">Search</button>

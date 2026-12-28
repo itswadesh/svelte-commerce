@@ -748,3 +748,429 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The static pages, the catalogue indexes, the order pages, the phone menu and the loading blocks in the
+   same spec-sheet idiom: white panels on 1 px cool lines, 4 px corners, a small blue square before a page
+   title, small capitals for labels, a blue top edge on a result card and a blue rail for the open or
+   chosen thing. Motion is transform and opacity in 150-250 ms on --ci-ease; colours ease alongside. */
+[data-layout='circuit'] {
+	--ci-field: hsl(var(--foreground) / 0.5);
+}
+[data-layout='circuit']
+	:is(.legal-page__title, .faq-page .page-heading, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title) {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit']
+	:is(.legal-page__title, .faq-page .page-heading, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title)::before {
+	content: '';
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-right: 0.5rem;
+	vertical-align: middle;
+	background: hsl(var(--primary));
+}
+
+/* Static pages: the rule under the title is the short blue bar the missing page uses. */
+[data-layout='circuit'] .legal-page__rule {
+	width: 3rem;
+	border-top-width: 3px;
+	border-top-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .legal-page__body :is(h2, h3) {
+	padding-bottom: 0.375rem;
+	border-bottom: 1px solid var(--ci-line);
+	font-size: 1.0625rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .legal-page__body li::marker {
+	color: hsl(var(--primary));
+}
+[data-layout='circuit'] .legal-page__body a {
+	text-underline-offset: 3px;
+	transition:
+		color 150ms var(--ci-ease),
+		opacity 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .legal-page__body a:hover {
+	opacity: 0.8;
+}
+
+/* FAQs: square cards; an open question gets the blue rail and a blue chevron that turns over. */
+[data-layout='circuit'] .faq {
+	border-radius: 0.25rem;
+	border-color: var(--ci-line);
+	background: #fff;
+	box-shadow: none;
+	transition:
+		border-color 200ms var(--ci-ease),
+		box-shadow 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .faq:hover {
+	border-color: hsl(var(--foreground) / 0.3);
+}
+[data-layout='circuit'] .faq[open] {
+	border-color: hsl(var(--primary));
+	box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+[data-layout='circuit'] .faq > summary {
+	transition:
+		background-color 200ms var(--ci-ease),
+		transform 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .faq > summary > span:first-child {
+	font-size: 1rem;
+	font-weight: 600;
+}
+[data-layout='circuit'] .faq > summary:active {
+	transform: scale(0.995);
+}
+/* The card clips its overflow, so the ring sits inside the question. */
+[data-layout='circuit'] .faq > summary:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='circuit'] .faq-chevron {
+	transition:
+		transform 200ms var(--ci-ease),
+		color 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+	color: hsl(var(--primary));
+}
+
+/* Contact: tiles that lift, panels on white, fields and topic chips like the checkout's. */
+[data-layout='circuit'] .contact-page :is(section, div[role='status']).rounded-lg.border,
+[data-layout='circuit'] .contact-card {
+	border-radius: 0.25rem;
+	border-color: var(--ci-line);
+	background: #fff;
+	box-shadow: none;
+}
+[data-layout='circuit'] .contact-card {
+	transition:
+		transform 200ms var(--ci-ease),
+		border-color 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .contact-card:hover {
+	border-color: hsl(var(--primary));
+	transform: translateY(-2px);
+}
+[data-layout='circuit'] .contact-card:active {
+	transform: scale(0.99);
+}
+[data-layout='circuit'] .contact-card .rounded-full {
+	border-radius: 0.25rem;
+	background: hsl(var(--primary) / 0.08);
+	color: hsl(var(--primary));
+}
+[data-layout='circuit'] .contact-card__go {
+	transition:
+		transform 200ms var(--ci-ease),
+		color 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .contact-card:hover .contact-card__go {
+	transform: translateX(2px);
+	color: hsl(var(--primary));
+}
+[data-layout='circuit'] .contact-title {
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+[data-layout='circuit'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea) {
+	min-height: 2.75rem;
+	border-radius: 0.25rem;
+	border-color: var(--ci-field);
+	background-color: #fff;
+	box-shadow: none;
+	transition: border-color 180ms var(--ci-ease);
+}
+[data-layout='circuit'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='circuit'] :is(.contact-page, .ord-lookup) :is(input, textarea):focus-visible {
+	border-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .contact-page :is(input, textarea)[aria-invalid='true'] {
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='circuit'] .contact-chip > input + * {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--foreground) / 0.35);
+	background: #fff;
+	cursor: pointer;
+	transition:
+		transform 150ms var(--ci-ease),
+		background-color 150ms var(--ci-ease),
+		border-color 150ms var(--ci-ease),
+		color 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .contact-chip:hover > input:not(:checked) + * {
+	border-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .contact-chip:active > input + * {
+	transform: scale(0.97);
+}
+[data-layout='circuit'] .contact-chip > input:checked + * {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='circuit'] .contact-chip > input:focus-visible + * {
+	outline: 3px solid var(--ci-ring);
+	outline-offset: 2px;
+}
+
+/* The buttons these pages carry: 4 px corners, a press, and a hover that deepens rather than lightens. */
+[data-layout='circuit'] :is(.contact-page, .ord-lookup, .order-done, .faq-page) .ed-btn-base {
+	border-radius: 0.25rem;
+	font-weight: 700;
+	transition:
+		transform 150ms var(--ci-ease),
+		background-color 150ms var(--ci-ease),
+		color 150ms var(--ci-ease),
+		border-color 150ms var(--ci-ease);
+}
+[data-layout='circuit'] :is(.contact-page, .ord-lookup, .order-done, .faq-page) .ed-btn-base:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='circuit'] :is(.contact-page, .ord-lookup) button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+
+/* Categories and collections: square tiles on white that lift; the picture stays inside its frame. */
+[data-layout='circuit'] :is(.cat-card, .coll-tile) {
+	border-radius: 0.25rem;
+	transition: transform 200ms var(--ci-ease);
+}
+@media (hover: hover) {
+	[data-layout='circuit'] :is(.cat-card, .coll-tile):hover {
+		transform: translateY(-2px);
+	}
+}
+[data-layout='circuit'] :is(.cat-card, .coll-tile):active {
+	transform: scale(0.98);
+}
+[data-layout='circuit'] :is(.cat-media, .coll-tile__media) {
+	border: 1px solid var(--ci-line);
+	border-radius: 0.25rem;
+	transition: border-color 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .coll-tile__media {
+	background: #fff;
+}
+[data-layout='circuit'] :is(.cat-card, .coll-tile):is(:hover, :focus-visible) :is(.cat-media, .coll-tile__media) {
+	border-color: hsl(var(--primary));
+}
+[data-layout='circuit'] .cat-card > :not(.cat-media),
+[data-layout='circuit'] .coll-tile h2 {
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+[data-layout='circuit'] .coll-page .load-more {
+	border-radius: 0.25rem;
+	border-color: hsl(var(--primary));
+	background: #fff;
+	color: hsl(var(--primary));
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transition:
+		transform 150ms var(--ci-ease),
+		background-color 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .coll-page .load-more:hover {
+	background: hsl(var(--primary) / 0.08);
+}
+[data-layout='circuit'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+
+/* Order result: a white card with a blue top edge (red when the payment failed), square marks and steps. */
+[data-layout='circuit'] .order-done {
+	border-radius: 0.25rem;
+	border-color: var(--ci-line);
+	border-top: 3px solid hsl(var(--primary));
+	background: #fff;
+	box-shadow: none;
+}
+/* The checkout's panel rule (border colour on every bordered card in .gb-checkout main) outranks the plain
+   class, so the edge is restated at a higher weight. */
+[data-layout='circuit'] .gb-checkout main div.order-done.order-done.border {
+	border-top: 3px solid hsl(var(--primary));
+}
+[data-layout='circuit'] .order-done.order-done--failed,
+[data-layout='circuit'] .gb-checkout main div.order-done.order-done--failed.border {
+	border-top-color: hsl(var(--destructive));
+}
+[data-layout='circuit'] .order-done__head {
+	background: #fff;
+}
+[data-layout='circuit'] .order-done .page-heading {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+[data-layout='circuit'] .order-done__mark,
+[data-layout='circuit'] .order-done__head .relative > .absolute.rounded-full {
+	border-radius: 0.25rem;
+}
+[data-layout='circuit'] .order-done__mark {
+	border: 1px solid hsl(var(--success) / 0.4);
+}
+[data-layout='circuit'] .order-done--failed .order-done__mark {
+	border-color: hsl(var(--destructive) / 0.4);
+}
+[data-layout='circuit'] .order-done__track {
+	background: hsl(var(--foreground) / 0.03);
+}
+[data-layout='circuit'] .order-done__track .rounded-full {
+	border-radius: 0.25rem;
+}
+[data-layout='circuit'] .order-done__summary h2,
+[data-layout='circuit'] .order-done__facts h3 {
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+[data-layout='circuit'] .order-done__facts h3 span {
+	text-transform: none;
+	letter-spacing: normal;
+}
+[data-layout='circuit'] .order-done__summary {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Order status and lookup: the same card, a grey head band like the account's orders. */
+[data-layout='circuit'] .ord-card {
+	border-radius: 0.25rem;
+	border-color: var(--ci-line);
+	border-top: 3px solid hsl(var(--primary));
+	background: #fff;
+}
+[data-layout='circuit'] .ord-card__head,
+[data-layout='circuit'] .ord-card__totals {
+	border-radius: 0;
+	background: hsl(var(--foreground) / 0.04);
+	font-variant-numeric: tabular-nums;
+}
+[data-layout='circuit'] .ord-card__head {
+	font-weight: 600;
+}
+[data-layout='circuit'] .ord-lookup form {
+	padding: 1.25rem;
+	border: 1px solid var(--ci-line);
+	border-top: 3px solid hsl(var(--primary));
+	border-radius: 0.25rem;
+	background: #fff;
+}
+
+/* Phone menu: a blue rule under the head, small capitals for the groups, a blue rail on the link you point at. */
+[data-layout='circuit'] .ed-drawer {
+	border-right-color: var(--ci-line);
+}
+[data-layout='circuit'] .ed-drawer-head {
+	border-bottom: 2px solid hsl(var(--primary));
+}
+[data-layout='circuit'] .ed-drawer-user {
+	background: hsl(var(--foreground) / 0.04);
+	border-bottom-color: var(--ci-line);
+}
+[data-layout='circuit'] .ed-drawer-label {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: hsl(var(--muted-foreground));
+}
+[data-layout='circuit'] .ed-drawer-link {
+	border-radius: 0;
+	box-shadow: inset 3px 0 0 transparent;
+	transition:
+		transform 200ms var(--ci-ease),
+		background-color 200ms var(--ci-ease),
+		color 200ms var(--ci-ease),
+		box-shadow 200ms var(--ci-ease);
+}
+[data-layout='circuit'] .ed-drawer-link:hover,
+[data-layout='circuit'] .ed-drawer-link[aria-current='page'] {
+	background: hsl(var(--primary) / 0.06);
+	color: hsl(var(--primary));
+	box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+[data-layout='circuit'] .ed-drawer-link:active {
+	transform: scale(0.98);
+}
+[data-layout='circuit'] :is(.ed-drawer-link, .ed-drawer-login, .ed-drawer-signout):focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='circuit'] .ed-drawer-login {
+	border-radius: 0.25rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transition:
+		transform 150ms var(--ci-ease),
+		background-color 150ms var(--ci-ease);
+}
+[data-layout='circuit'] .ed-drawer-login:hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='circuit'] .ed-drawer-login:active {
+	transform: scale(0.97);
+}
+
+/* Loading blocks: a cool grey tint with the theme's tight corners (round ones stay round). */
+[data-layout='circuit'] .skel {
+	background-color: hsl(var(--foreground) / 0.07);
+}
+[data-layout='circuit'] .skel:not(.rounded-full) {
+	border-radius: 0.125rem;
+}
+
+/* Missing page: the title in the theme's heading weight. */
+[data-layout='circuit'] .tnf__title {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='circuit']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.contact-chip > input + *,
+			.cat-card,
+			.coll-tile,
+			.load-more,
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.legal-page__body a
+		),
+	[data-layout='circuit'] :is(.contact-page, .ord-lookup, .order-done, .faq-page) .ed-btn-base {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='circuit']
+		:is(.faq > summary, .contact-card, .contact-card__go, .cat-card, .coll-tile, .load-more, .ed-drawer-link, .ed-drawer-login, .ed-btn-base):is(
+			:hover,
+			:active
+		),
+	[data-layout='circuit'] .contact-chip > input + *,
+	[data-layout='circuit'] .contact-card:hover .contact-card__go {
+		transform: none;
+	}
+	[data-layout='circuit'] .skel {
+		animation: none;
+	}
+}
+/* ---------- end of pages, orders, phone menu and loading ---------- */

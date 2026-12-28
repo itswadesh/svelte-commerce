@@ -19,7 +19,7 @@
 	metaDescription="Browse every curated product collection in the store."
 />
 
-<div class="container mx-auto mt-2 flex h-full min-h-screen flex-col max-md:px-4 md:gap-2">
+<div class="coll-index container mx-auto mt-2 flex h-full min-h-screen flex-col max-md:px-4 md:gap-2">
 	<div class="flex-1">
 		<div class="mb-4 flex flex-col items-start gap-2">
 			<h1 class="text-2xl font-bold">All collections</h1>
@@ -36,13 +36,13 @@
 					<li>
 						<a
 							href="/collections/{collection.slug || collection.id}"
-							class="group flex flex-col gap-2 rounded-md transition-transform duration-fast ease-standard motion-safe:active:scale-[0.98]"
+							class="coll-tile group flex flex-col gap-2 rounded-md transition-transform duration-fast ease-standard motion-safe:active:scale-[0.98]"
 						>
 							<!-- Collection pictures are uploaded portrait (2:3 to 4:5 on real stores, 3:4 in the sample
 							     shop), and a square cover box cut their top and bottom off. A 3:4 box fits most of them
 							     edge to edge, and contain shows any other shape whole on the muted ground; the fixed
 							     ratio keeps the layout from shifting while they load. -->
-							<div class="aspect-[3/4] overflow-hidden rounded-md border border-border bg-muted">
+							<div class="coll-tile__media aspect-[3/4] overflow-hidden rounded-md border border-border bg-muted">
 								<LazyImg
 									src={collection.img || collection.images?.[0] || collection.thumbnail}
 									alt={collection.name}

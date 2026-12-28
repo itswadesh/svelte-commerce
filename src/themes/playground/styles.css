@@ -596,3 +596,559 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The same cheerful vocabulary as the bag and account: big round shapes, a 2 px ink outline, a hard
+   orange offset shadow that springs on hover and settles on press, pill buttons, extra-bold headings
+   with a wavy orange underline, and the soft cream (--muted) or butter (48 100% 85%) behind chosen things. */
+[data-layout='playground'] {
+	--pg-butter: hsl(48 100% 85%);
+	--pg-ink: hsl(var(--foreground));
+	--pg-deep: hsl(from hsl(var(--primary)) h s calc(l * 0.85));
+}
+
+/* Page titles: extra bold with the wavy underline the search title already wears. */
+[data-layout='playground'] :is(.legal-page__title, .faq-page h1, .contact-page .page-heading, .coll-page h1, .ord-lookup__title) {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	text-decoration: underline wavy hsl(var(--primary));
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.3em;
+	text-decoration-skip-ink: none;
+	/* Room for the wave, so it never sits on the line below. */
+	margin-bottom: 0.75rem;
+}
+[data-layout='playground'] .ed-lh__title {
+	letter-spacing: -0.01em;
+}
+
+/* About and privacy: CMS prose on a rounded card. */
+[data-layout='playground'] .legal-page__rule {
+	height: 14px;
+	border: 0;
+	background: hsl(var(--primary));
+	-webkit-mask: var(--pg-wave) center / 40px 14px repeat-x;
+	mask: var(--pg-wave) center / 40px 14px repeat-x;
+	max-width: 10rem;
+	opacity: 0.9;
+}
+[data-layout='playground'] .legal-page__body h2 {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+[data-layout='playground'] .legal-page__body a {
+	color: var(--pg-ink);
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-color: hsl(var(--primary));
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+	border-radius: 0.25rem;
+	transition: background-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] .legal-page__body a:hover {
+	background: var(--pg-butter);
+}
+[data-layout='playground'] .legal-page__body li::marker {
+	color: hsl(var(--primary));
+	font-weight: 800;
+}
+
+/* FAQs: each question a chunky card; opening one gives it the orange shadow and turns the chevron. */
+[data-layout='playground'] .faq {
+	border: 2px solid var(--pg-ink);
+	border-radius: var(--pg-round);
+	background: #fff;
+	box-shadow: 4px 4px 0 hsl(var(--muted));
+	transition:
+		transform 200ms var(--pg-ease),
+		box-shadow 200ms var(--pg-ease);
+}
+[data-layout='playground'] .faq + .faq,
+[data-layout='playground'] .faq-page :is(li, div) + :is(li, div) > .faq {
+	margin-top: 0.25rem;
+}
+[data-layout='playground'] .faq[open] {
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .faq > summary {
+	font-weight: 700;
+	transition: background-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] .faq > summary > span:first-child {
+	font-weight: 700;
+}
+[data-layout='playground'] .faq > summary:hover {
+	background: var(--pg-butter);
+}
+[data-layout='playground'] .faq:has(> summary:hover) {
+	transform: translate(-2px, -2px);
+}
+[data-layout='playground'] .faq:has(> summary:active) {
+	transform: translate(2px, 2px);
+	box-shadow: 1px 1px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .faq > summary:focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: -5px;
+	border-radius: var(--pg-round);
+}
+[data-layout='playground'] .faq-chevron {
+	display: inline-flex;
+	padding: 0.25rem;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: var(--pg-ink);
+	transition: transform 220ms var(--pg-ease);
+}
+[data-layout='playground'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+
+/* Contact: round ways-to-reach cards, thick rounded fields, topic chips as pills, a fat pill submit. */
+[data-layout='playground'] .contact-card {
+	border: 2px solid var(--pg-ink);
+	border-radius: var(--pg-round);
+	background: #fff;
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+	transition:
+		transform 200ms var(--pg-ease),
+		box-shadow 200ms var(--pg-ease);
+}
+[data-layout='playground'] .contact-card:hover {
+	transform: translate(-2px, -2px) rotate(-0.5deg);
+	box-shadow: 6px 6px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .contact-card:active {
+	transform: translate(2px, 2px);
+	box-shadow: 1px 1px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .contact-card:focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 3px;
+}
+[data-layout='playground'] .contact-title {
+	font-family: var(--font-heading);
+	font-weight: 800;
+}
+[data-layout='playground'] .contact-title svg {
+	color: hsl(var(--primary));
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea) {
+	border-width: 2px;
+	border-color: hsl(var(--foreground) / 0.5);
+	border-radius: 0.875rem;
+	background-color: #fff;
+	min-height: 2.75rem;
+	transition: border-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) :is(input, textarea):focus-visible {
+	border-color: var(--pg-ink);
+	outline: 3px solid var(--pg-deep);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) label {
+	font-weight: 700;
+}
+[data-layout='playground'] .contact-chip > input + * {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	font-weight: 700;
+	cursor: pointer;
+	transition:
+		transform 180ms var(--pg-ease),
+		background-color 180ms var(--pg-ease),
+		color 180ms var(--pg-ease);
+}
+[data-layout='playground'] .contact-chip:hover > input:not(:checked) + * {
+	background: var(--pg-butter);
+	transform: rotate(-2deg);
+}
+[data-layout='playground'] .contact-chip:active > input + * {
+	transform: scale(0.94);
+}
+[data-layout='playground'] .contact-chip > input:checked + * {
+	border-color: var(--pg-ink);
+	background: var(--pg-ink);
+	color: hsl(var(--background));
+	box-shadow: 3px 3px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .contact-chip > input:focus-visible + * {
+	outline: 3px solid var(--pg-deep);
+	outline-offset: 2px;
+}
+/* Pill submits on the contact and lookup forms, in the deeper orange that holds white text over 4.5:1. */
+[data-layout='playground'] :is(.contact-page, .ord-lookup) button[type='submit'] {
+	min-height: 3rem;
+	border-radius: 999px;
+	background-color: var(--pg-deep);
+	color: #fff;
+	font-weight: 800;
+	font-size: 1rem;
+	box-shadow: 3px 3px 0 var(--pg-ink);
+	transition:
+		transform 180ms var(--pg-ease),
+		box-shadow 180ms var(--pg-ease),
+		background-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, var(--pg-deep) 86%, black);
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 var(--pg-ink);
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) button[type='submit']:not(:disabled):active {
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 var(--pg-ink);
+}
+[data-layout='playground'] :is(.contact-page, .ord-lookup) button[type='submit']:focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 3px;
+}
+
+/* Category and collection indexes: rounded pictures in an ink outline that hop on hover. */
+[data-layout='playground'] :is(.cat-card, .coll-tile) {
+	font-weight: 700;
+	transition: transform 200ms var(--pg-ease);
+}
+[data-layout='playground'] :is(.cat-media, .coll-tile__media, .side-list__pic) {
+	border: 2px solid var(--pg-ink);
+	border-radius: var(--pg-round);
+	background: hsl(var(--muted));
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+	transition: box-shadow 200ms var(--pg-ease);
+}
+@media (hover: hover) {
+	[data-layout='playground'] :is(.cat-card, .coll-tile):hover {
+		transform: translate(-2px, -2px) rotate(-0.5deg);
+	}
+	[data-layout='playground'] :is(.cat-card, .coll-tile):hover :is(.cat-media, .coll-tile__media) {
+		box-shadow: 6px 6px 0 hsl(var(--primary));
+	}
+}
+[data-layout='playground'] :is(.cat-card, .coll-tile):active {
+	transform: scale(0.97);
+}
+[data-layout='playground'] :is(.cat-card, .coll-tile, .side-list__cat):focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 4px;
+	border-radius: var(--pg-round);
+}
+[data-layout='playground'] .side-list__cat {
+	border-radius: var(--pg-round);
+	font-weight: 700;
+	transition:
+		transform 180ms var(--pg-ease),
+		background-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] .side-list__cat:hover {
+	background: var(--pg-butter);
+}
+[data-layout='playground'] .side-list__cat:active {
+	transform: scale(0.96);
+}
+[data-layout='playground'] .coll-index h1 {
+	font-weight: 800;
+}
+[data-layout='playground'] .coll-page .load-more {
+	min-height: 3rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	font-weight: 800;
+	box-shadow: 3px 3px 0 hsl(var(--primary));
+	transition:
+		transform 180ms var(--pg-ease),
+		box-shadow 180ms var(--pg-ease),
+		background-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] .coll-page .load-more:hover {
+	background: var(--pg-butter);
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .coll-page .load-more:active {
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 hsl(var(--primary));
+}
+[data-layout='playground'] .coll-page .load-more:focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 3px;
+}
+
+/* Order confirmation and failed payment: one chunky card. The checkout's panel rule above would give it
+   only a faint line; here it gets the full ink outline and shadow so it reads as the page's main thing. */
+/* Doubled class: the checkout's panel rule above is (0,5,2) and would otherwise win. */
+[data-layout='playground'] .gb-checkout main div.order-done.order-done.order-done.order-done,
+[data-layout='playground'] .order-done {
+	border: 2px solid var(--pg-ink);
+	border-radius: calc(var(--pg-round) * 1.25);
+	background: #fff;
+	box-shadow: 5px 5px 0 hsl(var(--primary));
+	animation: bsa-in-playground 240ms var(--pg-ease) both;
+}
+[data-layout='playground'] .order-done--failed,
+[data-layout='playground'] .gb-checkout main div.order-done.order-done.order-done.order-done--failed {
+	box-shadow: 5px 5px 0 hsl(var(--destructive));
+}
+[data-layout='playground'] .order-done :is(.order-done__head, .order-done__track, .order-done__summary, .order-done__facts) {
+	border-color: hsl(var(--foreground) / 0.12);
+}
+[data-layout='playground'] .order-done__head {
+	background: hsl(var(--muted));
+}
+[data-layout='playground'] .order-done__head h1,
+[data-layout='playground'] .order-done__head h2 {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+[data-layout='playground'] .order-done__mark {
+	border: 2px solid var(--pg-ink);
+	background: var(--pg-butter);
+	box-shadow: 3px 3px 0 hsl(var(--success));
+	transform: rotate(-6deg);
+	animation: pg-mark-pop 320ms var(--pg-ease) both;
+}
+[data-layout='playground'] .order-done--failed .order-done__mark {
+	box-shadow: 3px 3px 0 hsl(var(--destructive));
+}
+@keyframes pg-mark-pop {
+	from {
+		opacity: 0;
+		transform: scale(0.6) rotate(-6deg);
+	}
+}
+[data-layout='playground'] .order-done__track {
+	background: #fff;
+}
+[data-layout='playground'] .order-done__track :is(.rounded-full, [class*='rounded-full']) {
+	border-color: var(--pg-ink);
+}
+[data-layout='playground'] .order-done__track :is(p, span) {
+	font-weight: 700;
+}
+[data-layout='playground'] .order-done__summary :is(h2, h3) {
+	font-weight: 800;
+}
+[data-layout='playground'] .order-done__summary img {
+	border-radius: 0.875rem;
+}
+[data-layout='playground'] .order-done__facts :is(h2, h3, dt) {
+	font-weight: 800;
+}
+[data-layout='playground'] .order-done :is(a, button) {
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .order-done :is(a, button):active {
+	transform: scale(0.96);
+}
+[data-layout='playground'] .order-done :is(a, button):focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 2px;
+}
+
+/* Order status: the same card, with a cream head and totals strip. */
+[data-layout='playground'] .ord-card {
+	border: 2px solid var(--pg-ink);
+	border-radius: var(--pg-round);
+	background: #fff;
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .ord-card__head {
+	border-radius: calc(var(--pg-round) - 2px) calc(var(--pg-round) - 2px) 0 0;
+	border-color: hsl(var(--foreground) / 0.15);
+	background: hsl(var(--muted));
+	font-weight: 700;
+}
+[data-layout='playground'] .ord-card__totals {
+	background: hsl(var(--muted));
+	font-weight: 800;
+}
+[data-layout='playground'] .ord-track :is(h1, h2, h3) {
+	font-family: var(--font-heading);
+	font-weight: 800;
+}
+[data-layout='playground'] .ord-track img {
+	border-radius: 0.875rem;
+}
+[data-layout='playground'] .ord-track :is(a, button) {
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .ord-track button {
+	border-radius: 999px;
+	font-weight: 800;
+}
+[data-layout='playground'] .ord-track :is(a, button):active {
+	transform: scale(0.96);
+}
+[data-layout='playground'] .ord-track :is(a, button):focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 2px;
+}
+
+/* Order lookup: the form on a chunky card. */
+[data-layout='playground'] .ord-lookup > form,
+[data-layout='playground'] .ord-lookup > div:has(input) {
+	padding: 1.25rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: var(--pg-round);
+	background: #fff;
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+}
+
+/* Phone menu: a cream head, the links as rounded rows that nudge sideways, a fat pill sign-in. */
+[data-layout='playground'] .ed-drawer {
+	border-right: 2px solid var(--pg-ink);
+	border-radius: 0 var(--pg-round) var(--pg-round) 0;
+}
+[data-layout='playground'] .ed-drawer-head {
+	background: hsl(var(--muted));
+	border-color: hsl(var(--foreground) / 0.12);
+}
+[data-layout='playground'] .ed-drawer-head .site-brand,
+[data-layout='playground'] .ed-drawer-head :is(a, span):first-child {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	color: hsl(var(--primary));
+}
+[data-layout='playground'] .ed-drawer-user {
+	background: var(--pg-butter);
+	border-color: hsl(var(--foreground) / 0.12);
+	font-weight: 700;
+}
+[data-layout='playground'] .ed-drawer-label {
+	color: hsl(var(--foreground) / 0.72);
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+[data-layout='playground'] .ed-drawer-link {
+	border-radius: 999px;
+	font-size: 0.875rem;
+	font-weight: 700;
+	transition:
+		transform 180ms var(--pg-ease),
+		background-color 180ms var(--pg-ease);
+}
+[data-layout='playground'] .ed-drawer-link:hover {
+	background: hsl(var(--muted));
+	transform: translateX(3px);
+}
+[data-layout='playground'] .ed-drawer-link:active {
+	transform: scale(0.97);
+}
+[data-layout='playground'] .ed-drawer-link[aria-current='page'] {
+	background: hsl(var(--primary) / 0.14);
+	box-shadow: inset 0 0 0 2px hsl(var(--primary));
+}
+[data-layout='playground'] .ed-drawer-login {
+	min-height: 3rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background-color: var(--pg-deep);
+	color: #fff;
+	font-size: 0.875rem;
+	font-weight: 800;
+	box-shadow: 3px 3px 0 var(--pg-ink);
+	transition:
+		transform 180ms var(--pg-ease),
+		box-shadow 180ms var(--pg-ease);
+}
+[data-layout='playground'] .ed-drawer-login:hover {
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 var(--pg-ink);
+}
+[data-layout='playground'] .ed-drawer-login:active {
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 var(--pg-ink);
+}
+[data-layout='playground'] :is(.ed-drawer-link, .ed-drawer-login, .ed-drawer-signout):focus-visible {
+	outline: 3px solid var(--pg-ink);
+	outline-offset: 2px;
+}
+[data-layout='playground'] .ed-drawer-signout {
+	border-radius: 999px;
+	font-weight: 700;
+}
+
+/* Loading: soft cream blocks in the theme's round corners, breathing gently. */
+[data-layout='playground'] .skel {
+	border-radius: 0.875rem;
+	background-color: hsl(var(--muted));
+}
+
+/* Missing page: the title in the same wavy underline as the other page titles. */
+[data-layout='playground'] .tnf__title {
+	font-family: var(--font-heading);
+	letter-spacing: -0.01em;
+	text-decoration: underline wavy hsl(var(--primary));
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.3em;
+	text-decoration-skip-ink: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='playground']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-chip > input + *,
+			.cat-card,
+			.coll-tile,
+			.side-list__cat,
+			.coll-page .load-more,
+			.order-done :is(a, button),
+			.ord-track :is(a, button),
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.legal-page__body a
+		) {
+		transition:
+			background-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='playground'] :is(.contact-page, .ord-lookup) button[type='submit'] {
+		transition:
+			background-color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='playground']
+		:is(
+			.faq:has(> summary:hover),
+			.faq:has(> summary:active),
+			.contact-card:is(:hover, :active),
+			.contact-chip > input + *,
+			.cat-card:is(:hover, :active),
+			.coll-tile:is(:hover, :active),
+			.side-list__cat:active,
+			.coll-page .load-more:is(:hover, :active),
+			.order-done :is(a, button):active,
+			.ord-track :is(a, button):active,
+			.ed-drawer-link:is(:hover, :active),
+			.ed-drawer-login:is(:hover, :active)
+		),
+	[data-layout='playground'] :is(.contact-page, .ord-lookup) button[type='submit']:is(:hover, :active) {
+		transform: none;
+	}
+	/* The chevron still flips to show open, without turning. */
+	[data-layout='playground'] .faq[open] .faq-chevron {
+		transform: scaleY(-1);
+	}
+	[data-layout='playground'] :is(.order-done, .order-done__mark) {
+		animation: none;
+	}
+	[data-layout='playground'] .skel {
+		animation: none;
+	}
+}

@@ -64,7 +64,7 @@
 />
 <StructuredData {schema} />
 
-<div class="page-width py-6 md:py-10">
+<div class="contact-page page-width py-6 md:py-10">
 	<header class="mb-6 max-w-2xl md:mb-8">
 		<h1 class="page-heading">Contact us</h1>
 		{#if cmsContent}

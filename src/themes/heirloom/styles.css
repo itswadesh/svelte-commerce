@@ -1156,3 +1156,637 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The pages that still wore the default look, dressed as the rest of the vitrine: serif titles over a
+   short gold rule, square corners, gold hairlines instead of shadows, spaced capitals for labels and
+   buttons, and the framed-and-offset outline the bag's receipt uses for the cards that matter (the
+   order confirmation, the order status). Hover, press and focus answer in 150-240 ms on transform and
+   opacity, colours easing alongside; the reduced-motion block at the end keeps the colours, drops the
+   movement. */
+[data-layout='heirloom'] {
+	--hl-focus: hsl(var(--foreground));
+}
+
+/* About, privacy and the other CMS pages: the page heading already carries the gold rule, so the page's
+   own <hr> becomes that rule and the heading's second one is dropped. */
+[data-layout='heirloom'] .legal-page {
+	text-align: left;
+}
+[data-layout='heirloom'] .legal-page .legal-page__title {
+	text-align: center;
+	font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+	line-height: 1.15;
+}
+[data-layout='heirloom'] main .legal-page .legal-page__title::after {
+	content: none;
+}
+[data-layout='heirloom'] .legal-page .legal-page__rule {
+	width: 3rem;
+	margin-inline: auto;
+	border: 0;
+	border-top: 1px solid hsl(var(--primary));
+}
+[data-layout='heirloom'] .legal-page .legal-page__body {
+	max-width: 42rem;
+	margin-inline: auto;
+	line-height: 1.75;
+	overflow-wrap: anywhere;
+}
+[data-layout='heirloom'] .legal-page .legal-page__body h2 {
+	margin-top: 2.25em;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--hl-line);
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+}
+[data-layout='heirloom'] .legal-page .legal-page__body a {
+	color: hsl(var(--primary));
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition: opacity 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .legal-page .legal-page__body a:hover {
+	opacity: 0.8;
+}
+[data-layout='heirloom'] .legal-page .legal-page__body ul > li::marker {
+	color: hsl(var(--primary));
+}
+
+/* FAQs: each question a framed hairline case; opening one draws a gold edge and turns the chevron. */
+[data-layout='heirloom'] .faq-page .page-heading {
+	font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+}
+[data-layout='heirloom'] .faq-page .space-y-4 > * + * {
+	margin-top: 0.75rem;
+}
+[data-layout='heirloom'] .faq {
+	position: relative;
+	border-radius: 0;
+	border: 1px solid var(--hl-line);
+	background: transparent;
+	box-shadow: none;
+	transition: border-color 220ms var(--hl-ease);
+}
+[data-layout='heirloom'] .faq::before {
+	content: '';
+	position: absolute;
+	left: -1px;
+	top: -1px;
+	bottom: -1px;
+	width: 2px;
+	background: hsl(var(--primary));
+	transform: scaleY(0);
+	transform-origin: top;
+	transition: transform 240ms var(--hl-ease);
+	pointer-events: none;
+}
+[data-layout='heirloom'] .faq[open] {
+	border-color: var(--hl-line-strong);
+}
+[data-layout='heirloom'] .faq[open]::before {
+	transform: scaleY(1);
+}
+[data-layout='heirloom'] .faq > summary {
+	min-height: 3.5rem;
+	padding-inline: clamp(1rem, 4vw, 1.5rem);
+	transition:
+		background-color 200ms var(--hl-ease),
+		transform 160ms var(--hl-ease);
+}
+[data-layout='heirloom'] .faq > summary:hover {
+	background: hsl(var(--primary) / 0.06);
+}
+[data-layout='heirloom'] .faq > summary:active {
+	transform: scale(0.995);
+}
+[data-layout='heirloom'] .faq > summary:focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+[data-layout='heirloom'] .faq > summary > span:first-child {
+	font-family: var(--font-heading, serif);
+	font-size: 1.125rem;
+	font-weight: 500;
+	letter-spacing: 0.01em;
+}
+[data-layout='heirloom'] .faq > div {
+	padding-inline: clamp(1rem, 4vw, 1.5rem);
+	border-top: 1px solid var(--hl-line);
+	padding-top: 1rem;
+}
+[data-layout='heirloom'] .faq-chevron {
+	color: hsl(var(--primary));
+	transition: transform 240ms var(--hl-ease);
+}
+
+/* Contact: the heading centred like every other page, the cards and form framed in hairlines, topics
+   as square chips that fill with ink when chosen, the send button in spaced capitals. */
+[data-layout='heirloom'] .contact-page :is(div, header):has(> .page-heading) {
+	margin-inline: auto;
+	text-align: center;
+}
+[data-layout='heirloom'] .contact-page :is(.rounded-lg, .rounded-md, .rounded-full):not(.contact-chip span) {
+	border-radius: 0;
+}
+[data-layout='heirloom'] .contact-page .rounded-lg.border {
+	border-color: var(--hl-line);
+	background: transparent;
+}
+[data-layout='heirloom'] .contact-page .contact-title {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+}
+[data-layout='heirloom'] .contact-card {
+	border-radius: 0;
+	border-color: var(--hl-line);
+	background: transparent;
+	transition:
+		border-color 200ms var(--hl-ease),
+		background-color 200ms var(--hl-ease),
+		transform 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] a.contact-card:hover {
+	border-color: var(--hl-line-strong);
+	background: hsl(var(--primary) / 0.05);
+	transform: translateY(-2px);
+}
+[data-layout='heirloom'] a.contact-card:active {
+	transform: scale(0.99);
+}
+[data-layout='heirloom'] a.contact-card:focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+[data-layout='heirloom'] .contact-card .rounded-full {
+	border: 1px solid var(--hl-line-strong);
+	background: transparent;
+	color: hsl(var(--primary));
+	transform: rotate(45deg);
+}
+[data-layout='heirloom'] .contact-card .rounded-full > svg {
+	transform: rotate(-45deg);
+}
+[data-layout='heirloom'] .contact-card__go {
+	color: hsl(var(--primary));
+	transition: transform 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] a.contact-card:hover .contact-card__go {
+	transform: translateX(3px);
+}
+[data-layout='heirloom'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea) {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.5);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='heirloom'] .contact-page :is(input, textarea):focus-visible {
+	border-color: hsl(var(--primary));
+	outline: 3px solid hsl(var(--primary));
+	outline-offset: 2px;
+	box-shadow: none;
+}
+[data-layout='heirloom'] .contact-page :is(input, textarea).border-destructive {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='heirloom'] .contact-page form label:not(.contact-chip) {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: var(--hl-track);
+	text-transform: uppercase;
+}
+[data-layout='heirloom'] .contact-page .contact-chip span {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.45);
+	letter-spacing: 0.06em;
+}
+[data-layout='heirloom'] .contact-page .contact-chip:hover span {
+	border-color: hsl(var(--primary));
+}
+[data-layout='heirloom'] .contact-page :is(button[type='submit'], .ed-btn-base) {
+	border-radius: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	transition:
+		transform 150ms var(--hl-ease),
+		opacity 150ms var(--hl-ease),
+		background-color 150ms var(--hl-ease);
+}
+[data-layout='heirloom'] .contact-page button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='heirloom'] .contact-page :is(button[type='submit'], .ed-btn-base):not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='heirloom'] .contact-page :is(button[type='submit'], .ed-btn-base):focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+
+/* Categories and collections: framed pictures as on the product cards, captions in the serif face. */
+[data-layout='heirloom'] :is(.cat-card .cat-media, .coll-tile__media) {
+	position: relative;
+	border-radius: 0;
+	border: 1px solid var(--hl-line);
+	background: hsl(var(--muted));
+}
+[data-layout='heirloom'] :is(.cat-card .cat-media, .coll-tile__media)::after {
+	content: '';
+	position: absolute;
+	inset: 0.5rem;
+	border: 1px solid hsl(var(--primary) / 0.8);
+	opacity: 0;
+	transform: scale(1.02);
+	transition:
+		opacity 240ms var(--hl-ease),
+		transform 240ms var(--hl-ease);
+	pointer-events: none;
+}
+[data-layout='heirloom'] :is(.cat-card, .coll-tile):is(:hover, :focus-visible) :is(.cat-media, .coll-tile__media)::after {
+	opacity: 1;
+	transform: none;
+}
+[data-layout='heirloom'] .cat-card,
+[data-layout='heirloom'] .coll-tile {
+	border-radius: 0;
+	transition: transform 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] :is(.cat-card, .coll-tile):active {
+	transform: scale(0.98);
+}
+[data-layout='heirloom'] :is(.cat-card, .coll-tile):focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 3px;
+}
+[data-layout='heirloom'] .cat-card :is(h2, h3, p:first-of-type),
+[data-layout='heirloom'] .coll-tile p:first-of-type,
+[data-layout='heirloom'] .coll-tile :is(h2, h3) {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	letter-spacing: 0.01em;
+	text-align: center;
+}
+[data-layout='heirloom'] .cat-card :is(h2, h3) {
+	font-size: 1.0625rem;
+}
+[data-layout='heirloom'] :is(.coll-index, .coll-page) > div:first-child {
+	align-items: center;
+	text-align: center;
+}
+[data-layout='heirloom'] :is(.coll-index, .coll-page) h1 {
+	font-family: var(--font-heading, serif);
+	font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	text-align: center;
+}
+[data-layout='heirloom'] :is(.coll-index, .coll-page) h1::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 1px;
+	margin: 0.75rem auto 0;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] .coll-page .load-more {
+	border-radius: 0;
+	border-color: var(--hl-line-strong);
+	background: transparent;
+	font-size: 0.75rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	transition:
+		transform 160ms var(--hl-ease),
+		background-color 200ms var(--hl-ease),
+		border-color 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] .coll-page .load-more:hover {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary) / 0.08);
+}
+[data-layout='heirloom'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+[data-layout='heirloom'] .coll-page .load-more:focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+
+/* Order confirmation and failed payment: the card framed and offset like the bag's receipt, the mark a
+   square jewel case in a hairline frame, the progress line in gold. */
+[data-layout='heirloom'] .order-done {
+	border-radius: 0;
+	border: 1px solid var(--hl-line-strong);
+	background: hsl(var(--background));
+	box-shadow: none;
+	outline: 1px solid var(--hl-line);
+	outline-offset: 4px;
+}
+[data-layout='heirloom'] .order-done .order-done__head {
+	border-color: var(--hl-line);
+	background: transparent;
+}
+[data-layout='heirloom'] .order-done__head .rounded-full {
+	border-radius: 0;
+}
+[data-layout='heirloom'] .order-done .order-done__mark {
+	border-radius: 0;
+	border: 1px solid currentColor;
+	outline: 1px solid var(--hl-line);
+	outline-offset: 4px;
+	color: hsl(var(--success));
+	background: hsl(var(--success) / 0.08);
+}
+[data-layout='heirloom'] .order-done.order-done--failed .order-done__mark {
+	color: hsl(var(--destructive));
+	background: hsl(var(--destructive) / 0.08);
+}
+[data-layout='heirloom'] .order-done .order-done__head .inline-flex.border {
+	border-color: var(--hl-line-strong);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	font-size: 0.75rem;
+}
+[data-layout='heirloom'] .order-done .order-done__track {
+	border-color: var(--hl-line);
+	background: hsl(var(--muted));
+}
+[data-layout='heirloom'] .order-done__track .bg-border {
+	background: var(--hl-line);
+	height: 1px;
+}
+[data-layout='heirloom'] .order-done__track .rounded-full.border-2 {
+	border-width: 1px;
+}
+[data-layout='heirloom'] .order-done__track span,
+[data-layout='heirloom'] .order-done__track p {
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	font-size: 0.6875rem;
+}
+[data-layout='heirloom'] .order-done .order-done__summary,
+[data-layout='heirloom'] .order-done .order-done__facts,
+[data-layout='heirloom'] .order-done__facts > * {
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] .order-done__summary h2 {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	text-align: center;
+}
+[data-layout='heirloom'] .order-done__summary h2::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 1px;
+	margin: 0.625rem auto 0;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] .order-done__facts h3 {
+	color: hsl(var(--primary));
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+[data-layout='heirloom'] .order-done :is(a, button).ed-btn-base {
+	border-radius: 0;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	font-size: 0.75rem;
+	transition:
+		transform 150ms var(--hl-ease),
+		background-color 150ms var(--hl-ease),
+		border-color 150ms var(--hl-ease);
+}
+[data-layout='heirloom'] .order-done :is(a, button).ed-btn-base:active {
+	transform: scale(0.97);
+}
+[data-layout='heirloom'] .order-done :is(a, button):focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+[data-layout='heirloom'] .order-done--failed h1,
+[data-layout='heirloom'] .order-done--failed h2 {
+	font-family: var(--font-heading, serif);
+	font-weight: 500;
+}
+
+/* Order status: a ruled card, the head on the quiet panel in spaced capitals, totals in a framed line. */
+[data-layout='heirloom'] .ord-track .ord-card {
+	border-radius: 0;
+	border-color: var(--hl-line-strong);
+	box-shadow: none;
+}
+[data-layout='heirloom'] .ord-card :is(.border-x, .border-b, .border-t, .border) {
+	border-color: var(--hl-line);
+}
+[data-layout='heirloom'] .ord-card .ord-card__head {
+	border-radius: 0;
+	border-color: var(--hl-line);
+	background: hsl(var(--muted));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	font-size: 0.75rem;
+}
+[data-layout='heirloom'] .ord-card__head h6:first-child {
+	font-family: var(--font-heading, serif);
+	font-size: 1rem;
+	letter-spacing: 0.06em;
+}
+[data-layout='heirloom'] .ord-card__head a {
+	color: hsl(var(--primary));
+	transition: opacity 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .ord-card__head a:hover {
+	opacity: 0.8;
+}
+[data-layout='heirloom'] .ord-card a:focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+[data-layout='heirloom'] .ord-card .ord-card__totals {
+	border-color: var(--hl-line-strong) !important;
+	background: hsl(var(--muted));
+}
+
+/* Order lookup: a small centred vitrine card. */
+[data-layout='heirloom'] .ord-lookup {
+	text-align: center;
+}
+[data-layout='heirloom'] .ord-lookup form {
+	text-align: left;
+	padding: clamp(1.25rem, 5vw, 1.75rem);
+	border: 1px solid var(--hl-line-strong);
+	outline: 1px solid var(--hl-line);
+	outline-offset: 4px;
+}
+[data-layout='heirloom'] .ord-lookup .ord-lookup__title {
+	font-family: var(--font-heading, serif);
+	font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+}
+[data-layout='heirloom'] .ord-lookup .ord-lookup__title::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 1px;
+	margin: 0.75rem auto 0.5rem;
+	background: hsl(var(--primary));
+}
+[data-layout='heirloom'] .ord-lookup label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: var(--hl-track);
+	text-transform: uppercase;
+}
+[data-layout='heirloom'] .ord-lookup input {
+	min-height: 2.75rem;
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.5);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--hl-ease);
+}
+[data-layout='heirloom'] .ord-lookup input:hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='heirloom'] .ord-lookup input:focus-visible {
+	border-color: hsl(var(--primary));
+	outline: 3px solid hsl(var(--primary));
+	outline-offset: 2px;
+	box-shadow: none;
+}
+[data-layout='heirloom'] .ord-lookup button[type='submit'] {
+	min-height: 2.875rem;
+	border-radius: 0;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	transition:
+		transform 150ms var(--hl-ease),
+		background-color 150ms var(--hl-ease);
+}
+[data-layout='heirloom'] .ord-lookup button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='heirloom'] .ord-lookup button[type='submit']:not(:disabled):active {
+	transform: scale(0.97);
+}
+[data-layout='heirloom'] .ord-lookup button[type='submit']:focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: 2px;
+}
+
+/* Phone menu: the signed-in line on the quiet panel under a hairline, the sign-in button squared and
+   pressable; the links already carry their gold mark above. */
+[data-layout='heirloom'] .ed-drawer .ed-drawer-user {
+	border-color: var(--hl-line);
+	background: hsl(var(--muted));
+	letter-spacing: 0.04em;
+}
+[data-layout='heirloom'] .ed-drawer .ed-drawer-link {
+	transition:
+		background-color 200ms var(--hl-ease),
+		color 200ms var(--hl-ease);
+}
+[data-layout='heirloom'] .ed-drawer .ed-drawer-link:hover {
+	background: hsl(var(--primary) / 0.06);
+}
+[data-layout='heirloom'] .ed-drawer :is(.ed-drawer-link, .ed-drawer-login):focus-visible {
+	outline: 3px solid var(--hl-focus);
+	outline-offset: -3px;
+}
+[data-layout='heirloom'] .ed-drawer .ed-drawer-login {
+	transition:
+		transform 150ms var(--hl-ease),
+		background-color 150ms var(--hl-ease);
+}
+[data-layout='heirloom'] .ed-drawer .ed-drawer-login:hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='heirloom'] .ed-drawer .ed-drawer-login:active {
+	transform: scale(0.97);
+}
+
+/* Loading: square placeholders in a faint gold over the quiet panel, breathing slowly. */
+[data-layout='heirloom'] .skel {
+	border-radius: 0;
+	background-color: hsl(var(--primary) / 0.1);
+}
+
+/* Missing page: NotFound.svelte carries the shared tnf hooks too; the title keeps the serif and balances. */
+[data-layout='heirloom'] .tnf .tnf__title {
+	text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='heirloom']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.cat-card,
+			.coll-tile,
+			.coll-page .load-more,
+			.order-done :is(a, button),
+			.ord-lookup button,
+			.ed-drawer .ed-drawer-login,
+			.contact-page button[type='submit']
+		) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			opacity 150ms linear;
+	}
+	[data-layout='heirloom'] .faq::before {
+		transform: none;
+		opacity: 0;
+	}
+	[data-layout='heirloom'] .faq[open]::before {
+		opacity: 1;
+	}
+	[data-layout='heirloom'] :is(.cat-card .cat-media, .coll-tile__media)::after {
+		transition: opacity 150ms linear;
+		transform: none;
+	}
+	[data-layout='heirloom']
+		:is(
+			.faq > summary,
+			a.contact-card,
+			.contact-card__go,
+			.cat-card,
+			.coll-tile,
+			.coll-page .load-more,
+			.order-done :is(a, button),
+			.ord-lookup button,
+			.ed-drawer .ed-drawer-login,
+			.contact-page :is(button, .ed-btn-base)
+		):is(:hover, :active) {
+		transform: none;
+	}
+	[data-layout='heirloom'] .order-done__head .animate-ping,
+	[data-layout='heirloom'] .skel {
+		animation: none;
+	}
+}
+/* With no contact facts the form stands alone: centre it under the centred heading. */
+[data-layout='heirloom'] .contact-page .grid.max-w-2xl {
+	margin-inline: auto;
+}

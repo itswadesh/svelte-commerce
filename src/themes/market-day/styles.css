@@ -739,3 +739,583 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The rest of the shop in the same quick idiom: white tiles on leaf lines, the store radius, bold
+   compact headings, green tints for "here" and "done", pills for chips, and a press that shrinks a
+   little. Motion stays on transform and opacity (colours ease alongside), 150-240 ms. */
+
+/* Page titles: the static pages, the indexes, the collection and the listing share one bold head. */
+[data-layout='market-day']
+	:is(.legal-page__title, .faq-page h1, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ed-lh__title, .ord-lookup__title) {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	color: hsl(var(--foreground));
+}
+
+/* About, privacy and the other CMS pages: the copy on a white tile, a short green rule under the title. */
+[data-layout='market-day'] .legal-page__rule {
+	width: 3rem;
+	border: 0;
+	height: 4px;
+	border-radius: 999px;
+	background: hsl(var(--primary));
+}
+[data-layout='market-day'] .legal-page__body {
+	padding: clamp(1rem, 4vw, 2rem);
+	border: 1px solid var(--md-line);
+	border-radius: 0.75rem;
+	background: #fff;
+	color: hsl(var(--foreground));
+}
+[data-layout='market-day'] .legal-page__body :is(h2, h3) {
+	font-family: var(--font-heading);
+	font-weight: 700;
+}
+[data-layout='market-day'] .legal-page__body h2 {
+	padding-top: 1rem;
+	border-top: 1px solid var(--md-line);
+}
+[data-layout='market-day'] .legal-page__body h2:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+[data-layout='market-day'] .legal-page__body a {
+	color: hsl(var(--primary));
+	font-weight: 600;
+	text-underline-offset: 3px;
+}
+[data-layout='market-day'] .legal-page__body li::marker {
+	color: hsl(var(--primary));
+}
+
+/* FAQs: each question a white tile; the open one gets the green edge and its chevron turns. */
+[data-layout='market-day'] .faq {
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	box-shadow: none;
+	transition:
+		border-color 200ms var(--md-ease),
+		box-shadow 200ms var(--md-ease);
+}
+[data-layout='market-day'] .faq > summary {
+	min-height: 3.25rem;
+	padding: 0.875rem 1rem;
+	list-style: none;
+	transition:
+		background-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .faq > summary::-webkit-details-marker {
+	display: none;
+}
+[data-layout='market-day'] .faq > summary > span:first-child {
+	font-size: 1rem;
+	font-weight: 700;
+}
+[data-layout='market-day'] .faq > summary:hover {
+	background: hsl(var(--primary) / 0.05);
+}
+[data-layout='market-day'] .faq > summary:active {
+	transform: scale(0.99);
+}
+[data-layout='market-day'] .faq > summary:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='market-day'] .faq[open] {
+	border-color: hsl(var(--primary) / 0.5);
+	box-shadow: inset 4px 0 0 hsl(var(--primary));
+}
+[data-layout='market-day'] .faq > div {
+	padding: 0 1rem 1rem;
+}
+[data-layout='market-day'] .faq-chevron {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	flex-shrink: 0;
+	border-radius: 999px;
+	background: hsl(var(--primary) / 0.1);
+	color: hsl(var(--primary));
+	transition: transform 200ms var(--md-ease);
+}
+[data-layout='market-day'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+}
+
+/* Contact: ways to reach the shop as white tiles that lift; the form fields as at checkout. */
+[data-layout='market-day'] .contact-page :is(.contact-card, section.rounded-lg) {
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	box-shadow: none;
+}
+[data-layout='market-day'] .contact-card {
+	transition:
+		transform 200ms var(--md-ease),
+		border-color 200ms var(--md-ease);
+}
+[data-layout='market-day'] .contact-card > span:first-child {
+	background: hsl(var(--primary) / 0.1);
+	color: hsl(var(--primary));
+}
+@media (hover: hover) {
+	[data-layout='market-day'] .contact-card:hover {
+		border-color: hsl(var(--primary) / 0.5);
+		transform: translateY(-2px);
+	}
+}
+[data-layout='market-day'] .contact-card:active {
+	transform: scale(0.98);
+}
+[data-layout='market-day'] .contact-card .contact-card__go {
+	color: hsl(var(--primary));
+	transition: transform 200ms var(--md-ease);
+}
+[data-layout='market-day'] .contact-card:hover .contact-card__go {
+	transform: translateX(2px);
+}
+[data-layout='market-day'] .contact-title {
+	font-family: var(--font-heading);
+	font-weight: 700;
+}
+[data-layout='market-day'] .contact-title svg {
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .contact-page form {
+	padding: clamp(1rem, 4vw, 1.5rem);
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+}
+[data-layout='market-day'] .contact-page form label {
+	font-weight: 600;
+}
+[data-layout='market-day'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select) {
+	min-height: 2.75rem;
+	border: 1px solid hsl(var(--foreground) / 0.5);
+	border-radius: var(--radius, 0.5rem);
+	background-color: hsl(var(--background));
+	box-shadow: none;
+	transition: border-color 180ms var(--md-ease);
+}
+[data-layout='market-day'] .contact-page :is(input, textarea, select):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='market-day'] .contact-page :is(input, textarea, select):focus-visible {
+	border-color: hsl(var(--primary));
+}
+/* Topic chips: pills, green when chosen. */
+[data-layout='market-day'] .contact-page form :is(label:has(> input[type='radio']), [role='radio'], button[aria-pressed]) {
+	border-radius: 999px;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease),
+		border-color 150ms var(--md-ease),
+		color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .contact-page form :is(label:has(> input[type='radio']), [role='radio'], button[aria-pressed]):active {
+	transform: scale(0.96);
+}
+[data-layout='market-day'] .contact-page form :is(label:has(> input:checked), [role='radio'][aria-checked='true'], button[aria-pressed='true']) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary) / 0.1);
+	color: hsl(var(--primary));
+	font-weight: 700;
+}
+[data-layout='market-day'] .contact-page form label:has(> input[type='radio']:focus-visible) {
+	outline: 3px solid var(--md-ring);
+	outline-offset: 2px;
+}
+[data-layout='market-day'] .contact-page form button[type='submit'] {
+	min-height: 3rem;
+	border-radius: var(--radius, 0.5rem);
+	font-size: 1rem;
+	font-weight: 700;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .contact-page form button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='market-day'] .contact-page form button[type='submit']:not(:disabled):active {
+	transform: scale(0.97);
+}
+
+/* Categories: tiles on white with a bold name; on phones the side rail in leaf and green. */
+[data-layout='market-day'] .cat-card {
+	padding: 0.375rem 0.375rem 0.625rem;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	transition:
+		transform 200ms var(--md-ease),
+		border-color 200ms var(--md-ease);
+}
+[data-layout='market-day'] .cat-card .cat-media {
+	border-radius: calc(var(--radius, 0.5rem) - 2px);
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .cat-card > span:last-child > span:first-child {
+	font-weight: 700;
+}
+@media (hover: hover) {
+	[data-layout='market-day'] .cat-card:hover {
+		border-color: hsl(var(--primary) / 0.5);
+		transform: translateY(-2px);
+	}
+}
+[data-layout='market-day'] .cat-card:active {
+	transform: scale(0.98);
+}
+[data-layout='market-day'] .cat-card:focus-visible {
+	outline: 3px solid var(--md-ring);
+	outline-offset: 2px;
+}
+[data-layout='market-day'] .side-list__rail {
+	border-right-color: var(--md-line);
+}
+[data-layout='market-day'] .side-list__cat {
+	color: hsl(var(--foreground) / 0.75);
+	font-weight: 600;
+}
+[data-layout='market-day'] .side-list__cat.is-on {
+	background: #fff;
+	color: hsl(var(--primary));
+	font-weight: 800;
+}
+[data-layout='market-day'] .side-list__cat:focus-visible {
+	outline: 3px solid var(--md-ring);
+	outline-offset: -3px;
+}
+[data-layout='market-day'] .side-list__pic {
+	background: #fff;
+	box-shadow: inset 0 0 0 1px var(--md-line);
+}
+[data-layout='market-day'] .side-list__cat.is-on .side-list__pic {
+	box-shadow: inset 0 0 0 2px hsl(var(--primary));
+}
+[data-layout='market-day'] .side-list__all {
+	padding-inline: 0.75rem;
+	border-radius: 999px;
+	background: hsl(var(--primary) / 0.1);
+	color: hsl(var(--primary));
+	font-weight: 700;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .side-list__all:hover {
+	background: hsl(var(--primary) / 0.18);
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .side-list__all:active {
+	transform: scale(0.96);
+}
+[data-layout='market-day'] .side-list__photo {
+	border-radius: calc(var(--radius, 0.5rem) - 2px);
+	box-shadow: inset 0 0 0 1px var(--md-line);
+}
+[data-layout='market-day'] .side-list__pname {
+	font-weight: 600;
+}
+
+/* Collections: tiles like the categories, and a pill "load more" in green outline. */
+[data-layout='market-day'] .coll-tile {
+	padding: 0.375rem 0.375rem 0.625rem;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	transition:
+		transform 200ms var(--md-ease),
+		border-color 200ms var(--md-ease);
+}
+[data-layout='market-day'] .coll-tile .coll-tile__media {
+	border: 0;
+	border-radius: calc(var(--radius, 0.5rem) - 2px);
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .coll-tile h2 {
+	font-weight: 700;
+}
+@media (hover: hover) {
+	[data-layout='market-day'] .coll-tile:hover {
+		border-color: hsl(var(--primary) / 0.5);
+		transform: translateY(-2px);
+	}
+}
+[data-layout='market-day'] .coll-tile:active {
+	transform: scale(0.98);
+}
+[data-layout='market-day'] .coll-page .load-more {
+	min-height: 3rem;
+	padding-inline: 2rem;
+	border: 2px solid hsl(var(--primary));
+	border-radius: 999px;
+	background: #fff;
+	color: hsl(var(--primary));
+	font-weight: 700;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .coll-page .load-more:hover {
+	background: hsl(var(--primary) / 0.08);
+}
+[data-layout='market-day'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+
+/* Order confirmation and failed payment: a white tile with a leaf head, the mark on a tinted disc,
+   the progress in green, and the facts in ruled panels. */
+[data-layout='market-day'] .order-done {
+	border: 1px solid var(--md-line);
+	border-radius: 0.75rem;
+	background: #fff;
+	box-shadow: 0 1px 2px hsl(var(--primary) / 0.06);
+}
+[data-layout='market-day'] .order-done__head {
+	border-color: var(--md-line);
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .order-done__head .page-heading,
+[data-layout='market-day'] .order-done--failed .page-heading {
+	font-family: var(--font-heading);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+[data-layout='market-day'] .order-done__mark {
+	background: #fff;
+	box-shadow: 0 0 0 6px hsl(var(--success) / 0.14);
+	animation: md-mark-in 240ms var(--md-ease) both;
+}
+[data-layout='market-day'] .order-done--failed .order-done__mark {
+	background: hsl(var(--destructive) / 0.08);
+	box-shadow: 0 0 0 6px hsl(var(--destructive) / 0.1);
+}
+@keyframes md-mark-in {
+	from {
+		opacity: 0;
+		transform: scale(0.85);
+	}
+}
+[data-layout='market-day'] .order-done__track {
+	border-color: var(--md-line);
+	background: #fff;
+}
+[data-layout='market-day'] .order-done__track :is(.bg-primary, .bg-success) {
+	background-color: hsl(var(--primary));
+}
+[data-layout='market-day'] .order-done__track .text-primary {
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] :is(.order-done__summary, .order-done__facts) {
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] .order-done__facts > * {
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] .order-done :is(h2, h3) {
+	font-family: var(--font-heading);
+	font-weight: 700;
+}
+[data-layout='market-day'] .order-done--failed {
+	border-color: hsl(var(--destructive) / 0.3);
+	box-shadow: inset 0 4px 0 hsl(var(--destructive));
+}
+[data-layout='market-day'] :is(.order-done, .ord-lookup, .ord-card) :is(a, button).ed-btn-base,
+[data-layout='market-day'] :is(.order-done, .ord-lookup, .ord-card) :is(a[href], button):is(.inline-flex) {
+	border-radius: var(--radius, 0.5rem);
+	font-weight: 700;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease),
+		border-color 150ms var(--md-ease),
+		color 150ms var(--md-ease);
+}
+[data-layout='market-day'] :is(.order-done, .ord-lookup, .ord-card) :is(a[href], button):is(.inline-flex):not(:disabled):active {
+	transform: scale(0.97);
+}
+
+/* Order status: the card on white, its head and totals on the leaf panel. */
+[data-layout='market-day'] .ord-card {
+	border: 1px solid var(--md-line);
+	border-radius: 0.75rem;
+	background: #fff;
+}
+[data-layout='market-day'] .ord-card__head {
+	border-color: var(--md-line);
+	background: hsl(var(--muted));
+	font-weight: 700;
+}
+[data-layout='market-day'] .ord-card__totals {
+	border-color: var(--md-line) !important;
+	background: hsl(var(--muted));
+	font-weight: 700;
+}
+[data-layout='market-day'] .ord-card :is(.border, .border-b, .border-t) {
+	border-color: var(--md-line);
+}
+
+/* Order lookup: a white tile, fields as at checkout, the big green button. */
+[data-layout='market-day'] .ord-lookup {
+	padding: 1.5rem clamp(1rem, 5vw, 1.75rem);
+}
+[data-layout='market-day'] .ord-lookup form {
+	padding: 1rem;
+	border: 1px solid var(--md-line);
+	border-radius: 0.75rem;
+	background: #fff;
+}
+[data-layout='market-day'] .ord-lookup :is(input:not([type='hidden'], [type='checkbox'], [type='radio'])) {
+	min-height: 2.75rem;
+	border: 1px solid hsl(var(--foreground) / 0.5);
+	border-radius: var(--radius, 0.5rem);
+	background: hsl(var(--background));
+	transition: border-color 180ms var(--md-ease);
+}
+[data-layout='market-day'] .ord-lookup input:hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='market-day'] .ord-lookup input:focus-visible {
+	border-color: hsl(var(--primary));
+}
+[data-layout='market-day'] .ord-lookup button[type='submit'] {
+	min-height: 3rem;
+	font-size: 1rem;
+}
+[data-layout='market-day'] .ord-lookup button[type='submit']:not(:disabled):hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+
+/* Phone menu: a leaf head, green section labels, links that tint and nudge, a big green sign-in. */
+[data-layout='market-day'] .ed-drawer {
+	border-color: var(--md-line);
+	background: hsl(var(--background));
+}
+[data-layout='market-day'] .ed-drawer-head {
+	min-height: 3.5rem;
+	border-color: var(--md-line);
+	background: hsl(var(--muted));
+	font-family: var(--font-heading);
+	font-weight: 800;
+}
+[data-layout='market-day'] .ed-drawer-user {
+	border-color: var(--md-line);
+	background: hsl(var(--primary) / 0.06);
+}
+[data-layout='market-day'] .ed-drawer-label {
+	color: hsl(var(--primary));
+	font-size: 0.6875rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+[data-layout='market-day'] .ed-drawer-link {
+	border-radius: var(--radius, 0.5rem);
+	font-size: 0.875rem;
+	font-weight: 600;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease),
+		color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .ed-drawer-link:hover {
+	background: hsl(var(--primary) / 0.08);
+	color: hsl(var(--primary));
+	transform: translateX(2px);
+}
+[data-layout='market-day'] .ed-drawer-link:active {
+	transform: scale(0.98);
+}
+[data-layout='market-day'] .ed-drawer-link:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='market-day'] .ed-drawer-login {
+	min-height: 3rem;
+	border-radius: var(--radius, 0.5rem);
+	font-size: 0.9375rem;
+	transition:
+		transform 150ms var(--md-ease),
+		background-color 150ms var(--md-ease);
+}
+[data-layout='market-day'] .ed-drawer-login:hover {
+	background-color: color-mix(in srgb, hsl(var(--primary)) 86%, black);
+}
+[data-layout='market-day'] .ed-drawer-login:active {
+	transform: scale(0.97);
+}
+
+/* Loading: a pale leaf block on the store radius that breathes; still under reduced motion. */
+[data-layout='market-day'] .skel {
+	border-radius: var(--radius, 0.5rem);
+	background: hsl(var(--primary) / 0.1);
+}
+
+/* Missing page: the title in the heading face too. */
+[data-layout='market-day'] .tnf__title {
+	font-family: var(--font-heading);
+	letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='market-day']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.cat-card,
+			.side-list__all,
+			.coll-tile,
+			.coll-page .load-more,
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.contact-page form button,
+			.contact-page form label,
+			.order-done a,
+			.order-done button,
+			.ord-lookup button,
+			.ord-card button
+		) {
+		transition:
+			background-color 150ms linear,
+			border-color 150ms linear,
+			color 150ms linear,
+			box-shadow 150ms linear;
+	}
+	[data-layout='market-day']
+		:is(
+			.faq > summary,
+			.contact-card,
+			.contact-card__go,
+			.cat-card,
+			.side-list__all,
+			.coll-tile,
+			.coll-page .load-more,
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.contact-page form button,
+			.contact-page form label,
+			.order-done a,
+			.order-done button,
+			.ord-lookup button,
+			.ord-card button
+		):is(:hover, :active) {
+		transform: none;
+	}
+	[data-layout='market-day'] .faq[open] .faq-chevron {
+		transition: none;
+	}
+	[data-layout='market-day'] .order-done__mark {
+		animation: none;
+	}
+	[data-layout='market-day'] .skel {
+		animation: none;
+	}
+}
+/* ---------- end of pages, orders, phone menu and loading ---------- */

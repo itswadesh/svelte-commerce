@@ -53,13 +53,13 @@
 	image={meta?.metaImage || ''}
 />
 
-<section class="page-width py-10 md:py-16">
+<section class="legal-page page-width py-10 md:py-16">
 	<div class="mx-auto max-w-3xl">
-		<h1 class="page-heading">{title}</h1>
-		<hr class="mt-4 w-20 border-t-4 border-border" />
+		<h1 class="legal-page__title page-heading">{title}</h1>
+		<hr class="legal-page__rule mt-4 w-20 border-t-4 border-border" />
 
 		{#if body}
-			<div class="prose prose-neutral mt-8 max-w-none prose-headings:font-semibold prose-headings:text-foreground prose-a:text-primary">
+			<div class="legal-page__body prose prose-neutral mt-8 max-w-none prose-headings:font-semibold prose-headings:text-foreground prose-a:text-primary">
 				{@html body}
 			</div>
 		{:else if children}
