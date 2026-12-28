@@ -59,10 +59,13 @@ describe('themeLayout', () => {
 		expect(themeLayout(hearth)).toBe('hearth')
 		expect(withLayoutOptions(hearth)).toMatchObject({ list_columns_desktop: 'three', pdp_gallery: 'carousel' })
 	})
-	it('names Playground from its signature and gives its cards a filled add button', () => {
+	it('draws Playground only when the engine names it, and gives its cards a filled add button', () => {
+		// A full theme since 28 Dec 2026: its colours and faces alone name nothing.
 		const playground = { heading_font: 'nunito', body_font: 'nunito', background: '#fffdf6', accent: '#d6461f', card_add_to_cart: false }
-		expect(themeLayout(playground)).toBe('playground')
-		expect(withLayoutOptions(playground)).toMatchObject({ card_add_to_cart: true, card_add_style: 'filled' })
+		expect(FULL_THEMES).toContain('playground')
+		expect(themeLayout(playground)).toBeNull()
+		expect(themeLayout({ ...playground, store_theme: 'playground' })).toBe('playground')
+		expect(withLayoutOptions({ ...playground, store_theme: 'playground' })).toMatchObject({ card_add_to_cart: true, card_add_style: 'filled' })
 	})
 	it('names Ribbon from its signature', () => {
 		expect(themeLayout({ heading_font: 'eb-garamond', body_font: 'source-sans-3', background: '#fff8f3', accent: '#8f1d33' })).toBe('ribbon')
@@ -81,9 +84,12 @@ describe('withLayoutOptions', () => {
 		expect(out).toMatchObject({ list_filters_desktop: 'drawer', pdp_gallery: 'grid', radius: 'none' })
 	})
 	it('gives Market Day its add buttons, phone bar and side list', () => {
+		// A full theme since 28 Dec 2026: drawn, and given its options, only when the engine names it.
 		const marketDay = { heading_font: 'poppins', body_font: 'open-sans', background: '#fbfdf8', accent: '#1f7a3a', card_add_to_cart: false }
-		expect(themeLayout(marketDay)).toBe('market-day')
-		expect(withLayoutOptions(marketDay)).toMatchObject({ card_add_to_cart: true, mobile_bottom_bar: true, categories_layout_mobile: 'sidebar' })
+		expect(FULL_THEMES).toContain('market-day')
+		expect(themeLayout(marketDay)).toBeNull()
+		expect(themeLayout({ store_theme: 'market-day' })).toBe('market-day')
+		expect(withLayoutOptions({ ...marketDay, store_theme: 'market-day' })).toMatchObject({ card_add_to_cart: true, mobile_bottom_bar: true, categories_layout_mobile: 'sidebar' })
 	})
 	it('leaves other settings as they are', () => {
 		const plain = { heading_font: 'inter', list_filters_desktop: 'sidebar' }

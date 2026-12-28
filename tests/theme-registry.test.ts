@@ -147,7 +147,7 @@ describe('theme packages', () => {
 			if (t.kind === 'legacy') continue
 			const { NotFound } = await loadThemeComponents(t.id)
 			expect(NotFound, t.id).toBeTruthy()
-			// The full themes (Heirloom, Runway) and the store themes draw their own.
+			// The full themes (Heirloom, Runway, Market Day, Playground) and the store themes draw their own.
 			if (t.full || t.kind === 'store') continue
 			expect(NotFound, t.id).toBe(shared)
 			// The shared markup is plain; the look is the theme's, so each one dresses the hooks.

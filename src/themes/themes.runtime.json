@@ -141,13 +141,8 @@
 		"id": "market-day",
 		"name": "Market Day",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "poppins",
-			"body_font": "open-sans",
-			"background": "#fbfdf8",
-			"accent": "#1f7a3a"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"card_add_to_cart": true,
 			"card_add_style": "filled",
@@ -194,13 +189,8 @@
 		"id": "playground",
 		"name": "Playground",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "nunito",
-			"body_font": "nunito",
-			"background": "#fffdf6",
-			"accent": "#d6461f"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"card_add_to_cart": true,
 			"card_add_style": "filled"
