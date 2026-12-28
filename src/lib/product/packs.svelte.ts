@@ -13,6 +13,8 @@ export type Pack = {
 	available: number
 	inStock: boolean
 	sku?: string | null
+	/** The pack's own barcode; null or absent when it has none, or the connector is older than 0.125.0. */
+	barcode?: string | null
 	/** The pack's own minimum, in packs (packMinOf reads it); absent while the connector does not map it. */
 	minQuantity?: number | null
 	min_quantity?: number | null
@@ -38,8 +40,20 @@ export function chosenPack(productId: string, variant: Variant): Pack | null {
  * writes it on the order line.
  */
 export function packSku(pack: Pack | null, variantSku: unknown): string {
-	const own = typeof pack?.sku === 'string' ? pack.sku.trim() : ''
-	return own || (variantSku ? String(variantSku) : '')
+	return ownOr(pack?.sku, variantSku)
+}
+
+/**
+ * The barcode to show for what the shopper is about to buy: the chosen pack's own, else the
+ * variant's. A box of 12 is scanned under its own code, so showing the single's beside it is wrong.
+ */
+export function packBarcode(pack: Pack | null, variantBarcode: unknown): string {
+	return ownOr(pack?.barcode, variantBarcode)
+}
+
+function ownOr(own: unknown, fallback: unknown): string {
+	const mine = typeof own === 'string' ? own.trim() : ''
+	return mine || (fallback ? String(fallback) : '')
 }
 
 /**

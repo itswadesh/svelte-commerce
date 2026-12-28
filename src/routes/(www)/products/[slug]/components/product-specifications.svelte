@@ -7,7 +7,7 @@
 	import { slide } from '$lib/motion'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { measureLabel } from '$lib/product/measure.js'
-	import { chosenPack, packSku } from '$lib/product/packs.svelte'
+	import { chosenPack, packBarcode, packSku } from '$lib/product/packs.svelte'
 
 	const productState = useProductState()
 	const settingState = getSettingState()
@@ -24,9 +24,11 @@
 
 	// A variant held without its size (size-choice.svelte.ts) has no SKU yet, and the product's own is
 	// one size's, so none is shown until a size is picked.
-	// A box or carton chosen in the pack picker (D485) is sold under its own SKU when it has one.
-	const sku = $derived(variant && !variant.id ? '' : packSku(chosenPack(String(product?.id ?? ''), variant), pick('sku')))
-	const barcode = $derived(pick('barcode'))
+	// A box or carton chosen in the pack picker (D485) is sold under its own SKU and barcode when it
+	// has them, else under the variant's.
+	const pack = $derived(chosenPack(String(product?.id ?? ''), variant))
+	const sku = $derived(variant && !variant.id ? '' : packSku(pack, pick('sku')))
+	const barcode = $derived(packBarcode(pack, pick('barcode')))
 	// A weight is shown only with its unit: "Weight 520" could be grams or kilograms (SNX-012), and
 	// the product schema leaves a unitless weight out by the same rule.
 	// GoCommerce gives each variant's weight in the unit it was saved in, "500 ml" or "1.5 L"
@@ -97,7 +99,10 @@
 					{#if barcode}
 						<div class="edp-spec-row">
 							<dt class="edp-spec-key">Barcode</dt>
-							<dd class="edp-spec-val break-words">{barcode}</dd>
+							<!-- Keyed like the SKU, so a pack's own barcode fades in when it is picked. -->
+							{#key barcode}
+								<dd class="edp-spec-val sku-swap break-words">{barcode}</dd>
+							{/key}
 						</div>
 					{/if}
 
