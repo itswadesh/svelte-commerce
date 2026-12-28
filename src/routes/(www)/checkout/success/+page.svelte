@@ -185,17 +185,17 @@
 		{#if hasOrderReference}
 			<CheckoutHeader step={4} />
 		{/if}
-		<div in:fly={{ y: 12 }} class="overflow-hidden rounded-lg border border-border bg-card shadow-z-1">
+		<div in:fly={{ y: 12 }} class="order-done overflow-hidden rounded-lg border border-border bg-card shadow-z-1">
 			{#if hasOrderReference}
 				<!-- Header Section -->
-				<div class="border-b border-border bg-card p-3 text-center sm:p-8 md:p-12" aria-live="polite">
+				<div class="order-done__head border-b border-border bg-card p-3 text-center sm:p-8 md:p-12" aria-live="polite">
 					{#key outcome}
 						<div in:fade>
 							<div class="mb-6 flex justify-center">
 								{#if sale}
 									<div class="relative">
 										<div class="absolute inset-0 rounded-full bg-success/20 opacity-20 motion-safe:animate-ping"></div>
-										<div class="relative flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
+										<div class="order-done__mark relative flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
 											<CheckCircle2 class="h-8 w-8 text-success" aria-hidden="true" />
 										</div>
 									</div>
@@ -254,7 +254,7 @@
 
 				<!-- Order Progress -->
 				{#if sale || outcome === 'confirming'}
-					<div class="border-b border-border bg-background px-8 py-10 md:px-12">
+					<div class="order-done__track border-b border-border bg-background px-8 py-10 md:px-12">
 						<div class="relative flex justify-between">
 							<!-- Timeline Line -->
 							<div class="absolute left-0 top-5 h-[2px] w-full bg-border">
@@ -288,7 +288,7 @@
 				<!-- No order number, no cart id, no payload: nothing here identifies an order, so the page
 				     says so instead of thanking the shopper for one and telling them a payment it knows
 				     nothing about went through (UX-291). -->
-				<div class="border-b border-border p-6 text-center sm:p-8 md:p-12">
+				<div class="order-done__head border-b border-border p-6 text-center sm:p-8 md:p-12">
 					<div class="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-muted/30">
 						<SearchX class="size-7 text-muted-foreground" aria-hidden="true" />
 					</div>
@@ -309,7 +309,7 @@
 			<!-- The order lookup can fail after a real payment; never render empty detail blocks. -->
 			{#if firstOrder}
 				<!-- Items List -->
-				<div class="border-b border-muted/30 p-2 pb-6 md:p-12">
+				<div class="order-done__summary border-b border-muted/30 p-2 pb-6 md:p-12">
 					<h2 class="mb-6 text-lg font-bold text-foreground">Order summary</h2>
 					<div class="divide-y divide-border">
 						{#each orders as { lineItems }}
@@ -404,7 +404,7 @@
 				</div>
 
 				<!-- Shipping and Delivery Info -->
-				<div class="grid gap-0 border-b border-muted/30 {sale ? 'sm:grid-cols-2' : ''}">
+				<div class="order-done__facts grid gap-0 border-b border-muted/30 {sale ? 'sm:grid-cols-2' : ''}">
 					<!-- Shipping Info -->
 					<div class="p-4 md:p-6 {sale ? 'border-b border-muted/30 sm:border-b-0 sm:border-r' : ''}">
 						<div class="mb-4 flex items-center gap-2 text-base font-bold text-foreground">

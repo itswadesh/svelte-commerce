@@ -6,4 +6,4 @@
 	let { ref = $bindable(null), class: className, ...restProps }: WithoutChildren<WithElementRef<HTMLAttributes<HTMLDivElement>>> = $props()
 </script>
 
-<div bind:this={ref} class={cn('animate-pulse rounded-md bg-primary/10', className)} {...restProps}></div>
+<div bind:this={ref} class={cn('skel animate-pulse rounded-md bg-primary/10', className)} {...restProps}></div>

@@ -96,7 +96,7 @@
 <!-- The page's core: its heading and grid. Alone it fills the screen as it always has; among a
      template's sections it is as tall as its products. -->
 {#snippet core()}
-<div class="container mx-auto mt-2 max-md:px-4" class:min-h-screen={!template}>
+<div class="coll-page container mx-auto mt-2 max-md:px-4" class:min-h-screen={!template}>
 	<div class="mb-6 flex flex-col items-start gap-2">
 		<h1 class="text-2xl font-bold">{collection?.title || collection?.name}</h1>
 		{#if collection?.subTitle}

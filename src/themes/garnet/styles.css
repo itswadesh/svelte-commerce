@@ -888,3 +888,554 @@
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The static pages, the catalogue indexes, the order pages, the phone menu and the loading blocks,
+   dressed as the rest of the boutique: square corners, condensed wine capitals over a short gold
+   rule, cream panels edged in the warm line, square wine buttons. These pages are white or cream,
+   where the theme's gold ring is under 3:1, so their focus ring is the deep wine instead. */
+[data-layout='garnet']
+	:is(.legal-page, .faq-page, .contact-page, .coll-index, .coll-page, .order-done, .ord-track, .ord-lookup, .ed-drawer)
+	:focus-visible,
+[data-layout='garnet'] .coll-tile:focus-visible {
+	outline: 3px solid var(--gn-wine-deep);
+	outline-offset: 2px;
+}
+
+/* Page titles: wine capitals with the gold rule under them. */
+[data-layout='garnet']
+	:is(.legal-page__title, .faq-page .page-heading, .contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title) {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	line-height: 1.08;
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] :is(.legal-page__title, .faq-page .page-heading) {
+	font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3rem);
+}
+[data-layout='garnet'] :is(.contact-page .page-heading, .coll-index h1, .coll-page h1, .ord-lookup__title)::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 2px;
+	margin-top: 0.6rem;
+	background: var(--gn-gold);
+}
+[data-layout='garnet'] .faq-page .page-heading::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 2px;
+	margin: 0.75rem auto 0;
+	background: var(--gn-gold);
+}
+
+/* About and policies: the CMS prose under a gold rule, its headings in capitals over a warm line. */
+[data-layout='garnet'] .legal-page__rule {
+	width: 3.5rem;
+	border-top: 3px solid var(--gn-gold);
+}
+[data-layout='garnet'] .legal-page__body {
+	max-width: 46rem;
+	color: hsl(var(--foreground));
+	overflow-wrap: anywhere;
+}
+[data-layout='garnet'] .legal-page__body h2 {
+	margin-top: 2.25rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--gn-line);
+	color: hsl(var(--primary));
+	font-size: clamp(1.25rem, 1rem + 0.8vw, 1.5rem);
+}
+[data-layout='garnet'] .legal-page__body a {
+	color: hsl(var(--primary));
+	font-weight: 600;
+	text-underline-offset: 4px;
+	text-decoration-color: currentColor;
+	transition: text-decoration-color 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .legal-page__body a:hover {
+	text-decoration-color: var(--gn-gold);
+}
+[data-layout='garnet'] .legal-page__body li::marker {
+	color: hsl(var(--primary));
+}
+
+/* FAQs: square cards on the warm line; the open one wears a wine edge and the chevron turns. */
+[data-layout='garnet'] .faq {
+	border-radius: 0;
+	border-color: var(--gn-line);
+	background: hsl(var(--background));
+	box-shadow: none;
+	transition:
+		border-color 200ms var(--gn-ease),
+		box-shadow 200ms var(--gn-ease);
+}
+[data-layout='garnet'] .faq:hover {
+	border-color: hsl(var(--primary) / 0.45);
+}
+[data-layout='garnet'] .faq[open] {
+	border-color: hsl(var(--primary));
+	box-shadow: inset 3px 0 0 hsl(var(--primary));
+}
+[data-layout='garnet'] .faq > summary {
+	transition:
+		background-color 200ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .faq > summary:hover,
+[data-layout='garnet'] .faq[open] > summary {
+	background: hsl(var(--muted));
+}
+[data-layout='garnet'] .faq > summary:active {
+	transform: scale(0.99);
+}
+/* The card clips its contents, so the ring sits inside the edge. */
+[data-layout='garnet'] .faq > summary:focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='garnet'] .faq > summary > span:first-child {
+	font-family: var(--font-heading);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+[data-layout='garnet'] .faq[open] > summary > span:first-child {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .faq-chevron {
+	color: hsl(var(--primary));
+	transition: transform 220ms var(--gn-ease);
+}
+
+/* Contact: square ways to reach the shop on cream marks, square fields and wine topic chips. */
+[data-layout='garnet'] .contact-page :is(section, div).rounded-lg.border,
+[data-layout='garnet'] .contact-page .contact-card {
+	border-radius: 0;
+	border-color: var(--gn-line);
+	box-shadow: none;
+}
+[data-layout='garnet'] .contact-page .contact-card:hover {
+	border-color: hsl(var(--primary));
+}
+[data-layout='garnet'] .contact-page .contact-card .rounded-full {
+	border-radius: 0;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .contact-page .contact-card__go {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .contact-title {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+[data-layout='garnet'] .contact-title svg {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea) {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.5);
+	box-shadow: none;
+	transition: border-color 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .contact-page :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='garnet'] .contact-page :is(input, textarea):focus-visible {
+	border-color: hsl(var(--primary));
+}
+[data-layout='garnet'] .contact-page :is(input, textarea).border-destructive {
+	border-color: hsl(var(--destructive));
+	box-shadow: inset 4px 0 0 hsl(var(--destructive));
+}
+[data-layout='garnet'] .contact-page form label:not(.contact-chip),
+[data-layout='garnet'] .contact-page form legend {
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+[data-layout='garnet'] .contact-chip > span {
+	border-radius: 0;
+	border-color: hsl(var(--primary) / 0.6);
+	color: hsl(var(--primary));
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	cursor: pointer;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		border-color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .contact-chip:hover > span {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--muted));
+}
+[data-layout='garnet'] .contact-chip:active > span {
+	transform: scale(0.96);
+}
+[data-layout='garnet'] .contact-chip input:checked + span {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='garnet'] .contact-chip input:focus-visible + span {
+	outline: 3px solid var(--gn-wine-deep);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* Categories: edge-to-edge square pictures on the warm ground, names in capitals. The card's own
+   ring sits on the picture, so the card itself draws none. */
+[data-layout='garnet'] :is(.cat-card, .cat-media) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .cat-media {
+	background: #f8f6f2;
+}
+[data-layout='garnet'] .cat-card:focus-visible {
+	outline: none;
+}
+[data-layout='garnet'] .cat-card:focus-visible .cat-media {
+	outline-color: var(--gn-wine-deep);
+}
+[data-layout='garnet'] .cat-card .cat-media + span > span:first-child {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: 5px;
+	transition:
+		text-decoration-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .cat-card:hover .cat-media + span > span:first-child {
+	color: hsl(var(--primary));
+	text-decoration-color: var(--gn-gold);
+}
+
+/* Collections: square tiles on the warm picture ground, names in capitals, a wine count. */
+[data-layout='garnet'] :is(.coll-index, .coll-page) h1 + :is(span, p) {
+	color: hsl(var(--primary));
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+[data-layout='garnet'] .coll-index ul {
+	gap: 1.5rem 4px;
+}
+[data-layout='garnet'] :is(.coll-tile, .coll-tile__media) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .coll-tile__media {
+	border: 0;
+	background: #f8f6f2;
+}
+[data-layout='garnet'] .coll-tile h2 {
+	padding-inline: 0.25rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	text-decoration-color: var(--gn-gold);
+	text-underline-offset: 5px;
+	overflow-wrap: anywhere;
+}
+[data-layout='garnet'] .coll-tile:hover h2 {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .coll-tile p {
+	padding-inline: 0.25rem;
+}
+[data-layout='garnet'] .coll-page .load-more {
+	min-height: 3.125rem;
+	padding-inline: 2rem;
+	border-radius: 0;
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease),
+		opacity 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .coll-page .load-more:hover {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='garnet'] .coll-page .load-more:active {
+	transform: scale(0.98);
+}
+
+/* Order confirmation and failed payment: the boutique card under a wine bar, the mark a wine square
+   with a gold sign (as on the empty bag), the steps square, the facts on cream. */
+[data-layout='garnet'] .order-done {
+	border-radius: 0;
+	border: 1px solid var(--gn-line);
+	border-top: 4px solid hsl(var(--primary));
+	box-shadow: none;
+}
+[data-layout='garnet'] .order-done.order-done--failed {
+	border-top-color: hsl(var(--destructive));
+}
+[data-layout='garnet'] .order-done :is(.order-done__head, .order-done__track, .order-done__summary, .order-done__facts) {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .order-done .page-heading {
+	color: hsl(var(--primary));
+	font-size: clamp(1.625rem, 1.1rem + 2vw, 2.5rem);
+}
+[data-layout='garnet'] .order-done.order-done--failed .page-heading {
+	color: hsl(var(--foreground));
+}
+[data-layout='garnet'] .order-done .page-heading::after {
+	content: '';
+	display: block;
+	width: 3rem;
+	height: 2px;
+	margin: 0.75rem auto 0;
+	background: var(--gn-gold);
+}
+[data-layout='garnet'] .order-done__head .rounded-full {
+	border-radius: 0;
+}
+[data-layout='garnet'] .order-done__mark {
+	border-radius: 0;
+	border: 1px solid var(--gn-gold);
+	background: hsl(var(--primary));
+}
+[data-layout='garnet'] .order-done__mark svg {
+	color: var(--gn-gold);
+}
+[data-layout='garnet'] .order-done--failed .order-done__mark {
+	border-color: hsl(var(--destructive));
+	background: hsl(var(--destructive) / 0.08);
+}
+[data-layout='garnet'] .order-done--failed .order-done__mark svg {
+	color: hsl(var(--destructive));
+}
+[data-layout='garnet'] .order-done__track {
+	background: hsl(var(--background));
+}
+[data-layout='garnet'] .order-done__track .rounded-full {
+	border-radius: 0;
+}
+[data-layout='garnet'] .order-done__track span {
+	font-size: 0.6875rem;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+[data-layout='garnet'] .order-done__summary :is(h2, h3) {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+[data-layout='garnet'] .order-done__summary :is(img, .rounded, .rounded-md, .rounded-lg) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .order-done__facts {
+	background: hsl(var(--muted));
+}
+[data-layout='garnet'] .order-done__facts :is(h2, h3, h4) {
+	color: hsl(var(--primary));
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+}
+[data-layout='garnet'] .order-done__facts > * {
+	border-color: var(--gn-line);
+	overflow-wrap: anywhere;
+}
+[data-layout='garnet'] .order-done :is(a, button).ed-btn-base {
+	border-radius: 0;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+/* Order status: the same card, a cream head and totals over a gold line, warm rules between. */
+[data-layout='garnet'] .ord-card {
+	border-radius: 0;
+	border-color: var(--gn-line);
+	border-top: 4px solid hsl(var(--primary));
+}
+[data-layout='garnet'] .ord-card :is(.border-b, .border-x, .border-t, .divide-y > *) {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .ord-card__head {
+	border-radius: 0;
+	background: hsl(var(--muted));
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .ord-card__head :is(h1, h2, h3, p:first-child, span:first-child) {
+	font-family: var(--font-heading);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+[data-layout='garnet'] .ord-card :is(.rounded, .rounded-md, .rounded-lg, img) {
+	border-radius: 0;
+}
+[data-layout='garnet'] .ord-card__totals {
+	background: hsl(var(--muted));
+	border-top-color: var(--gn-gold) !important;
+}
+[data-layout='garnet'] .ord-card :is(a, button).ed-btn-base {
+	border-radius: 0;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+}
+
+/* Order lookup: square fields on a ruled line, the square wine button. */
+[data-layout='garnet'] .ord-lookup__title {
+	font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+}
+[data-layout='garnet'] .ord-lookup label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+[data-layout='garnet'] .ord-lookup :is(input, textarea) {
+	min-height: 2.875rem;
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.5);
+	box-shadow: none;
+	transition: border-color 180ms var(--gn-ease);
+}
+[data-layout='garnet'] .ord-lookup :is(input, textarea):hover {
+	border-color: hsl(var(--foreground) / 0.75);
+}
+[data-layout='garnet'] .ord-lookup :is(input, textarea):focus-visible {
+	border-color: hsl(var(--primary));
+}
+
+/* Phone menu: a wine bar over the drawer, cream user strip, labels in wine capitals, and each link
+   answering with the gold rule sliding down its edge. The drawer's own rules weigh four classes. */
+[data-layout='garnet'] .ed .ed-drawer.ed-drawer {
+	border-top: 4px solid hsl(var(--primary));
+	border-right-color: var(--gn-line);
+	background: hsl(var(--background));
+	color: hsl(var(--foreground));
+}
+[data-layout='garnet'] .ed :is(.ed-drawer-head, .ed-drawer-user, .ed-drawer-foot):is(.ed-drawer-head, .ed-drawer-user, .ed-drawer-foot) {
+	border-color: var(--gn-line);
+}
+[data-layout='garnet'] .ed :is(.ed-drawer-user, .ed-drawer-foot):is(.ed-drawer-user, .ed-drawer-foot) {
+	background: hsl(var(--muted));
+}
+[data-layout='garnet'] .ed .ed-drawer-label.ed-drawer-label {
+	color: hsl(var(--primary));
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: var(--gn-track);
+}
+[data-layout='garnet'] .ed .ed-drawer-link.ed-drawer-link {
+	position: relative;
+	border-radius: 0;
+	color: hsl(var(--foreground));
+	font-size: 0.8125rem;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	transition:
+		background-color 180ms var(--gn-ease),
+		color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .ed .ed-drawer-link.ed-drawer-link::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 8px;
+	bottom: 8px;
+	width: 2px;
+	background: var(--gn-gold);
+	transform: scaleY(0);
+	transition: transform 200ms var(--gn-ease);
+}
+[data-layout='garnet'] .ed .ed-drawer-link.ed-drawer-link:is(:hover, :focus-visible, [aria-current='page']) {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .ed .ed-drawer-link.ed-drawer-link:is(:hover, :focus-visible, [aria-current='page'])::before {
+	transform: scaleY(1);
+}
+[data-layout='garnet'] .ed .ed-drawer-link.ed-drawer-link:hover svg {
+	color: hsl(var(--primary));
+}
+[data-layout='garnet'] .ed .ed-drawer-link.ed-drawer-link:active {
+	transform: scale(0.98);
+}
+/* The drawer clips its contents, so its rings sit inside each row. */
+[data-layout='garnet'] .ed-drawer :is(a, button):focus-visible {
+	outline-offset: -3px;
+}
+[data-layout='garnet'] .ed .ed-drawer-login.ed-drawer-login {
+	border-radius: 0;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+	transition:
+		background-color 180ms var(--gn-ease),
+		transform 150ms var(--gn-ease);
+}
+[data-layout='garnet'] .ed .ed-drawer-login.ed-drawer-login:hover {
+	background: var(--gn-wine-deep);
+}
+[data-layout='garnet'] .ed .ed-drawer-login.ed-drawer-login:active {
+	transform: scale(0.98);
+}
+
+/* Loading blocks: square, on the theme's warm line so they read on white and on cream alike. */
+[data-layout='garnet'] .skel {
+	border-radius: 0;
+	background: var(--gn-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='garnet']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.legal-page__body a,
+			.contact-page input,
+			.contact-page textarea,
+			.contact-chip > span,
+			.cat-card .cat-media + span > span,
+			.coll-page .load-more,
+			.ord-lookup input,
+			.ed-drawer-link,
+			.ed-drawer-link::before,
+			.ed-drawer-login
+		) {
+		transition: none !important;
+	}
+	[data-layout='garnet'] :is(.faq > summary, .contact-chip > span, .coll-page .load-more, .ed-drawer-link, .ed-drawer-login):active {
+		transform: none !important;
+	}
+	[data-layout='garnet'] .skel {
+		animation: none;
+	}
+}

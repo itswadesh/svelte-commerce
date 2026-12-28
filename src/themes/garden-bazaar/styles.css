@@ -668,3 +668,709 @@ header .primary a:hover::after, header .primary a[aria-current]::after { backgro
 	}
 }
 /* ---------- end of bag, search and account ---------- */
+
+/* ---------- Pages, orders, phone menu and loading (T125) ---------- */
+/* The same nursery: leaf-cornered mint panels, pine headings, plant-tag chips and deep green for the chosen
+   one. Motion stays on transform and opacity in 200 ms with the file's easing; colours ease alongside. */
+[data-theme='garden-bazaar'] {
+	--gb-leaf: 1.5rem 0.375rem 1.5rem 0.375rem;
+	--gb-tag: 999px 999px 999px 0.25rem;
+	--gb-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Static pages: about, privacy and the other CMS pages. */
+[data-theme='garden-bazaar'] .legal-page__title {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.035em;
+	overflow-wrap: anywhere;
+}
+[data-theme='garden-bazaar'] .legal-page__rule {
+	width: 4.5rem;
+	height: 0.5rem;
+	border: 0;
+	border-radius: var(--gb-tag);
+	background: linear-gradient(90deg, var(--gb-green) 0 62%, #8fcf9b 62% 100%);
+}
+[data-theme='garden-bazaar'] .legal-page__body {
+	color: hsl(var(--foreground));
+	line-height: 1.7;
+	overflow-wrap: anywhere;
+}
+[data-theme='garden-bazaar'] .legal-page__body :is(h2, h3) {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.025em;
+}
+[data-theme='garden-bazaar'] .legal-page__body h2 {
+	padding-top: 0.25rem;
+	border-top: 1px solid var(--gb-line);
+}
+[data-theme='garden-bazaar'] .legal-page__body a {
+	color: var(--gb-green);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+	transition:
+		color 200ms var(--gb-ease),
+		text-decoration-thickness 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .legal-page__body a:hover {
+	color: var(--gb-pine);
+	text-decoration-thickness: 2px;
+}
+[data-theme='garden-bazaar'] .legal-page__body ul li::marker {
+	color: var(--gb-green);
+}
+
+/* FAQs: each question a mint leaf; opening one turns it white with a green edge. */
+[data-theme='garden-bazaar'] .faq-page .page-heading {
+	color: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] .faq {
+	border: 1px solid hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #f1f8ef;
+	box-shadow: none;
+	transition:
+		border-color 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .faq[open] {
+	border-color: var(--gb-green);
+	background: #fff;
+	box-shadow: 0 6px 18px #173b2b12;
+}
+[data-theme='garden-bazaar'] .faq > summary {
+	list-style: none;
+	min-height: 3.5rem;
+	transition:
+		background-color 200ms var(--gb-ease),
+		transform 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .faq > summary::-webkit-details-marker {
+	display: none;
+}
+[data-theme='garden-bazaar'] .faq > summary:hover {
+	background: var(--gb-mint);
+}
+[data-theme='garden-bazaar'] .faq > summary:active {
+	transform: scale(0.99);
+}
+[data-theme='garden-bazaar'] .faq > summary:focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: -3px;
+}
+[data-theme='garden-bazaar'] .faq > summary > span:first-child {
+	color: var(--gb-pine);
+	font-weight: 700;
+	font-size: clamp(1rem, 1.4vw, 1.125rem);
+}
+[data-theme='garden-bazaar'] .faq-chevron {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	flex: none;
+	border-radius: var(--gb-tag);
+	background: #fff;
+	color: var(--gb-green);
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .faq[open] .faq-chevron {
+	transform: rotate(180deg);
+	background: var(--gb-green);
+	color: #fff;
+}
+
+/* Contact: the facts as leaf cards, the form on white, topics as plant tags. */
+[data-theme='garden-bazaar'] .contact-page .page-heading {
+	color: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] .contact-page section,
+[data-theme='garden-bazaar'] .contact-page [role='status'] {
+	border-color: hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #fff;
+}
+[data-theme='garden-bazaar'] .contact-title {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+[data-theme='garden-bazaar'] .contact-title svg {
+	color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .contact-card {
+	border-color: hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #f1f8ef;
+	transition:
+		transform 200ms var(--gb-ease),
+		border-color 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] a.contact-card:hover {
+	border-color: var(--gb-green);
+	background: var(--gb-mint);
+	transform: translateY(-2px);
+}
+[data-theme='garden-bazaar'] a.contact-card:active {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] .contact-card__go {
+	color: var(--gb-green);
+	transition: transform 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] a.contact-card:hover .contact-card__go {
+	transform: translateX(3px);
+}
+[data-theme='garden-bazaar'] .contact-page :is(input:not([type='radio']), textarea) {
+	border-color: hsl(var(--input));
+	border-radius: 12px;
+	background: #fff;
+	transition:
+		border-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .contact-page :is(input:not([type='radio']), textarea):hover {
+	border-color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .contact-page :is(input:not([type='radio']), textarea):focus-visible {
+	border-color: var(--gb-green);
+	box-shadow: 0 0 0 3px #8fcf9b66;
+}
+[data-theme='garden-bazaar'] .contact-chip > span {
+	border-color: hsl(var(--primary) / 0.3);
+	border-radius: var(--gb-tag);
+	background: var(--gb-mint);
+	color: hsl(var(--primary));
+	font-weight: 600;
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		border-color 200ms var(--gb-ease),
+		color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .contact-chip:hover > span {
+	border-color: hsl(var(--primary));
+}
+[data-theme='garden-bazaar'] .contact-chip:active > span {
+	transform: scale(0.97);
+}
+[data-theme='garden-bazaar'] .contact-chip > input:checked + span {
+	border-color: var(--gb-pine);
+	background: var(--gb-pine);
+	color: #fff;
+}
+[data-theme='garden-bazaar'] .contact-chip > input:focus-visible + span {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+[data-theme='garden-bazaar'] .contact-page :is(button[type='submit'], a.ed-btn-base) {
+	border-radius: 12px;
+	background: var(--gb-green);
+	color: #fff;
+	font-weight: 700;
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		opacity 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .contact-page :is(button[type='submit'], a.ed-btn-base):hover:not(:disabled) {
+	background: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] .contact-page :is(button[type='submit'], a.ed-btn-base):active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] .contact-page :is(button, a):focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+
+/* Catalogue indexes: categories and collections as framed plants, a collection's own page and its button. */
+[data-theme='garden-bazaar'] .cat-card {
+	transition: transform 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .cat-card .cat-media {
+	border-radius: var(--gb-leaf);
+	background: var(--gb-mint);
+	transition:
+		border-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .cat-card:hover .cat-media {
+	box-shadow: 0 6px 18px #173b2b14;
+}
+[data-theme='garden-bazaar'] .cat-card:hover {
+	transform: translateY(-2px);
+}
+[data-theme='garden-bazaar'] .cat-card:active {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] :is(.cat-card, .coll-tile):focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 3px;
+	border-radius: 1rem;
+}
+[data-theme='garden-bazaar'] :is(.coll-index, .coll-page) h1 {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.035em;
+	overflow-wrap: anywhere;
+}
+[data-theme='garden-bazaar'] .coll-tile {
+	color: var(--gb-pine);
+	font-weight: 700;
+	transition: transform 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .coll-tile:hover {
+	transform: translateY(-2px);
+}
+[data-theme='garden-bazaar'] .coll-tile:active {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] .coll-tile__media {
+	border-color: var(--gb-line);
+	border-radius: var(--gb-leaf);
+	background: var(--gb-mint);
+	transition:
+		border-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .coll-tile:hover .coll-tile__media {
+	border-color: var(--gb-green);
+	box-shadow: 0 6px 18px #173b2b14;
+}
+[data-theme='garden-bazaar'] .coll-page .load-more {
+	border-color: var(--gb-green);
+	border-radius: var(--gb-tag);
+	background: #fff;
+	color: var(--gb-green);
+	font-weight: 700;
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .coll-page .load-more:hover {
+	background: var(--gb-green);
+	color: #fff;
+}
+[data-theme='garden-bazaar'] .coll-page .load-more:active {
+	transform: scale(0.97);
+}
+[data-theme='garden-bazaar'] .coll-page .load-more:focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+[data-theme='garden-bazaar'] .ed-lh__title {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.035em;
+	overflow-wrap: anywhere;
+}
+
+/* Checkout: the steps as seed dots on a stem, delivery and payment as tiles, the summary as a leaf. No
+   transform on the summary or any ancestor of the phone's fixed checkout bar, which would carry it away. */
+[data-theme='garden-bazaar'] .gb-checkout {
+	background: #fcfefa;
+}
+[data-theme='garden-bazaar'] .checkout-steps button {
+	color: hsl(var(--muted-foreground));
+	transition:
+		color 200ms var(--gb-ease),
+		opacity 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .checkout-steps button.text-primary {
+	color: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] .checkout-steps button:not(:disabled):hover {
+	color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .checkout-steps button:focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 3px;
+	border-radius: 999px;
+}
+[data-theme='garden-bazaar'] .checkout-step__dot {
+	border: 2px solid hsl(var(--primary) / 0.3);
+	border-radius: var(--gb-tag);
+	background: #fff;
+	color: var(--gb-pine);
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		border-color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .checkout-step__dot.bg-primary {
+	border-color: var(--gb-green);
+	background: var(--gb-green);
+	color: #fff;
+}
+[data-theme='garden-bazaar'] .checkout-steps button:not(:disabled):hover .checkout-step__dot {
+	transform: scale(1.08);
+	border-color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .checkout-step__rule {
+	height: 3px;
+	border-radius: 3px;
+	background: #b9dcbc;
+}
+[data-theme='garden-bazaar'] .checkout-option {
+	border: 1px solid hsl(var(--primary) / 0.2);
+	border-radius: var(--gb-leaf);
+	background: #fff;
+	transition:
+		transform 200ms var(--gb-ease),
+		border-color 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .checkout-option:hover {
+	border-color: var(--gb-green);
+	background: #f4fbf0;
+}
+[data-theme='garden-bazaar'] .checkout-option:active {
+	transform: scale(0.99);
+}
+[data-theme='garden-bazaar'] .checkout-option:has(input:checked) {
+	border-color: var(--gb-green);
+	background: var(--gb-mint);
+	box-shadow: inset 0 0 0 1px var(--gb-green);
+}
+[data-theme='garden-bazaar'] .checkout-option:has(input:focus-visible) {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+[data-theme='garden-bazaar'] .checkout-option input[type='radio'] {
+	accent-color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .checkout-summary {
+	border: 1px solid hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #f1f8ef;
+}
+[data-theme='garden-bazaar'] .checkout-summary :is(h2, h3) {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+[data-theme='garden-bazaar'] [data-testid='checkout-button'] {
+	border-radius: 14px;
+	background: var(--gb-green);
+	color: #fff;
+	font-weight: 700;
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		opacity 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] [data-testid='checkout-button']:hover:not(:disabled) {
+	background: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] [data-testid='checkout-button']:active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] [data-testid='checkout-button']:focus-visible {
+	outline: 3px solid var(--gb-pine);
+	outline-offset: 3px;
+}
+[data-theme='garden-bazaar'] [data-testid='checkout-button']:disabled[aria-busy='true'] {
+	background: var(--gb-green);
+	color: #fff;
+}
+@media (max-width: 639.98px) {
+	[data-theme='garden-bazaar'] .checkout-bar {
+		border-top: 3px solid var(--gb-green);
+		background: #f4fbf0;
+	}
+}
+[data-theme='garden-bazaar'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox']), textarea, select) {
+	border-color: hsl(var(--input));
+	border-radius: 12px;
+	background: #fff;
+	transition:
+		border-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox']), textarea, select):hover {
+	border-color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .gb-checkout main :is(input:not([type='radio'], [type='checkbox']), textarea, select):focus-visible {
+	border-color: var(--gb-green);
+	box-shadow: 0 0 0 3px #8fcf9b66;
+}
+[data-theme='garden-bazaar'] .gb-checkout main input[type='checkbox'] {
+	accent-color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .gb-checkout main label {
+	color: var(--gb-pine);
+}
+
+/* Orders: confirmation, failed payment, status and lookup. */
+[data-theme='garden-bazaar'] .order-done {
+	border: 1px solid hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #fff;
+	box-shadow: 0 8px 26px #173b2b10;
+	animation: bsa-in-garden-bazaar 240ms var(--gb-ease) both;
+}
+[data-theme='garden-bazaar'] .order-done__head {
+	border-color: var(--gb-line);
+	background: #f1f8ef;
+}
+[data-theme='garden-bazaar'] .order-done__head .page-heading {
+	color: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] .order-done__mark {
+	border-radius: var(--gb-tag);
+	background: #fff;
+	color: var(--gb-green);
+	box-shadow: 0 0 0 6px #c8eea466;
+}
+[data-theme='garden-bazaar'] .order-done__mark svg {
+	color: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .order-done__track {
+	border-color: var(--gb-line);
+	background: #fcfefa;
+}
+[data-theme='garden-bazaar'] .order-done__track .bg-border {
+	background: #cfe5d1;
+}
+[data-theme='garden-bazaar'] .order-done__track .bg-primary {
+	background: var(--gb-green);
+}
+[data-theme='garden-bazaar'] .order-done__track .rounded-full {
+	border-radius: var(--gb-tag);
+}
+[data-theme='garden-bazaar'] .order-done__summary {
+	border-color: var(--gb-line);
+}
+[data-theme='garden-bazaar'] .order-done__summary :is(h2, h3) {
+	color: var(--gb-pine);
+	font-weight: 800;
+}
+[data-theme='garden-bazaar'] .order-done__facts {
+	border-color: var(--gb-line);
+	background: #f4fbf0;
+}
+[data-theme='garden-bazaar'] .order-done__facts :is(h2, h3, h4) {
+	color: var(--gb-pine);
+	font-weight: 700;
+}
+[data-theme='garden-bazaar'] .order-done--failed {
+	border-color: hsl(var(--warning) / 0.35);
+}
+[data-theme='garden-bazaar'] .order-done--failed .order-done__head {
+	background: #fff7ed;
+}
+[data-theme='garden-bazaar'] .order-done--failed .order-done__mark {
+	color: hsl(var(--warning));
+	box-shadow: 0 0 0 6px #fde4c4;
+}
+[data-theme='garden-bazaar'] .order-done--failed .order-done__mark svg {
+	color: hsl(var(--warning));
+}
+[data-theme='garden-bazaar'] .order-done :is(a, button) {
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .order-done :is(a, button):active {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] .order-done :is(a, button):focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+[data-theme='garden-bazaar'] .ord-track h1 {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.035em;
+}
+[data-theme='garden-bazaar'] .ord-card {
+	border-color: hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #fff;
+}
+[data-theme='garden-bazaar'] .ord-card__head {
+	border-color: var(--gb-line);
+	border-radius: 0;
+	background: var(--gb-mint);
+	color: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] .ord-card__totals {
+	background: #f4fbf0;
+	color: var(--gb-pine);
+	font-weight: 700;
+}
+[data-theme='garden-bazaar'] .ord-card :is(a, button):focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+[data-theme='garden-bazaar'] .ord-lookup {
+	gap: 0.25rem;
+}
+[data-theme='garden-bazaar'] .ord-lookup form {
+	padding: clamp(1rem, 4vw, 1.5rem);
+	border: 1px solid hsl(var(--primary) / 0.18);
+	border-radius: var(--gb-leaf);
+	background: #f1f8ef;
+}
+[data-theme='garden-bazaar'] .ord-lookup__title {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.03em;
+}
+[data-theme='garden-bazaar'] .ord-lookup input {
+	border-color: hsl(var(--input));
+	border-radius: 12px;
+	background: #fff;
+	transition:
+		border-color 200ms var(--gb-ease),
+		box-shadow 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .ord-lookup input:focus-visible {
+	border-color: var(--gb-green);
+	box-shadow: 0 0 0 3px #8fcf9b66;
+}
+[data-theme='garden-bazaar'] :is(.ord-lookup, .ord-track) button {
+	border-radius: 12px;
+	font-weight: 700;
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease),
+		opacity 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] .ord-lookup button[type='submit'] {
+	background: var(--gb-green);
+	color: #fff;
+}
+[data-theme='garden-bazaar'] .ord-lookup button[type='submit']:hover:not(:disabled) {
+	background: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] :is(.ord-lookup, .ord-track) button:active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] .ord-lookup button:focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: 2px;
+}
+
+/* Phone menu: this theme draws its own (the link grid in Nav.svelte), so the shared drawer only matches
+   the palette in case a page ever opens it. */
+[data-theme='garden-bazaar'] .ed-drawer {
+	background: #fcfefa;
+	color: var(--gb-pine);
+}
+[data-theme='garden-bazaar'] :is(.ed-drawer-head, .ed-drawer-user) {
+	border-color: var(--gb-line);
+	background: #f4fbf0;
+}
+[data-theme='garden-bazaar'] .ed-drawer-label {
+	color: hsl(var(--muted-foreground));
+	font-weight: 700;
+}
+[data-theme='garden-bazaar'] :is(.ed-drawer-link, .ed-drawer-login) {
+	border-radius: 12px;
+	font-weight: 650;
+	transition:
+		transform 200ms var(--gb-ease),
+		background-color 200ms var(--gb-ease);
+}
+[data-theme='garden-bazaar'] :is(.ed-drawer-link, .ed-drawer-login):hover {
+	background: var(--gb-mint);
+}
+[data-theme='garden-bazaar'] :is(.ed-drawer-link, .ed-drawer-login):active {
+	transform: scale(0.98);
+}
+[data-theme='garden-bazaar'] :is(.ed-drawer-link, .ed-drawer-login):focus-visible {
+	outline: 3px solid var(--gb-green);
+	outline-offset: -3px;
+}
+
+/* Loading: mint seedlings with leaf corners. */
+[data-theme='garden-bazaar'] .skel {
+	border-radius: 0.875rem 0.25rem 0.875rem 0.25rem;
+	background: #dcefd9;
+}
+
+/* Missing page: the title is dressed by .gnf h1 already; this keeps .tnf__title in step if it moves. */
+[data-theme='garden-bazaar'] .tnf__title {
+	color: var(--gb-pine);
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+[data-theme='garden-bazaar'] .tnf__lede {
+	color: hsl(var(--muted-foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-theme='garden-bazaar']
+		:is(
+			.faq,
+			.faq > summary,
+			.faq-chevron,
+			.contact-card,
+			.contact-card__go,
+			.contact-chip > span,
+			.cat-card,
+			.coll-tile,
+			.coll-tile__media,
+			.load-more,
+			.checkout-step__dot,
+			.checkout-option,
+			[data-testid='checkout-button'],
+			.order-done a,
+			.order-done button,
+			.ord-lookup button,
+			.ord-track button,
+			.ed-drawer-link,
+			.ed-drawer-login,
+			.legal-page__body a
+		) {
+		transition-property: background-color, border-color, color, box-shadow, opacity;
+		transition-duration: 150ms;
+	}
+	[data-theme='garden-bazaar']
+		:is(
+			.faq > summary,
+			.contact-card,
+			.contact-card__go,
+			.contact-chip > span,
+			.cat-card,
+			.coll-tile,
+			.load-more,
+			.checkout-step__dot,
+			.checkout-option,
+			[data-testid='checkout-button'],
+			.order-done a,
+			.order-done button,
+			.ord-lookup button,
+			.ord-track button,
+			.ed-drawer-link,
+			.ed-drawer-login
+		):is(:hover, :active),
+	[data-theme='garden-bazaar'] :is(a.contact-card, .cat-card, .coll-tile, .checkout-steps button):hover :is(.contact-card__go, .checkout-step__dot) {
+		transform: none;
+	}
+	[data-theme='garden-bazaar'] .faq[open] .faq-chevron {
+		transition: none;
+	}
+	[data-theme='garden-bazaar'] .order-done {
+		animation: none;
+	}
+	[data-theme='garden-bazaar'] .skel {
+		animation: none;
+	}
+}
+/* ---------- end of pages, orders, phone menu and loading ---------- */
