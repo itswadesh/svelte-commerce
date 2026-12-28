@@ -174,8 +174,20 @@
 	const videoURLRegex = /mp4$|webm$/
 	// A connector that knows which entries are videos says so (GoCommerce D134); a .mov upload or a
 	// link with no extension is still a video, never a broken <img>.
-	const knownVideos = $derived(new Set<string>(Array.isArray(page.data?.product?.videos) ? page.data.product.videos : []))
+	// A colour's own video (a variant's `videos`) counts too: the gallery swaps to that colour's list.
+	const knownVideos = $derived(
+		new Set<string>([
+			...(Array.isArray(page.data?.product?.videos) ? page.data.product.videos : []),
+			...(Array.isArray(page.data?.product?.variants) ? page.data.product.variants : []).flatMap((v: { videos?: unknown }) =>
+				Array.isArray(v?.videos) ? v.videos : []
+			)
+		])
+	)
 	const isVideoURL = (x: string) => knownVideos.has(x) || videoURLRegex.test(x)
+	// What a video slide shows before it plays: the first picture in the list on show, which for a
+	// picked colour is that colour's own photograph. The frame keeps the picture's shape either way,
+	// so nothing moves when the video's first frame arrives.
+	const poster = $derived(images.find((x) => !getYoutubeId(x) && !isVideoURL(x)) || undefined)
 </script>
 
 <svelte:window onpopstate={onPopState} />
@@ -367,13 +379,25 @@
 							{:else if isVideoURL(img)}
 								<!-- The same frame as a picture, filled edge to edge: a video shot in another shape is
 								     cropped to the store's picture shape rather than drawn with bars beside it. -->
-								<div class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle}>
-									<video class="h-full w-full object-cover" muted playsinline use:slideVideo={{ active: index === currentIndex && displayCarousel === 'hidden', sound: soundOn === index && displayCarousel === 'hidden' }}>
-										<source src={img} />
-										Video not supported
-									</video>
-									{@render soundButton(index)}
-								</div>
+								<!-- Keyed on the address, so picking another colour loads that colour's video: a
+								     changed source alone does not make a video element reload. Only the slide on
+								     show fetches anything; the others wait behind their poster. -->
+								{#key img}
+									<div class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle} in:fade>
+										<video
+											class="h-full w-full object-cover"
+											muted
+											playsinline
+											{poster}
+											preload={index === currentIndex ? 'metadata' : 'none'}
+											use:slideVideo={{ active: index === currentIndex && displayCarousel === 'hidden', sound: soundOn === index && displayCarousel === 'hidden' }}
+										>
+											<source src={img} />
+											Video not supported
+										</video>
+										{@render soundButton(index)}
+									</div>
+								{/key}
 							{:else}
 								<!-- Keyed so the image fully re-renders when a variant change swaps the image URL.
 								     No hover zoom: clicking opens the full-screen gallery, which is the same
@@ -462,8 +486,17 @@
 								{:else if isVideoURL(img)}
 									<!-- Fitted whole across the slide, as the pictures are here: a phone-shot video fills
 									     a phone's width, and nothing of it is cropped. -->
+									<!-- The full-screen view is where a shopper watches: the player's own controls are
+									     always here, to pause, seek and go full screen. -->
 									<div class="relative h-full w-full">
-										<video class="h-full w-full object-contain" muted playsinline use:slideVideo={{ active: index === currentIndex, sound: soundOn === index && displayCarousel !== 'hidden' }}>
+										<video
+											class="h-full w-full object-contain"
+											muted
+											playsinline
+											{poster}
+											preload={index === currentIndex ? 'metadata' : 'none'}
+											use:slideVideo={{ active: index === currentIndex, sound: soundOn === index && displayCarousel !== 'hidden', controls: true }}
+										>
 											<source src={img} />
 											Video not supported
 										</video>

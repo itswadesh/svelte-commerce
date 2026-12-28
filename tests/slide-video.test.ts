@@ -31,6 +31,14 @@ describe('slideVideo', () => {
 		expect(v.play).toHaveBeenCalledTimes(2)
 	})
 
+	it('shows its controls where asked, in the full-screen view, and still never plays with sound', () => {
+		motion(false)
+		const v = video()
+		slideVideo(v, { active: true, controls: true })
+		expect(v.controls).toBe(true)
+		expect(v.muted).toBe(true)
+	})
+
 	it('stays paused on a slide that is not showing', () => {
 		motion(false)
 		const v = video()
