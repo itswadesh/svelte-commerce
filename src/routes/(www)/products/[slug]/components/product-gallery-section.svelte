@@ -9,12 +9,15 @@
 	import ShareButton from '$lib/core/components/plugins/share-button.svelte'
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
-	import { chosenPack, packGallery } from '$lib/product/packs.svelte'
+	import { chosenPack, packGallery, packPhotosOf } from '$lib/product/packs.svelte'
 
 	const productState = useProductState()
-	// A chosen pack with a photo of its own leads the gallery, and the gallery turns to it.
+	// Each choice shows only its own pictures: a chosen pack with a photo shows that photo alone, and
+	// Single shows the variant's (or product's) pictures without any pack's photo among them.
 	const pack = $derived(chosenPack(String(page.data?.product?.id ?? ''), productState.selectedVariant))
-	const galleryImages = $derived(packGallery(pack, productState.productImagesArray || []))
+	const packPhotos = $derived(packPhotosOf(page.data?.product?.variants))
+	const singleImages = $derived(packGallery(null, productState.productImagesArray || [], packPhotos))
+	const galleryImages = $derived(pack ? packGallery(pack, singleImages, packPhotos) : singleImages)
 	// The LCP element is the first gallery image, and it sits deep in the document (~246KB on jws,
 	// behind the inlined style block), so the parser did not request it until ~1.2s after TTFB even
 	// though the image itself costs far less than that to transfer. The delay is discovery, not bytes.
@@ -34,7 +37,7 @@
 	// srcset only through an active image CDN; without one, href alone matches its plain src.
 	const videoURLRegex = /mp4$|webm$/
 	const lcpImage = $derived.by(() => {
-		const first = productState.productImagesArray?.[0]
+		const first = singleImages[0]
 		if (!first || videoURLRegex.test(first) || /youtube\.com|youtu\.be/.test(first)) return null
 		const srcset = page.data?.store?.plugins?.imageCdn?.active ? lazyImgSrcset(first) : ''
 		return {

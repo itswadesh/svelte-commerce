@@ -57,15 +57,31 @@ export function packBarcode(pack: Pack | null, variantBarcode: unknown): string 
 }
 
 /**
- * The gallery with the chosen pack's photo first: what the shopper sees when they pick "Pack of 12"
- * is the box, not the single. A pack without a photo, or none chosen, leaves the gallery as it is.
- * The photo is one of the product's own, so it is moved to the front rather than shown twice.
+ * The gallery for what the shopper has chosen. A pack with a photo of its own shows only that photo:
+ * "Pack of 12" is the box, without the single's pictures beside it. Single, or a pack with no photo,
+ * shows the variant's pictures (or the product's, when the variant has none of its own) without any
+ * pack's photo among them: a pack's photo is one of the product's pictures, so a variant that falls
+ * back to the product's would otherwise show the box as the single. `packPhotos` are the photos of
+ * every pack on the product, which is how a pack's picture is told apart from the others (by its
+ * address; the engine gives a pack a picture, not an id). Never empty while `images` is not: a
+ * gallery made only of pack photos keeps them.
  */
-export function packGallery(pack: Pack | null, images: string[]): string[] {
-	const photo = typeof pack?.image === 'string' ? pack.image.trim() : ''
-	if (!photo) return images
-	return [photo, ...images.filter((img) => img !== photo)]
+export function packGallery(pack: Pack | null, images: string[], packPhotos: string[] = []): string[] {
+	const photo = photoOf(pack)
+	if (photo) return [photo]
+	const owned = new Set(packPhotos.map((p) => p.trim()).filter(Boolean))
+	if (!owned.size) return images
+	const single = images.filter((img) => !owned.has(img.trim()))
+	return single.length ? single : images
 }
+
+/** The photos of every pack the product is sold in, across its variants. */
+export function packPhotosOf(variants: unknown): string[] {
+	if (!Array.isArray(variants)) return []
+	return variants.flatMap((v) => packsOf(v as Variant).map(photoOf)).filter(Boolean)
+}
+
+const photoOf = (pack: Pack | null): string => (typeof pack?.image === 'string' ? pack.image.trim() : '')
 
 /**
  * The weight the specifications row shows: a chosen pack's own (or the engine's units × the single's)
