@@ -97,13 +97,8 @@
 		"id": "hearth",
 		"name": "Hearth",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "libre-baskerville",
-			"body_font": "work-sans",
-			"background": "#f6f1ea",
-			"accent": "#a4532c"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"list_columns_desktop": "three",
 			"pdp_gallery": "carousel"

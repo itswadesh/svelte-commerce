@@ -4,15 +4,10 @@
 	"name": "Hearth",
 	"niche": "Home décor",
 	"kind": "layout",
-	"full": false,
+	"full": true,
 	"order": 6,
 	"summary": "Warm terracotta and cream, wide room-scene pictures and a classic serif — a home page that reads like a styled room.",
-	"signature": {
-		"heading_font": "libre-baskerville",
-		"body_font": "work-sans",
-		"background": "#f6f1ea",
-		"accent": "#a4532c"
-	},
+	"signature": null,
 	"options": {
 		"list_columns_desktop": "three",
 		"pdp_gallery": "carousel"
@@ -88,5 +83,5 @@
 	"components": [
 		"NotFound"
 	],
-	"notes": "Home decor: landscape cards three across, and one wide picture at a time on the product page."
+	"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (an empty arched alcove). Home decor: landscape cards three across, and one wide picture at a time on the product page."
 }
