@@ -23,6 +23,7 @@
 	type OtpArgs = { phone?: string; otp?: string }
 	import { fly } from '$lib/motion'
 	import { withDialCode } from '$lib/utils/phone-number'
+	import { takesSellerApplications } from '$lib/utils/sellers'
 	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, codeLockedMessage, isCodeShape } from '$lib/utils/code-length'
 
 	let { show = $bindable(false), manageHistory = true } = $props()
@@ -552,7 +553,7 @@
 					     than no claim, so when the page is not published the sentence does not appear. It
 					     returns, as a working link, the moment the merchant writes the page.
 					     The vendor link used to be its own stacked block beneath this one. -->
-					{#if termsResolvable || page?.data?.store?.plugins?.isMultiVendor?.active}
+					{#if termsResolvable || takesSellerApplications(page?.data?.store)}
 						<p class="text-center text-xs leading-relaxed text-muted-foreground">
 							{#if termsResolvable}
 								By continuing you agree to our
@@ -560,7 +561,7 @@
 									>Terms &amp; Conditions</PolicyLink
 								>.
 							{/if}
-							{#if page?.data?.store?.plugins?.isMultiVendor?.active}
+							{#if takesSellerApplications(page?.data?.store)}
 								Selling with us?
 								<a href="/auth/join-as-vendor" class="text-foreground hover:underline" onclick={() => (show = false)}>Join as a vendor</a>.
 							{/if}

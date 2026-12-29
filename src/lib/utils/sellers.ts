@@ -6,3 +6,12 @@
  */
 export const hasSellers = (store: { plugins?: Record<string, { active?: boolean } | undefined> } | null | undefined): boolean =>
 	!!(store?.plugins?.marketplace?.active || store?.plugins?.isMultiVendor?.active)
+
+/**
+ * Whether the store takes seller applications at /auth/join-as-vendor: on GoCommerce while the
+ * marketplace plugin is on (the connector's `vendorApplications`), which is before the store has
+ * its first seller; on a Litekart-style marketplace, with isMultiVendor. Off, the page is a 404
+ * and no link leads to it.
+ */
+export const takesSellerApplications = (store: { plugins?: Record<string, { active?: boolean } | undefined> } | null | undefined): boolean =>
+	!!(store?.plugins?.vendorApplications?.active || store?.plugins?.isMultiVendor?.active)

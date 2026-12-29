@@ -7,6 +7,7 @@
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
 	import { SignupRenderer } from '$lib/core/composables/index.js'
 	import { page } from '$app/state'
+	import { takesSellerApplications } from '$lib/utils/sellers'
 
 	let { show = $bindable(), manageHistory = true } = $props()
 
@@ -154,7 +155,7 @@
 						>
 					</p>
 
-					{#if page?.data?.store?.plugins?.isMultiVendor?.active}
+					{#if takesSellerApplications(page?.data?.store)}
 						<!-- Was an "or" divider above a full-width bordered button, which gave a secondary
 						     link the visual weight of a second call to action. -->
 						<p class="text-center text-xs leading-relaxed text-muted-foreground">
