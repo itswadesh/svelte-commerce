@@ -32,8 +32,8 @@ the relevant ones in their prompts so each does not re-derive them.
   `dev-token`) and this app built and served against it on `MEMBERS_FLOW_STORE` (default
   `http://127.0.0.1:4173`). It turns switches on and adds a product and a shopper, so it refuses
   any engine that is not on loopback: never point it at a live store or demo.
-- Types: `bun run check`. Baseline on 2026-12-21 is **95 errors, 80 warnings, 45 files**, all
-  pre-existing. Compare against that number; do not treat it as your regression.
+- Types: `bun run check`. Baseline on 2026-12-29 is **0 errors, 80 warnings, 25 files** (the
+  warnings are untouched). Any error is yours.
 - Unit tests: `bunx vitest run`. Playwright specs expect the app on `http://localhost:3000`.
 - Playwright: launch with `chromium.launch({ channel: 'chrome' })`. The bundled browser build is
   not installed. From Git Bash, prefix a route argument with `MSYS_NO_PATHCONV=1` or `/products`

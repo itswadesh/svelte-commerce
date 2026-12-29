@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import type { OrderFileAsks } from '$lib/order-files.svelte'
 
 // Files with the order (GoCommerce D444): a bag line's file, sent when chosen and kept with the line.
-const asks = {
+const asks: OrderFileAsks = {
 	order: { label: 'Upload your ID', required: true },
 	products: [{ productId: 'p1', label: 'Upload prescription', required: true, accept: 'images_pdf' }],
 	maxBytes: 10 << 20
