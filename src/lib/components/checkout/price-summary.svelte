@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import { cn } from '$lib/core/utils'
-	import { formatPrice, totalLabel, type PaymentFee, type QuotedCoupon, type QuotedGiftCard } from '$lib/utils/price'
+	import { formatPrice, totalLabel, type PaymentFee, type QuotedCoupon, type QuotedGiftCard, type QuotedPoints } from '$lib/utils/price'
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
 	import { Button } from '$lib/components/ui/button'
 	import { fade, slide } from '$lib/motion'
@@ -38,6 +38,7 @@
 		loading = false,
 		coupon = null,
 		giftCard = null,
+		points = null,
 		storeCredit = null,
 		roundOff = null,
 		pending = false,
@@ -77,6 +78,8 @@
 		coupon?: QuotedCoupon | null
 		/** What a gift card pays. It comes off last, after tax, so `total` is what is left to pay. */
 		giftCard?: QuotedGiftCard | null
+		/** What reward points pay (GoCommerce D454), as the engine quoted them: after tax, before a gift card. */
+		points?: QuotedPoints | null
 		/** What store credit pays (GoCommerce D488). Like a gift card it comes off last. */
 		storeCredit?: number | null
 		/** The store's Round Off (GoCommerce D576), already inside `total`: negative when it takes paise off. */
@@ -202,6 +205,11 @@
 				<div class="flex items-center justify-between gap-4 text-sm">
 					<dt class="font-medium text-muted-foreground">Tax</dt>
 					<dd class={['font-bold text-foreground', figure]}>{money(tax)}</dd>
+				</div>
+			{/if}{#if points?.used}
+				<div class="flex items-center justify-between gap-4 text-sm" transition:slide data-testid="points-row">
+					<dt class="font-medium text-muted-foreground">Reward points ({points.used.toLocaleString('en-IN')})</dt>
+					<dd class={['font-bold text-success', figure]}>−{money(points.amount)}</dd>
 				</div>
 			{/if}{#if giftCard}
 				<div class="flex items-center justify-between gap-4 text-sm" transition:slide>
