@@ -17,7 +17,12 @@ describe('Shop by Category page', () => {
 			},
 			{ name: 'Snacks', slug: 'snacks', children: [{ name: 'Chips', slug: 'chips' }] },
 			{ name: 'Gifts', slug: 'gifts', img: 'https://engine.test/media/stores/s1/gifts.webp' }
-		]
+		],
+		// The rest of what the page's load returns, empty: no product rows or shelves are asked for.
+		rows: [],
+		featured: { slug: '', products: [] },
+		popular: { slug: '', products: [] },
+		latest: []
 	}
 
 	it("shows a parent category's own picture at the head of its section, linking to it", () => {
