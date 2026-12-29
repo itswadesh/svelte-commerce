@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button'
 	import { ChevronLeft, CreditCard, LockKeyhole, Mail, MapPin, Pencil, Truck } from '@lucide/svelte'
-	import { checkoutFigures, coveredByGiftCard, formatPrice, partialCodSplit, totalLabel } from '$lib/utils/price'
+	import { checkoutFigures, coveredBy, coveredByGiftCard, formatPrice, partialCodSplit, totalLabel } from '$lib/utils/price'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import { page } from '$app/state'
 	import { onMount } from 'svelte'
@@ -186,7 +186,7 @@
 						{/if}
 						<span class="text-sm font-bold tracking-tight text-foreground">
 							{covered
-								? [figures.giftCard ? `Gift card …${figures.giftCard.last4}` : '', figures.storeCredit ? 'Store credit' : ''].filter(Boolean).join(' and ')
+								? coveredBy(figures).join(' and ')
 								: selectedPaymentMethod?.name || 'No payment method selected'}
 						</span>
 					</div>
@@ -212,6 +212,7 @@
 							discountLabel={cartState.cart.couponCode ? `Discount (${cartState.cart.couponCode})` : 'Discount'}
 							coupon={figures.coupon}
 							giftCard={figures.giftCard}
+							points={figures.points}
 							storeCredit={figures.storeCredit}
 							roundOff={figures.roundOff}
 							shipping={figures.shipping}

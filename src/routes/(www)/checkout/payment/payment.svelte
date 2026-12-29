@@ -2,7 +2,7 @@
 	import { Button } from '$lib/components/ui/button'
 	import { ChevronDown, LoaderCircle, LockKeyhole, X } from '@lucide/svelte'
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
-	import { checkoutFigures, coveredByGiftCard, formatPrice, partialCodSplit, paymentFee, totalLabel } from '$lib/utils/price'
+	import { checkoutFigures, coveredBy, coveredByGiftCard, formatPrice, partialCodSplit, paymentFee, totalLabel } from '$lib/utils/price'
 	import { codRefusalKey } from '$lib/checkout/place-order'
 	import PartialCodSplit from '$lib/components/order/partial-cod-split.svelte'
 	import PriceSummary from '$lib/components/checkout/price-summary.svelte'
@@ -16,6 +16,7 @@
 	import GiftCardBox from '$lib/components/checkout/gift-card-box.svelte'
 	import GiftWrapChoice from '$lib/components/checkout/gift-wrap-choice.svelte'
 	import StoreCreditChoice from '$lib/components/checkout/store-credit-choice.svelte'
+	import PointsChoice from '$lib/components/checkout/points-choice.svelte'
 	import DeliverySlotChoice from '$lib/components/checkout/delivery-slot-choice.svelte'
 	import { slotBlocker } from '$lib/checkout/delivery-slots.svelte'
 	import { localPaymentIcon } from '$lib/core/connectors/payment-icons'
@@ -114,6 +115,8 @@
 	const total = $derived(figures.total)
 	// A gift card that pays for everything leaves nothing to choose a method for (D250).
 	const covered = $derived(coveredByGiftCard(quote.current))
+	// What pays for an order nothing is left on, in words: "Your gift card and reward points".
+	const paidBy = $derived(coveredBy(figures).map((what, i) => (i ? what.toLowerCase() : `Your ${what.toLowerCase()}`)))
 	const barLabel = $derived(totalLabel(!!cartState.cart.shippingAddress, figures.taxPending))
 
 	let showAddress = $state(false)
@@ -210,7 +213,8 @@
 		{/if}
 		{#if covered}
 			<p class="rounded-radius border border-success/40 bg-success/5 p-4 text-sm font-medium text-foreground" in:fade>
-				Your {figures.giftCard && figures.storeCredit ? 'gift card and store credit pay' : figures.giftCard ? 'gift card pays' : 'store credit pays'} for the whole order. There is nothing
+				{paidBy.join(' and ')}
+				{paidBy.length > 1 ? 'pay' : 'pays'} for the whole order. There is nothing
 				more to pay.
 			</p>
 		{:else if paymentModule.showPaymentMethods}
@@ -414,6 +418,7 @@
 	<!-- A file the store asks for with the order (GoCommerce D444). -->
 	<CheckoutOrderFile />
 
+	<PointsChoice quoted={figures.points} />
 	<GiftCardBox {cartState} />
 	<StoreCreditChoice />
 	<GiftWrapChoice />
@@ -433,6 +438,7 @@
 						discount={figures.discount}
 						coupon={figures.coupon}
 						giftCard={figures.giftCard}
+						points={figures.points}
 						storeCredit={figures.storeCredit}
 						roundOff={figures.roundOff}
 						shipping={figures.shipping}

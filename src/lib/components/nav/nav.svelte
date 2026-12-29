@@ -144,6 +144,7 @@
 		if (userState?.user?.userId) items.push({ title: 'Change password', url: '/auth/change-password' })
 		if (wishlistPlugin?.active) items.push({ title: 'Wishlist', url: '/wishlist' })
 		if (page?.data?.store?.plugins?.referrals?.active) items.push({ title: 'Refer a friend', url: '/my/referrals' })
+		if (page?.data?.store?.plugins?.rewardPoints?.active) items.push({ title: 'Reward points', url: '/my/points' })
 		// GoCommerce D484: the quick-order page, while the store has it on.
 		if (page.data?.store?.plugins?.quickOrder?.active) items.push({ title: 'Quick order', url: '/quick-order' })
 		return items
