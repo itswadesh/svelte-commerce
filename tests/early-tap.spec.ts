@@ -70,4 +70,46 @@ test.describe('forms tapped before the page loads', () => {
 			await after.close()
 		})
 	}
+
+	// Once the page is up its own script sends the form. The POST is only for a tap that comes
+	// first: if the handler let it through as well, every save would leave the page for a 405.
+	test('a save once the page is up stays on the page', async ({ browser }) => {
+		test.setTimeout(120_000)
+		const context = await session(browser, true)
+		for (const { path, field } of [
+			{ path: '/profile', field: 'input[type="tel"]' },
+			{ path: '/my/addresses/new', field: 'input[type="email"]' }
+		]) {
+			const page = await context.newPage()
+			const refused: string[] = []
+			page.on('response', (res) => {
+				if (res.request().isNavigationRequest() && res.status() >= 400) refused.push(`${res.status()} ${res.url()}`)
+			})
+			await page.goto(STORE + path)
+			await expect(page.locator(field)).toBeEnabled({ timeout: 20_000 })
+			const form = page.locator('form', { has: page.locator(field) })
+			// Every field the browser would refuse to send empty, filled, so the submit goes out. Set in
+			// the page, as some of them (the map's coordinates) are not where a pointer could type.
+			await form.evaluate((f: HTMLFormElement) => {
+				for (const el of f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:invalid, textarea:invalid')) {
+					if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = true
+					else el.value = el.type === 'email' ? 'early-tap@example.com' : el.type === 'number' ? '1' : el.type === 'tel' ? '9876543210' : 'Early Tap'
+					el.dispatchEvent(new Event(el.type === 'checkbox' ? 'change' : 'input', { bubbles: true }))
+				}
+			})
+			await page.evaluate(() => {
+				;(window as unknown as { submits: number }).submits = 0
+				document.addEventListener('submit', () => (window as unknown as { submits: number }).submits++)
+			})
+			await form.evaluate((f: HTMLFormElement) => f.requestSubmit())
+			await page.waitForTimeout(2000)
+			expect(await page.evaluate(() => (window as unknown as { submits: number }).submits), `${path} submitted`).toBe(1)
+			const url = new URL(page.url())
+			expect(url.pathname, path).toBe(path)
+			expect(url.search, path).toBe('')
+			expect(refused, path).toEqual([])
+			await page.close()
+		}
+		await context.close()
+	})
 })

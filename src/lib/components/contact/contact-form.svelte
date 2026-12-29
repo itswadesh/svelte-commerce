@@ -154,7 +154,7 @@
 		<h2 id="contact-form-title" class="contact-title text-lg font-semibold text-foreground">Send a message</h2>
 
 		<form method="post" novalidate onsubmit={submit}>
-			<fieldset class="min-w-0 mt-4 space-y-4" disabled={!ready}>
+			<fieldset class="min-w-0 mt-4 space-y-4" data-early-tap disabled={!ready}>
 				<ErrorSummary
 					bind:this={summary}
 					items={[

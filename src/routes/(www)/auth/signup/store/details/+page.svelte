@@ -161,7 +161,7 @@
 			</div>
 
 			<form method="post" on:submit={handleSubmit} aria-label="Store details form">
-				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+				<fieldset class="min-w-0 space-y-4" data-early-tap disabled={!ready}>
 					<div class="grid grid-cols-2 gap-4">
 						<Textbox
 							name="firstName"

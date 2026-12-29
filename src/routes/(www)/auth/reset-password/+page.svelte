@@ -49,7 +49,7 @@
 	<CardContent>
 		{#if !resetPasswordModule.success}
 			<form method="post" onsubmit={handleSubmit}>
-				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+				<fieldset class="min-w-0 space-y-4" data-early-tap disabled={!ready}>
 					<div class="space-y-2">
 						<Label for="password">New password</Label>
 						<Input

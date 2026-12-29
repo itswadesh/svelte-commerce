@@ -132,7 +132,7 @@
 
 			<div class="">
 				<form method="post" onsubmit={save} oninput={profileModule.handleDetailsChange}>
-					<fieldset class="min-w-0 space-y-8" disabled={!ready}>
+					<fieldset class="min-w-0 space-y-8" data-early-tap disabled={!ready}>
 						<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
 							<div class="space-y-2">
 								<Input label="First name" placeholder="Enter first name" bind:value={profileModule.profile.firstName} class="h-12" />

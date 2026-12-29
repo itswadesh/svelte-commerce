@@ -145,7 +145,7 @@
 			</div>
 		{:else}
 			<form method="post" novalidate onsubmit={submit}>
-				<fieldset class="min-w-0 mt-6 space-y-5 rounded-lg border bg-card p-4 md:p-6" disabled={!ready}>
+				<fieldset class="min-w-0 mt-6 space-y-5 rounded-lg border bg-card p-4 md:p-6" data-early-tap disabled={!ready}>
 					<ErrorSummary
 						bind:this={summary}
 						items={[

@@ -552,7 +552,7 @@
 						<p class="ed-news__thanks">Thanks — you're on the list.</p>
 					{:else}
 						<form method="post" onsubmit={onSubscribe}>
-							<fieldset class="min-w-0 ed-news__form" disabled={!ready}>
+							<fieldset class="min-w-0 ed-news__form" data-early-tap disabled={!ready}>
 								<label class="sr-only" for="ed-news-email">Email address</label>
 								<input id="ed-news-email" type="email" required placeholder="you@example.com" bind:value={email} />
 								<button type="submit" disabled={subscribing}>{subscribing ? 'Subscribing…' : ed.newsletter.cta}</button>

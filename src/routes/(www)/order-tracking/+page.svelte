@@ -495,7 +495,7 @@
 			<h2 class="ord-lookup__title mb-1 text-2xl font-semibold text-foreground">Track your order</h2>
 			<p class="mb-6 text-sm text-muted-foreground">Enter your order number and the email or phone you ordered with.</p>
 			<form method="post" onsubmit={open} in:fade={{ duration: 200 }}>
-				<fieldset class="min-w-0 flex flex-col gap-4" disabled={!ready}>
+				<fieldset class="min-w-0 flex flex-col gap-4" data-early-tap disabled={!ready}>
 					<div class="flex flex-col gap-1.5">
 						<Label for="order-no">Order number</Label>
 						<Input id="order-no" bind:value={orderNo} placeholder="GC-000049" autocomplete="off" required />
