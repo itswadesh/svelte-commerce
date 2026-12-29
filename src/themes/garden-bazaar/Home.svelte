@@ -97,7 +97,7 @@
 {#if video}<section aria-labelledby="garden-heading" class="homeBand film">
 {#if view.videos[0].title||view.videos[0].caption}<div class="bandTitle"><div>{#if view.videos[0].title}<h2 id="garden-heading">{view.videos[0].title}</h2>{/if}{#if view.videos[0].caption}<p>{view.videos[0].caption}</p>{/if}</div></div>{/if}
 <!-- svelte-ignore a11y_media_has_caption -->
-<video bind:this={film} onended={nextClip} aria-label={video.title||'Video'} controls="" id="gardenVideo" muted="" playsinline="" poster={video.poster||undefined} preload="none" src={video.src}></video>
+<video bind:this={film} onended={nextClip} aria-label={video.title||'Video'} controls id="gardenVideo" muted playsinline poster={video.poster||undefined} preload="none" src={video.src}></video>
 {#if view.videos.length>1}<div aria-label="Choose a video" class="filmTabs" role="group">{#each view.videos as v,i}<button aria-controls="gardenVideo" aria-pressed={clip===i} onclick={()=>chooseClip(i)} type="button">{v.title||`Video ${i+1}`}</button>{/each}</div>{/if}
 <div class="filmCredit"><button aria-controls="gardenVideo" id="filmToggle" onclick={()=>{auto=!auto;if(auto)film?.play().catch(()=>{});else film?.pause()}} type="button">{auto?'Pause autoplay':'Play automatically'}</button>{#if video.credit}<a href={video.credit.href} id="filmCredit">Watch on {video.credit.label} ↗</a>{/if}</div>
 </section>{/if}
