@@ -15,16 +15,23 @@ const kept = new Map<string, ArrayBuffer>()
 const misses = new Map<string, { at: number; result: 'missing' | 'unavailable' }>()
 const inflight = new Map<string, Promise<FontFileResult>>()
 
+// woff2, woff, TrueType (and Apple's 'true'), OpenType.
+const FONT_MAGIC = ['wOF2', 'wOFF', '\0\u0001\0\0', 'true', 'OTTO']
+const looksLikeFont = (body: ArrayBuffer) => body.byteLength >= 4 && FONT_MAGIC.includes(String.fromCharCode(...new Uint8Array(body, 0, 4)))
+
 async function read(source: string, fetcher: typeof fetch): Promise<FontFileResult> {
 	try {
 		const res = await fetcher(source, { signal: timeoutSignal(TIMEOUT_MS) })
 		if (res.status === 404) return 'missing'
 		const type = res.headers.get('content-type') ?? ''
 		const size = Number(res.headers.get('content-length') ?? 0)
-		// Only a font, and only one of a font's size, is passed on.
-		if (!res.ok || !/^(font\/|application\/(font|x-font|octet-stream))/.test(type) || size > MAX_BYTES) return 'unavailable'
+		// Only a font, and only one of a font's size, is passed on. Google labels a kit file
+		// (l/font?kit=…) text/html although its bytes are a woff2, so a file that starts like a font
+		// counts as one whatever its label; anything else (a real HTML error page) does not.
+		if (!res.ok || size > MAX_BYTES) return 'unavailable'
 		const body = await res.arrayBuffer()
-		return body.byteLength <= MAX_BYTES ? body : 'unavailable'
+		if (body.byteLength > MAX_BYTES) return 'unavailable'
+		return /^(font\/|application\/(font|x-font|octet-stream))/.test(type) || looksLikeFont(body) ? body : 'unavailable'
 	} catch {
 		return 'unavailable'
 	}

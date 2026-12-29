@@ -105,6 +105,16 @@ describe('/fonts/gstatic', () => {
 		expect(f).toHaveBeenCalledWith('https://fonts.gstatic.com/l/font' + kit, expect.anything())
 	})
 
+	// Google answers a kit file as text/html although its bytes are a woff2: it was refused, and a
+	// theme whose heading font comes by kit (Glow) drew every page with a 502 for each of its files.
+	it('serves a kit file Google labels text/html when its bytes are a font', async () => {
+		const kit = '?kit=XRX_3I6Li01BKofiOc5wtlZ2di8HDLshJzgfflZC7m_le8zXTUws8nQ&skey=27bb6aa8eea8a5e7&v=v32'
+		const f = vi.fn(async () => reply(new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0]), { type: 'text/html; charset=utf-8' }))
+		const res = await fontFileRoute(fileEvent('l/font', f, kit))
+		expect(res.status).toBe(200)
+		expect(res.headers.get('content-type')).toBe('font/woff2')
+	})
+
 	it('never fetches a path that is not a Google font file', async () => {
 		const f = vi.fn()
 		const res = await fontFileRoute(fileEvent('../../etc/passwd', f as any))
