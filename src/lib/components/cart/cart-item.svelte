@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { productHref } from '$lib/product/href'
 	import LinePack from '$lib/components/cart/line-pack.svelte'
-	import type { CartProduct } from '$lib/core/types/index.js'
+	import type { CartLineItem, CartProduct } from '$lib/core/types/index.js'
 	import { getCartState, getUserState } from '$lib/core/stores/index.js'
 	import { Minus, Plus, Trash2 } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -23,9 +23,18 @@
 
 	let loading = $state(false)
 
+	// The bag drawer hands over the cart's own line items, which carry only the ids, price and
+	// quantity; the product fields arrive with the hydrated line, and the engine may add a vendor
+	// and a variant title. Those are all optional here.
+	type Line = CartLineItem &
+		Partial<Omit<CartProduct, keyof CartLineItem>> & {
+			vendor?: { businessName?: string }
+			variantTitle?: string
+		}
 	type Props = {
-		cartProduct: CartProduct
-		removeItem: (id: string) => void
+		cartProduct: Line
+		// Not read here: the line is removed through the store.
+		removeItem?: (id: string) => void
 	}
 
 	let { cartProduct = $bindable(), removeItem }: Props = $props()

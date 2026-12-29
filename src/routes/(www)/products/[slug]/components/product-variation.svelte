@@ -97,7 +97,7 @@
 	}
 
 	/** default | selected | unavailable (no such combination) | soldout (exists, cannot be bought) */
-	const statusOf = (optionId: unknown, value: string) => {
+	const statusOf = (optionId: string, value: string) => {
 		if (productState.isVariantOptionSelected(optionId, value)) return 'selected'
 		if (!variants.length) return 'default'
 		const candidates = variantsFor(optionId, value)

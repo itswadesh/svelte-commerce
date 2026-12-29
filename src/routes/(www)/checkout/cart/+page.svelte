@@ -489,9 +489,9 @@
 													<p class="text-sm font-semibold text-foreground sm:text-base">
 														{formatPrice(item.price * item.qty, currencyCode)}
 													</p>
-													{#if item.mrp > item.price}
+													{#if (item.mrp ?? 0) > item.price}
 														<p class="text-xs text-muted-foreground line-through">
-															{formatPrice(item.mrp * item.qty, currencyCode)}
+															{formatPrice((item.mrp ?? 0) * item.qty, currencyCode)}
 														</p>
 													{/if}
 												{/if}
@@ -515,9 +515,9 @@
 										{/if}
 										<!-- Phones leave the line's saving to its struck-out MRP and the bag's saving
 										     under the price summary; a third green line per item cost a row each. -->
-										{#if item.mrp > item.price}
+										{#if (item.mrp ?? 0) > item.price}
 											<p class="text-xs font-medium text-success max-sm:hidden">
-												You saved {formatPrice(item.mrp * item.qty - item.price * item.qty, currencyCode)}
+												You saved {formatPrice((item.mrp ?? 0) * item.qty - item.price * item.qty, currencyCode)}
 											</p>
 										{:else if item.qty > 1}
 											<p class="text-xs text-muted-foreground">
