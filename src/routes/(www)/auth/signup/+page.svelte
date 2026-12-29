@@ -10,6 +10,14 @@
 	import { page } from '$app/state'
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
 	import PrivacyNotice from '$lib/components/common/privacy-notice.svelte'
+	import { onMount } from 'svelte'
+
+	// Until this script runs the form has no handler: a tap on Create account submitted it the
+	// browser's way, a GET that put the password in the address bar and made no account, and what was
+	// typed was wiped when the page woke up. On a slow phone that window is seconds long, so the
+	// fields stay off until the page can take them.
+	let ready = $state(false)
+	onMount(() => (ready = true))
 
 	let firstName = $state('')
 	let lastName = $state('')
@@ -96,84 +104,86 @@
 			<p class="text-sm text-muted-foreground">Save details for faster checkout.</p>
 		</div>
 
-		<form class="space-y-3" onsubmit={handleSubmit} aria-label="Sign up form">
-			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+		<form onsubmit={handleSubmit} aria-label="Sign up form">
+			<fieldset class="min-w-0 space-y-3" disabled={!ready}>
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					<Textbox
+						name="firstName"
+						bind:value={firstName}
+						placeholder="John"
+						schema={schemas.firstName}
+						label="First name"
+						class="h-12"
+						required
+						aria-label="First name"
+						autocomplete="given-name"
+					/>
+					<Textbox
+						name="lastName"
+						bind:value={lastName}
+						placeholder="Doe"
+						schema={schemas.lastName}
+						label="Last name"
+						class="h-12"
+						required
+						aria-label="Last name"
+						autocomplete="family-name"
+					/>
+				</div>
+
 				<Textbox
-					name="firstName"
-					bind:value={firstName}
-					placeholder="John"
-					schema={schemas.firstName}
-					label="First name"
+					name="email"
+					type="email"
+					bind:value={email}
+					placeholder="you@example.com"
+					schema={schemas.email}
+					label="Email address"
 					class="h-12"
 					required
-					aria-label="First name"
-					autocomplete="given-name"
+					aria-label="Email address"
+					autocomplete="email"
 				/>
+
 				<Textbox
-					name="lastName"
-					bind:value={lastName}
-					placeholder="Doe"
-					schema={schemas.lastName}
-					label="Last name"
+					name="password"
+					type="password"
+					bind:value={password}
+					placeholder="Enter a password"
+					schema={schemas.password}
+					label="Password"
 					class="h-12"
 					required
-					aria-label="Last name"
-					autocomplete="family-name"
+					aria-label="Password"
+					autocomplete="new-password"
 				/>
-			</div>
 
-			<Textbox
-				name="email"
-				type="email"
-				bind:value={email}
-				placeholder="you@example.com"
-				schema={schemas.email}
-				label="Email address"
-				class="h-12"
-				required
-				aria-label="Email address"
-				autocomplete="email"
-			/>
+				<Textbox
+					name="confirmPassword"
+					type="password"
+					bind:value={confirmPassword}
+					placeholder="Confirm your password"
+					schema={schemas.confirmPassword}
+					label="Confirm password"
+					class="h-12"
+					required
+					aria-label="Confirm password"
+					autocomplete="new-password"
+				/>
 
-			<Textbox
-				name="password"
-				type="password"
-				bind:value={password}
-				placeholder="Enter a password"
-				schema={schemas.password}
-				label="Password"
-				class="h-12"
-				required
-				aria-label="Password"
-				autocomplete="new-password"
-			/>
+				<Button
+					type="submit"
+					class="h-12 w-full text-wrap px-4 py-2 text-base font-semibold transition-colors"
+					disabled={isLoading}
+					aria-label={isLoading ? 'Creating account...' : 'Create account'}
+				>
+					{#if isLoading}
+						<LoaderIcon class="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
+					{/if}
+					{isLoading ? 'Creating account...' : 'Create account'}
+				</Button>
 
-			<Textbox
-				name="confirmPassword"
-				type="password"
-				bind:value={confirmPassword}
-				placeholder="Confirm your password"
-				schema={schemas.confirmPassword}
-				label="Confirm password"
-				class="h-12"
-				required
-				aria-label="Confirm password"
-				autocomplete="new-password"
-			/>
-
-			<Button
-				type="submit"
-				class="h-12 w-full text-wrap px-4 py-2 text-base font-semibold transition-colors"
-				disabled={isLoading}
-				aria-label={isLoading ? 'Creating account...' : 'Create account'}
-			>
-				{#if isLoading}
-					<LoaderIcon class="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
-				{/if}
-				{isLoading ? 'Creating account...' : 'Create account'}
-			</Button>
-
-			<PrivacyNotice text="We use your details to run your account and orders." class="text-center" />
+				<PrivacyNotice text="We use your details to run your account and orders." class="text-center" />
+			</fieldset>
 		</form>
 
 		<div class="text-center">
