@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { categoryService, type Category } from '$lib/core/services/index.js'
+	import { categoryService } from '$lib/core/services/index.js'
+	import type { Category } from '$lib/core/types'
 	import { onMount } from 'svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'

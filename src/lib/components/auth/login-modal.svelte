@@ -16,7 +16,11 @@
 	import { LoginModule, loginModuleSchema as schemas } from '$lib/core/composables/index.js'
 	import { z } from 'zod'
 	import { toast } from '@misiki/kitcommerce-core'
-	import { authService, profileService, type User } from '$lib/core/services/index.js'
+	import { authService, profileService } from '$lib/core/services/index.js'
+	import type { User } from '$lib/core/types'
+
+	// What the dev-mode OTP patches below read from the arguments they wrap.
+	type OtpArgs = { phone?: string; otp?: string }
 	import { fly } from '$lib/motion'
 	import { withDialCode } from '$lib/utils/phone-number'
 	import { codeBoxes, codeComplete, codeFilled, codeLengthFrom, codeLockedMessage, isCodeShape } from '$lib/utils/code-length'
@@ -195,7 +199,7 @@
 
 			// Monkey patch send OTP to intercept rate limit error
 			const originalGetOtp = authService.getOtp
-			authService.getOtp = async (args) => {
+			authService.getOtp = async (args: OtpArgs) => {
 				try {
 					return await originalGetOtp.call(authService, args)
 				} catch (err: any) {
@@ -213,7 +217,7 @@
 
 			// Monkey patch verify OTP to support 1111 bypass on rate limit failover
 			const originalVerifyOtp = authService.verifyOtp
-			authService.verifyOtp = async (args) => {
+			authService.verifyOtp = async (args: OtpArgs) => {
 				if (args.otp === '1111') {
 					const mockUser = {
 						id: 'dev_user',
