@@ -192,6 +192,22 @@ test.describe('reward points, phone', () => {
 
 		await use.uncheck()
 		await expect(page.getByTestId('points-row')).toHaveCount(0, { timeout: 15_000 })
+
+		// Ticked, then the balance goes before the shopper comes back. The bag still asks for points
+		// the engine will not give, and with nothing to spend no tick is drawn to undo it, so they
+		// come off by themselves rather than leave every quote refused.
+		await use.check()
+		await expect(page.getByTestId('points-row').locator('visible=true').first()).toBeVisible({ timeout: 15_000 })
+		await admin('POST', '/api/admin/reward-points/adjust', { email: EMAIL, points: -300, reason: 'Spent elsewhere' })
+		const priced = page.waitForResponse(
+			(r) => r.request().method() === 'POST' && /\/api\/checkout\/quote/.test(r.url()) && r.ok(),
+			{ timeout: 20_000 }
+		)
+		await page.reload()
+		await priced
+		await expect(page.getByTestId('points-row')).toHaveCount(0, { timeout: 15_000 })
+		await expect(page.getByText(/points must be spent at once/i)).toHaveCount(0, { timeout: 15_000 })
+		await expect(page.getByTestId('use-points')).toHaveCount(0)
 		expect(errors).toEqual([])
 	})
 

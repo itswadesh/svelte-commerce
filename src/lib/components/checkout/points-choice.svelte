@@ -25,13 +25,29 @@
 	const currency = $derived(acct?.currency || page.data?.store?.currency?.code)
 
 	onMount(async () => {
-		if (!userState?.user || !page.data?.store?.plugins?.rewardPoints?.active) return
-		try {
-			acct = (await pointsReader(userService)?.({ limit: 1 })) ?? null
-		} catch {
-			// No balance read is no offer; checkout goes on without it.
+		if (userState?.user && page.data?.store?.plugins?.rewardPoints?.active) {
+			try {
+				acct = (await pointsReader(userService)?.({ limit: 1 })) ?? null
+			} catch {
+				// No balance read is no offer; checkout goes on without it.
+			}
 		}
+		if (!pointsSpendable(acct)) await dropUnspendable()
 	})
+
+	// Points ticked on an earlier visit that cannot be spent now (the balance went elsewhere or ran
+	// out, the store switched them off, the shopper signed out) make the engine refuse every quote,
+	// and with no tick drawn the shopper could not take them off. On a fresh page the bag loads
+	// after this mounts, so wait for it before looking.
+	async function dropUnspendable() {
+		try {
+			await cartState?.hasLoaded
+			const cartId = cartState?.cart?.id
+			if (cartState && cartId && Number((cartState.cart as any)?.points) > 0) cartState.cart = await save(cartId, 0)
+		} catch {
+			// The quote's refusal stays on screen with its reason, as before.
+		}
+	}
 
 	// The engine's refusal reads as a sentence: "At least 100 points must be spent at once; …".
 	const sentence = (err: unknown, fallback: string) => {

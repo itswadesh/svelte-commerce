@@ -7,7 +7,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 const rewardPoints = vi.fn()
 const updateCart2 = vi.fn()
 const getQuote = vi.fn()
-const cartState: { cart: any } = { cart: { id: 'cart_1' } }
+const cartState: { cart: any; hasLoaded?: Promise<void> } = { cart: { id: 'cart_1' } }
 const userState: { user: any } = { user: { id: 'u1' } }
 const store: any = { currency: { code: 'INR' }, plugins: { rewardPoints: { active: true } } }
 vi.mock('$lib/core/stores/index.js', () => ({ getCartState: () => cartState, getUserState: () => userState }))
@@ -48,6 +48,7 @@ beforeEach(() => {
 	updateCart2.mockReset()
 	getQuote.mockReset()
 	cartState.cart = { id: 'cart_1' }
+	delete cartState.hasLoaded
 	userState.user = { id: 'u1' }
 	store.plugins = { rewardPoints: { active: true } }
 })
@@ -151,6 +152,52 @@ describe('points at checkout', () => {
 		)
 		expect(updateCart2).toHaveBeenLastCalledWith({ cartId: 'cart_1', points: 0 })
 		expect(screen.getByTestId('use-points')).not.toBeChecked()
+	})
+
+	// Ticked on an earlier visit, and no longer spendable when the shopper comes back: the engine
+	// refuses every quote for a bag that still asks for them, and the tick is not drawn to undo it.
+	it.each([
+		['the balance went on another order', () => rewardPoints.mockResolvedValue(acct({ balance: 0 }))],
+		['the store took the points’ value away', () => rewardPoints.mockResolvedValue(acct({ value: null }))],
+		['the engine has points off', () => rewardPoints.mockResolvedValue(acct({ on: false }))],
+		['the store switched points off', () => (store.plugins = {})],
+		['the shopper is signed out', () => (userState.user = null)],
+		['the balance cannot be read', () => rewardPoints.mockRejectedValue(new Error('offline'))]
+	])('takes points off the bag when %s, so checkout is not stuck', async (_, arrange) => {
+		arrange()
+		cartState.cart = { id: 'cart_1', points: 250 }
+		updateCart2.mockResolvedValue({ id: 'cart_1', points: null })
+		render(PointsChoice)
+		await waitFor(() => expect(updateCart2).toHaveBeenCalledWith({ cartId: 'cart_1', points: 0 }))
+		await waitFor(() => expect(cartState.cart.points).toBeNull())
+		expect(screen.queryByTestId('use-points')).toBeNull()
+	})
+
+	it('waits for the bag on a fresh page, which loads after checkout mounts', async () => {
+		rewardPoints.mockResolvedValue(acct({ balance: 0 }))
+		updateCart2.mockResolvedValue({ id: 'cart_1', points: null })
+		let loaded = () => {}
+		cartState.cart = {}
+		cartState.hasLoaded = new Promise<void>((r) => (loaded = r))
+		render(PointsChoice)
+		await waitFor(() => expect(rewardPoints).toHaveBeenCalled())
+		cartState.cart = { id: 'cart_1', points: 250 }
+		loaded()
+		await waitFor(() => expect(updateCart2).toHaveBeenCalledWith({ cartId: 'cart_1', points: 0 }))
+	})
+
+	it('leaves the bag alone while the points can be spent, or when none were asked for', async () => {
+		rewardPoints.mockResolvedValue(acct())
+		cartState.cart = { id: 'cart_1', points: 250 }
+		render(PointsChoice)
+		expect(await screen.findByTestId('use-points')).toBeChecked()
+
+		rewardPoints.mockResolvedValue(acct({ balance: 0 }))
+		cartState.cart = { id: 'cart_1' }
+		render(PointsChoice)
+		await waitFor(() => expect(rewardPoints).toHaveBeenCalledTimes(2))
+		await new Promise((r) => setTimeout(r, 0))
+		expect(updateCart2).not.toHaveBeenCalled()
 	})
 
 	it('offers nothing to a guest, with the store’s points off, or without a value set', async () => {
