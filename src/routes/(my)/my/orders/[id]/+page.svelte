@@ -423,6 +423,14 @@
 											</div>
 										{/if}
 
+										<!-- Reward points pay before a gift card (D454), beside Total like it. -->
+										{#if (order as any)?.pointsAmount > 0}
+											<div class="flex justify-between text-sm text-success" data-testid="order-points">
+												<span>Paid with {(order as any).pointsUsed.toLocaleString('en-IN')} reward points</span>
+												<span>−{formatPrice((order as any).pointsAmount, page?.data?.store?.currency?.code)}</span>
+											</div>
+										{/if}
+
 										<!-- The card pays after tax (D250), so what follows it is what the payment method took. -->
 										{#if order?.giftCardAmount > 0}
 											<div class="flex justify-between text-sm text-success">
@@ -457,6 +465,18 @@
 												<span class="text-base font-bold text-muted-foreground">&mdash;</span>
 											{/if}
 										</div>
+
+										{#if (order as any)?.pointsEarned?.points > 0}
+											<!-- What this order earned (D454); spendable once it has arrived and its return window is past. -->
+											<p class="flex justify-between gap-4 text-sm" data-testid="order-points-earned">
+												<span class="text-muted-foreground">
+													{(order as any).pointsEarned.pending ? 'Reward points on the way' : 'Reward points earned'}
+												</span>
+												<a href="/my/points" class="font-medium text-foreground underline-offset-2 hover:underline focus-visible:underline">
+													+{(order as any).pointsEarned.points.toLocaleString('en-IN')}
+												</a>
+											</p>
+										{/if}
 
 										{#if (order as any)?.storeCreditReturned > 0}
 											<!-- Given back to the shopper's store credit on a cancel or refund (D488). -->

@@ -4,6 +4,7 @@
 	import { getUserState } from '$lib/core/stores/index.js'
 	import { page } from '$app/state'
 	import StoreCredit from '$lib/components/account/store-credit.svelte'
+	import RewardPoints from '$lib/components/account/reward-points.svelte'
 
 	let { data } = $props()
 	const userState = getUserState()
@@ -77,6 +78,9 @@
 
 	<!-- Store credit (GoCommerce D488); nothing while the store has it off or the shopper has none. -->
 	<StoreCredit />
+
+	<!-- Reward points (GoCommerce D454); nothing while the store has them off or the shopper has none. -->
+	<RewardPoints />
 
 	<!-- <div class="mb-12">
 		<h1 class="page-heading">Account dashboard</h1>
