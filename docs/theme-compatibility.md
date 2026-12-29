@@ -124,6 +124,8 @@ The paywall is on only when the engine can sell a theme: `GOCOMMERCE_PREMIUM_THE
 `GOCOMMERCE_SIGNUP` and `GOCOMMERCE_PRO_PAYMENT=cashfree` with the install's Pro keys (in test mode, the
 store listed in `GOCOMMERCE_PRO_CASHFREE_TEST_STORES`). A price alone sells nothing. With the paywall on,
 an unbought theme answers `premium_theme_payment_required`; without it, the older "request access" refusal.
+Tell the test which engine it has: `THEMES_PAYWALL=on` for one started with all of that, unset (or `off`)
+for one without. A theme priced when it should not be, or unpriced when it should, fails the test.
 
 ## What a theme needs from the engine
 

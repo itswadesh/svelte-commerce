@@ -25,6 +25,9 @@ const STORE = process.env.THEMES_STORE ?? ''
 const ENGINE = process.env.THEMES_ENGINE ?? ''
 const TOKEN = process.env.THEMES_TOKEN ?? ''
 const SHOTS = process.env.THEMES_SHOTS ?? ''
+// Whether the engine was started selling premium themes (docs/theme-compatibility.md): `on`; `off` or unset, not.
+const PAYWALL = (process.env.THEMES_PAYWALL ?? '') === 'on'
+if (!['', 'on', 'off'].includes(process.env.THEMES_PAYWALL ?? '')) throw new Error('THEMES_PAYWALL is "on", "off" or unset')
 
 test.skip(!STORE || !ENGINE || !TOKEN, 'THEMES_STORE, THEMES_ENGINE and THEMES_TOKEN are not set')
 
@@ -373,15 +376,20 @@ test.describe('preview before purchase', () => {
 		// (GOCOMMERCE_PREMIUM_THEME_PRICE), open sign-up (GOCOMMERCE_SIGNUP) and the install's own online
 		// checkout (GOCOMMERCE_PRO_PAYMENT=cashfree with its Pro keys, the store listed while in test mode).
 		// A price alone lists none. Without the paywall an ungranted theme is still shut, only with the
-		// older "request access" refusal, so the preview is checked either way.
-		const paywall = designs.some((d) => (d.price?.total_minor ?? 0) > 0)
+		// older "request access" refusal, so the preview is checked either way. Which one this engine is
+		// comes from how it was started (THEMES_PAYWALL), never from the list under test, so a theme that
+		// loses its price, or gains one, fails here.
+		const paywall = PAYWALL
 		for (const id of PREMIUM) {
 			const t = designs.find((d) => d.id === id)
 			expect(t, `${id} is listed`).toBeTruthy()
-			if (paywall) expect(t.price?.total_minor, `${id}: priced like the others`).toBeGreaterThan(0)
+			if (paywall) expect(t.price?.total_minor, `${id}: priced (THEMES_PAYWALL=on)`).toBeGreaterThan(0)
+			else expect(t.price, `${id}: no price (THEMES_PAYWALL is not on)`).toBeUndefined()
 			expect(t.granted, `${id}: not bought or granted`).toBe(false)
 		}
-		const live = async () => JSON.stringify((await (await fetch(`${ENGINE}/x/layouts/theme`)).json()).data)
+		// Compared as data, not as text: two answers with the same fields came back in a
+		// different order, and a string compare failed on that alone.
+		const live = async () => (await (await fetch(`${ENGINE}/x/layouts/theme`)).json()).data
 		const before = await live()
 
 		const shopper = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -398,7 +406,7 @@ test.describe('preview before purchase', () => {
 			// A shopper with no key sees the store as it is.
 			await shopperPage.goto(STORE + '/')
 			expect(await wears(shopperPage), `a shopper while ${theme} is previewed`).toBe('default')
-			expect(await live(), `the live theme after previewing ${theme}`).toBe(before)
+			expect(await live(), `the live theme after previewing ${theme}`).toEqual(before)
 			if (PREMIUM.includes(theme)) {
 				// Previewing opened nothing: using it is still refused, and behind the paywall it asks to be bought.
 				const use = await admin('POST', `/api/admin/x/layouts/premium-themes/${theme}/use`, {})
