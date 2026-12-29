@@ -10,9 +10,16 @@
 	import { goto } from '$app/navigation'
 	import { page } from '$app/state'
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
+	import { onMount } from 'svelte'
 
 	let email = $state('')
 	let isLoading = $state(false)
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the field stays off until then. method="post"
+	// keeps a submit that slips through out of the address bar (this page has no action: a 405).
+	let ready = $state(false)
+	onMount(() => (ready = true))
 
 	const schemas = {
 		email: z
@@ -58,10 +65,7 @@
 	<meta name="description" content="Start your online business with {page?.data?.store?.name}. Create your store and reach customers worldwide." />
 </svelte:head>
 
-<div
-	class="flex justify-center bg-background px-4 py-8 sm:py-16"
-	role="main"
->
+<div class="flex justify-center bg-background px-4 py-8 sm:py-16" role="main">
 	<div class="grid w-full max-w-4xl items-center gap-8 md:grid-cols-2">
 		<!-- Left side - Welcome message -->
 		<div class="hidden space-y-6 p-8 md:block" aria-hidden="true">
@@ -108,42 +112,41 @@
 		</div>
 
 		<!-- Right side - Email form -->
-		<div class="border w-full max-w-md transform space-y-6 rounded-xl bg-card p-8 transition-all">
+		<div class="w-full max-w-md transform space-y-6 rounded-xl border bg-card p-8 transition-all">
 			<div class="space-y-2">
 				<h2 class="page-heading">Create your store</h2>
 				<p class="text-muted-foreground">Enter your email to get started</p>
 			</div>
 
-			<form class="space-y-4" onsubmit={handleSubmit} aria-label="Store creation form">
-				<Textbox
-					name="email"
-					type="email"
-					bind:value={email}
-					placeholder="you@example.com"
-					schema={schemas.email}
-					label="Email address"
-					required
-					aria-label="Email address"
-					autocomplete="email"
-				/>
+			<form method="post" onsubmit={handleSubmit} aria-label="Store creation form">
+				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+					<Textbox
+						name="email"
+						type="email"
+						bind:value={email}
+						placeholder="you@example.com"
+						schema={schemas.email}
+						label="Email address"
+						required
+						aria-label="Email address"
+						autocomplete="email"
+					/>
 
-				<Button type="submit" class="w-full" disabled={isLoading} aria-label={isLoading ? 'Creating store...' : 'Sign up'}>
-					{#if isLoading}
-						<LoaderIcon class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-						<span class="sr-only">Creating store...</span>
-					{/if}
-					{isLoading ? 'Creating store...' : 'Sign up'}
-				</Button>
+					<Button type="submit" class="w-full" disabled={isLoading} aria-label={isLoading ? 'Creating store...' : 'Sign up'}>
+						{#if isLoading}
+							<LoaderIcon class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+							<span class="sr-only">Creating store...</span>
+						{/if}
+						{isLoading ? 'Creating store...' : 'Sign up'}
+					</Button>
+				</fieldset>
 			</form>
 
 			<div class="space-y-4 text-center">
 				<p class="text-sm text-muted-foreground">Already have a store?</p>
 
 				<AuthButton type="login">
-					<button
-						class="inline-block text-muted-foreground transition-colors hover:text-foreground"
-						aria-label="Sign in to your store"
-					>
+					<button class="inline-block text-muted-foreground transition-colors hover:text-foreground" aria-label="Sign in to your store">
 						Sign in to your store
 					</button>
 				</AuthButton>
@@ -153,9 +156,12 @@
 				<div class="text-center text-xs text-muted-foreground">
 					<p>By creating a store, you agree to our</p>
 					<div class="space-x-1">
-						{#if storeTermsOk}<PolicyLink href="/terms-and-conditions" class="text-muted-foreground hover:text-foreground">Terms of Service</PolicyLink>{/if}
+						{#if storeTermsOk}<PolicyLink href="/terms-and-conditions" class="text-muted-foreground hover:text-foreground"
+								>Terms of Service</PolicyLink
+							>{/if}
 						{#if storeTermsOk && storePrivacyOk}<span>and</span>{/if}
-						{#if storePrivacyOk}<PolicyLink href="/privacy-policy" class="text-muted-foreground hover:text-foreground">Privacy Policy</PolicyLink>{/if}
+						{#if storePrivacyOk}<PolicyLink href="/privacy-policy" class="text-muted-foreground hover:text-foreground">Privacy Policy</PolicyLink
+							>{/if}
 					</div>
 				</div>
 			{/if}

@@ -15,7 +15,8 @@
 	// Until this script runs the form has no handler: a tap on Create account submitted it the
 	// browser's way, a GET that put the password in the address bar and made no account, and what was
 	// typed was wiped when the page woke up. On a slow phone that window is seconds long, so the
-	// fields stay off until the page can take them.
+	// fields stay off until the page can take them. method="post" keeps a submit that slips through
+	// anyway out of the address bar: this page has no action, so it is answered 405 and goes nowhere.
 	let ready = $state(false)
 	onMount(() => (ready = true))
 
@@ -104,7 +105,7 @@
 			<p class="text-sm text-muted-foreground">Save details for faster checkout.</p>
 		</div>
 
-		<form onsubmit={handleSubmit} aria-label="Sign up form">
+		<form method="post" onsubmit={handleSubmit} aria-label="Sign up form">
 			<fieldset class="min-w-0 space-y-3" disabled={!ready}>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Textbox
