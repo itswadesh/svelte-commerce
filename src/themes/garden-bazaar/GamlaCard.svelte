@@ -24,6 +24,7 @@
   if(pending||!selected||!available(selected))return
   pending=true
   try {
+   if(!cart)throw new Error('The cart is not available')
    const ok=await cart.add({productId:product.id,variantId:selected.id,qty:1})
    message=ok?'Added to cart':'Could not add this pack'
    if(ok&&buy)await goto('/checkout/cart')
