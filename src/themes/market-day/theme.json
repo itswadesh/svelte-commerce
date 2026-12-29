@@ -4,15 +4,10 @@
 	"name": "Market Day",
 	"niche": "Grocery",
 	"kind": "layout",
-	"full": false,
+	"full": true,
 	"order": 4,
 	"summary": "Fresh green, compact cards with quick add, categories up front and buttons along the bottom on phones — built for a full basket.",
-	"signature": {
-		"heading_font": "poppins",
-		"body_font": "open-sans",
-		"background": "#fbfdf8",
-		"accent": "#1f7a3a"
-	},
+	"signature": null,
 	"options": {
 		"card_add_to_cart": true,
 		"card_add_style": "filled",
@@ -98,5 +93,5 @@
 	"components": [
 		"NotFound"
 	],
-	"notes": "Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
+	"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (an empty shelf). Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
 }

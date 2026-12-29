@@ -28,13 +28,8 @@
 		"id": "circuit",
 		"name": "Circuit",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "dm-sans",
-			"body_font": "inter",
-			"background": "#f4f6f9",
-			"accent": "#2353d9"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"list_filters_desktop": "sidebar"
 		},
@@ -65,13 +60,8 @@
 		"id": "garnet",
 		"name": "Garnet",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "oswald",
-			"body_font": "dm-sans",
-			"background": "#ffffff",
-			"accent": "#520d12"
-		},
+		"full": true,
+		"signature": null,
 		"options": {},
 		"components": [
 			"NotFound"
@@ -81,13 +71,8 @@
 		"id": "glow",
 		"name": "Glow",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "playfair-display",
-			"body_font": "nunito",
-			"background": "#fff7f5",
-			"accent": "#a8456b"
-		},
+		"full": true,
+		"signature": null,
 		"options": {},
 		"components": [
 			"NotFound"
@@ -97,13 +82,8 @@
 		"id": "hearth",
 		"name": "Hearth",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "libre-baskerville",
-			"body_font": "work-sans",
-			"background": "#f6f1ea",
-			"accent": "#a4532c"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"list_columns_desktop": "three",
 			"pdp_gallery": "carousel"
@@ -141,13 +121,8 @@
 		"id": "market-day",
 		"name": "Market Day",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "poppins",
-			"body_font": "open-sans",
-			"background": "#fbfdf8",
-			"accent": "#1f7a3a"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"card_add_to_cart": true,
 			"card_add_style": "filled",
@@ -194,13 +169,8 @@
 		"id": "playground",
 		"name": "Playground",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "nunito",
-			"body_font": "nunito",
-			"background": "#fffdf6",
-			"accent": "#d6461f"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"card_add_to_cart": true,
 			"card_add_style": "filled"
@@ -213,13 +183,8 @@
 		"id": "ribbon",
 		"name": "Ribbon",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "eb-garamond",
-			"body_font": "source-sans-3",
-			"background": "#fff8f3",
-			"accent": "#8f1d33"
-		},
+		"full": true,
+		"signature": null,
 		"options": {},
 		"components": [
 			"NotFound"
@@ -229,13 +194,8 @@
 		"id": "runway",
 		"name": "Runway",
 		"kind": "layout",
-		"full": false,
-		"signature": {
-			"heading_font": "montserrat",
-			"body_font": "inter",
-			"background": "#ffffff",
-			"accent": "#0b0b0b"
-		},
+		"full": true,
+		"signature": null,
 		"options": {
 			"list_filters_desktop": "drawer",
 			"pdp_gallery": "grid"

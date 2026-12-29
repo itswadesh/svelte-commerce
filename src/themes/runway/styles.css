@@ -370,6 +370,10 @@
 [data-layout='runway'] footer.ed :is(.text-foreground, h2, h3) {
 	color: var(--foot-set-ink, #fff);
 }
+/* The newsletter's field label took the page's muted grey, 2.6:1 on the black band. */
+[data-layout='runway'] footer.ed label {
+	color: var(--foot-set-ink, var(--ed-soft));
+}
 [data-layout='runway'] footer.ed :is(.border-t, .border-b) {
 	border-color: var(--ed-line);
 }
@@ -481,51 +485,149 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). Editorial ink on paper: a giant heavy
- * number, the title in spaced capitals, black square buttons and an outlined one beside it. */
-[data-layout='runway'] .tnf__code {
+/* Missing page: Runway's own (NotFound.svelte). A lookbook page with no picture: a ruled line of small
+ * capitals, the number as a giant headline in heavy capitals that rises into place, the
+ * title in spaced capitals, one square search bar and two underlined links. */
+[data-layout='runway'] .rw-missing {
+	display: flex;
+	min-height: calc(100svh - 14rem);
+	flex-direction: column;
+	justify-content: center;
+	gap: 1rem;
+	width: min(var(--container-max, 1240px), 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+	padding-block: 3rem 5rem;
+	overflow: clip;
 	color: var(--rw-ink);
-	font-size: clamp(6rem, 28vw, 12rem);
+}
+[data-layout='runway'] .rw-missing__rule {
+	display: flex;
+	justify-content: space-between;
+	margin: 0;
+	padding-bottom: 0.625rem;
+	border-bottom: 1px solid var(--rw-ink);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .rw-missing__code {
+	margin: 0;
+	line-height: 0.8;
+	font-family: var(--font-heading);
+	font-size: clamp(7.5rem, 38vw, 22rem);
 	font-weight: 900;
-	letter-spacing: -0.04em;
+	letter-spacing: -0.05em;
+	color: var(--rw-ink);
 }
-[data-layout='runway'] .tnf__title {
-	max-width: none;
-	line-height: 1.3;
-	font-size: clamp(1rem, 3vw, 1.25rem);
-	font-weight: 700;
-	letter-spacing: var(--rw-track);
+[data-layout='runway'] .rw-missing__code span {
+	display: inline-block;
+	animation: rw-rise 300ms var(--rw-ease) both;
+}
+@keyframes rw-rise {
+	from {
+		opacity: 0;
+		transform: translateY(0.12em);
+	}
+}
+[data-layout='runway'] .tnf__title.rw-missing__title {
+	max-width: 32ch;
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: clamp(1.125rem, 1rem + 1.2vw, 1.75rem);
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 }
-[data-layout='runway'] :is(.tnf__input, .tnf__btn) {
+[data-layout='runway'] .rw-missing__lede {
+	max-width: 46ch;
+	margin: 0;
+	color: hsl(var(--foreground) / 0.72);
+}
+[data-layout='runway'] .rw-missing__search {
+	display: flex;
+	max-width: 34rem;
+	margin-top: 0.5rem;
+	border: 1px solid var(--rw-ink);
+	transition: box-shadow 200ms var(--rw-ease);
+}
+[data-layout='runway'] .rw-missing__search:focus-within {
+	box-shadow: inset 0 0 0 1px var(--rw-ink);
+}
+[data-layout='runway'] .rw-missing__search input {
+	flex: 1;
+	min-width: 0;
+	min-height: 3rem;
+	padding-inline: 1rem;
+	border: 0;
 	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 1rem;
 }
-[data-layout='runway'] .tnf__input {
-	border-color: var(--rw-ink);
+[data-layout='runway'] .rw-missing__search input:focus-visible {
+	outline: none;
 }
-[data-layout='runway'] .tnf__btn {
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: var(--rw-track);
-	text-transform: uppercase;
-}
-[data-layout='runway'] .tnf__btn--primary {
+[data-layout='runway'] .rw-missing__search button {
+	min-height: 3rem;
+	padding-inline: 1.5rem;
+	border: 0;
+	border-radius: 0;
 	background: var(--rw-ink);
 	color: var(--rw-paper);
-}
-[data-layout='runway'] .tnf__btn--ghost {
-	border-color: var(--rw-ink);
-	background: var(--rw-paper);
-	color: var(--rw-ink);
-}
-[data-layout='runway'] .tnf__link {
 	font-size: 0.75rem;
+	font-weight: 700;
 	letter-spacing: var(--rw-track);
 	text-transform: uppercase;
-	text-decoration: underline;
+	transition:
+		opacity 180ms var(--rw-ease),
+		transform 150ms var(--rw-ease);
 }
-[data-layout='runway'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
-	outline-color: var(--rw-ring);
+[data-layout='runway'] .rw-missing__search button:hover {
+	opacity: 0.84;
+}
+[data-layout='runway'] .rw-missing__search button:active {
+	transform: scale(0.97);
+}
+[data-layout='runway'] .rw-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 2rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .rw-missing__links a {
+	position: relative;
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	color: inherit;
+}
+[data-layout='runway'] .rw-missing__links a::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0.6rem;
+	height: 1px;
+	background: currentColor;
+	transform-origin: left;
+	transition: transform 220ms var(--rw-ease);
+}
+[data-layout='runway'] .rw-missing__links a:hover::after {
+	transform: scaleX(0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='runway'] .rw-missing__code span {
+		animation: none;
+	}
+	[data-layout='runway'] :is(.rw-missing__search, .rw-missing__search button, .rw-missing__links a::after) {
+		transition: none;
+	}
+	[data-layout='runway'] .rw-missing__search button:active {
+		transform: none;
+	}
 }
 
 /* ---------- Checkout (/checkout/*): editorial ink on paper, as on the bag: square corners, spaced small capitals for headings and labels, black square buttons, a double ink edge on the chosen option and the summary on the quiet panel. ----------
@@ -1375,12 +1477,6 @@
 	background: hsl(var(--foreground) / 0.08);
 }
 
-/* Missing page title, in step with its code. */
-[data-layout='runway'] .tnf__title {
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	[data-layout='runway']
 		:is(
@@ -1460,4 +1556,293 @@
 }
 [data-layout='runway'] .gb-checkout main .ed-btn-base:not(.w-9) {
 	border-radius: 0;
+}
+
+/* ---------- Full theme (phase 2a, 28 Dec 2026): the product page, listing and bag in Runway's own dress ----------
+   Runway became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. Before, these three pages were the default theme's parts with Runway's type; now they read as
+   a lookbook: hairline rules in place of boxes, square controls that fill with ink when chosen, spaced
+   small capitals for every label and a black band for what matters. Hooks only (edp-*, dpc*, qf__*,
+   ed-mf__*, cart-*, ccs-*), so every feature those parts draw keeps working. */
+
+/* Product page: the price and stock as plain lines of type, no badge. */
+[data-layout='runway'] .edp-price {
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	font-variant-numeric: tabular-nums;
+}
+[data-layout='runway'] .edp-avail :is(span, div) {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding-inline: 0 !important;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .edp-avail :is(span, div):not([class*='text-destructive'], [class*='text-sale'], [class*='text-warning'], [class*='text-amber'], [class*='text-orange']) {
+	color: var(--rw-ink) !important;
+}
+[data-layout='runway'] :is(.edp-opt-label, .edp-acc-label, .edp-acc-btn, .edp-related-eyebrow, .edp-review-empty) {
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .edp-opt-value {
+	font-size: 0.8125rem;
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+}
+/* Sizes: a row of square boxes that fill with ink when chosen. */
+[data-layout='runway'] .edp-pill {
+	min-width: 3.25rem;
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.28);
+	background: var(--rw-paper);
+	color: var(--rw-ink);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		border-color 180ms var(--rw-ease),
+		transform 150ms var(--rw-ease);
+}
+[data-layout='runway'] .edp-pill:hover:not(:disabled) {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .edp-pill.edp-on {
+	border-color: var(--rw-ink);
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+/* Colours: square chips with an ink frame round the one chosen. */
+[data-layout='runway'] .edp-swatch {
+	border-radius: 0;
+	border-color: transparent;
+	transition:
+		border-color 180ms var(--rw-ease),
+		transform 150ms var(--rw-ease);
+}
+[data-layout='runway'] .edp-swatch > span {
+	border-radius: 0 !important;
+}
+[data-layout='runway'] .edp-swatch:hover {
+	border-color: hsl(var(--foreground) / 0.4);
+}
+[data-layout='runway'] .edp-swatch.edp-on {
+	border-color: var(--rw-ink);
+	box-shadow: inset 0 0 0 1px var(--rw-ink);
+}
+[data-layout='runway'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add):active {
+	transform: scale(0.96);
+}
+/* Add to bag: a tall black block in spaced capitals; the wishlist a square beside it. */
+[data-layout='runway'] .edp-atc {
+	min-height: 3.5rem;
+	border-radius: 0;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .edp-wish {
+	min-width: 3.5rem;
+	min-height: 3.5rem;
+	border-radius: 0;
+	border-color: var(--rw-ink);
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		transform 150ms var(--rw-ease);
+}
+[data-layout='runway'] .edp-wish:hover {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .edp-buybox .ed-btn-base:not(.edp-atc, .edp-wish, .edp-pill, .edp-swatch) {
+	border-radius: 0;
+}
+/* The share button over the gallery: square, as every control here. */
+[data-layout='runway'] .edp-share :is(a, button) {
+	border-radius: 0;
+}
+[data-layout='runway'] .cart-summary :is(.bg-success\/10, [class*='bg-green'], .rounded-sm) {
+	border-radius: 0;
+	border-color: var(--rw-ink);
+	background: transparent;
+	color: var(--rw-ink);
+}
+/* Specifications and description: ink hairlines, the open sign turning as it opens. */
+[data-layout='runway'] :is(.edp-acc, .edp-spec) {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .edp-acc-btn svg {
+	transition: transform 220ms var(--rw-ease);
+}
+[data-layout='runway'] .edp-spec-key {
+	font-size: 0.6875rem;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+/* Reviews with none yet: the star in a square, not a circle. */
+[data-layout='runway'] .edp-rev :is(.rounded-full):has(svg) {
+	border-radius: 0;
+	background: transparent;
+	border: 1px solid var(--rw-ink);
+}
+/* Phones: the pinned buy bar is the black band, as the bag's total is. */
+@media (max-width: 1023.98px) {
+	[data-layout='runway'] .edp-mobilebar {
+		border-top-color: transparent;
+		background: var(--rw-ink);
+		color: var(--rw-paper);
+	}
+	[data-layout='runway'] .edp-mobilebar .edp-atc {
+		background: var(--rw-paper);
+		color: var(--rw-ink);
+	}
+	[data-layout='runway'] .edp-mobilebar .edp-wish {
+		border-color: var(--rw-paper);
+		background: transparent;
+		color: var(--rw-paper);
+	}
+}
+
+/* Listing: quick filters as squares of small capitals; the picture's ground quiet, with no box. */
+[data-layout='runway'] .qf__chip {
+	border-radius: 0;
+	border-color: hsl(var(--foreground) / 0.28);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		border-color 180ms var(--rw-ease),
+		transform 150ms var(--rw-ease);
+}
+[data-layout='runway'] .qf__chip:hover {
+	border-color: var(--rw-ink);
+}
+[data-layout='runway'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: var(--rw-ink);
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: 0;
+	border-color: var(--rw-ink);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .dpc__empty {
+	border: 0;
+	background: hsl(var(--muted));
+}
+[data-layout='runway'] .dpc__price-now {
+	font-variant-numeric: tabular-nums;
+}
+[data-layout='runway'] .dpc__oos {
+	border: 0;
+	border-top: 1px solid var(--rw-ink);
+	border-radius: 0;
+	font-size: 0.625rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+[data-layout='runway'] .ed-end {
+	font-size: 0.6875rem;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+}
+@media (min-width: 1024px) {
+	[data-layout='runway'] .ed-lh__title {
+		font-size: clamp(2.5rem, 4vw, 4rem);
+		line-height: 0.95;
+	}
+}
+/* The phone's Sort / Filter bar: the black band, white small capitals, as the phone bar. */
+[data-layout='runway'] .ed-mf__bar.fixed {
+	border-top-color: transparent;
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+	box-shadow: none;
+}
+[data-layout='runway'] .ed-mf__bar.fixed :is(button, [role='button'], span, svg) {
+	color: inherit;
+}
+[data-layout='runway'] .ed-mf__bar.fixed > .border-r {
+	border-color: hsl(var(--background) / 0.24);
+}
+[data-layout='runway'] .ed-mf__bar :is(button, [role='button']) {
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: var(--rw-track);
+	text-transform: uppercase;
+	transition: opacity 180ms var(--rw-ease);
+}
+/* The chosen sort under its label stays in plain small type, so it is not cut short. */
+[data-layout='runway'] .ed-mf__bar :is(button, [role='button']) span + span {
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+}
+[data-layout='runway'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: the free-delivery line in ink, the "you may also like" rail without boxes. */
+[data-layout='runway'] .cart-page :is(.text-success, .text-green-600, .text-green-700) {
+	color: var(--rw-ink);
+}
+[data-layout='runway'] .fdb-track {
+	border-radius: 0;
+	background: hsl(var(--foreground) / 0.12);
+}
+[data-layout='runway'] .fdb-fill {
+	border-radius: 0;
+	background: var(--rw-ink);
+}
+[data-layout='runway'] :is(.ccs-rail > li, .ccs-rail > li > *) {
+	border-radius: 0;
+	border-color: transparent;
+	box-shadow: none;
+}
+[data-layout='runway'] .ccs-add {
+	border-radius: 0;
+	border-color: var(--rw-ink);
+	background: var(--rw-paper);
+	color: var(--rw-ink);
+	transition:
+		background-color 180ms var(--rw-ease),
+		color 180ms var(--rw-ease),
+		transform 150ms var(--rw-ease);
+}
+[data-layout='runway'] .ccs-add:hover {
+	background: var(--rw-ink);
+	color: var(--rw-paper);
+}
+[data-layout='runway'] .cart-page select {
+	border-radius: 0;
+	border-color: var(--rw-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='runway'] :is(.edp-pill, .edp-swatch, .edp-wish, .edp-acc-btn svg, .qf__chip, .ed-mf__bar button, .ccs-add) {
+		transition: none;
+	}
+	[data-layout='runway'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add):active {
+		transform: none;
+	}
 }

@@ -55,4 +55,15 @@ describe('a file with the order', () => {
 		expect(files.precheck(new File(['x'], 'photo.jpg', { type: 'image/jpeg' }), 'pdf')).toBe('Please choose a PDF.')
 		expect(files.inputAccept('images')).toBe('image/*')
 	})
+
+	it('reads the bag’s files only from a store that asks for one', async () => {
+		const list = vi.spyOn(orderFileService, 'list')
+		const ask = vi.spyOn(orderFileService, 'asks').mockResolvedValueOnce({ order: null, products: [], maxBytes: 10 << 20 })
+		await files.refreshBag(cartState.cart, true)
+		expect(list).not.toHaveBeenCalled()
+		await files.refreshBag(cartState.cart, true)
+		expect(list).toHaveBeenCalledWith({ cartId: 'cart_1' })
+		list.mockRestore()
+		ask.mockRestore()
+	})
 })

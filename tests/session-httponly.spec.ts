@@ -9,6 +9,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 const STORE = process.env.MEMBERS_FLOW_STORE ?? 'http://127.0.0.1:4173'
 const ENGINE = process.env.MEMBERS_FLOW_ENGINE ?? 'http://127.0.0.1:8090'
+const TOKEN = process.env.MEMBERS_FLOW_TOKEN ?? 'dev-token'
 const PASSWORD = 'session-flow-pass1'
 const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(ENGINE)
 // The connector learned to do without the token in 0.122.0; with an older one the page keeps it, as before.
@@ -37,6 +38,30 @@ test.describe('the session token', () => {
 	test.skip(!local, 'MEMBERS_FLOW_ENGINE must be a loopback engine')
 	test.skip(!keepsNoToken, `@misiki/gocommerce-connector ${connectorVersion} keeps the token in the page; 0.122.0 does not`)
 	test.use({ viewport: { width: 360, height: 780 } })
+
+	// /sign-in is the members wall's page (it sends a guest home while "sign in to shop" is off), and the
+	// Email button is there only when the store takes an email or a phone. The other members-flow specs
+	// turn both on, but this one may run first, on a fresh store, so it turns them on itself.
+	test.beforeAll(async () => {
+		test.setTimeout(120_000)
+		for (const [plugin, settings] of [
+			['sign-in-to-shop', { show_products: true }],
+			['identity', { login_method: 'email_or_phone' }]
+		] as const) {
+			const res = await fetch(`${ENGINE}/api/admin/plugins/${plugin}`, {
+				method: 'PATCH',
+				headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+				body: JSON.stringify({ enabled: true, settings })
+			})
+			if (!res.ok) throw new Error(`PATCH ${plugin}: ${res.status} ${await res.text()}`)
+		}
+		// The storefront keeps the store record a minute: wait until it shows its sign-in page.
+		for (let i = 0; i < 45; i++) {
+			if ((await fetch(`${STORE}/sign-in`, { redirect: 'manual' })).status === 200) return
+			await new Promise((r) => setTimeout(r, 2000))
+		}
+		throw new Error('the storefront never showed its sign-in page: is members-only prices on?')
+	})
 
 	test('a shopper who signs in holds it only in an HttpOnly cookie no script can read', async ({ page, context }) => {
 		const { email } = await account()
@@ -74,7 +99,10 @@ test.describe('the session token', () => {
 
 	test('a token an older sign-in left in localStorage moves into the cookie on the next load', async ({ page, context }) => {
 		const { token } = await account()
-		await page.goto(`${STORE}/`)
+		// The token is planted from a page that runs none of the app: the layout checks for one once it is
+		// drawn, which can be after goto returns, so planting it on the home page let that first load move it
+		// before the wait below began, and the next load then had nothing left to move.
+		await page.goto(`${STORE}/robots.txt`)
 		const me = encodeURIComponent(JSON.stringify({ id: '1', userId: '1', role: 'USER', name: 'Session Flow' }))
 		await context.addCookies([
 			{ name: 'me', value: me, url: STORE },
@@ -83,7 +111,7 @@ test.describe('the session token', () => {
 		await page.evaluate((t) => localStorage.setItem('gocommerce_token', t), token)
 
 		const moved = page.waitForResponse((r) => r.url().endsWith('/x/session') && r.ok())
-		await page.reload()
+		await page.goto(`${STORE}/`)
 		await moved
 		await expect.poll(async () => (await readable(page)).storage).not.toContain(token)
 		const session = (await context.cookies()).find((c) => c.name === 'connect.sid')

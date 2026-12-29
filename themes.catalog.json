@@ -32,15 +32,10 @@
 			"name": "Circuit",
 			"niche": "Electronics",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 5,
-			"summary": "Crisp slate and electric blue, sharp corners and whole-product pictures, with ratings and highlights where buyers compare.",
-			"signature": {
-				"heading_font": "dm-sans",
-				"body_font": "inter",
-				"background": "#f4f6f9",
-				"accent": "#2353d9"
-			},
+			"summary": "Slate and electric blue on a fine measuring grid: a dark menu rail, every price in monospaced figures, numbered section heads and the specification up front.",
+			"signature": null,
 			"options": {
 				"list_filters_desktop": "sidebar"
 			},
@@ -119,7 +114,7 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Electronics: the filters stay open beside the listing on computers."
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a readout panel) and its own dress for the header rail, product page, listing and bag. Electronics: the filters stay open beside the listing on computers."
 		},
 		{
 			"id": "garden-bazaar",
@@ -146,15 +141,10 @@
 			"name": "Garnet",
 			"niche": "Jewellery",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 9,
 			"summary": "Deep wine and cream with bold condensed capitals, square buttons and tall picture tiles — a confident boutique for fine jewellery.",
-			"signature": {
-				"heading_font": "oswald",
-				"body_font": "dm-sans",
-				"background": "#ffffff",
-				"accent": "#520d12"
-			},
+			"signature": null,
 			"options": {},
 			"tokens": {
 				"background": "#ffffff",
@@ -187,7 +177,10 @@
 							"height": "screen",
 							"position": "bottom-left",
 							"shade": "strong",
-							"frame": "full"
+							"frame": "full",
+							"image": "",
+							"mobile_image": "",
+							"image_alt": ""
 						}
 					},
 					{
@@ -228,22 +221,18 @@
 			},
 			"components": [
 				"NotFound"
-			]
+			],
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (an open ring box) and its own product page, listing and bag dress. Its opening is drawn, not photographed: the hero asks for no picture."
 		},
 		{
 			"id": "glow",
 			"name": "Glow",
 			"niche": "Beauty",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 3,
 			"summary": "Soft blush and plum, rounded shapes and gentle serif headings — calm, clean and made for routines.",
-			"signature": {
-				"heading_font": "playfair-display",
-				"body_font": "nunito",
-				"background": "#fff7f5",
-				"accent": "#a8456b"
-			},
+			"signature": null,
 			"options": {},
 			"tokens": {
 				"background": "#fff7f5",
@@ -316,22 +305,18 @@
 			},
 			"components": [
 				"NotFound"
-			]
+			],
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a pocket mirror) and its own product page, listing and bag dress."
 		},
 		{
 			"id": "hearth",
 			"name": "Hearth",
 			"niche": "Home décor",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 6,
 			"summary": "Warm terracotta and cream, wide room-scene pictures and a classic serif — a home page that reads like a styled room.",
-			"signature": {
-				"heading_font": "libre-baskerville",
-				"body_font": "work-sans",
-				"background": "#f6f1ea",
-				"accent": "#a4532c"
-			},
+			"signature": null,
 			"options": {
 				"list_columns_desktop": "three",
 				"pdp_gallery": "carousel"
@@ -407,7 +392,7 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Home decor: landscape cards three across, and one wide picture at a time on the product page."
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (an empty arched alcove). Home decor: landscape cards three across, and one wide picture at a time on the product page."
 		},
 		{
 			"id": "heirloom",
@@ -515,15 +500,10 @@
 			"name": "Market Day",
 			"niche": "Grocery",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 4,
 			"summary": "Fresh green, compact cards with quick add, categories up front and buttons along the bottom on phones — built for a full basket.",
-			"signature": {
-				"heading_font": "poppins",
-				"body_font": "open-sans",
-				"background": "#fbfdf8",
-				"accent": "#1f7a3a"
-			},
+			"signature": null,
 			"options": {
 				"card_add_to_cart": true,
 				"card_add_style": "filled",
@@ -609,7 +589,7 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (an empty shelf). Grocery: a full-width add button on every card, the phone bar on, and the Categories page as a side list with round pictures on phones."
 		},
 		{
 			"id": "noor",
@@ -649,15 +629,10 @@
 			"name": "Playground",
 			"niche": "Kids",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 7,
 			"summary": "Bright and friendly: big rounded shapes, large text and cheerful colour that parents can shop quickly.",
-			"signature": {
-				"heading_font": "nunito",
-				"body_font": "nunito",
-				"background": "#fffdf6",
-				"accent": "#d6461f"
-			},
+			"signature": null,
 			"options": {
 				"card_add_to_cart": true,
 				"card_add_style": "filled"
@@ -735,22 +710,17 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Kids: every card has a bold, filled add button."
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (three toy blocks). Kids: every card has a bold, filled add button."
 		},
 		{
 			"id": "ribbon",
 			"name": "Ribbon",
 			"niche": "Gifts",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 8,
 			"summary": "Deep berry and cream with an elegant serif and generous room — every product presented like a gift.",
-			"signature": {
-				"heading_font": "eb-garamond",
-				"body_font": "source-sans-3",
-				"background": "#fff8f3",
-				"accent": "#8f1d33"
-			},
+			"signature": null,
 			"options": {},
 			"tokens": {
 				"background": "#fff8f3",
@@ -822,22 +792,18 @@
 			},
 			"components": [
 				"NotFound"
-			]
+			],
+			"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a gift tag on a string) and its own dress for the product page, listing and bag."
 		},
 		{
 			"id": "runway",
 			"name": "Runway",
 			"niche": "Fashion",
 			"kind": "layout",
-			"full": false,
+			"full": true,
 			"order": 2,
 			"summary": "Editorial black and white, tall pictures, bold capitals and a full-screen opening — clothes first, everything else quiet.",
-			"signature": {
-				"heading_font": "montserrat",
-				"body_font": "inter",
-				"background": "#ffffff",
-				"accent": "#0b0b0b"
-			},
+			"signature": null,
 			"options": {
 				"list_filters_desktop": "drawer",
 				"pdp_gallery": "grid"
@@ -915,7 +881,7 @@
 			"components": [
 				"NotFound"
 			],
-			"notes": "Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
+			"notes": "A full theme since 28 Dec 2026 (phase 2a): the engine activates it for a granted store and it is drawn on every page, with its own missing page. Runway keeps its filters in a drawer on every width and stacks the product pictures, whatever the store chose for those two: its look depends on markup the options pick."
 		},
 		{
 			"id": "wine",

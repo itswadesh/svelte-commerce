@@ -158,8 +158,12 @@
 	border-radius: var(--pg-round);
 }
 /* White on the store's orange measured 4.42:1, just under the 4.5:1 text minimum. Ink the fill a touch darker (7% lower lightness) wherever white sits on --primary; the look is unchanged. */
-[data-layout='playground'] :is(.bg-primary, .ed-btn:not(.ed-btn--ghost), .ed-news__form button, .dpc__add.is-filled, .edp-atc) {
+[data-layout='playground'] :is(.bg-primary, .ed-btn:not(.ed-btn--ghost), .cmp-btn--primary, .ed-news__form button, .dpc__add.is-filled, .edp-atc) {
 	background-color: hsl(from hsl(var(--primary)) h s calc(l * 0.93));
+}
+/* The same orange as text on white (a button on an accent block) needs the same touch darker. */
+[data-layout='playground'] .cmp-btn--inverse {
+	color: hsl(from hsl(var(--primary)) h s calc(l * 0.93));
 }
 [data-layout='playground'] .edp-atc {
 	border-radius: 999px;
@@ -241,52 +245,6 @@
 		transition: none;
 	}
 	[data-layout='playground'] :is(.dpc:hover, .dpc__buy > :active, .edp-variation button:active, .pack-choice:active, .ed-nav-link:hover, .ed-nav-link:focus-visible, .bottom-bar__link:active > span, header :active) {
-		transform: none;
-	}
-}
-
-/* Missing page (the shared ThemeNotFound, $lib/theme). Bold and bouncy: a chunky number on a soft
- * cream blob, thick rounded fields, and fat pill buttons that hop on hover. */
-[data-layout='playground'] .tnf__code {
-	border-radius: var(--pg-round);
-	background: hsl(var(--muted));
-	padding: 1.25rem 1.75rem;
-	font-weight: 900;
-	transform: rotate(-3deg);
-}
-[data-layout='playground'] .tnf__title {
-	font-weight: 800;
-}
-[data-layout='playground'] .tnf__input {
-	min-height: 3rem;
-	border-width: 2px;
-	border-radius: 999px;
-	padding: 0 1.25rem;
-}
-[data-layout='playground'] .tnf__btn {
-	min-height: 3rem;
-	border-radius: 999px;
-	padding: 0 1.5rem;
-	font-size: 1rem;
-	font-weight: 800;
-	transition:
-		transform 200ms var(--pg-ease),
-		opacity 200ms ease-out;
-}
-[data-layout='playground'] .tnf__btn--ghost {
-	border-width: 2px;
-}
-[data-layout='playground'] .tnf__btn:hover {
-	transform: translateY(-2px);
-}
-[data-layout='playground'] .tnf__btn:active {
-	transform: scale(0.95);
-}
-[data-layout='playground'] .tnf__link {
-	font-weight: 700;
-}
-@media (prefers-reduced-motion: reduce) {
-	[data-layout='playground'] :is(.tnf__btn:hover, .tnf__btn:active) {
 		transform: none;
 	}
 }
@@ -1085,16 +1043,6 @@
 	background-color: hsl(var(--muted));
 }
 
-/* Missing page: the title in the same wavy underline as the other page titles. */
-[data-layout='playground'] .tnf__title {
-	font-family: var(--font-heading);
-	letter-spacing: -0.01em;
-	text-decoration: underline wavy hsl(var(--primary));
-	text-decoration-thickness: 3px;
-	text-underline-offset: 0.3em;
-	text-decoration-skip-ink: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	[data-layout='playground']
 		:is(
@@ -1150,5 +1098,558 @@
 	}
 	[data-layout='playground'] .skel {
 		animation: none;
+	}
+}
+
+/* ---------- Full theme (28 Dec 2026): the missing page, product page, listing and bag in Playground's own dress ----------
+   Playground became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. These parts take the toy-box vocabulary the bag and account already speak: a 2 px ink outline, a hard
+   offset shadow that a press pushes in, stickers for prices and labels, pills for every choice and a springy
+   ease. Hooks only (edp-*, dpc*, qf__*, ed-lh__*, ed-mf__*, fdb-*, ccs-*, cart-*), so every feature those
+   parts draw keeps working. */
+[data-layout='playground'] {
+	--pg-ink: hsl(var(--foreground));
+	--pg-sun: hsl(48 100% 85%);
+	--pg-sky: hsl(199 90% 86%);
+	--pg-deep: hsl(from hsl(var(--primary)) h s calc(l * 0.93));
+}
+
+/* Missing page: Playground's own (NotFound.svelte). Three toy blocks that tumble in one after the other,
+   a sticker "Oops!", a fat pill search and the shop's rooms as pill buttons that hop. */
+[data-layout='playground'] .pg-missing {
+	display: flex;
+	min-height: calc(100svh - 16rem);
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.875rem;
+	width: min(36rem, 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+	padding-block: 2.5rem 4rem;
+	text-align: center;
+	color: var(--pg-ink);
+}
+[data-layout='playground'] .pg-missing__blocks {
+	display: flex;
+	gap: 0.625rem;
+	margin: 0 0 0.25rem;
+}
+[data-layout='playground'] .pg-missing__block {
+	display: grid;
+	width: clamp(4.5rem, 22vw, 6.5rem);
+	aspect-ratio: 1;
+	place-items: center;
+	border: 3px solid var(--pg-ink);
+	border-radius: 1.25rem;
+	background: var(--pg-deep);
+	box-shadow: 5px 5px 0 var(--pg-ink);
+	color: #fff;
+	font-family: var(--font-heading);
+	font-size: clamp(2.75rem, 13vw, 4rem);
+	font-weight: 900;
+	line-height: 1;
+	transform: rotate(-6deg);
+	animation: pg-tumble 300ms var(--pg-ease) both;
+}
+[data-layout='playground'] .pg-missing__block:nth-child(2) {
+	background: var(--pg-sun);
+	color: var(--pg-ink);
+	transform: translateY(-0.5rem) rotate(4deg);
+	animation-delay: 60ms;
+}
+[data-layout='playground'] .pg-missing__block:nth-child(3) {
+	background: var(--pg-sky);
+	color: var(--pg-ink);
+	transform: rotate(-3deg);
+	animation-delay: 120ms;
+}
+@keyframes pg-tumble {
+	from {
+		opacity: 0;
+		translate: 0 -1.5rem;
+	}
+}
+[data-layout='playground'] .pg-missing__oops {
+	margin: 0.5rem 0 0;
+	padding: 0.25rem 1rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	font-family: var(--font-heading);
+	font-size: 1rem;
+	font-weight: 900;
+	transform: rotate(-2deg);
+}
+[data-layout='playground'] .tnf__title.pg-missing__title {
+	max-width: 22ch;
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: clamp(1.625rem, 1.25rem + 1.8vw, 2.25rem);
+	font-weight: 900;
+	line-height: 1.15;
+	text-decoration: underline wavy hsl(var(--primary));
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.3em;
+	text-decoration-skip-ink: none;
+	text-wrap: balance;
+}
+[data-layout='playground'] .pg-missing__lede {
+	max-width: 40ch;
+	margin: 0;
+	color: hsl(var(--foreground) / 0.78);
+	font-size: 1.0625rem;
+}
+[data-layout='playground'] .pg-missing__search {
+	display: flex;
+	width: 100%;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+	padding: 0.3125rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 4px 4px 0 hsl(var(--primary));
+	transition: box-shadow 200ms var(--pg-ease);
+}
+[data-layout='playground'] .pg-missing__search:focus-within {
+	box-shadow: 6px 6px 0 hsl(var(--primary));
+}
+[data-layout='playground'] .pg-missing__search input {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding-inline: 1rem;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font-size: 1rem;
+}
+[data-layout='playground'] .pg-missing__search input:focus-visible {
+	outline: none;
+}
+[data-layout='playground'] .pg-missing__search button {
+	min-height: 2.75rem;
+	padding-inline: 1.25rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--pg-deep);
+	color: #fff;
+	font-size: 1rem;
+	font-weight: 800;
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .pg-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.625rem;
+	margin-top: 0.75rem;
+}
+[data-layout='playground'] .pg-missing__link {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	padding-inline: 1.125rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 3px 3px 0 var(--pg-ink);
+	color: var(--pg-ink);
+	font-weight: 800;
+	text-decoration: none;
+	transition:
+		transform 200ms var(--pg-ease),
+		box-shadow 200ms var(--pg-ease),
+		background-color 200ms ease-out;
+}
+[data-layout='playground'] .pg-missing__link--main {
+	background: var(--pg-sun);
+}
+@media (hover: hover) {
+	[data-layout='playground'] .pg-missing__link:hover {
+		transform: translate(-2px, -2px) rotate(-1deg);
+		box-shadow: 5px 5px 0 var(--pg-ink);
+	}
+}
+[data-layout='playground'] .pg-missing__link:active {
+	transform: translate(2px, 2px);
+	box-shadow: 1px 1px 0 var(--pg-ink);
+}
+[data-layout='playground'] .pg-missing__search button:active {
+	transform: scale(0.94);
+}
+
+/* Product page: the price on a sunny sticker, every choice a chunky pill that a press pushes in. */
+[data-layout='playground'] .edp-pricewrap {
+	align-self: flex-start;
+	padding: 0.5rem 1rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 1rem;
+	background: var(--pg-sun);
+	box-shadow: 3px 3px 0 var(--pg-ink);
+	transform: rotate(-1.5deg);
+}
+[data-layout='playground'] .edp-price {
+	font-family: var(--font-heading);
+	font-size: 1.75rem;
+	font-weight: 900;
+	line-height: 1.1;
+	color: var(--pg-ink);
+}
+[data-layout='playground'] :is(.edp-mrp, .edp-tax) {
+	color: hsl(var(--foreground) / 0.72);
+}
+[data-layout='playground'] .edp-off {
+	width: fit-content;
+	margin-top: 0.125rem;
+	padding: 0 0.5rem;
+	border-radius: 999px;
+	background: #fff;
+	color: var(--pg-deep);
+	font-weight: 900;
+}
+[data-layout='playground'] .edp-avail :is(span, div) {
+	border: 2px solid currentColor !important;
+	border-radius: 999px !important;
+	background: #fff !important;
+	font-weight: 800;
+}
+[data-layout='playground'] :is(.edp-opt-label, .edp-acc-label, .edp-related-eyebrow) {
+	font-weight: 800;
+}
+/* The default theme's own pill rules (product-variation.svelte) are !important and also apply here (the
+   page keeps data-theme='default' under a layout), so these restate the look with the weight to win. */
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill {
+	min-width: 3.25rem;
+	min-height: 3.25rem;
+	border: 2px solid var(--pg-ink) !important;
+	border-radius: 999px !important;
+	background: #fff !important;
+	color: var(--pg-ink) !important;
+	font-weight: 800;
+	transition:
+		transform 180ms var(--pg-ease),
+		box-shadow 180ms var(--pg-ease),
+		background-color 180ms ease-out;
+}
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:not(:focus-visible) {
+	box-shadow: 3px 3px 0 var(--pg-ink) !important;
+}
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:hover:not(:disabled) {
+	background: var(--pg-sun) !important;
+}
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill.edp-on {
+	background: var(--pg-deep) !important;
+	color: #fff !important;
+	transform: translate(2px, 2px);
+}
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill.edp-on:not(:focus-visible),
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:active:not(:disabled, :focus-visible) {
+	box-shadow: 1px 1px 0 var(--pg-ink) !important;
+}
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:active:not(:disabled) {
+	transform: translate(3px, 3px);
+}
+[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill.edp-soldout:not(.edp-on) {
+	color: hsl(var(--foreground) / 0.6) !important;
+}
+[data-layout='playground'] .edp-swatch {
+	border-radius: 999px;
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .edp-swatch > span {
+	border-radius: 999px !important;
+}
+[data-layout='playground'] .edp-swatch.edp-on {
+	border-color: var(--pg-ink);
+	box-shadow: 0 0 0 3px var(--pg-sun), 0 0 0 5px var(--pg-ink);
+}
+[data-layout='playground'] .edp-swatch:active {
+	transform: scale(0.9);
+}
+/* Add to bag: a fat orange pill with an ink outline and a hard shadow; it lifts on hover and squashes in. */
+[data-layout='playground'] .edp-atc {
+	min-height: 3.5rem;
+	border: 2px solid var(--pg-ink);
+	box-shadow: 4px 4px 0 var(--pg-ink);
+	font-size: 1.0625rem;
+	transition:
+		transform 200ms var(--pg-ease),
+		box-shadow 200ms var(--pg-ease);
+}
+[data-layout='playground'] .edp-atc:hover:not(:disabled) {
+	transform: translate(-1px, -1px);
+	box-shadow: 5px 5px 0 var(--pg-ink);
+}
+[data-layout='playground'] .edp-atc:active:not(:disabled) {
+	transform: translate(3px, 3px);
+	box-shadow: 1px 1px 0 var(--pg-ink);
+}
+[data-layout='playground'] .edp-wish {
+	min-height: 3.5rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--pg-ink);
+	transition:
+		transform 200ms var(--pg-ease),
+		background-color 200ms ease-out;
+}
+[data-layout='playground'] .edp-wish:hover {
+	background: var(--pg-sun);
+}
+[data-layout='playground'] .edp-wish:active {
+	transform: scale(0.9);
+}
+/* The sections stay soft cream cards; the chevron sits in a sunny button that flips with a spring. */
+[data-layout='playground'] :is(.edp-acc-btn, .edp-spec > button) svg {
+	box-sizing: content-box;
+	padding: 0.25rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: var(--pg-sun);
+	color: var(--pg-ink);
+	transition: transform 240ms var(--pg-ease);
+}
+[data-layout='playground'] .edp-spec {
+	overflow: hidden;
+	border: 2px solid var(--pg-ink);
+	border-radius: 1rem;
+	background: #fff;
+	margin-top: 0.5rem;
+	padding-inline: 1rem;
+}
+[data-layout='playground'] .edp-spec-row {
+	padding-inline: 0.875rem;
+	border-color: hsl(var(--foreground) / 0.15);
+	border-style: dashed;
+}
+[data-layout='playground'] .edp-spec-key {
+	font-weight: 800;
+}
+[data-layout='playground'] .edp-related-eyebrow {
+	text-decoration: underline wavy hsl(var(--primary));
+	text-underline-offset: 0.3em;
+}
+[data-layout='playground'] .edp-share :is(a, button) {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+}
+/* Phones: the pinned buy bar is a cream band with the footer's wavy top edge. */
+@media (max-width: 639.98px) {
+	[data-layout='playground'] .edp-mobilebar {
+		border-top: 0;
+		background: hsl(var(--muted));
+		box-shadow: none;
+	}
+	[data-layout='playground'] .edp-mobilebar::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: -13px;
+		height: 14px;
+		background: hsl(var(--muted));
+		-webkit-mask: var(--pg-wave) top / 40px 14px repeat-x;
+		mask: var(--pg-wave) top / 40px 14px repeat-x;
+		transform: scaleY(-1);
+		pointer-events: none;
+	}
+	[data-layout='playground'] .edp-mobilebar .edp-atc {
+		min-height: 3rem;
+		box-shadow: 3px 3px 0 var(--pg-ink);
+	}
+}
+
+/* Listing: quick filters as chunky pills that turn sunny and press in, the count on a sticker. */
+[data-layout='playground'] .qf__chip {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 2px 2px 0 var(--pg-ink);
+	color: var(--pg-ink);
+	font-weight: 800;
+	transition:
+		transform 180ms var(--pg-ease),
+		box-shadow 180ms var(--pg-ease),
+		background-color 180ms ease-out;
+}
+[data-layout='playground'] .qf__chip:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='playground'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	background: var(--pg-sun);
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 var(--pg-ink);
+}
+[data-layout='playground'] .qf__chip:active {
+	transform: translate(2px, 2px) scale(0.96);
+	box-shadow: 0 0 0 var(--pg-ink);
+}
+[data-layout='playground'] .ed-lh__count {
+	padding: 0.125rem 0.625rem;
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: var(--pg-sun);
+	color: var(--pg-ink);
+	font-weight: 800;
+	transform: rotate(-2deg);
+}
+[data-layout='playground'] :is(.ed-lh__filters, .ed-lh__select) {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 3px 3px 0 hsl(var(--primary));
+	font-weight: 800;
+	transition:
+		transform 180ms var(--pg-ease),
+		box-shadow 180ms var(--pg-ease);
+}
+[data-layout='playground'] :is(.ed-lh__filters, .ed-lh__select):active {
+	transform: translate(2px, 2px);
+	box-shadow: 1px 1px 0 hsl(var(--primary));
+}
+/* A card with no photo yet: the cream panel with a scatter of confetti dots instead of a blank box. */
+[data-layout='playground'] .dpc__empty {
+	background-color: hsl(var(--muted));
+	background-image: radial-gradient(hsl(var(--primary) / 0.22) 2px, transparent 2.5px), radial-gradient(hsl(199 80% 55% / 0.22) 2px, transparent 2.5px);
+	background-size: 22px 22px;
+	background-position:
+		0 0,
+		11px 11px;
+}
+[data-layout='playground'] .dpc__oos {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--pg-ink);
+	font-weight: 800;
+	transform: rotate(-3deg);
+}
+[data-layout='playground'] .ed-end {
+	font-size: 0.875rem;
+	font-weight: 800;
+	color: var(--pg-ink);
+	text-decoration: underline wavy hsl(var(--primary));
+	text-underline-offset: 0.35em;
+}
+/* The phone's Sort / Filter bar: cream, an ink top edge, bold words. */
+[data-layout='playground'] .ed-mf__bar.fixed {
+	border-top: 2px solid var(--pg-ink);
+	background: hsl(var(--muted));
+	box-shadow: none;
+}
+[data-layout='playground'] .ed-mf__bar.fixed > .border-r {
+	border-color: hsl(var(--foreground) / 0.2);
+}
+[data-layout='playground'] .ed-mf__bar :is(button, [role='button']) {
+	font-weight: 800;
+	transition: transform 180ms var(--pg-ease);
+}
+[data-layout='playground'] .ed-mf__bar :is(button, [role='button']):active {
+	transform: scale(0.94);
+}
+
+/* Bag: the free-delivery line as a candy-striped track in an ink outline, suggestions as chunky cards. */
+[data-layout='playground'] .fdb {
+	border: 2px solid var(--pg-ink);
+	border-radius: 1rem;
+	background: #fff;
+}
+[data-layout='playground'] .fdb-track {
+	height: 0.875rem;
+	border: 2px solid var(--pg-ink);
+	background: hsl(var(--muted));
+}
+[data-layout='playground'] .fdb-fill {
+	background-color: hsl(var(--primary));
+	background-image: repeating-linear-gradient(-45deg, transparent 0 6px, hsl(0 0% 100% / 0.35) 6px 12px);
+	transition: transform 300ms var(--pg-ease);
+}
+/* The card is outlined once; the picture and words inside it lose their own boxes. */
+[data-layout='playground'] .ccs-rail > li > * {
+	border-color: transparent;
+	box-shadow: none;
+}
+[data-layout='playground'] .ccs-rail > li {
+	overflow: hidden;
+	border: 2px solid var(--pg-ink);
+	border-radius: 1.125rem;
+	background: #fff;
+	box-shadow: 3px 3px 0 var(--pg-ink);
+}
+[data-layout='playground'] .ccs-add {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--pg-ink);
+	font-weight: 800;
+	transition:
+		transform 180ms var(--pg-ease),
+		background-color 180ms ease-out;
+}
+[data-layout='playground'] .ccs-add:hover:not(:disabled) {
+	background: var(--pg-sun);
+}
+[data-layout='playground'] .ccs-add:active {
+	transform: scale(0.92);
+}
+[data-layout='playground'] .cart-page select {
+	border: 2px solid var(--pg-ink);
+	border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='playground'] .pg-missing__block {
+		animation: none;
+	}
+	[data-layout='playground']
+		:is(.pg-missing__search, .pg-missing__search button, .pg-missing__link, .edp-pill, .edp-variation button, .edp-swatch, .edp-atc, .edp-wish, .edp-acc-btn svg, .edp-spec > button svg, .qf__chip, .ed-lh__filters, .ed-lh__select, .ed-mf__bar button, .fdb-fill, .ccs-add) {
+		transition: none;
+	}
+	/* Pressed states keep their pushed-in shadow as feedback; only the movement goes. */
+	[data-layout='playground']
+		:is(.pg-missing__link:hover, .pg-missing__link:active, .pg-missing__search button:active, .edp-pill:active, .edp-swatch:active, .edp-atc:hover, .edp-atc:active, .edp-wish:active, .qf__chip:active, .ed-lh__filters:active, .ed-lh__select:active, .ed-mf__bar button:active, .ccs-add:active) {
+		transform: none;
+	}
+}
+
+/* The default theme's product-page rules mark these !important and still apply under a layout, so the
+   add button, wishlist and chosen colour restate Playground's look with the weight to win. */
+[data-layout='playground'] .edp-atc.edp-atc {
+	border: 2px solid var(--pg-ink) !important;
+	border-radius: 999px !important;
+	font-size: 1.0625rem !important;
+}
+[data-layout='playground'] .edp-atc.edp-atc:not(:focus-visible) {
+	box-shadow: 4px 4px 0 var(--pg-ink) !important;
+}
+[data-layout='playground'] .edp-atc.edp-atc:hover:not(:disabled, :focus-visible) {
+	box-shadow: 5px 5px 0 var(--pg-ink) !important;
+}
+[data-layout='playground'] .edp-atc.edp-atc:active:not(:disabled, :focus-visible) {
+	box-shadow: 1px 1px 0 var(--pg-ink) !important;
+}
+[data-layout='playground'] .edp-wish.edp-wish {
+	width: 3.5rem;
+	min-width: 3.5rem;
+	border: 2px solid var(--pg-ink) !important;
+	border-radius: 999px !important;
+	background: #fff !important;
+}
+[data-layout='playground'] .edp-wish.edp-wish:hover {
+	background: var(--pg-sun) !important;
+}
+[data-layout='playground'] .edp-swatch.edp-swatch.edp-on {
+	border: 2px solid var(--pg-ink) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill {
+		transition: none;
+	}
+	[data-layout='playground'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:is(.edp-on, :active) {
+		transform: none;
 	}
 }

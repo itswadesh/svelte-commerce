@@ -68,10 +68,10 @@ Garden Bazaar and Aurum become `data-theme`; a built premium layout becomes `the
 default theme, whatever the store payload says. The shell, the product gallery and the error pages read
 `theme.layout`; nothing else works a layout out.
 
-**Full themes** (`full: true` in `theme.json`, Heirloom first) are drawn only when the engine names them, never guessed
+**Full themes** (`full: true` in `theme.json`: Heirloom, then Runway, Hearth, Ribbon, Circuit, Garnet, Glow, Market Day and Playground from 28 Dec 2026) are drawn only when the engine names them, never guessed
 from colours or faces. The engine activates them in the same store slot as Garden Bazaar and Aurum after
 a granted request, lays the theme's own tokens over the store's while it is on show, and switches back to
-Default. The other eight still fall back to their token signature for stores that copied one into their
+Default. The other five still fall back to their token signature for stores that copied one into their
 home page before the engine named them; each drops its `signature` and sets `full: true` in its `theme.json` (and joins
 `fullPremium` in the engine) when its layout covers every page.
 
@@ -130,7 +130,15 @@ The jeweller's vitrine: a centred, spaced wordmark, gold hairlines instead of bo
   links on a ruled row; legal line centred.
 - Phone bar: quiet panel, a gold mark over the current page.
 
-### 2. Runway (fashion) - built
+### 2. Runway (fashion) - full, the second pattern
+
+Full since 28 Dec 2026 (phase 2a): no signature, activated by the engine for a granted store, its own
+missing page (`NotFound.svelte`, a lookbook page with the number in giant heavy capitals), and its
+own dress for the product page (square size boxes that fill with ink, plain price and stock lines, a tall
+black add button, ink hairlines on the accordions, the phone buy bar as a black band), the listing (square
+quick filters, no box round the picture, the phone Sort / Filter bar as a black band) and the bag (ink free
+delivery line, unboxed suggestions). A store that copied Runway's home page before then and has not
+activated it no longer wears the layout from its colours alone.
 
 Editorial black and white; the picture is the page. Two of its parts need markup an option picks
 (the filter drawer, the stacked gallery), so `options` in `src/themes/runway/theme.json`
@@ -153,7 +161,16 @@ sets `list_filters_desktop: 'drawer'` and `pdp_gallery: 'grid'` for it; the head
 - Footer: black, four columns of small capitals, giant wordmark across the bottom.
 - Phone bar: black, white icons, no labels; a white dot under the current page.
 
-### 3. Glow (beauty) - built
+### 3. Glow (beauty) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing
+page (`NotFound.svelte`, a pocket mirror: the number in the serif inside a round blush compact, a pill
+search and the way back as three numbered pill steps), and its own dress for the product page (round
+pills and stones that fill with plum, the stock line as a blush tag, a tall plum add pill on a soft
+shadow, the phone buy bar as a white sheet with rounded top corners), the listing (white quick-filter
+pills, the phone Sort / Filter bar as the same sheet) and the bag (a plum-to-rose free delivery pill,
+suggestions as white rounded cards). A store that copied Glow's home page before then and has not
+activated it no longer wears the layout from its colours alone.
 
 Soft and rounded, made for routines. Not built, for want of markup: the product page's sections
 stay accordions, drawn as rounded panels, rather than tabs; the phone carousel has no dots (it
@@ -174,7 +191,17 @@ or skin-type fields to make chips from.
 - Footer: blush panel with rounded corners inset from the page edges.
 - Phone bar: floating pill bar above the page edge, plum active icon.
 
-### 4. Market Day (grocery) - built
+### 4. Market Day (grocery) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`, an empty shelf: the number on a shelf-edge price tag that swings in, a green shelf
+rule, a full-width search and the aisles as big tiles), and its own dress for the product page (the price
+on a shelf-edge tag with a green edge, the stock as a green tick, sizes as pills that go green, a big
+green add button, each section a white tile, the specifications as a shelf label with striped rows), the
+listing (quick filters as leaf pills that go green, the count as a tag, the phone Sort / Filter bar on the
+leaf panel above the bottom bar) and the bag (a thick leaf free-delivery track, suggestions as white
+tiles with a green outline add). A store that copied its home page before then and has not activated it
+no longer wears the layout from its colours alone.
 
 Quick lists and big add buttons. Its `options` turns on the card add button (filled), the phone
 bar, and the Categories page's side list with round pictures on phones. Not built, for want of
@@ -200,7 +227,16 @@ bag is not grouped by delivery slot (the bag has no slots).
 - Footer: compact, app-style links and contact first.
 - Phone bar: on by default for this layout, with the bag count badge.
 
-### 5. Circuit (electronics) - built
+### 5. Circuit (electronics) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`, a readout panel on a measuring grid). Phase 1 found it the closest to the default
+look, so it now carries its own identity on every page: a dark menu rail across the window on computers,
+every price and code in the system's monospaced face (nothing to download), section heads numbered like
+a data sheet, cards with blue corner marks and pictures on a fine grid, a status light on the stock line,
+sizes as square keys that turn dark when chosen, dark bands for the phone buy bar and Sort / Filter bar,
+and a segmented meter for free delivery. A store that copied Circuit's home page before then and has not
+activated it no longer wears the layout from its colours alone.
 
 Spec-first and dense. Its `options` keeps the filters open beside the listing. The menu row
 starts with a "Menu" button (the existing menu drawer), not "All categories", since that is what it
@@ -225,7 +261,17 @@ footer (no such store field).
 - Footer: five columns with support hours and service contacts first.
 - Phone bar: square icons, blue active underline.
 
-### 6. Hearth (home decor) - built
+### 6. Hearth (home decor) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing
+page (`NotFound.svelte`, an empty arched alcove drawn in a terracotta line with the number in a light
+serif inside the arch), and its own dress for the product page (a serif price over a short terracotta
+rule, soft tabs that take the sand ground when chosen, round fabric chips with a terracotta ring,
+dotted leaders on the measurements, the phone buy bar as the sand panel), the listing (the title over
+a short rule, soft sand quick filters, an empty sand frame for a product with no picture, the phone
+Sort / Filter bar as the sand panel) and the bag (a terracotta free-delivery thread, paper-card
+suggestions). Checkout and account kept their T103/T125 dress. A store that copied Hearth's home page
+before then and has not activated it no longer wears the layout from its colours alone.
 
 Warm, room-led, landscape pictures. Its `options` keeps cards three across and one picture at
 a time on the product page. Not built, for want of markup or data: "shop the room" banner rows in
@@ -248,7 +294,16 @@ none) and a story band with a picture in the footer (no such store field).
 - Footer: a band of the store's story with a picture, then columns.
 - Phone bar: warm panel, terracotta active icon.
 
-### 7. Playground (kids) - built
+### 7. Playground (kids) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`: three toy blocks that tumble in, a sticker "Oops!", a fat pill search and pill links
+that hop), and its own dress for the product page (the price on a tilted sunny sticker, sizes and the add
+button as ink-outlined pills with a hard shadow that a press pushes in, the chevrons in sunny buttons,
+dashed spec rows, the phone buy bar as a cream band with the wavy edge), the listing (quick filters as
+chunky pills that turn sunny, the count on a sticker, confetti dots where a card has no photo) and the bag
+(a candy-striped free-delivery track, suggestions as chunky cards). A store that copied its home page
+before then and has not activated it no longer wears the layout from its colours alone.
 
 Bold, friendly, chunky targets. Its `options` gives every card a filled add button. The menu
 chips are the store's own menu links. Not built, for want of markup or data: age chips and the
@@ -270,7 +325,15 @@ bag (the shared one stays).
 - Footer: coloured top edge with a wave, simple centred links.
 - Phone bar: large icons with labels, orange active pill behind the icon.
 
-### 8. Ribbon (gifts) - built
+### 8. Ribbon (gifts) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, its own missing page
+(`NotFound.svelte`, a gift tag hung on a string with the number in the serif). The product page, listing
+and bag are dressed as a wrapped present: double ribbon rules in place of boxes, sizes and quick filters
+as rounded tags with an eyelet, every price in the serif, the add button with a ribbon's inner edge, the
+free-delivery bar drawn as a ribbon, and a product with no photo shown as a box crossed by a ribbon. A
+store that copied Ribbon's home page before then and has not activated it no longer wears the layout
+from its colours alone.
 
 Not built, for want of markup or data: occasion and price-band chips (the menu and quick filters
 are the store's own), a separate framed card for the gift message and delivery date (the buy box
@@ -293,7 +356,16 @@ Occasion-led, a gift-box feel.
 - Footer: a centred "send a gift" panel, then columns.
 - Phone bar: burgundy active icon on a cream panel.
 
-### 9. Garnet (jewellery) - built
+### 9. Garnet (jewellery) - full
+
+Full since 28 Dec 2026: no signature, activated by the engine for a granted store, a drawn opening
+with no picture (theme audit quick fixes), its own missing page (`NotFound.svelte`, an open ring box:
+the wine panel with facet lines and an inset hairline, the number in cream capitals over a gold rule),
+and its own dress for the product page (square settings that fill with wine and take a gold foot,
+stones in a wine frame with a gold inner line, a tall wine add block, the phone buy bar as the wine
+band), the listing (square wine-edged quick filters, the phone Sort / Filter bar as the wine band) and
+the bag (a wine free delivery fill tipped in gold, square suggestions). A store that copied Garnet's
+home page before then and has not activated it no longer wears the layout from its colours alone.
 
 Owner, 21 Dec 2026 (Telegram): "Build this new theme", with the Garnet design preview. A bold
 boutique: deep wine (#520d12), cream (#fbf4e6) and a gold focus mark; Oswald capitals over DM Sans.

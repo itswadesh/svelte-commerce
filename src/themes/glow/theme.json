@@ -4,15 +4,10 @@
 	"name": "Glow",
 	"niche": "Beauty",
 	"kind": "layout",
-	"full": false,
+	"full": true,
 	"order": 3,
 	"summary": "Soft blush and plum, rounded shapes and gentle serif headings — calm, clean and made for routines.",
-	"signature": {
-		"heading_font": "playfair-display",
-		"body_font": "nunito",
-		"background": "#fff7f5",
-		"accent": "#a8456b"
-	},
+	"signature": null,
 	"options": {},
 	"tokens": {
 		"background": "#fff7f5",
@@ -85,5 +80,6 @@
 	},
 	"components": [
 		"NotFound"
-	]
+	],
+	"notes": "A full theme since 28 Dec 2026: the engine activates it for a granted store and it is drawn on every page, with its own missing page (a pocket mirror) and its own product page, listing and bag dress."
 }

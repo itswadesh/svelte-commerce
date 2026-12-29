@@ -5,7 +5,15 @@
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
 	import { ForgotPasswordModule, forgotPasswordSchema as schemas } from '$lib/core/composables/index.js'
 
+	import { onMount } from 'svelte'
+
 	const forgotPasswordModule = new ForgotPasswordModule()
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar (this page has no action: a 405).
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 <svelte:head>
@@ -68,24 +76,26 @@
 				<p class="text-muted-foreground">Enter your email to receive reset instructions</p>
 			</div>
 
-			<form class="space-y-4" onsubmit={(e) => forgotPasswordModule.handleSubmit(e, true)}>
-				<Textbox
-					name="email"
-					type="email"
-					autocomplete="email"
-					bind:value={forgotPasswordModule.email}
-					placeholder="you@example.com"
-					schema={schemas.email}
-					label="Email"
-					required
-				/>
+			<form method="post" onsubmit={(e) => forgotPasswordModule.handleSubmit(e, true)}>
+				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+					<Textbox
+						name="email"
+						type="email"
+						autocomplete="email"
+						bind:value={forgotPasswordModule.email}
+						placeholder="you@example.com"
+						schema={schemas.email}
+						label="Email"
+						required
+					/>
 
-				<Button type="submit" class="w-full" disabled={forgotPasswordModule.isLoading}>
-					{#if forgotPasswordModule.isLoading}
-						<LoaderIcon class="mr-2 h-4 w-4 animate-spin" />
-					{/if}
-					Send reset link
-				</Button>
+					<Button type="submit" class="w-full" disabled={forgotPasswordModule.isLoading}>
+						{#if forgotPasswordModule.isLoading}
+							<LoaderIcon class="mr-2 h-4 w-4 animate-spin" />
+						{/if}
+						Send reset link
+					</Button>
+				</fieldset>
 			</form>
 
 			<div class="relative">

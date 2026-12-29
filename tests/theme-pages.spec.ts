@@ -12,9 +12,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
  * the preview's palette), with no console errors and no sideways scroll on any page.
  * `THEMES_SHOTS=<dir>` saves a screenshot of every page.
  *
- * Then the preview before purchase: with the premium theme price on and nothing bought, every listed theme
- * gets a preview key, the key's browser wears the theme, a shopper's browser and the live theme setting
- * do not, and the premium themes still answer "buy it" when used.
+ * Then the preview before purchase: with nothing bought, every listed theme gets a preview key, the key's
+ * browser wears the theme, a shopper's browser and the live theme setting do not, and the premium themes
+ * are still refused when used ("buy it" when the engine sells themes, docs/theme-compatibility.md).
  *
  *   THEMES_STORE=http://127.0.0.1:4325 THEMES_ENGINE=http://127.0.0.1:8099 THEMES_TOKEN=dev-token \
  *     bunx playwright test tests/theme-pages.spec.ts --project=chromium
@@ -25,6 +25,9 @@ const STORE = process.env.THEMES_STORE ?? ''
 const ENGINE = process.env.THEMES_ENGINE ?? ''
 const TOKEN = process.env.THEMES_TOKEN ?? ''
 const SHOTS = process.env.THEMES_SHOTS ?? ''
+// Whether the engine was started selling premium themes (docs/theme-compatibility.md): `on`; `off` or unset, not.
+const PAYWALL = (process.env.THEMES_PAYWALL ?? '') === 'on'
+if (!['', 'on', 'off'].includes(process.env.THEMES_PAYWALL ?? '')) throw new Error('THEMES_PAYWALL is "on", "off" or unset')
 
 test.skip(!STORE || !ENGINE || !TOKEN, 'THEMES_STORE, THEMES_ENGINE and THEMES_TOKEN are not set')
 
@@ -324,10 +327,12 @@ test.describe('every listed theme as a whole store', () => {
 		await ensureFixtures()
 		wasSignInToShop = await signInToShop()
 		if (wasSignInToShop) await signInToShop(false)
-		// The storefront keeps the store's settings for up to a minute.
+		// The storefront keeps the store's settings, and its category list, for up to a minute: on a fresh
+		// store the category made above is not on /categories until then, and the walk found no card there.
 		for (let i = 0; i < 40; i++) {
 			const html = await (await fetch(`${STORE}/products/${MUG}`)).text()
-			if (html.includes('Add to bag') && !html.includes('Sign in to see prices')) break
+			const cats = await (await fetch(`${STORE}/categories`)).text()
+			if (html.includes('Add to bag') && !html.includes('Sign in to see prices') && cats.includes('href="/theme-walk"')) break
 			await new Promise((r) => setTimeout(r, 3000))
 		}
 		for (const vp of VIEWPORTS) {
@@ -367,13 +372,24 @@ test.describe('preview before purchase', () => {
 		const list = await admin('GET', '/api/admin/x/layouts/premium-themes')
 		expect(list.status).toBe(200)
 		const designs = (list.data as any[]).filter((t) => !t.demo_url)
+		// The engine sells premium themes only when it can take the money: a price
+		// (GOCOMMERCE_PREMIUM_THEME_PRICE), open sign-up (GOCOMMERCE_SIGNUP) and the install's own online
+		// checkout (GOCOMMERCE_PRO_PAYMENT=cashfree with its Pro keys, the store listed while in test mode).
+		// A price alone lists none. Without the paywall an ungranted theme is still shut, only with the
+		// older "request access" refusal, so the preview is checked either way. Which one this engine is
+		// comes from how it was started (THEMES_PAYWALL), never from the list under test, so a theme that
+		// loses its price, or gains one, fails here.
+		const paywall = PAYWALL
 		for (const id of PREMIUM) {
 			const t = designs.find((d) => d.id === id)
 			expect(t, `${id} is listed`).toBeTruthy()
-			expect(t.price?.total_minor, `${id}: the paywall is on (GOCOMMERCE_PREMIUM_THEME_PRICE)`).toBeGreaterThan(0)
-			expect(t.granted, `${id}: not bought`).toBe(false)
+			if (paywall) expect(t.price?.total_minor, `${id}: priced (THEMES_PAYWALL=on)`).toBeGreaterThan(0)
+			else expect(t.price, `${id}: no price (THEMES_PAYWALL is not on)`).toBeUndefined()
+			expect(t.granted, `${id}: not bought or granted`).toBe(false)
 		}
-		const live = async () => JSON.stringify((await (await fetch(`${ENGINE}/x/layouts/theme`)).json()).data)
+		// Compared as data, not as text: two answers with the same fields came back in a
+		// different order, and a string compare failed on that alone.
+		const live = async () => (await (await fetch(`${ENGINE}/x/layouts/theme`)).json()).data
 		const before = await live()
 
 		const shopper = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -390,12 +406,12 @@ test.describe('preview before purchase', () => {
 			// A shopper with no key sees the store as it is.
 			await shopperPage.goto(STORE + '/')
 			expect(await wears(shopperPage), `a shopper while ${theme} is previewed`).toBe('default')
-			expect(await live(), `the live theme after previewing ${theme}`).toBe(before)
+			expect(await live(), `the live theme after previewing ${theme}`).toEqual(before)
 			if (PREMIUM.includes(theme)) {
-				// Applying it still goes through the paywall: unbought, it asks to be bought.
+				// Previewing opened nothing: using it is still refused, and behind the paywall it asks to be bought.
 				const use = await admin('POST', `/api/admin/x/layouts/premium-themes/${theme}/use`, {})
 				expect(use.status, `${theme}: use before buying`).toBe(403)
-				expect(use.text, `${theme}: use before buying`).toContain('premium_theme_payment_required')
+				expect(use.text, `${theme}: use before buying`).toContain(paywall ? 'premium_theme_payment_required' : 'not open to your store yet')
 			}
 		}
 		await shopper.close()

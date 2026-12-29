@@ -388,50 +388,6 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). Quick and friendly: a bold number on a
- * pale leaf disc, a full-width search, and big green buttons that fill the width on phones. */
-[data-layout='market-day'] .tnf__code {
-	display: grid;
-	width: 8rem;
-	height: 8rem;
-	place-items: center;
-	border-radius: 999px;
-	background: hsl(var(--muted));
-	font-size: 2.5rem;
-	font-weight: 800;
-}
-[data-layout='market-day'] .tnf__title {
-	font-weight: 800;
-}
-[data-layout='market-day'] .tnf__search {
-	max-width: 32rem;
-}
-[data-layout='market-day'] :is(.tnf__input, .tnf__btn) {
-	min-height: 3rem;
-	border-radius: var(--radius, 0.5rem);
-}
-[data-layout='market-day'] .tnf__input {
-	border-color: var(--md-line);
-	background: hsl(var(--muted) / 0.5);
-}
-[data-layout='market-day'] .tnf__btn {
-	font-size: 1rem;
-	font-weight: 700;
-}
-[data-layout='market-day'] .tnf__btn--ghost {
-	border-color: hsl(var(--primary));
-	color: hsl(var(--primary));
-}
-[data-layout='market-day'] .tnf__actions {
-	max-width: 32rem;
-}
-[data-layout='market-day'] .tnf__link {
-	font-weight: 600;
-}
-[data-layout='market-day'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
-	outline-color: var(--md-ring);
-}
-
 /* ---------- Checkout (/checkout/*): quick and practical, as on the cards: white tiles on leaf lines, the store radius, bold headings, a big green button and a green bar on the chosen option. ----------
    Rides on the checkout's hook classes (gb-checkout from the checkout layout, checkout-steps and
    checkout-step__* in checkout-header.svelte, checkout-option on the delivery and payment tiles,
@@ -1255,12 +1211,6 @@
 	background: hsl(var(--primary) / 0.1);
 }
 
-/* Missing page: the title in the heading face too. */
-[data-layout='market-day'] .tnf__title {
-	font-family: var(--font-heading);
-	letter-spacing: -0.01em;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	[data-layout='market-day']
 		:is(
@@ -1319,3 +1269,531 @@
 	}
 }
 /* ---------- end of pages, orders, phone menu and loading ---------- */
+
+/* ---------- Full theme (28 Dec 2026): the missing page, product page, listing and bag in Market Day's own dress ----------
+   Market Day became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. These parts read as a well-run grocery shelf: white tiles on leaf lines, prices on shelf-edge tags,
+   big green buttons a thumb finds without looking, and green for whatever is chosen. Hooks only (edp-*,
+   dpc*, qf__*, ed-lh__*, ed-mf__*, fdb-*, ccs-*, cart-*), so every feature those parts draw keeps working. */
+
+/* Missing page: Market Day's own (NotFound.svelte). An empty shelf: the number on a shelf-edge price tag
+   with a punched hole and a dashed tear line, the shelf a green rule under it, then a full-width search
+   and the aisles as big tiles. The tag swings in on arrival. */
+[data-layout='market-day'] .md-missing {
+	display: flex;
+	min-height: calc(100svh - 16rem);
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.875rem;
+	width: min(36rem, 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+	padding-block: 2.5rem 4rem;
+	text-align: center;
+	color: hsl(var(--foreground));
+}
+[data-layout='market-day'] .md-missing__shelf {
+	position: relative;
+	display: flex;
+	width: 100%;
+	justify-content: center;
+	padding-bottom: 0.875rem;
+	margin-bottom: 0.5rem;
+}
+[data-layout='market-day'] .md-missing__shelf::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	height: 0.5rem;
+	border-radius: 999px;
+	background: hsl(var(--primary));
+}
+[data-layout='market-day'] .md-missing__tag {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 0.125rem;
+	margin: 0;
+	padding: 1.75rem 2rem 0;
+	border: 2px solid hsl(var(--primary));
+	border-radius: calc(var(--radius, 0.5rem) * 1.5);
+	background: #fff;
+	color: hsl(var(--foreground));
+	transform-origin: 50% 0;
+	animation: md-swing 300ms var(--md-ease) both;
+}
+/* The punched hole the tag hangs from. */
+[data-layout='market-day'] .md-missing__tag::before {
+	content: '';
+	position: absolute;
+	top: 0.625rem;
+	left: 50%;
+	width: 0.625rem;
+	height: 0.625rem;
+	margin-left: -0.3125rem;
+	border: 2px solid hsl(var(--primary));
+	border-radius: 999px;
+	background: hsl(var(--background));
+}
+[data-layout='market-day'] .md-missing__aisle {
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .md-missing__code {
+	font-family: var(--font-heading);
+	font-size: clamp(3.5rem, 18vw, 5.5rem);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+}
+[data-layout='market-day'] .md-missing__tear {
+	justify-self: stretch;
+	margin: 0.5rem -2rem 0;
+	padding: 0.5rem 1rem;
+	border-top: 2px dashed hsl(var(--primary) / 0.45);
+	background: hsl(var(--muted));
+	border-radius: 0 0 calc(var(--radius, 0.5rem) * 1.5 - 2px) calc(var(--radius, 0.5rem) * 1.5 - 2px);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	color: hsl(var(--foreground));
+}
+@keyframes md-swing {
+	from {
+		opacity: 0;
+		transform: rotate(-6deg) translateY(-0.5rem);
+	}
+}
+[data-layout='market-day'] .tnf__title.md-missing__title {
+	max-width: 24ch;
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+[data-layout='market-day'] .md-missing__lede {
+	max-width: 42ch;
+	margin: 0;
+	color: hsl(var(--muted-foreground));
+}
+[data-layout='market-day'] .md-missing__search {
+	display: flex;
+	width: 100%;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+[data-layout='market-day'] .md-missing__search input {
+	flex: 1;
+	min-width: 0;
+	min-height: 3rem;
+	padding-inline: 1rem;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: hsl(var(--muted) / 0.5);
+	color: inherit;
+	font-size: 1rem;
+	transition: border-color 180ms var(--md-ease);
+}
+[data-layout='market-day'] .md-missing__search input:focus-visible {
+	border-color: hsl(var(--primary));
+}
+[data-layout='market-day'] .md-missing__search button {
+	min-height: 3rem;
+	padding-inline: 1.25rem;
+	border: 0;
+	border-radius: var(--radius, 0.5rem);
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-size: 1rem;
+	font-weight: 700;
+	transition:
+		background-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .md-missing__search button:hover {
+	background: hsl(from hsl(var(--primary)) h s calc(l * 0.85));
+}
+[data-layout='market-day'] .md-missing__aisles {
+	display: grid;
+	width: 100%;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.5rem;
+	margin-top: 0.5rem;
+}
+[data-layout='market-day'] .md-missing__aisle-link {
+	display: flex;
+	min-height: 3rem;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	color: hsl(var(--foreground));
+	font-weight: 600;
+	text-decoration: none;
+	transition:
+		border-color 180ms var(--md-ease),
+		background-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .md-missing__aisle-link--main {
+	grid-column: 1 / -1;
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+	font-weight: 700;
+}
+@media (hover: hover) {
+	[data-layout='market-day'] .md-missing__aisle-link:hover {
+		border-color: hsl(var(--primary));
+		background: hsl(var(--muted));
+		transform: translateY(-2px);
+	}
+}
+[data-layout='market-day'] :is(.md-missing__search button, .md-missing__aisle-link):active {
+	transform: scale(0.97);
+}
+
+/* Product page: the price on a shelf-edge tag, the stock as a green dot, packs and sizes as pills. */
+[data-layout='market-day'] .edp-pricewrap {
+	position: relative;
+	align-self: flex-start;
+	padding: 0.5rem 0.875rem 0.5rem 1rem;
+	border: 1px solid var(--md-line);
+	border-left: 4px solid hsl(var(--primary));
+	border-radius: 0 var(--radius, 0.5rem) var(--radius, 0.5rem) 0;
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .edp-price {
+	font-family: var(--font-heading);
+	font-size: 1.625rem;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+}
+[data-layout='market-day'] .edp-off {
+	width: fit-content;
+	padding: 0.0625rem 0.5rem;
+	border-radius: 999px;
+	background: hsl(var(--sale) / 0.1);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+[data-layout='market-day'] .edp-tax {
+	font-size: 0.75rem;
+}
+[data-layout='market-day'] .edp-avail :is(span, div) {
+	border: 0 !important;
+	background: transparent !important;
+	padding-inline: 0 !important;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+[data-layout='market-day'] .edp-avail [class*='text-success'] svg {
+	box-sizing: content-box;
+	padding: 0.1875rem;
+	border-radius: 999px;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='market-day'] :is(.edp-opt-label, .edp-acc-label, .edp-related-eyebrow) {
+	font-weight: 700;
+}
+/* The default theme's own pill rules (product-variation.svelte) are !important and also apply here (the
+   page keeps data-theme='default' under a layout), so these restate the look with the weight to win. */
+[data-layout='market-day'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill {
+	min-width: 3.25rem;
+	border-color: var(--md-line) !important;
+	border-radius: 999px !important;
+	background: #fff !important;
+	color: hsl(var(--foreground)) !important;
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--md-ease),
+		color 180ms var(--md-ease),
+		border-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:hover:not(:disabled) {
+	border-color: hsl(var(--primary)) !important;
+}
+[data-layout='market-day'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill.edp-on {
+	border-color: hsl(var(--primary)) !important;
+	background: hsl(var(--primary)) !important;
+	color: hsl(var(--primary-foreground)) !important;
+}
+[data-layout='market-day'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill.edp-soldout:not(.edp-on) {
+	color: hsl(var(--muted-foreground)) !important;
+}
+[data-layout='market-day'] .edp-swatch {
+	border-radius: 999px;
+	transition:
+		border-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .edp-swatch.edp-on {
+	border-color: hsl(var(--primary));
+	box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--primary));
+}
+[data-layout='market-day'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish):active {
+	transform: scale(0.95);
+}
+/* Add to bag: the big green button, full height of a thumb. */
+[data-layout='market-day'] .edp-atc {
+	min-height: 3.25rem;
+	border-radius: var(--radius, 0.5rem);
+	font-size: 1rem;
+	font-weight: 700;
+	transition:
+		background-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .edp-atc:hover:not(:disabled) {
+	background-color: hsl(from hsl(var(--primary)) h s calc(l * 0.85));
+}
+[data-layout='market-day'] .edp-atc:active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-layout='market-day'] .edp-wish {
+	min-height: 3.25rem;
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--md-line);
+	background: #fff;
+	color: hsl(var(--primary));
+	transition:
+		border-color 180ms var(--md-ease),
+		background-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .edp-wish:hover {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--muted));
+}
+/* Description, specifications and the other sections: each a white tile on a leaf line, as at checkout. */
+[data-layout='market-day'] .edp-acc {
+	margin-top: 0.5rem;
+	padding-inline: 0.875rem;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+	transition: border-color 200ms var(--md-ease);
+}
+[data-layout='market-day'] .edp-acc:has(> [aria-expanded='true']) {
+	border-color: hsl(var(--primary) / 0.5);
+}
+[data-layout='market-day'] .edp-acc-btn svg {
+	color: hsl(var(--primary));
+}
+/* The specifications as a shelf label: a bold rule on top and leaf stripes on every other row. */
+[data-layout='market-day'] .edp-spec {
+	overflow: hidden;
+	border: 1px solid var(--md-line);
+	border-top: 4px solid hsl(var(--foreground));
+	border-radius: 0 0 var(--radius, 0.5rem) var(--radius, 0.5rem);
+	background: #fff;
+	padding-inline: 0.875rem;
+}
+[data-layout='market-day'] .edp-spec > button svg {
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .edp-spec-row {
+	padding-inline: 0.75rem;
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] .edp-spec-row:nth-child(even) {
+	background: hsl(var(--muted) / 0.6);
+}
+[data-layout='market-day'] .edp-spec-key {
+	font-weight: 700;
+	color: hsl(var(--foreground));
+}
+[data-layout='market-day'] .edp-related-eyebrow {
+	width: fit-content;
+	padding: 0.125rem 0.625rem;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+/* Phones: the pinned buy bar sits on the leaf panel over the bottom bar, its button the big green one. */
+@media (max-width: 639.98px) {
+	[data-layout='market-day'] .edp-mobilebar {
+		border-top: 1px solid var(--md-line);
+		background: hsl(var(--muted));
+		box-shadow: none;
+	}
+}
+
+/* Listing: the quick filters as leaf pills that go green when on, the count as a green tag. */
+[data-layout='market-day'] .qf__chip {
+	border-radius: 999px;
+	border-color: var(--md-line);
+	background: #fff;
+	font-weight: 600;
+	transition:
+		background-color 180ms var(--md-ease),
+		color 180ms var(--md-ease),
+		border-color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .qf__chip:hover {
+	border-color: hsl(var(--primary));
+}
+[data-layout='market-day'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='market-day'] .ed-lh__count {
+	padding: 0.125rem 0.625rem;
+	border-radius: 999px;
+	background: hsl(var(--muted));
+	color: hsl(var(--foreground));
+	font-weight: 600;
+}
+[data-layout='market-day'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--md-line);
+	background: #fff;
+	font-weight: 600;
+	transition: border-color 180ms var(--md-ease);
+}
+[data-layout='market-day'] :is(.ed-lh__filters, .ed-lh__select):hover {
+	border-color: hsl(var(--primary));
+}
+[data-layout='market-day'] .dpc__empty {
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .dpc__price-now {
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+}
+[data-layout='market-day'] .dpc__oos {
+	border-radius: 999px;
+	border-color: var(--md-line);
+	background: hsl(var(--muted));
+	font-weight: 700;
+}
+[data-layout='market-day'] .ed-end {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+[data-layout='market-day'] .ed-end::before,
+[data-layout='market-day'] .ed-end::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--md-line);
+}
+/* The phone's Sort / Filter bar rides above the bottom bar: the leaf panel, bold green words, a leaf
+   rule between the two. */
+[data-layout='market-day'] .ed-mf__bar.fixed {
+	border-top-color: var(--md-line);
+	background: hsl(var(--muted));
+	box-shadow: none;
+}
+[data-layout='market-day'] .ed-mf__bar.fixed > .border-r {
+	border-color: var(--md-line);
+}
+[data-layout='market-day'] .ed-mf__bar :is(button, [role='button']) {
+	font-weight: 700;
+	transition: opacity 150ms var(--md-ease);
+}
+[data-layout='market-day'] .ed-mf__bar :is(button, [role='button']) svg {
+	color: hsl(var(--primary));
+}
+[data-layout='market-day'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: the free-delivery line as a thick leaf track that fills green, the suggestions as white tiles. */
+[data-layout='market-day'] .fdb {
+	border-color: var(--md-line);
+	background: hsl(var(--muted));
+}
+[data-layout='market-day'] .fdb-track {
+	height: 0.5rem;
+	background: #fff;
+	box-shadow: inset 0 0 0 1px var(--md-line);
+}
+[data-layout='market-day'] .fdb-fill {
+	background: hsl(var(--primary));
+	transition: transform 300ms var(--md-ease);
+}
+/* The card is outlined once; the picture and words inside it lose their own boxes. */
+[data-layout='market-day'] .ccs-rail > li > * {
+	border-color: transparent;
+	box-shadow: none;
+}
+[data-layout='market-day'] .ccs-rail > li {
+	overflow: hidden;
+	border: 1px solid var(--md-line);
+	border-radius: var(--radius, 0.5rem);
+	background: #fff;
+}
+[data-layout='market-day'] .ccs-add {
+	border-color: hsl(var(--primary));
+	color: hsl(var(--primary));
+	font-weight: 700;
+	transition:
+		background-color 180ms var(--md-ease),
+		color 180ms var(--md-ease),
+		transform 150ms var(--md-ease);
+}
+[data-layout='market-day'] .ccs-add:hover:not(:disabled) {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='market-day'] .cart-page select {
+	border-radius: var(--radius, 0.5rem);
+	border-color: var(--md-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='market-day'] .md-missing__tag {
+		animation: none;
+	}
+	[data-layout='market-day']
+		:is(.md-missing__search input, .md-missing__search button, .md-missing__aisle-link, .edp-pill, .edp-swatch, .edp-atc, .edp-wish, .edp-acc, .qf__chip, .ed-lh__filters, .ed-lh__select, .ed-mf__bar button, .fdb-fill, .ccs-add) {
+		transition: none;
+	}
+	[data-layout='market-day'] :is(.md-missing__search button, .md-missing__aisle-link, .edp-pill, .edp-swatch, .edp-atc, .edp-wish, .qf__chip, .ccs-add):active,
+	[data-layout='market-day'] .md-missing__aisle-link:hover {
+		transform: none;
+	}
+}
+
+/* The default theme's product-page rules mark these !important and still apply under a layout, so the
+   add button, wishlist and chosen colour restate Market Day's look with the weight to win. */
+[data-layout='market-day'] .edp-atc.edp-atc {
+	border-radius: var(--radius, 0.5rem) !important;
+	font-size: 1rem !important;
+}
+[data-layout='market-day'] .edp-wish.edp-wish {
+	width: 3.25rem;
+	min-width: 3.25rem;
+	border: 1px solid var(--md-line) !important;
+	border-radius: var(--radius, 0.5rem) !important;
+	background: #fff !important;
+}
+[data-layout='market-day'] .edp-wish.edp-wish:hover {
+	border-color: hsl(var(--primary)) !important;
+	background: hsl(var(--muted)) !important;
+}
+[data-layout='market-day'] .edp-swatch.edp-swatch.edp-on {
+	border: 2px solid hsl(var(--primary)) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='market-day'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill {
+		transition: none;
+	}
+	[data-layout='market-day'] :is(.edp-variation, .edp-aggregation, .edp-buybox) .edp-pill:active {
+		transform: none;
+	}
+}

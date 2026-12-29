@@ -11,7 +11,8 @@ const SOURCE = 'https://fonts.gstatic.com/' + FILE
 const reply = (body: BodyInit | null, init: ResponseInit & { type?: string } = {}) =>
 	new Response(body, { status: init.status ?? 200, headers: { 'content-type': init.type ?? 'text/css; charset=utf-8', ...(init.headers as object) } })
 const cssEvent = (search: string, fetch: typeof globalThis.fetch) => ({ url: new URL('http://shop.test/fonts/css2' + search), fetch }) as any
-const fileEvent = (path: string, fetch: typeof globalThis.fetch) => ({ params: { path }, fetch }) as any
+const fileEvent = (path: string, fetch: typeof globalThis.fetch, search = '') =>
+	({ params: { path }, url: new URL('http://store.test/fonts/gstatic/' + path + search), fetch }) as any
 
 beforeEach(() => {
 	forgetFontCss()
@@ -93,6 +94,25 @@ describe('/fonts/gstatic', () => {
 		await fontFileRoute(fileEvent(FILE, f))
 		expect(f).toHaveBeenCalledTimes(1)
 		expect(f).toHaveBeenCalledWith(SOURCE, expect.objectContaining({ signal: expect.any(AbortSignal) }))
+	})
+
+	it('serves a file Google names by kit, typed by its own first bytes', async () => {
+		const kit = '?kit=QGYsz_wNahGAdqQ43RhPfrLv_por&skey=a19f1b3d756da88c&v=v24'
+		const f = vi.fn(async () => reply(new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 0]), { type: 'font/woff2' }))
+		const res = await fontFileRoute(fileEvent('l/font', f, kit))
+		expect(res.status).toBe(200)
+		expect(res.headers.get('content-type')).toBe('font/woff2')
+		expect(f).toHaveBeenCalledWith('https://fonts.gstatic.com/l/font' + kit, expect.anything())
+	})
+
+	// Google answers a kit file as text/html although its bytes are a woff2: it was refused, and a
+	// theme whose heading font comes by kit (Glow) drew every page with a 502 for each of its files.
+	it('serves a kit file Google labels text/html when its bytes are a font', async () => {
+		const kit = '?kit=XRX_3I6Li01BKofiOc5wtlZ2di8HDLshJzgfflZC7m_le8zXTUws8nQ&skey=27bb6aa8eea8a5e7&v=v32'
+		const f = vi.fn(async () => reply(new Uint8Array([0x77, 0x4f, 0x46, 0x32, 0, 1, 0, 0]), { type: 'text/html; charset=utf-8' }))
+		const res = await fontFileRoute(fileEvent('l/font', f, kit))
+		expect(res.status).toBe(200)
+		expect(res.headers.get('content-type')).toBe('font/woff2')
 	})
 
 	it('never fetches a path that is not a Google font file', async () => {

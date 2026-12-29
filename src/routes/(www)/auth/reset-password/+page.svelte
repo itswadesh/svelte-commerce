@@ -6,6 +6,7 @@
 	import { AlertCircle, ArrowLeft, LoaderIcon } from '@lucide/svelte'
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
 	import { ResetPasswordModule } from '$lib/core/composables/index.js'
+	import { onMount } from 'svelte'
 
 	const resetPasswordModule = new ResetPasswordModule()
 	const userState = resetPasswordModule.userState
@@ -14,6 +15,12 @@
 	// wrap it here: stop the native GET submit, block double-submits and surface failures inline.
 	let submitting = $state(false)
 	let error = $state('')
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar (this page has no action: a 405).
+	let ready = $state(false)
+	onMount(() => (ready = true))
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault()
@@ -41,8 +48,8 @@
 	</CardHeader>
 	<CardContent>
 		{#if !resetPasswordModule.success}
-			<form onsubmit={handleSubmit}>
-				<div class="space-y-4">
+			<form method="post" onsubmit={handleSubmit}>
+				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
 					<div class="space-y-2">
 						<Label for="password">New password</Label>
 						<Input
@@ -81,7 +88,7 @@
 							Reset password
 						{/if}
 					</Button>
-				</div>
+				</fieldset>
 			</form>
 		{:else}
 			<div class="space-y-4 text-center">

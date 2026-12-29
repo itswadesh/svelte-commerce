@@ -320,42 +320,187 @@
 	}
 }
 
-/* Missing page (the shared ThemeNotFound, $lib/theme). Wrapped like a gift tag: a serif number
- * between two thin ribbon lines, burgundy square buttons, small spaced capitals on the links. */
-[data-layout='ribbon'] .tnf__code {
+/* Missing page: Ribbon's own (NotFound.svelte). A gift tag hung on a string: the tag's notched
+ * shape with an eyelet, the number in the serif inside it, swinging gently into place; a ribbon
+ * line under the title; one search field and two links. */
+[data-layout='ribbon'] .rb-missing {
 	display: flex;
-	width: min(20rem, 80vw);
+	min-height: calc(100svh - 14rem);
+	flex-direction: column;
 	align-items: center;
+	justify-content: center;
 	gap: 1rem;
-	font-weight: 400;
+	width: min(40rem, 100% - 2 * var(--container-gutter, 16px));
+	margin-inline: auto;
+	padding-block: 2rem 5rem;
+	text-align: center;
+	color: hsl(var(--foreground));
 }
-[data-layout='ribbon'] .tnf__code::before,
-[data-layout='ribbon'] .tnf__code::after {
+[data-layout='ribbon'] .rb-missing__tag {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	gap: 0.25rem;
+	width: 11rem;
+	padding: 2.25rem 1rem 1.25rem;
+	border: 1px solid hsl(var(--primary) / 0.45);
+	outline: 1px solid hsl(var(--primary) / 0.25);
+	outline-offset: -0.375rem;
+	background: #fff;
+	/* The tag's clipped top corners. */
+	clip-path: polygon(22% 0, 78% 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+	transform-origin: 50% 0;
+	animation: rb-swing 300ms var(--rb-ease) both;
+}
+/* The string the tag hangs from, drawn above it. */
+[data-layout='ribbon'] .rb-missing::before {
 	content: '';
-	flex: 1;
-	border-block: 1px solid var(--rb-line);
-	height: 4px;
+	position: relative;
+	z-index: 1;
+	width: 1px;
+	height: 3.5rem;
+	/* Down past the gap to the tag's eyelet. */
+	margin-bottom: -2.25rem;
+	background: hsl(var(--primary) / 0.6);
 }
-[data-layout='ribbon'] .tnf__title {
-	font-weight: 400;
+[data-layout='ribbon'] .rb-missing__eyelet {
+	position: absolute;
+	top: 0.875rem;
+	left: 50%;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin-left: -0.375rem;
+	border: 1px solid hsl(var(--primary) / 0.6);
+	border-radius: 999px;
+	background: hsl(var(--background));
 }
-[data-layout='ribbon'] :is(.tnf__input, .tnf__btn) {
-	border-radius: 0;
+@keyframes rb-swing {
+	from {
+		opacity: 0;
+		transform: rotate(-4deg);
+	}
 }
-[data-layout='ribbon'] .tnf__input {
-	border-color: var(--rb-line);
-}
-[data-layout='ribbon'] .tnf__btn--ghost {
-	border-color: hsl(var(--primary));
+[data-layout='ribbon'] .tnf__code.rb-missing__code {
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: 3.5rem;
+	font-weight: 500;
+	line-height: 1;
 	color: hsl(var(--primary));
+	font-variant-numeric: lining-nums;
 }
-[data-layout='ribbon'] .tnf__link {
-	font-size: 0.75rem;
+[data-layout='ribbon'] .rb-missing__to {
+	padding-top: 0.375rem;
+	border-top: 1px solid hsl(var(--primary) / 0.3);
+	font-size: 0.6875rem;
+	font-weight: 600;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
 }
-[data-layout='ribbon'] :is(.tnf__btn, .tnf__link, .tnf__input):focus-visible {
-	outline-color: var(--rb-ring);
+[data-layout='ribbon'] .tnf__title.rb-missing__title {
+	max-width: 24ch;
+	margin: 1rem 0 0;
+	font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
+	line-height: 1.15;
+}
+[data-layout='ribbon'] .rb-missing__title::after {
+	/* A ribbon line: two thin rules under the title. */
+	content: '';
+	display: block;
+	width: 6rem;
+	height: 4px;
+	margin: 1rem auto 0;
+	border-block: 1px solid hsl(var(--primary) / 0.5);
+}
+[data-layout='ribbon'] .rb-missing__lede {
+	max-width: 44ch;
+	margin: 0;
+	color: hsl(var(--muted-foreground));
+}
+[data-layout='ribbon'] .rb-missing__search {
+	display: flex;
+	width: min(30rem, 100%);
+	margin-top: 0.5rem;
+	border: 1px solid var(--rb-line);
+	border-radius: 999px;
+	background: #fff;
+	transition: border-color 200ms var(--rb-ease), box-shadow 200ms var(--rb-ease);
+}
+[data-layout='ribbon'] .rb-missing__search:focus-within {
+	border-color: hsl(var(--primary));
+	box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+}
+[data-layout='ribbon'] .rb-missing__search input {
+	flex: 1;
+	min-width: 0;
+	width: 0;
+	min-height: 3rem;
+	padding-inline: 1.25rem;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font-size: 1rem;
+}
+[data-layout='ribbon'] .rb-missing__search input:focus-visible {
+	outline: none;
+}
+[data-layout='ribbon'] .rb-missing__search button {
+	min-height: 3rem;
+	margin: -1px;
+	padding-inline: 1.5rem;
+	border: 0;
+	border-radius: 999px;
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+	font-weight: 600;
+	transition: opacity 180ms var(--rb-ease), transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .rb-missing__search button:hover {
+	opacity: 0.88;
+}
+[data-layout='ribbon'] .rb-missing__search button:active {
+	transform: scale(0.97);
+}
+[data-layout='ribbon'] .rb-missing__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem 2rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+[data-layout='ribbon'] .rb-missing__links a {
+	position: relative;
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	color: hsl(var(--primary));
+}
+[data-layout='ribbon'] .rb-missing__links a::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0.6rem;
+	height: 1px;
+	background: currentColor;
+	transform: scaleX(0);
+	transition: transform 220ms var(--rb-ease);
+}
+[data-layout='ribbon'] .rb-missing__links a:hover::after {
+	transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='ribbon'] .rb-missing__tag {
+		animation: none;
+	}
+	[data-layout='ribbon'] :is(.rb-missing__search, .rb-missing__search button, .rb-missing__links a::after) {
+		transition: none;
+	}
+	[data-layout='ribbon'] .rb-missing__search button:active {
+		transform: none;
+	}
 }
 
 /* ---------- Checkout (/checkout/*): gift-wrapped: thin burgundy ribbon lines, serif headings, the summary framed like a gift tag as on the bag, and a burgundy edge on the chosen option. ----------
@@ -1169,3 +1314,292 @@
 	}
 }
 /* ---------- end of pages, orders, phone menu and loading ---------- */
+
+/* ---------- Full theme (28 Dec 2026): the product page, listing and bag in Ribbon's own dress ----------
+   Ribbon became a full theme here: the engine activates it for a granted store and it is drawn on every
+   page. Before, these pages were the default theme's parts in Ribbon's colours; now they read as a
+   wrapped present: double ribbon rules in place of boxes, sizes and filters as rounded tags with an
+   eyelet, the serif for every price, the add button with a ribbon's inner edge and a ribbon for the
+   free-delivery bar. Hooks only (edp-*, dpc*, qf__*, ed-lh__*, ed-mf__*, fdb-*, ccs-*, cart-*), so every
+   feature those parts draw keeps working. */
+[data-layout='ribbon'] {
+	--rb-ribbon: 3px double hsl(var(--primary) / 0.55);
+}
+
+/* Product page: the price in the serif, in berry; the stock line plain, in small capitals. */
+[data-layout='ribbon'] .edp-pricewrap .edp-price {
+	font-family: var(--font-heading);
+	font-size: 1.625rem;
+	font-weight: 500;
+	color: hsl(var(--primary));
+	font-variant-numeric: lining-nums;
+}
+[data-layout='ribbon'] .edp-avail :is(span, div) {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding-inline: 0 !important;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+[data-layout='ribbon'] :is(.edp-opt-label, .edp-acc-label, .edp-acc-btn, .edp-related-eyebrow) {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+[data-layout='ribbon'] .edp-opt-value {
+	font-family: var(--font-heading);
+	font-size: 1rem;
+	font-style: italic;
+	letter-spacing: 0;
+	text-transform: none;
+}
+/* Sizes: rounded tags with a small eyelet, filled in berry when chosen. */
+[data-layout='ribbon'] .edp-pill {
+	position: relative;
+	min-width: 3.5rem;
+	padding-left: 1.5rem;
+	border-radius: 999px;
+	border-color: hsl(var(--primary) / 0.35);
+	background: #fff;
+	transition:
+		background-color 180ms var(--rb-ease),
+		color 180ms var(--rb-ease),
+		border-color 180ms var(--rb-ease),
+		transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .edp-pill::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 0.625rem;
+	width: 0.375rem;
+	height: 0.375rem;
+	margin-top: -0.1875rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	opacity: 0.6;
+}
+[data-layout='ribbon'] .edp-pill:hover:not(:disabled) {
+	border-color: hsl(var(--primary));
+}
+[data-layout='ribbon'] .edp-pill.edp-on {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+/* Colours: round, the chosen one with a double berry ring. */
+[data-layout='ribbon'] .edp-swatch {
+	border-radius: 999px;
+	transition:
+		box-shadow 180ms var(--rb-ease),
+		transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .edp-swatch > span {
+	border-radius: 999px !important;
+}
+[data-layout='ribbon'] .edp-swatch.edp-on {
+	border-color: hsl(var(--background));
+	box-shadow:
+		0 0 0 1px hsl(var(--primary)),
+		0 0 0 4px hsl(var(--background)),
+		0 0 0 5px hsl(var(--primary) / 0.5);
+}
+[data-layout='ribbon'] :is(.edp-pill, .edp-swatch, .qf__chip, .ccs-add, .edp-wish):active {
+	transform: scale(0.96);
+}
+/* Add to bag: a berry band with a ribbon's inner edge; the wishlist a round outline beside it. */
+[data-layout='ribbon'] .edp-atc {
+	min-height: 3.25rem;
+	border-radius: 999px;
+	box-shadow:
+		inset 0 0 0 3px hsl(var(--primary)),
+		inset 0 0 0 4px hsl(var(--primary-foreground) / 0.45);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	transition:
+		opacity 180ms var(--rb-ease),
+		transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .edp-atc:hover:not(:disabled) {
+	opacity: 0.9;
+}
+[data-layout='ribbon'] .edp-atc:active:not(:disabled) {
+	transform: scale(0.98);
+}
+[data-layout='ribbon'] .edp-wish {
+	min-width: 3.25rem;
+	min-height: 3.25rem;
+	border-radius: 999px;
+	border-color: hsl(var(--primary) / 0.5);
+	color: hsl(var(--primary));
+	transition:
+		background-color 180ms var(--rb-ease),
+		transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .edp-wish:hover {
+	background: hsl(var(--muted));
+}
+[data-layout='ribbon'] .edp-share :is(a, button) {
+	border-radius: 999px;
+}
+/* Description and specification: double ribbon rules, the open sign turning as it opens, the
+   specification as a gift card's lines with dotted leaders. */
+[data-layout='ribbon'] .edp-acc {
+	border-color: transparent;
+	border-top: var(--rb-ribbon);
+}
+[data-layout='ribbon'] .edp-acc:last-of-type {
+	border-bottom: var(--rb-ribbon);
+}
+[data-layout='ribbon'] .edp-acc-btn svg {
+	color: hsl(var(--primary));
+	transition: transform 220ms var(--rb-ease);
+}
+[data-layout='ribbon'] .edp-spec {
+	border-color: var(--rb-line);
+}
+[data-layout='ribbon'] .edp-spec-row {
+	border-bottom: 1px dotted hsl(var(--primary) / 0.35);
+}
+[data-layout='ribbon'] .edp-spec-key {
+	font-family: var(--font-heading);
+	font-style: italic;
+	color: hsl(var(--muted-foreground));
+}
+[data-layout='ribbon'] .edp-rev :is(.rounded-full):has(svg) {
+	background: hsl(var(--muted));
+	color: hsl(var(--primary));
+}
+/* Phones and tablets: the buy box opens under a ribbon; the pinned buy bar on the cream panel. */
+@media (max-width: 1023.98px) {
+	[data-layout='ribbon'] .edp-buybox {
+		padding-top: 1rem;
+		border-top: var(--rb-ribbon);
+	}
+	[data-layout='ribbon'] .edp-mobilebar {
+		border-top: var(--rb-ribbon);
+		background: hsl(var(--muted));
+	}
+}
+
+/* Listing: the title over a ribbon, quick filters as rounded tags, and the empty picture wrapped. */
+[data-layout='ribbon'] .ed-lh__title::after {
+	content: '';
+	display: block;
+	width: 4.5rem;
+	height: 4px;
+	margin-top: 0.625rem;
+	border-block: 1px solid hsl(var(--primary) / 0.5);
+}
+[data-layout='ribbon'] .qf__chip {
+	border-radius: 999px;
+	border-color: hsl(var(--primary) / 0.35);
+	background: #fff;
+	transition:
+		background-color 180ms var(--rb-ease),
+		color 180ms var(--rb-ease),
+		border-color 180ms var(--rb-ease),
+		transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .qf__chip:hover {
+	border-color: hsl(var(--primary));
+}
+[data-layout='ribbon'] .qf__chip:is([aria-pressed='true'], [aria-expanded='true'], [data-state='open']) {
+	border-color: hsl(var(--primary));
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='ribbon'] :is(.ed-lh__filters, .ed-lh__select) {
+	border-radius: 999px;
+	border-color: hsl(var(--primary) / 0.45);
+}
+/* A product with no photo yet: the cream panel crossed by a ribbon, as a wrapped box. */
+[data-layout='ribbon'] .dpc__empty {
+	border: 0;
+	background:
+		linear-gradient(90deg, transparent calc(50% - 5px), hsl(var(--primary) / 0.16) calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px)),
+		linear-gradient(transparent calc(50% - 5px), hsl(var(--primary) / 0.16) calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px)),
+		hsl(var(--muted));
+}
+[data-layout='ribbon'] .dpc__price-now {
+	font-family: var(--font-heading);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	font-variant-numeric: lining-nums;
+}
+[data-layout='ribbon'] .dpc__oos {
+	border: 0;
+	border-top: var(--rb-ribbon);
+	border-radius: 0;
+	font-family: var(--font-heading);
+	font-style: italic;
+}
+[data-layout='ribbon'] .ed-end {
+	font-family: var(--font-heading);
+	font-style: italic;
+}
+/* The phone's Sort / Filter bar: the cream panel under a ribbon. */
+[data-layout='ribbon'] .ed-mf__bar.fixed {
+	border-top: var(--rb-ribbon);
+	background: hsl(var(--muted));
+	box-shadow: none;
+}
+[data-layout='ribbon'] .ed-mf__bar :is(button, [role='button']) {
+	font-weight: 600;
+	transition: opacity 180ms var(--rb-ease);
+}
+[data-layout='ribbon'] .ed-mf__bar :is(button, [role='button']):active {
+	opacity: 0.7;
+}
+
+/* Bag: the free-delivery bar as a ribbon (berry with a cream stripe), suggestions as tags. */
+[data-layout='ribbon'] .fdb-track {
+	height: 0.625rem;
+	border-radius: 999px;
+	background: hsl(var(--primary) / 0.12);
+}
+[data-layout='ribbon'] .fdb-fill {
+	border-radius: 999px;
+	background: linear-gradient(hsl(var(--primary)) 0 35%, hsl(var(--primary-foreground) / 0.7) 35% 65%, hsl(var(--primary)) 65%);
+}
+[data-layout='ribbon'] .cart-page :is(.text-success, .text-green-600, .text-green-700) {
+	color: hsl(var(--primary));
+}
+[data-layout='ribbon'] .ccs-rail > li > * {
+	border: 1px dashed hsl(var(--primary) / 0.4);
+	border-radius: 0.75rem;
+	box-shadow: none;
+	background: #fff;
+}
+[data-layout='ribbon'] .ccs-add {
+	border-radius: 999px;
+	border-color: hsl(var(--primary) / 0.6);
+	background: #fff;
+	color: hsl(var(--primary));
+	transition:
+		background-color 180ms var(--rb-ease),
+		color 180ms var(--rb-ease),
+		transform 150ms var(--rb-ease);
+}
+[data-layout='ribbon'] .ccs-add:hover {
+	background: hsl(var(--primary));
+	color: hsl(var(--primary-foreground));
+}
+[data-layout='ribbon'] .cart-page select {
+	border-radius: 999px;
+	border-color: hsl(var(--primary) / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-layout='ribbon'] :is(.edp-pill, .edp-swatch, .edp-atc, .edp-wish, .edp-acc-btn svg, .qf__chip, .ed-mf__bar button, .ccs-add) {
+		transition: none;
+	}
+	[data-layout='ribbon'] :is(.edp-pill, .edp-swatch, .edp-atc, .edp-wish, .qf__chip, .ccs-add):active {
+		transform: none;
+	}
+}
