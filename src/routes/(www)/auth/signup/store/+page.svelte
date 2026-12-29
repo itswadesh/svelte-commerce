@@ -119,7 +119,7 @@
 			</div>
 
 			<form method="post" onsubmit={handleSubmit} aria-label="Store creation form">
-				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+				<fieldset class="min-w-0 space-y-4" data-early-tap disabled={!ready}>
 					<Textbox
 						name="email"
 						type="email"

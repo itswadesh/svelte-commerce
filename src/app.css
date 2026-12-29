@@ -1100,10 +1100,10 @@ html.no-shop-chat iframe[title*='chat widget' i] {
 	display: none !important;
 }
 
-/* An account form's fieldset is disabled only until the page's script runs (the early-tap guard on
-   the sign-up, profile and contact forms). Its fields keep their ordinary look meanwhile: dimmed for
+/* An early-tap guard's fieldset (data-early-tap) is disabled only until the page's script runs, on
+   the sign-up, profile and contact forms. Its fields keep their ordinary look meanwhile: dimmed for
    that moment and then lit, every field would flash as the page woke up. */
-fieldset:disabled :disabled {
+fieldset[data-early-tap]:disabled :disabled {
 	opacity: 1;
 	cursor: default;
 }

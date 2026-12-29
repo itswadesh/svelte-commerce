@@ -63,7 +63,7 @@
 				<p class="cmp-news__done" role="status"><Check aria-hidden="true" />{thanks}</p>
 			{:else}
 				<form method="post" onsubmit={submit}>
-					<fieldset class="min-w-0 cmp-news__form" disabled={!ready}>
+					<fieldset class="min-w-0 cmp-news__form" data-early-tap disabled={!ready}>
 						<label class="sr-only" for={fieldId}>Email address</label>
 						<input
 							id={fieldId}

@@ -103,7 +103,7 @@
 							handleSubscribe()
 						}}
 					>
-						<fieldset class="min-w-0" disabled={!ready}>
+						<fieldset class="min-w-0" data-early-tap disabled={!ready}>
 							<!-- A visible label, not a placeholder standing in for one. It sits above the row, not
 							     inside the input's column, so `items-start` alone lines the button up with the
 							     input. Inside the column, the button had to be pushed down by a guessed 26px,

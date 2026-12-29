@@ -44,8 +44,9 @@ describe('forms tapped before the page loads', () => {
 			for (const form of forms) {
 				const tag = openingTag(form)
 				expect(tag).toMatch(/\bmethod="post"/)
-				// The fieldset opens straight after the form tag and closes straight before </form>.
-				expect(form.slice(tag.length).trimStart()).toMatch(/^<fieldset\b[^>]*\bdisabled=\{!ready\}/)
+				// The fieldset opens straight after the form tag and closes straight before </form>. Its
+				// data-early-tap marker is what app.css keeps from dimming while it waits.
+				expect(form.slice(tag.length).trimStart()).toMatch(/^<fieldset\b[^>]*\bdata-early-tap\b[^>]*\bdisabled=\{!ready\}/)
 				expect(form.slice(0, -'</form>'.length).trimEnd()).toMatch(/<\/fieldset>$/)
 			}
 			expect(source).toMatch(/let ready = \$state\(false\)/)

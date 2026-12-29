@@ -18,7 +18,9 @@
 
 	let detailsChanged = $state(false)
 	let isLoading = $state(false)
-	const saveAddress = async () => {
+	const saveAddress = async (e?: Event) => {
+		// Not the browser's own POST as well: this page has no action, so it would land on a 405.
+		e?.preventDefault()
 		try {
 			const id = page.params.id
 
@@ -92,7 +94,7 @@
 			<!-- <h1 class="text-3xl font-bold text-foreground">Update Vendor: {address.name}</h1> -->
 		</div>
 		<form method="post" onsubmit={saveAddress} oninput={handleDetailsChange}>
-			<fieldset class="min-w-0 w-full space-y-4" disabled={!ready}>
+			<fieldset class="min-w-0 w-full space-y-4" data-early-tap disabled={!ready}>
 				<h2 class="text-2xl font-bold text-foreground">Address:</h2>
 				<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 					<div>

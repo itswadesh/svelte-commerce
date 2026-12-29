@@ -77,7 +77,7 @@
 			</div>
 
 			<form method="post" onsubmit={(e) => forgotPasswordModule.handleSubmit(e, true)}>
-				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+				<fieldset class="min-w-0 space-y-4" data-early-tap disabled={!ready}>
 					<Textbox
 						name="email"
 						type="email"

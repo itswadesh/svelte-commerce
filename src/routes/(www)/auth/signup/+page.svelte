@@ -106,7 +106,7 @@
 		</div>
 
 		<form method="post" onsubmit={handleSubmit} aria-label="Sign up form">
-			<fieldset class="min-w-0 space-y-3" disabled={!ready}>
+			<fieldset class="min-w-0 space-y-3" data-early-tap disabled={!ready}>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Textbox
 						name="firstName"

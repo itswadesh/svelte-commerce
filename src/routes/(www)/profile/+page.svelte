@@ -51,7 +51,9 @@
 		return () => document.removeEventListener('keydown', onKeydown)
 	})
 
-	const handleUpdate = async () => {
+	const handleUpdate = async (e?: Event) => {
+		// Not the browser's own POST as well: this page has no action, so it would land on a 405.
+		e?.preventDefault()
 		try {
 			isLoading = true
 			user = await userService.updateProfile(user)
@@ -96,7 +98,7 @@
 			</div>
 		{/if}
 		<form method="post" onsubmit={handleUpdate} oninput={handleDetailsChange}>
-			<fieldset class="min-w-0 grid grid-cols-2 gap-4" disabled={!ready}>
+			<fieldset class="min-w-0 grid grid-cols-2 gap-4" data-early-tap disabled={!ready}>
 				<!-- Image Upload - occupies the full width of the first row -->
 				<div class="col-span-2">
 					<h2 class="text-1xl font-bold text-foreground">Avatar:</h2>
