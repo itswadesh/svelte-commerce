@@ -76,7 +76,7 @@ async function signUpByPhone(page: Page, phone: string) {
 	const res = await fetch(`${ENGINE}/x/identity/register`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ email: `new-phone-${Date.now()}@example.com`, password: PASSWORD, name: '' })
+		body: JSON.stringify({ email: `new-phone-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`, password: PASSWORD, name: '' })
 	})
 	if (!res.ok) throw new Error(`register: ${res.status} ${await res.text()}`)
 	const fresh = await res.json()
@@ -137,9 +137,15 @@ for (const [who, userAgent] of [
 					price_minor: 1600,
 					stock: 500
 				})
-			const cat = await (await fetch(`${ENGINE}/api/categories/${CATEGORY}`)).json().catch(() => null)
-			const catId =
-				cat?.data?.id ?? (await (await admin('POST', '/api/admin/categories', { slug: CATEGORY, title: 'New shopper cups' })).json()).data.id
+			// Both describes set up at once, each in its own worker: on a fresh store one makes the category
+			// and the other is answered 409, with no category in the body, so it reads the one just made.
+			const findCat = async () => (await (await fetch(`${ENGINE}/api/categories/${CATEGORY}`)).json().catch(() => null))?.data?.id
+			let catId = await findCat()
+			if (!catId) {
+				const made = await admin('POST', '/api/admin/categories', { slug: CATEGORY, title: 'New shopper cups' })
+				catId = made.status === 409 ? await findCat() : (await made.json()).data.id
+			}
+			expect(catId, `the ${CATEGORY} category`).toBeTruthy()
 			const mug = (await (await fetch(`${ENGINE}/api/products/slug/${SLUG}`)).json()).data
 			if (mug.category_id !== catId) await admin('PATCH', `/api/admin/products/${mug.id}`, { category_id: catId })
 			for (let i = 0; i < 45; i++) {
@@ -150,7 +156,7 @@ for (const [who, userAgent] of [
 		})
 
 		test('sign up by email, then every listing, then sign out and back in', async ({ page, context }) => {
-			const email = `new-shopper-${Date.now()}@example.com`
+			const email = `new-shopper-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`
 
 			// A guest first: the listing keeps the price back.
 			await page.goto(`${STORE}/products`)

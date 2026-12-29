@@ -93,9 +93,15 @@ for (const [who, userAgent] of [
 					]
 				})
 			// The mug sits in a category, so the category listing has a card to price.
-			const cat = await (await fetch(`${ENGINE}/api/categories/${CATEGORY}`)).json().catch(() => null)
-			const catId =
-				cat?.data?.id ?? (await (await admin('POST', '/api/admin/categories', { slug: CATEGORY, title: 'Members flow cups' })).json()).data.id
+			// Both describes set up at once, each in its own worker: on a fresh store one makes the category
+			// and the other is answered 409, with no category in the body, so it reads the one just made.
+			const findCat = async () => (await (await fetch(`${ENGINE}/api/categories/${CATEGORY}`)).json().catch(() => null))?.data?.id
+			let catId = await findCat()
+			if (!catId) {
+				const made = await admin('POST', '/api/admin/categories', { slug: CATEGORY, title: 'Members flow cups' })
+				catId = made.status === 409 ? await findCat() : (await made.json()).data.id
+			}
+			expect(catId, `the ${CATEGORY} category`).toBeTruthy()
 			const mug = (await (await fetch(`${ENGINE}/api/products/slug/${SLUG}`)).json()).data
 			if (mug.category_id !== catId) await admin('PATCH', `/api/admin/products/${mug.id}`, { category_id: catId })
 			const made = await fetch(`${ENGINE}/x/identity/register`, {
