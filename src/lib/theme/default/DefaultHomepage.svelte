@@ -262,6 +262,12 @@
 			subscribing = false
 		}
 	}
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar, on whichever page this sits.
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 {#if ed}
@@ -545,10 +551,12 @@
 					{#if subscribed}
 						<p class="ed-news__thanks">Thanks — you're on the list.</p>
 					{:else}
-						<form class="ed-news__form" onsubmit={onSubscribe}>
-							<label class="sr-only" for="ed-news-email">Email address</label>
-							<input id="ed-news-email" type="email" required placeholder="you@example.com" bind:value={email} />
-							<button type="submit" disabled={subscribing}>{subscribing ? 'Subscribing…' : ed.newsletter.cta}</button>
+						<form method="post" onsubmit={onSubscribe}>
+							<fieldset class="min-w-0 ed-news__form" disabled={!ready}>
+								<label class="sr-only" for="ed-news-email">Email address</label>
+								<input id="ed-news-email" type="email" required placeholder="you@example.com" bind:value={email} />
+								<button type="submit" disabled={subscribing}>{subscribing ? 'Subscribing…' : ed.newsletter.cta}</button>
+							</fieldset>
 						</form>
 					{/if}
 					<p class="ed-news__privacy">

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte'
+	import { onMount, tick } from 'svelte'
 	import { page } from '$app/state'
 	import { Check, Send } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
@@ -127,6 +127,12 @@
 			loading = false
 		}
 	}
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar, on whichever page this sits.
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 {#if sent}
@@ -147,136 +153,138 @@
 	<section class="rounded-lg border bg-card p-4 md:p-6" aria-labelledby="contact-form-title">
 		<h2 id="contact-form-title" class="contact-title text-lg font-semibold text-foreground">Send a message</h2>
 
-		<form class="mt-4 space-y-4" novalidate onsubmit={submit}>
-			<ErrorSummary
-				bind:this={summary}
-				items={[
-					...(submitted && shown.name ? [{ field: 'contact-name', message: shown.name }] : []),
-					...(submitted && shown.email ? [{ field: 'contact-email', message: shown.email }] : []),
-					...(submitted && shown.message ? [{ field: 'contact-message', message: shown.message }] : []),
-					...(serverError && !serverField ? [{ message: serverError }] : [])
-				]}
-			/>
-
-			<div class="grid gap-4 sm:grid-cols-2">
-				<div class="space-y-1.5">
-					<Label for="contact-name">Your name</Label>
-					<Input
-						id="contact-name"
-						name="name"
-						autocomplete="name"
-						placeholder="Your full name"
-						maxlength={200}
-						bind:value={name}
-						onblur={() => (touched.name = true)}
-						oninput={() => edited('name')}
-						aria-invalid={shown.name ? 'true' : undefined}
-						aria-describedby={shown.name ? 'contact-name-error' : undefined}
-						class="md:h-10 {shown.name ? 'border-destructive' : ''}"
-						required
-					/>
-					{#if shown.name}
-						<p id="contact-name-error" in:fly={{ y: -2 }} class="text-sm text-destructive">{shown.name}</p>
-					{/if}
-				</div>
-
-				<div class="space-y-1.5">
-					<Label for="contact-email">Email</Label>
-					<Input
-						id="contact-email"
-						name="email"
-						type="email"
-						inputmode="email"
-						autocomplete="email"
-						placeholder="you@example.com"
-						autocapitalize="off"
-						spellcheck="false"
-						bind:value={email}
-						onblur={() => (touched.email = true)}
-						oninput={() => edited('email')}
-						aria-invalid={shown.email ? 'true' : undefined}
-						aria-describedby={shown.email ? 'contact-email-error' : undefined}
-						class="md:h-10 {shown.email ? 'border-destructive' : ''}"
-						required
-					/>
-					{#if shown.email}
-						<p id="contact-email-error" in:fly={{ y: -2 }} class="text-sm text-destructive">{shown.email}</p>
-					{/if}
-				</div>
-			</div>
-
-			<!-- The subjects the shop set on its contact-form plugin, as tap choices. Optional. -->
-			{#if subjects.length}
-				<fieldset>
-					<legend class="text-sm font-medium leading-none text-foreground">What is it about? <span class="font-normal text-muted-foreground">(optional)</span></legend>
-					<div class="mt-2 flex flex-wrap gap-2">
-						{#each subjects as s (s)}
-							<label class="contact-chip">
-								<input type="radio" name="subject" value={s} bind:group={subject} class="peer sr-only" />
-								<span
-									class="flex min-h-11 items-center rounded-md border px-3.5 text-sm text-foreground peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
-									>{s}</span
-								>
-							</label>
-						{/each}
-					</div>
-				</fieldset>
-			{/if}
-
-			<div class="space-y-1.5">
-				<Label for="contact-message">Message</Label>
-				<Textarea
-					id="contact-message"
-					name="message"
-					placeholder="An order number helps, if it is about an order"
-					rows={5}
-					maxlength={5000}
-					bind:value={message}
-					onblur={() => (touched.message = true)}
-					oninput={() => edited('message')}
-					aria-invalid={shown.message ? 'true' : undefined}
-					aria-describedby={shown.message ? 'contact-message-error' : undefined}
-					class="min-h-32 resize-y {shown.message ? 'border-destructive' : ''}"
-					required
+		<form method="post" novalidate onsubmit={submit}>
+			<fieldset class="min-w-0 mt-4 space-y-4" disabled={!ready}>
+				<ErrorSummary
+					bind:this={summary}
+					items={[
+						...(submitted && shown.name ? [{ field: 'contact-name', message: shown.name }] : []),
+						...(submitted && shown.email ? [{ field: 'contact-email', message: shown.email }] : []),
+						...(submitted && shown.message ? [{ field: 'contact-message', message: shown.message }] : []),
+						...(serverError && !serverField ? [{ message: serverError }] : [])
+					]}
 				/>
-				{#if shown.message}
-					<p id="contact-message-error" in:fly={{ y: -2 }} class="text-sm text-destructive">{shown.message}</p>
+
+				<div class="grid gap-4 sm:grid-cols-2">
+					<div class="space-y-1.5">
+						<Label for="contact-name">Your name</Label>
+						<Input
+							id="contact-name"
+							name="name"
+							autocomplete="name"
+							placeholder="Your full name"
+							maxlength={200}
+							bind:value={name}
+							onblur={() => (touched.name = true)}
+							oninput={() => edited('name')}
+							aria-invalid={shown.name ? 'true' : undefined}
+							aria-describedby={shown.name ? 'contact-name-error' : undefined}
+							class="md:h-10 {shown.name ? 'border-destructive' : ''}"
+							required
+						/>
+						{#if shown.name}
+							<p id="contact-name-error" in:fly={{ y: -2 }} class="text-sm text-destructive">{shown.name}</p>
+						{/if}
+					</div>
+
+					<div class="space-y-1.5">
+						<Label for="contact-email">Email</Label>
+						<Input
+							id="contact-email"
+							name="email"
+							type="email"
+							inputmode="email"
+							autocomplete="email"
+							placeholder="you@example.com"
+							autocapitalize="off"
+							spellcheck="false"
+							bind:value={email}
+							onblur={() => (touched.email = true)}
+							oninput={() => edited('email')}
+							aria-invalid={shown.email ? 'true' : undefined}
+							aria-describedby={shown.email ? 'contact-email-error' : undefined}
+							class="md:h-10 {shown.email ? 'border-destructive' : ''}"
+							required
+						/>
+						{#if shown.email}
+							<p id="contact-email-error" in:fly={{ y: -2 }} class="text-sm text-destructive">{shown.email}</p>
+						{/if}
+					</div>
+				</div>
+
+				<!-- The subjects the shop set on its contact-form plugin, as tap choices. Optional. -->
+				{#if subjects.length}
+					<fieldset>
+						<legend class="text-sm font-medium leading-none text-foreground">What is it about? <span class="font-normal text-muted-foreground">(optional)</span></legend>
+						<div class="mt-2 flex flex-wrap gap-2">
+							{#each subjects as s (s)}
+								<label class="contact-chip">
+									<input type="radio" name="subject" value={s} bind:group={subject} class="peer sr-only" />
+									<span
+										class="flex min-h-11 items-center rounded-md border px-3.5 text-sm text-foreground peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"
+										>{s}</span
+									>
+								</label>
+							{/each}
+						</div>
+					</fieldset>
 				{/if}
-			</div>
 
-			<!-- Off-screen rather than display:none, which some bots skip; out of the tab order and
-			     hidden from assistive tech, so no person fills it in. -->
-			<div class="contact-trap" aria-hidden="true">
-				<label for="contact-website">Leave this empty</label>
-				<input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" bind:value={website} />
-			</div>
-
-			{#if robotCheck?.active && robotCheck.siteKey}
-				<Turnstile bind:this={turnstile} siteKey={robotCheck.siteKey} bind:token={turnstileToken} />
-			{/if}
-
-			<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-				<!-- Keeps its width while sending, so the row does not jump. -->
-				<Button type="submit" size="lg" class="w-full gap-2 px-6 sm:w-auto sm:min-w-44" disabled={loading} aria-busy={loading}>
-					{#if loading}
-						<span class="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" aria-hidden="true"></span>
-						Sending…
-					{:else}
-						<Send class="h-4 w-4" aria-hidden="true" />
-						Send message
+				<div class="space-y-1.5">
+					<Label for="contact-message">Message</Label>
+					<Textarea
+						id="contact-message"
+						name="message"
+						placeholder="An order number helps, if it is about an order"
+						rows={5}
+						maxlength={5000}
+						bind:value={message}
+						onblur={() => (touched.message = true)}
+						oninput={() => edited('message')}
+						aria-invalid={shown.message ? 'true' : undefined}
+						aria-describedby={shown.message ? 'contact-message-error' : undefined}
+						class="min-h-32 resize-y {shown.message ? 'border-destructive' : ''}"
+						required
+					/>
+					{#if shown.message}
+						<p id="contact-message-error" in:fly={{ y: -2 }} class="text-sm text-destructive">{shown.message}</p>
 					{/if}
-				</Button>
+				</div>
 
-				{#if termsOk || privacyOk}
-					<!-- The spaces round "and" are explicit: Svelte trims whitespace at a block's edges, and
-					     the line read "termsandprivacy policy". -->
-					<p class="contact-caption text-xs text-muted-foreground">
-						By sending this you agree to our
-						{#if termsOk}<PolicyLink href="/terms-and-conditions" class="text-foreground underline underline-offset-2">terms</PolicyLink
-							>{/if}{#if termsOk && privacyOk}{' '}and{' '}{/if}{#if privacyOk}<PolicyLink href="/privacy-policy" class="text-foreground underline underline-offset-2">privacy policy</PolicyLink>{/if}.
-					</p>
+				<!-- Off-screen rather than display:none, which some bots skip; out of the tab order and
+				     hidden from assistive tech, so no person fills it in. -->
+				<div class="contact-trap" aria-hidden="true">
+					<label for="contact-website">Leave this empty</label>
+					<input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" bind:value={website} />
+				</div>
+
+				{#if robotCheck?.active && robotCheck.siteKey}
+					<Turnstile bind:this={turnstile} siteKey={robotCheck.siteKey} bind:token={turnstileToken} />
 				{/if}
-			</div>
+
+				<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+					<!-- Keeps its width while sending, so the row does not jump. -->
+					<Button type="submit" size="lg" class="w-full gap-2 px-6 sm:w-auto sm:min-w-44" disabled={loading} aria-busy={loading}>
+						{#if loading}
+							<span class="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" aria-hidden="true"></span>
+							Sending…
+						{:else}
+							<Send class="h-4 w-4" aria-hidden="true" />
+							Send message
+						{/if}
+					</Button>
+
+					{#if termsOk || privacyOk}
+						<!-- The spaces round "and" are explicit: Svelte trims whitespace at a block's edges, and
+						     the line read "termsandprivacy policy". -->
+						<p class="contact-caption text-xs text-muted-foreground">
+							By sending this you agree to our
+							{#if termsOk}<PolicyLink href="/terms-and-conditions" class="text-foreground underline underline-offset-2">terms</PolicyLink
+								>{/if}{#if termsOk && privacyOk}{' '}and{' '}{/if}{#if privacyOk}<PolicyLink href="/privacy-policy" class="text-foreground underline underline-offset-2">privacy policy</PolicyLink>{/if}.
+						</p>
+					{/if}
+				</div>
+			</fieldset>
 		</form>
 	</section>
 {/if}

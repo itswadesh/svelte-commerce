@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte'
 	import Input from '$lib/components/form/textbox.svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { Save, ArrowLeft, InfoIcon, Loader, User, Mail, Phone, Trash2, AlertCircle, CheckCircle } from '@lucide/svelte'
@@ -96,6 +97,12 @@
 	$effect(() => {
 		if (codeFilled(otp, codeLength) && otp !== triedOtp && !busy) verifyPhone()
 	})
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar (this page has no action: a 405).
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 <svelte:head>
@@ -124,85 +131,87 @@
 			</div> -->
 
 			<div class="">
-				<form onsubmit={save} class="space-y-8" oninput={profileModule.handleDetailsChange}>
-					<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
-						<div class="space-y-2">
-							<Input label="First name" placeholder="Enter first name" bind:value={profileModule.profile.firstName} class="h-12" />
-						</div>
-						<div class="space-y-2">
-							<Input label="Last name" placeholder="Enter last name" bind:value={profileModule.profile.lastName} class="h-12" />
-						</div>
-						<div class="space-y-2">
-							<Input
-								id="phone"
-								name="phone"
-								label="Phone number"
-								type="phone"
-								placeholder="Enter phone number"
-								bind:value={profileModule.profile.phone}
-								class="h-12"
-							/>
-							{#if phoneProved}
-								<p class="flex items-center gap-1.5 text-sm text-success" in:fade>
-									<CheckCircle class="size-4 shrink-0" aria-hidden="true" />
-									Verified. You can sign in with this phone.
-								</p>
-							{:else if phoneSignIn && profileModule.profile.phone}
-								{#if !codeSent}
-									<Button type="button" variant="outline" size="sm" disabled={busy} onclick={sendPhoneCode}>
-										{busy ? 'Sending…' : 'Verify this phone'}
-									</Button>
-									<p class="text-xs text-muted-foreground">Verify it to sign in with your phone as well. Include the country code, such as +91.</p>
-								{:else}
-									<div class="space-y-2" in:fade>
-										<p class="text-sm text-muted-foreground">Enter the {boxes}-digit code we texted to {profileModule.profile.phone}.</p>
-										<InputOTP.Root aria-label="{boxes}-digit code" maxlength={boxes} pattern="\d*" bind:value={otp} disabled={busy}>
-											{#snippet children({ cells })}
-												<InputOTP.Group class="gap-2">
-													{#each cells as cell}
-														<InputOTP.Slot
-															{cell}
-															class="h-12 w-11 rounded-radius border bg-background text-lg font-semibold transition-colors {cell.isActive
-																? 'border-primary ring-2 ring-ring/35'
-																: ''}"
-														/>
-													{/each}
-												</InputOTP.Group>
-											{/snippet}
-										</InputOTP.Root>
-										<div class="flex gap-3 text-sm">
-											{#if codeComplete(otp, codeLength) && !codeFilled(otp, codeLength)}
-												<!-- A 4-digit code from before six-digit codes fills only some boxes. -->
-												<button type="button" class="font-medium underline" disabled={busy} onclick={verifyPhone} in:fade>Check code</button>
-											{/if}
-											<button type="button" class="underline" disabled={busy} onclick={sendPhoneCode}>Send a new code</button>
-											<button type="button" class="underline" onclick={() => ((codeSent = false), (phoneError = ''))}>Cancel</button>
+				<form method="post" onsubmit={save} oninput={profileModule.handleDetailsChange}>
+					<fieldset class="min-w-0 space-y-8" disabled={!ready}>
+						<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+							<div class="space-y-2">
+								<Input label="First name" placeholder="Enter first name" bind:value={profileModule.profile.firstName} class="h-12" />
+							</div>
+							<div class="space-y-2">
+								<Input label="Last name" placeholder="Enter last name" bind:value={profileModule.profile.lastName} class="h-12" />
+							</div>
+							<div class="space-y-2">
+								<Input
+									id="phone"
+									name="phone"
+									label="Phone number"
+									type="phone"
+									placeholder="Enter phone number"
+									bind:value={profileModule.profile.phone}
+									class="h-12"
+								/>
+								{#if phoneProved}
+									<p class="flex items-center gap-1.5 text-sm text-success" in:fade>
+										<CheckCircle class="size-4 shrink-0" aria-hidden="true" />
+										Verified. You can sign in with this phone.
+									</p>
+								{:else if phoneSignIn && profileModule.profile.phone}
+									{#if !codeSent}
+										<Button type="button" variant="outline" size="sm" disabled={busy} onclick={sendPhoneCode}>
+											{busy ? 'Sending…' : 'Verify this phone'}
+										</Button>
+										<p class="text-xs text-muted-foreground">Verify it to sign in with your phone as well. Include the country code, such as +91.</p>
+									{:else}
+										<div class="space-y-2" in:fade>
+											<p class="text-sm text-muted-foreground">Enter the {boxes}-digit code we texted to {profileModule.profile.phone}.</p>
+											<InputOTP.Root aria-label="{boxes}-digit code" maxlength={boxes} pattern="\d*" bind:value={otp} disabled={busy}>
+												{#snippet children({ cells })}
+													<InputOTP.Group class="gap-2">
+														{#each cells as cell}
+															<InputOTP.Slot
+																{cell}
+																class="h-12 w-11 rounded-radius border bg-background text-lg font-semibold transition-colors {cell.isActive
+																	? 'border-primary ring-2 ring-ring/35'
+																	: ''}"
+															/>
+														{/each}
+													</InputOTP.Group>
+												{/snippet}
+											</InputOTP.Root>
+											<div class="flex gap-3 text-sm">
+												{#if codeComplete(otp, codeLength) && !codeFilled(otp, codeLength)}
+													<!-- A 4-digit code from before six-digit codes fills only some boxes. -->
+													<button type="button" class="font-medium underline" disabled={busy} onclick={verifyPhone} in:fade>Check code</button>
+												{/if}
+												<button type="button" class="underline" disabled={busy} onclick={sendPhoneCode}>Send a new code</button>
+												<button type="button" class="underline" onclick={() => ((codeSent = false), (phoneError = ''))}>Cancel</button>
+											</div>
 										</div>
-									</div>
+									{/if}
 								{/if}
-							{/if}
-							{#if phoneError}
-								<p class="text-sm text-destructive" role="alert">{phoneError}</p>
-							{/if}
+								{#if phoneError}
+									<p class="text-sm text-destructive" role="alert">{phoneError}</p>
+								{/if}
+							</div>
+							<div class="space-y-2">
+								<Input
+									id="email"
+									type="email"
+									name="email"
+									label="Email address"
+									bind:value={profileModule.profile.email}
+									placeholder="Enter email"
+									required={!profileModule.profile?.phoneVerified}
+									class="h-12"
+								/>
+								{#if profileModule.profile?.phoneVerified && emailSignIn}
+									<p class="text-xs text-muted-foreground">
+										To sign in with your email too, save it here, then choose "Forgot password" on the email sign-in to set a password.
+									</p>
+								{/if}
+							</div>
 						</div>
-						<div class="space-y-2">
-							<Input
-								id="email"
-								type="email"
-								name="email"
-								label="Email address"
-								bind:value={profileModule.profile.email}
-								placeholder="Enter email"
-								required={!profileModule.profile?.phoneVerified}
-								class="h-12"
-							/>
-							{#if profileModule.profile?.phoneVerified && emailSignIn}
-								<p class="text-xs text-muted-foreground">
-									To sign in with your email too, save it here, then choose "Forgot password" on the email sign-in to set a password.
-								</p>
-							{/if}
-						</div>
-					</div>
+					</fieldset>
 				</form>
 			</div>
 		</div>

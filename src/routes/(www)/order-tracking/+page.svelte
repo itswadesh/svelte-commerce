@@ -79,6 +79,12 @@
 			busy = false
 		}
 	}
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar (this page has no action: a 405).
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 <svelte:head>
@@ -488,19 +494,21 @@
 		<section class="ord-lookup mx-auto flex min-h-[60vh] w-full max-w-sm flex-col justify-center px-4 py-10">
 			<h2 class="ord-lookup__title mb-1 text-2xl font-semibold text-foreground">Track your order</h2>
 			<p class="mb-6 text-sm text-muted-foreground">Enter your order number and the email or phone you ordered with.</p>
-			<form class="flex flex-col gap-4" onsubmit={open} in:fade={{ duration: 200 }}>
-				<div class="flex flex-col gap-1.5">
-					<Label for="order-no">Order number</Label>
-					<Input id="order-no" bind:value={orderNo} placeholder="GC-000049" autocomplete="off" required />
-				</div>
-				<div class="flex flex-col gap-1.5">
-					<Label for="order-contact">Email or phone</Label>
-					<Input id="order-contact" bind:value={contact} autocomplete="email" required />
-				</div>
-				{#if error}
-					<p class="text-sm text-destructive" role="alert">{error}</p>
-				{/if}
-				<Button type="submit" class="w-full" disabled={busy}>{busy ? 'Opening…' : 'Track order'}</Button>
+			<form method="post" onsubmit={open} in:fade={{ duration: 200 }}>
+				<fieldset class="min-w-0 flex flex-col gap-4" disabled={!ready}>
+					<div class="flex flex-col gap-1.5">
+						<Label for="order-no">Order number</Label>
+						<Input id="order-no" bind:value={orderNo} placeholder="GC-000049" autocomplete="off" required />
+					</div>
+					<div class="flex flex-col gap-1.5">
+						<Label for="order-contact">Email or phone</Label>
+						<Input id="order-contact" bind:value={contact} autocomplete="email" required />
+					</div>
+					{#if error}
+						<p class="text-sm text-destructive" role="alert">{error}</p>
+					{/if}
+					<Button type="submit" class="w-full" disabled={busy}>{busy ? 'Opening…' : 'Track order'}</Button>
+				</fieldset>
 			</form>
 		</section>
 	{/if}

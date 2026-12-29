@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte'
 	import Button from '../ui/button/button.svelte'
 	import Input from '../ui/input/input.svelte'
 	import { Check } from '@lucide/svelte'
@@ -65,6 +66,12 @@
 			subscribing = false
 		}
 	}
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar, on whichever page this sits.
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 <!-- NewsletterRenderer is kept for its side effect: it prefills `email` for logged-in users. -->
@@ -90,45 +97,48 @@
 					</p>
 				{:else}
 					<form
+						method="post"
 						onsubmit={(e) => {
 							e.preventDefault()
 							handleSubscribe()
 						}}
 					>
-						<!-- A visible label, not a placeholder standing in for one. It sits above the row, not
-						     inside the input's column, so `items-start` alone lines the button up with the
-						     input. Inside the column, the button had to be pushed down by a guessed 26px,
-						     which missed the label's real height and left it 4px low. -->
-						<Label for="newsletter-email" class="sr-only sm:not-sr-only sm:mb-1.5 sm:block sm:text-xs sm:text-muted-foreground">Email address</Label>
-						<div class="flex flex-col gap-2 sm:flex-row sm:items-start">
-							<div class="w-full min-w-0 flex-1">
-								<Input
-									id="newsletter-email"
-									type="email"
-									name="email"
-									autocomplete="email"
-									placeholder={plugin?.placeholder || 'Enter your email'}
-									bind:value={email}
-									aria-invalid={fieldError ? 'true' : undefined}
-									aria-describedby={fieldError ? errorId : undefined}
-									class="h-11 w-full bg-background md:h-10 {fieldError ? 'border-destructive focus-visible:ring-destructive' : ''}"
-									required
-								/>
-								{#if fieldError}
-									<p id={errorId} class="mt-1.5 text-sm text-destructive">{fieldError}</p>
-								{/if}
+						<fieldset class="min-w-0" disabled={!ready}>
+							<!-- A visible label, not a placeholder standing in for one. It sits above the row, not
+							     inside the input's column, so `items-start` alone lines the button up with the
+							     input. Inside the column, the button had to be pushed down by a guessed 26px,
+							     which missed the label's real height and left it 4px low. -->
+							<Label for="newsletter-email" class="sr-only sm:not-sr-only sm:mb-1.5 sm:block sm:text-xs sm:text-muted-foreground">Email address</Label>
+							<div class="flex flex-col gap-2 sm:flex-row sm:items-start">
+								<div class="w-full min-w-0 flex-1">
+									<Input
+										id="newsletter-email"
+										type="email"
+										name="email"
+										autocomplete="email"
+										placeholder={plugin?.placeholder || 'Enter your email'}
+										bind:value={email}
+										aria-invalid={fieldError ? 'true' : undefined}
+										aria-describedby={fieldError ? errorId : undefined}
+										class="h-11 w-full bg-background md:h-10 {fieldError ? 'border-destructive focus-visible:ring-destructive' : ''}"
+										required
+									/>
+									{#if fieldError}
+										<p id={errorId} class="mt-1.5 text-sm text-destructive">{fieldError}</p>
+									{/if}
+								</div>
+								<Button type="submit" class="h-11 shrink-0 px-5 sm:px-8 md:h-10" disabled={subscribing || loadingForSubmitting}>
+									{#if subscribing}
+										Subscribing…
+									{:else}
+										Subscribe
+									{/if}
+								</Button>
 							</div>
-							<Button type="submit" class="h-11 shrink-0 px-5 sm:px-8 md:h-10" disabled={subscribing || loadingForSubmitting}>
-								{#if subscribing}
-									Subscribing…
-								{:else}
-									Subscribe
-								{/if}
-							</Button>
-						</div>
-						<!-- Said before the address is given, not after: the shopper is choosing marketing
-						     email by pressing Subscribe, and nothing else on the page signs them up. -->
-						<PrivacyNotice text="Get offers and news by email. Unsubscribe any time." linkLead="" class="mt-2" />
+							<!-- Said before the address is given, not after: the shopper is choosing marketing
+							     email by pressing Subscribe, and nothing else on the page signs them up. -->
+							<PrivacyNotice text="Get offers and news by email. Unsubscribe any time." linkLead="" class="mt-2" />
+						</fieldset>
 					</form>
 				{/if}
 			</div>
