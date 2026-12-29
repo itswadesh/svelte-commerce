@@ -11,6 +11,7 @@
 	import AuthButton from '$lib/components/auth/auth-button.svelte'
 	import PrivacyNotice from '$lib/components/common/privacy-notice.svelte'
 	import { onMount } from 'svelte'
+	import { takesSellerApplications } from '$lib/utils/sellers'
 
 	// Until this script runs the form has no handler: a tap on Create account submitted it the
 	// browser's way, a GET that put the password in the address bar and made no account, and what was
@@ -202,7 +203,7 @@
 			</p>
 		</div>
 
-		{#if page?.data?.store?.plugins?.isMultiVendor?.active}
+		{#if takesSellerApplications(page?.data?.store)}
 			<div class="space-y-3">
 				<div class="relative">
 					<div class="absolute inset-0 flex items-center">
