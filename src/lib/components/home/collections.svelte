@@ -4,6 +4,7 @@
 	import CarouselPrevious from '$lib/components/ui/carousel/carousel-previous.svelte'
 	import CarouselNext from '$lib/components/ui/carousel/carousel-next.svelte'
 	import { CollectionsRenderer } from '$lib/core/composables/index.js'
+	import type { CollectionRow } from '$lib/core/stores/collection.svelte.js'
 </script>
 
 <!-- Collection -->
@@ -43,7 +44,7 @@
 								class="w-full"
 							>
 								<CarouselContent class="-ml-1">
-									{#each data?.collectionvalues as prod (prod?.id)}
+									{#each (data as CollectionRow)?.collectionvalues ?? [] as prod (prod?.id)}
 										{#if prod?.products}
 											<CarouselItem class="basis-full pl-1 mobiles:basis-[48%] sm:basis-[33%] md:basis-[25%] lg:basis-[20%] xl:basis-1/6">
 												<div class="h-full">

@@ -1,12 +1,24 @@
 import { getContext, onMount, setContext } from 'svelte'
-import { collectionService, type Collection } from '$lib/core/services/index.js'
+import { collectionService } from '$lib/core/services/index.js'
+import type { Collection, Product } from '$lib/core/types'
+
+/**
+ * A collection as the engine returns it. The connector's Collection type lists only the stored
+ * columns; the list endpoint also sends the display fields and the nested products.
+ */
+export type CollectionRow = Collection & {
+  rank?: string
+  subTitle?: string
+  img?: string
+  collectionvalues?: { id: string; products?: Product }[]
+}
 
 class CollectionState {
   static instance: CollectionState | null = null
 
   loading = $state(false)
   count = $state(0)
-  collections: Collection[] | null = $state(null)
+  collections: CollectionRow[] | null = $state(null)
 
   setState = async () => {
     try {

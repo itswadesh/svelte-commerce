@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { productService, type Product } from '$lib/core/services/index.js'
+	import { productService } from '$lib/core/services/index.js'
+	import type { Product } from '$lib/core/types'
 	import { onMount } from 'svelte'
 	import { Skeleton } from '$lib/components/ui/skeleton/index.js'
 	import { Button } from '$lib/components/ui/button/index.js'

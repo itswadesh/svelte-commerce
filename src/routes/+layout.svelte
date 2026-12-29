@@ -351,7 +351,9 @@
 		const cdn = data?.store?.plugins?.imageCdn
 		if (!cdn?.active) return ''
 		try {
-			return new URL(cdn.url || data?.store?.logo || data?.store?.favicon).origin
+			const source = cdn.url || data?.store?.logo || data?.store?.favicon
+			if (!source) return ''
+			return new URL(String(source)).origin
 		} catch {
 			return ''
 		}
