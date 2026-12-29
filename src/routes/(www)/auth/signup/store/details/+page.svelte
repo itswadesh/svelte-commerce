@@ -95,6 +95,12 @@
 			isLoading = false
 		}
 	}
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar (this page has no action: a 405).
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 <svelte:head>
@@ -154,73 +160,75 @@
 				<p class="text-muted-foreground">Fill in your information to create your store</p>
 			</div>
 
-			<form class="space-y-4" on:submit={handleSubmit} aria-label="Store details form">
-				<div class="grid grid-cols-2 gap-4">
+			<form method="post" on:submit={handleSubmit} aria-label="Store details form">
+				<fieldset class="min-w-0 space-y-4" disabled={!ready}>
+					<div class="grid grid-cols-2 gap-4">
+						<Textbox
+							name="firstName"
+							bind:value={firstName}
+							placeholder="John"
+							schema={schemas.firstName}
+							label="First name"
+							required
+							aria-label="First name"
+							autocomplete="given-name"
+						/>
+						<Textbox
+							name="lastName"
+							bind:value={lastName}
+							placeholder="Doe"
+							schema={schemas.lastName}
+							label="Last name"
+							required
+							aria-label="Last name"
+							autocomplete="family-name"
+						/>
+					</div>
+
 					<Textbox
-						name="firstName"
-						bind:value={firstName}
-						placeholder="John"
-						schema={schemas.firstName}
-						label="First name"
+						name="phone"
+						type="tel"
+						bind:value={phone}
+						placeholder="+1234567890"
+						schema={schemas.phone}
+						label="Phone number"
 						required
-						aria-label="First name"
-						autocomplete="given-name"
+						aria-label="Phone number"
+						autocomplete="tel"
 					/>
+
 					<Textbox
-						name="lastName"
-						bind:value={lastName}
-						placeholder="Doe"
-						schema={schemas.lastName}
-						label="Last name"
+						name="password"
+						type="password"
+						bind:value={password}
+						placeholder="••••••••"
+						schema={schemas.password}
+						label="Password"
 						required
-						aria-label="Last name"
-						autocomplete="family-name"
+						aria-label="Password"
+						autocomplete="new-password"
 					/>
-				</div>
 
-				<Textbox
-					name="phone"
-					type="tel"
-					bind:value={phone}
-					placeholder="+1234567890"
-					schema={schemas.phone}
-					label="Phone number"
-					required
-					aria-label="Phone number"
-					autocomplete="tel"
-				/>
+					<Textbox
+						name="confirmPassword"
+						type="password"
+						bind:value={confirmPassword}
+						placeholder="••••••••"
+						schema={schemas.confirmPassword}
+						label="Confirm password"
+						required
+						aria-label="Confirm password"
+						autocomplete="new-password"
+					/>
 
-				<Textbox
-					name="password"
-					type="password"
-					bind:value={password}
-					placeholder="••••••••"
-					schema={schemas.password}
-					label="Password"
-					required
-					aria-label="Password"
-					autocomplete="new-password"
-				/>
-
-				<Textbox
-					name="confirmPassword"
-					type="password"
-					bind:value={confirmPassword}
-					placeholder="••••••••"
-					schema={schemas.confirmPassword}
-					label="Confirm password"
-					required
-					aria-label="Confirm password"
-					autocomplete="new-password"
-				/>
-
-				<Button type="submit" class="w-full" disabled={isLoading} aria-label={isLoading ? 'Creating store...' : 'Create store'}>
-					{#if isLoading}
-						<LoaderIcon class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-						<span class="sr-only">Creating store...</span>
-					{/if}
-					{isLoading ? 'Creating store...' : 'Create store'}
-				</Button>
+					<Button type="submit" class="w-full" disabled={isLoading} aria-label={isLoading ? 'Creating store...' : 'Create store'}>
+						{#if isLoading}
+							<LoaderIcon class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+							<span class="sr-only">Creating store...</span>
+						{/if}
+						{isLoading ? 'Creating store...' : 'Create store'}
+					</Button>
+				</fieldset>
 			</form>
 
 			<div class="text-center">

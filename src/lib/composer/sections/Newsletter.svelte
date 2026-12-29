@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte'
 	import { Check, Loader } from '@lucide/svelte'
 	import Paragraphs from '../Paragraphs.svelte'
 	import { text, type ComposerSection } from '../helpers.js'
@@ -45,6 +46,12 @@
 			message = (err as { message?: string } | null)?.message || "That didn't go through. Try again."
 		}
 	}
+
+	// Until this script runs the form has no handler and the browser would submit it itself, and
+	// what was typed is wiped when the page wakes up: the fields stay off until then. method="post"
+	// keeps a submit that slips through out of the address bar, on whichever page this sits.
+	let ready = $state(false)
+	onMount(() => (ready = true))
 </script>
 
 <section class="cmp-band">
@@ -55,25 +62,27 @@
 			{#if status === 'done'}
 				<p class="cmp-news__done" role="status"><Check aria-hidden="true" />{thanks}</p>
 			{:else}
-				<form class="cmp-news__form" onsubmit={submit}>
-					<label class="sr-only" for={fieldId}>Email address</label>
-					<input
-						id={fieldId}
-						class="cmp-news__input"
-						type="email"
-						name="email"
-						autocomplete="email"
-						inputmode="email"
-						placeholder="Email address"
-						required
-						bind:value={email}
-						aria-invalid={status === 'error' ? 'true' : undefined}
-						aria-describedby={status === 'error' ? `${fieldId}-error` : undefined}
-					/>
-					<button class="cmp-news__button" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>
-						{#if status === 'sending'}<Loader class="cmp-news__spin" aria-hidden="true" />{/if}
-						{button}
-					</button>
+				<form method="post" onsubmit={submit}>
+					<fieldset class="min-w-0 cmp-news__form" disabled={!ready}>
+						<label class="sr-only" for={fieldId}>Email address</label>
+						<input
+							id={fieldId}
+							class="cmp-news__input"
+							type="email"
+							name="email"
+							autocomplete="email"
+							inputmode="email"
+							placeholder="Email address"
+							required
+							bind:value={email}
+							aria-invalid={status === 'error' ? 'true' : undefined}
+							aria-describedby={status === 'error' ? `${fieldId}-error` : undefined}
+						/>
+						<button class="cmp-news__button" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>
+							{#if status === 'sending'}<Loader class="cmp-news__spin" aria-hidden="true" />{/if}
+							{button}
+						</button>
+					</fieldset>
 				</form>
 				<p id="{fieldId}-error" class="cmp-news__error" aria-live="polite">{status === 'error' ? message : ''}</p>
 			{/if}
