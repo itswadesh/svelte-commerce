@@ -4,6 +4,7 @@
 	import { AddressListModule } from '$lib/core/composables/index.js'
 	import { LoaderCircle, PencilIcon as PencilSimple, Plus, Trash2 } from '@lucide/svelte'
 	import { uniqueById } from '$lib/saved-addresses'
+	import type { Address, Cart } from '$lib/core/types'
 
 	let {
 		show = $bindable(),
@@ -23,6 +24,9 @@
 		ondelete?: (address: any) => void
 	} = $props()
 	const addressState = new AddressListModule({ paginateAddress, onaddnew, onedit, onselect })
+	// The engine answers the cart with its shipping address inline; the connector's Cart type lists
+	// only the id.
+	const shippingAddressId = $derived((addressState.cartState?.cart as (Cart & { shippingAddress?: Address }) | undefined)?.shippingAddress?.id)
 </script>
 
 <Dialog bind:open={show}>
@@ -56,7 +60,7 @@
 							<Button
 								type="button"
 								variant="ghost"
-								disabled={addressState.cartState?.cart?.shippingAddress?.id === address.id}
+								disabled={shippingAddressId === address.id}
 								onclick={() => ondelete?.(address)}
 								class="w-fit opacity-0 group-hover:opacity-100"
 							>

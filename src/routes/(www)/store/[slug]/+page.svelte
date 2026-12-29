@@ -8,10 +8,13 @@
 	import { goto } from '$app/navigation'
 	import Pagination from '$lib/components/common/pagination.svelte'
 	import SellerRatings from '$lib/components/vendor/seller-ratings.svelte'
-	import type { Feedback, PaginatedResponse } from '$lib/core/types'
+	import type { Feedback, PaginatedResponse, Product as ProductType } from '$lib/core/types'
+
+	// What the vendor's product list adds to each product, beyond the connector's Product.
+	type VendorProduct = ProductType & { vendor?: unknown; designable?: boolean }
 
 	let productsCount = $state(0)
-	let products = $state({})
+	let products = $state<Partial<PaginatedResponse<VendorProduct>>>({})
 	let loading = $state(true)
 	let reviews = $state<PaginatedResponse<Feedback> | Feedback[]>([])
 	let loadingReviews = $state(true)
@@ -223,7 +226,7 @@
 		</div> -->
 
 		<div class="mb-5 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-			{#if products?.data?.length > 0}
+			{#if (products.data?.length ?? 0) > 0}
 				{#each products?.data as p}
 					<Product
 						product={{
@@ -243,7 +246,7 @@
 			{/if}
 		</div>
 
-		<Pagination noOfPage={products.noOfPage} />
+		<Pagination noOfPage={products.noOfPage ?? 0} />
 	{/if}
 </div>
 

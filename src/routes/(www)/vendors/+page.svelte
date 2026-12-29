@@ -44,7 +44,7 @@
 
 		<div class="block md:hidden">
 			<MobileFilter
-				bind:selectedSort
+				{selectedSort}
 				onSortChange={(value: string) => {
 					selectedSort = value
 					selectSort(value)
