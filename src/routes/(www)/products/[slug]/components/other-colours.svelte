@@ -26,7 +26,7 @@
 			{#if current?.label}<span class="edp-opt-value font-semibold text-foreground">{current.label}</span>{/if}
 		</h2>
 		<!-- One line that scrolls sideways when long, never wrapping into a block or widening a phone. -->
-		<ul class="oc-row -mx-1 flex gap-2 overflow-x-auto p-1" aria-label="Other colours">
+		<ul class="oc-row relative -mx-1 flex gap-2 overflow-x-auto p-1" aria-label="Other colours">
 			{#each swatches as s (s.id)}
 				{@const self = s.id === selfId}
 				<li class="shrink-0">
