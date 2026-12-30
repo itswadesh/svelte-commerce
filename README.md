@@ -2,6 +2,8 @@
 <h2>Svelte Commerce</h2>
 <h3>The production-ready open-source headless commerce storefront</h3>
 
+[![Featured on PickOpenSource](https://pickopensource.com/api/badge/svelte-commerce)](https://pickopensource.com/project/svelte-commerce)
+
 **[Website](https://kitcommerce.store/svelte-commerce/)** ·
 **[Running in production](https://arialshop.com)** ·
 **[Backends](https://kitcommerce.store/svelte-commerce/backends/)** ·
