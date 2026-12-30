@@ -173,6 +173,61 @@ describe('points at checkout', () => {
 		expect(screen.queryByTestId('use-points')).toBeNull()
 	})
 
+	// The balance could not be read, so the points the shopper had chosen came off. Say so.
+	const lose = () => {
+		cartState.cart = { id: 'cart_1', points: 250 }
+		updateCart2.mockResolvedValue({ id: 'cart_1', points: null })
+		rewardPoints.mockRejectedValueOnce(new Error('offline'))
+	}
+
+	it('says the chosen points were not used, and offers them again without applying them', async () => {
+		lose()
+		rewardPoints.mockResolvedValue(acct())
+		render(PointsChoice)
+		expect(await screen.findByRole('alert')).toHaveTextContent(
+			'Your reward points could not be used this time. They are still yours, and the total shown is without them.'
+		)
+		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+		expect(await screen.findByTestId('use-points')).not.toBeChecked()
+		expect(screen.getByTestId('use-points')).toHaveFocus()
+		expect(screen.queryByTestId('points-lost')).toBeNull()
+		expect(updateCart2.mock.calls).toEqual([[{ cartId: 'cart_1', points: 0 }]])
+	})
+
+	it('keeps saying so while the balance still cannot be read', async () => {
+		lose()
+		rewardPoints.mockRejectedValue(new Error('offline'))
+		render(PointsChoice)
+		const first = await screen.findByRole('alert')
+		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+		// Put in afresh, so a screen reader hears it again.
+		await waitFor(() => expect(screen.getByRole('alert')).not.toBe(first))
+		expect(rewardPoints).toHaveBeenCalledTimes(2)
+		expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled()
+	})
+
+	it('waits to say the total is without points until the quote shown has none', async () => {
+		lose()
+		const view = render(PointsChoice, { quoted: { used: 100, amount: 100 } })
+		await waitFor(() => expect(cartState.cart.points).toBeNull())
+		await new Promise((r) => setTimeout(r, 0))
+		expect(screen.queryByTestId('points-lost')).toBeNull()
+		await view.rerender({ quoted: null })
+		expect(await screen.findByTestId('points-lost')).toBeInTheDocument()
+	})
+
+	it('says nothing when no points were taken off', async () => {
+		rewardPoints.mockRejectedValue(new Error('offline'))
+		render(PointsChoice)
+		await waitFor(() => expect(rewardPoints).toHaveBeenCalled())
+		cartState.cart = { id: 'cart_1', points: 250 }
+		updateCart2.mockRejectedValue(new Error('offline'))
+		render(PointsChoice)
+		await waitFor(() => expect(updateCart2).toHaveBeenCalled())
+		await new Promise((r) => setTimeout(r, 0))
+		expect(screen.queryByTestId('points-lost')).toBeNull()
+	})
+
 	it('waits for the bag on a fresh page, which loads after checkout mounts', async () => {
 		rewardPoints.mockResolvedValue(acct({ balance: 0 }))
 		updateCart2.mockResolvedValue({ id: 'cart_1', points: null })

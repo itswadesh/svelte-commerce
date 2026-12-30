@@ -4,7 +4,7 @@
 	// The engine decides how many it takes (no more than the balance or the store's share of the
 	// order) and what they pay, so the price summary shows its figures, never a sum made here. A
 	// store's minimum it cannot meet is refused up front, with the engine's own sentence.
-	import { onMount } from 'svelte'
+	import { onMount, tick } from 'svelte'
 	import { page } from '$app/state'
 	import { getCartState, getUserState } from '$lib/core/stores/index.js'
 	import { cartService, checkoutService, userService } from '$lib/core/services/index.js'
@@ -21,19 +21,41 @@
 	let acct = $state<PointsAccount | null>(null)
 	let saving = $state(false)
 	let refused = $state('')
+	// The shopper's chosen points came off because the balance could not be read.
+	let lost = $state(false)
+	let retrying = $state(false)
+	let tries = $state(0)
+	let box = $state<HTMLInputElement>()
 	const checked = $derived(Number((cartState?.cart as any)?.points) > 0)
 	const currency = $derived(acct?.currency || page.data?.store?.currency?.code)
 
-	onMount(async () => {
-		if (userState?.user && page.data?.store?.plugins?.rewardPoints?.active) {
-			try {
-				acct = (await pointsReader(userService)?.({ limit: 1 })) ?? null
-			} catch {
-				// No balance read is no offer; checkout goes on without it.
-			}
+	// False when the balance could not be read, which is no offer; checkout goes on without it.
+	async function read() {
+		try {
+			acct = (await pointsReader(userService)?.({ limit: 1 })) ?? null
+			return true
+		} catch {
+			return false
 		}
-		if (!pointsSpendable(acct)) await dropUnspendable()
+	}
+
+	onMount(async () => {
+		const unread = !!userState?.user && !!page.data?.store?.plugins?.rewardPoints?.active && !(await read())
+		if (!pointsSpendable(acct)) lost = (await dropUnspendable()) && unread
 	})
+
+	// Only reads: what comes back is offered unticked, for the shopper to choose again.
+	async function retry() {
+		if (retrying) return
+		retrying = true
+		if (await read()) {
+			lost = false
+			await tick()
+			box?.focus()
+		}
+		tries++
+		retrying = false
+	}
 
 	// Points ticked on an earlier visit that cannot be spent now (the balance went elsewhere or ran
 	// out, the store switched them off, the shopper signed out) make the engine refuse every quote,
@@ -43,10 +65,14 @@
 		try {
 			await cartState?.hasLoaded
 			const cartId = cartState?.cart?.id
-			if (cartState && cartId && Number((cartState.cart as any)?.points) > 0) cartState.cart = await save(cartId, 0)
+			if (cartState && cartId && Number((cartState.cart as any)?.points) > 0) {
+				cartState.cart = await save(cartId, 0)
+				return true
+			}
 		} catch {
 			// The quote's refusal stays on screen with its reason, as before.
 		}
+		return false
 	}
 
 	// The engine's refusal reads as a sentence: "At least 100 points must be spent at once; …".
@@ -98,6 +124,7 @@
 		>
 			<input
 				type="checkbox"
+				bind:this={box}
 				class="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]"
 				{checked}
 				disabled={saving}
@@ -122,5 +149,23 @@
 		{#if refused}
 			<p class="text-sm text-destructive" role="alert" transition:slide data-testid="points-refused">{refused}</p>
 		{/if}
+	</div>
+{:else if lost && !quoted?.used}
+	<!-- Held back while the quote on screen still has the points in it, so "without them" is true. -->
+	<div class="rounded-lg border border-border bg-background p-3 text-sm sm:p-4" transition:slide data-testid="points-lost">
+		{#key tries}
+			<p class="text-foreground" role="alert" in:fade>
+				Your reward points could not be used this time. They are still yours, and the total shown is without them.
+			</p>
+		{/key}
+		<button
+			type="button"
+			class="motion-press mt-1 flex min-h-11 items-center gap-2 rounded-md font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+			disabled={retrying}
+			onclick={retry}
+		>
+			Try again
+			{#if retrying}<Spinner label="Reading your points" />{/if}
+		</button>
 	</div>
 {/if}
