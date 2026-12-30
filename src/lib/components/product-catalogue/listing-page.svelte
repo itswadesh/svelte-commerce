@@ -97,7 +97,7 @@
 			<!-- Active filters. The row itself scrolls on a phone rather than the page, so a long
 			     set of chips can never introduce horizontal overflow. -->
 			{#if appliedFilters.length}
-				<div class="ed-plp__chips -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-none" aria-label="Active filters">
+				<div class="ed-plp__chips relative -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-none" aria-label="Active filters">
 					{#each appliedFilters as filter (filter.key + (filter.value ?? ''))}
 						<a
 							href={urlWithoutFilter(page.url, filter)}

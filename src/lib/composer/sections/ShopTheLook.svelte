@@ -171,6 +171,8 @@
 
 	/* A phone: one look at a time, the next peeking in so the strip reads as one to swipe. */
 	.stl__list {
+		/* Holds its hidden labels: unpositioned, they escape the scroll clip and widen the page. */
+		position: relative;
 		display: grid;
 		grid-auto-flow: column;
 		grid-auto-columns: 84%;
