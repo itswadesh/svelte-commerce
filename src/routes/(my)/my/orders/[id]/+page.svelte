@@ -3,6 +3,7 @@
 	import LinePack from '$lib/components/cart/line-pack.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
+	import LineDesign from '$lib/customizer/line-design.svelte'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
 	import { giftWrapLabel } from '$lib/utils/gift-wrap'
 	import Button from '$lib/components/ui/button/button.svelte'
@@ -159,7 +160,7 @@
 																	{item.title}
 																</h4>
 															</a>
-															{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+															<LineDesign line={item} currencyCode={page?.data?.store?.currency?.code} />
 															<LinePack line={item} class="mt-1" />
 															<div class="mt-2 flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
 																<span class="flex items-center gap-1.5">

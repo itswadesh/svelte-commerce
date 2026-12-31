@@ -19,6 +19,7 @@ import {
 import { checkEngraving, countChars, textProblem } from './engraving'
 import { previewView, renderEngraving, renderPng, type Pictures } from './draw'
 import { MAX_UPLOAD_BYTES, saveDesign, ShopperError, upload, type DesignSave, type DocumentV2, type FileRef, type SavedDesign } from './service'
+import { rememberDesign, type DesignPicture, type EngravingView } from './line-design'
 
 const MAX_TEXT = 200
 
@@ -101,6 +102,7 @@ export async function savePrint(setup: CustomizerSetup, draft: Draft, variantId:
 	const sides = setup.version === 1 ? setup.sides.slice(0, 1).filter((s) => draft.sides[s.key] && !isEmpty(draft.sides[s.key])) : usedSides(setup, draft)
 	if (!sides.length) throw new ShopperError('Add something to your design first.')
 	const files: Record<string, { preview: string; print: string }> = {}
+	const shown: DesignPicture[] = []
 	for (const side of sides) {
 		const doc = draft.sides[side.key]
 		if (doc.layers.some((l) => l.type === 'image' && !pictures.photos.has(l.upload_id))) throw new ShopperError(MISSING_PHOTO)
@@ -111,8 +113,11 @@ export async function savePrint(setup: CustomizerSetup, draft: Draft, variantId:
 		const preview = await upload(previewPng, `${side.key}-preview.png`)
 		const print = await upload(printPng, `${side.key}-print.png`, setup.version === 2 ? side.printSize.dpi : undefined)
 		files[side.key] = { preview: preview.uploadId, print: print.uploadId }
+		shown.push({ key: side.key, label: side.label, previewUrl: preview.url })
 	}
-	return saveDesign(printSave(setup, draft, variantId, files))
+	const saved = await saveDesign(printSave(setup, draft, variantId, files))
+	rememberDesign(saved.designId, { kind: 'print', sides: shown, engravings: [] })
+	return saved
 }
 
 export { TOO_LARGE }
@@ -145,15 +150,20 @@ export function engravingSave(setup: CustomizerSetup, variantId: string, e: Engr
 export async function saveEngraving(setup: CustomizerSetup, variantId: string, e: Engraving, photos: Map<string, CanvasImageSource>): Promise<SavedDesign> {
 	const { document, positions } = engravingDocument(setup, e)
 	const previews: Record<string, string> = {}
+	const shown: EngravingView[] = []
 	for (const p of positions) {
 		const photo = photos.get(p.photo.url)
 		if (!photo) throw new ShopperError('The picture of this piece did not finish loading. Please try again.')
 		const family = (p.fonts.find((f) => f.key === document.engravings.find((x) => x.position === p.key)?.font) ?? p.fonts[0]).family
 		const lines = document.engravings.find((x) => x.position === p.key)!.lines
 		const blob = await renderEngraving(p, lines, family, photo)
-		previews[p.key] = (await upload(blob, `${p.key}-preview.jpg`)).uploadId
+		const sent = await upload(blob, `${p.key}-preview.jpg`)
+		previews[p.key] = sent.uploadId
+		shown.push({ key: p.key, label: p.label, previewUrl: sent.url, lines: lines.filter(Boolean), font: family })
 	}
-	return saveDesign(engravingSave(setup, variantId, e, previews))
+	const saved = await saveDesign(engravingSave(setup, variantId, e, previews))
+	rememberDesign(saved.designId, { kind: 'engrave', sides: [], engravings: shown })
+	return saved
 }
 
 export type Fit = { zoom: number; dx: number; dy: number }

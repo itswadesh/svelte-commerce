@@ -6,6 +6,7 @@
 	import { AlertCircle, CheckCircle2, Clock, MapPin, Package, Truck, ArrowRight, Mail, Calendar, SearchX, MessageCircle, CalendarClock } from '@lucide/svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
+	import LineDesign from '$lib/customizer/line-design.svelte'
 	import { getUserState, getCartState } from '$lib/core/stores/index.js'
 	import { onMount, untrack } from 'svelte'
 	import { page } from '$app/state'
@@ -331,7 +332,7 @@
 										<p class="mt-1 text-sm text-muted-foreground">
 											{formatPrice(item.price, currencyCode)} × {item.qty}
 										</p>
-										{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+										<LineDesign line={item} {currencyCode} />
 										{#if item.variantTitle}
 											<p class="mt-1 text-xs text-muted-foreground">{item.variantTitle}</p>
 										{/if}
