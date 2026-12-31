@@ -93,7 +93,7 @@ export const OUTCOME_COPY: Record<OrderOutcome, { title: string; heading: string
 	upi: {
 		title: 'Order placed',
 		heading: 'Pay by UPI to complete your order',
-		body: 'Your order is placed. Pay with any UPI app, then enter the 12-digit UPI reference so the store can confirm your payment.'
+		body: 'Your order is placed. Pay the store from your UPI app, then enter the 12-digit UPI reference so the store can confirm your payment.'
 	},
 	received: {
 		title: 'Order received',
