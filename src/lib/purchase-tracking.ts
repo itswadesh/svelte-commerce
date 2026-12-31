@@ -10,6 +10,7 @@
 import { fireGTagEvent } from '$lib/core/utils/index.js'
 import { klaviyoIdentify, klaviyoTrackPlacedOrder } from '$lib/klaviyo'
 import { deferMetaPurchase } from '$lib/ad-tags'
+import { orderOutcome } from '$lib/checkout/order-outcome'
 
 type AnyRec = Record<string, any>
 
@@ -69,7 +70,10 @@ export function trackOrderPlaced(orders: AnyRec[], currency?: string): void {
 
 	// The engine tells Meta about a deferred sale on delivery (GoCommerce D493), so the pixel must not
 	// count it now; GA4, Ads and the other pixels still do.
-	if (orders.some((o) => o?.metaPurchaseDeferred === true)) deferMetaPurchase(purchase.orderNo)
+	// A manual "Pay by UPI" order (D277) is placed before the shopper's UPI app has paid, and the app may
+	// decline it. The engine tells Meta once the owner marks it paid, so the pixel waits for that too.
+	// GA4 and the other pixels keep counting the placed order, as they do for deferred COD.
+	if (orders.some((o) => o?.metaPurchaseDeferred === true || orderOutcome(o) === 'upi')) deferMetaPurchase(purchase.orderNo)
 
 	fireGTagEvent('purchase', purchase)
 
