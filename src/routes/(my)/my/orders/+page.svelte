@@ -4,6 +4,7 @@
 	import { Button } from '$lib/components/ui/button'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
+	import LineDesign from '$lib/customizer/line-design.svelte'
 	import {
 		ChevronRight,
 		ShoppingBag,
@@ -217,6 +218,7 @@
 															{item.title || '_'}
 														</a>
 													</h3>
+													<LineDesign line={item} currencyCode={page?.data?.store?.currency?.code} />
 													<LinePack line={item} class="mt-1" />
 													<div class="mt-2 flex items-center gap-4 text-xs font-bold text-muted-foreground">
 														<span class="flex items-center gap-1.5">

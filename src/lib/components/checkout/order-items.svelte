@@ -6,6 +6,7 @@
 	import { appendOneTimeCartId } from '$lib/core/utils/index.js'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
+	import LineDesign from '$lib/customizer/line-design.svelte'
 	import { giftWrapLabel } from '$lib/utils/gift-wrap'
 
 	// The items being bought, as the review step and the one-page checkout (GoCommerce D328) list them.
@@ -37,7 +38,7 @@
 				<div class="flex min-w-0 flex-1 flex-col justify-between py-1">
 					<div>
 						<p class="line-clamp-2 font-medium text-foreground">{item.title}</p>
-						{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+						<LineDesign line={item} {currencyCode} />
 						<!-- Two sizes of the same product are otherwise two identical rows here (UX-315). -->
 						{#if item.variantTitle}
 							<p class="text-xs text-muted-foreground">{item.variantTitle}</p>

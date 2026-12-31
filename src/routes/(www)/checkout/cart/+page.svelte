@@ -17,6 +17,7 @@
 	import PriceSummary from '$lib/components/checkout/price-summary.svelte'
 	import LazyImg from '$lib/core/components/image/lazy-img.svelte'
 	import { linePicture } from '$lib/customizer/line'
+	import LineDesign from '$lib/customizer/line-design.svelte'
 	import { tweened } from 'svelte/motion'
 	import { cubicOut } from 'svelte/easing'
 	import CheckoutButton from '$lib/components/buttons/checkout-button.svelte'
@@ -461,7 +462,7 @@
 												<a href={productHref(item.slug)} class="block">
 													<h3 class="line-clamp-2 text-sm font-medium text-foreground sm:text-base">{item.title}</h3>
 												</a>
-												{#if picture.designed}<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>{/if}
+												<LineDesign line={item} {currencyCode} />
 												<LinePack line={item} class="mt-0.5" />
 												{#if lineMinLabel(item)}<p class="mt-0.5 text-xs text-muted-foreground">{lineMinLabel(item)}</p>{/if}
 
