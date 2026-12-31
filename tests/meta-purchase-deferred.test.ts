@@ -37,3 +37,27 @@ describe('Meta Purchase deferred to delivery', () => {
 		expect(heard('GC-PAID-2')).toEqual(['meta track Purchase', 'tiktok track Purchase', 'ga4 event purchase'])
 	})
 })
+
+describe('Meta Purchase waits for a manual UPI payment (D277)', () => {
+	const upi = (orderNo: string, paymentStatus: string) => order(orderNo, { paymentMethod: 'upi', paymentStatus })
+	const noMeta = ['tiktok track Purchase', 'ga4 event purchase']
+	const all = ['meta track Purchase', ...noMeta]
+
+	it('holds back Meta while the UPI payment is pending, GA4 still counts the order', () => {
+		trackOrderPlaced([upi('GC-UPI-1', 'pending')], 'INR')
+		expect(heard('GC-UPI-1')).toEqual(noMeta)
+	})
+
+	it('fires Meta once the UPI order is paid', () => {
+		trackOrderPlaced([upi('GC-UPI-2', 'paid')], 'INR')
+		expect(heard('GC-UPI-2')).toEqual(all)
+	})
+
+	it('leaves COD, pay-at-shop, whatsapp and gateway-paid orders alone', () => {
+		trackOrderPlaced([order('GC-COD-3', { paymentMethod: 'cod', paymentStatus: 'pending' })], 'INR')
+		trackOrderPlaced([order('GC-SHOP-4', { paymentMethod: 'pay_at_shop', paymentStatus: 'pending' })], 'INR')
+		trackOrderPlaced([order('GC-WA-5', { paymentMethod: 'whatsapp', paymentStatus: 'pending' })], 'INR')
+		trackOrderPlaced([order('GC-CF-6', { paymentMethod: 'cashfree', paymentStatus: 'paid' })], 'INR')
+		for (const n of ['GC-COD-3', 'GC-SHOP-4', 'GC-WA-5', 'GC-CF-6']) expect(heard(n)).toEqual(all)
+	})
+})
