@@ -1,20 +1,27 @@
 import { FONTS, googleFamily } from '$lib/composer/theme-tokens'
 import { sameOriginFontsHref } from '$lib/fonts'
-import { printPixels, type CustomizerSetup, type DesignDocument, type TextLayer } from './document'
+import { allFonts, normaliseSetup, printPixels, type Charge, type CustomizerSetup, type DesignDocument, type Font, type TextLayer } from './document'
 import { FONT_WEIGHT, fontOf } from './draw'
 
-export type Upload = { uploadId: string; url: string; width: number; height: number }
+export type Upload = { uploadId: string; url: string; width: number; height: number; dpi?: number | null }
+
+export type FileRef = { side: string; uploadId: string }
+
+/** A version 2 document (D630): the sides the shopper put anything on, or the engraved positions. */
+export type DocumentV2 =
+	| { version: 2; template_id?: string; sides: { key: string; background: string | null; layers: DesignDocument['layers'] }[] }
+	| { version: 2; engravings: { position: string; lines: string[]; font: string }[] }
+
+export type DesignSave =
+	| { productId: string; variantId: string; previewUploadId: string; printUploadId: string; document: DesignDocument }
+	| { productId: string; variantId: string; document: DocumentV2; prints: FileRef[]; previews: FileRef[] }
+
+export type SavedDesign = { designId: string; previewUrl: string; charge?: Charge }
 
 type CustomizerService = {
-	setup?: (productId: string) => Promise<CustomizerSetup | null>
-	upload?: (file: Blob, filename?: string) => Promise<Upload>
-	saveDesign?: (design: {
-		productId: string
-		variantId: string
-		previewUploadId: string
-		printUploadId: string
-		document: DesignDocument
-	}) => Promise<{ designId: string; previewUrl: string }>
+	setup?: (productId: string) => Promise<Parameters<typeof normaliseSetup>[0] | null>
+	upload?: (file: Blob, filename?: string, options?: { dpi?: number }) => Promise<Upload>
+	saveDesign?: (design: DesignSave) => Promise<SavedDesign>
 }
 
 const customizer = (services: object) => Reflect.get(services, 'customizerService') as CustomizerService | undefined
@@ -23,7 +30,12 @@ export async function loadSetup(services: object, productId: string | number | u
 	const svc = customizer(services)
 	if (!productId || !svc?.setup || !svc.upload || !svc.saveDesign) return null
 	try {
-		return (await svc.setup(String(productId))) ?? null
+		const raw = await svc.setup(String(productId))
+		if (!raw) return null
+		const setup = normaliseSetup(raw)
+		// A shape this editor cannot draw is a product page without the editor, not a broken one.
+		if (setup.mode === 'print' ? !setup.sides.length : !setup.positions.length) return null
+		return setup
 	} catch {
 		return null
 	}
@@ -34,21 +46,29 @@ async function service(): Promise<Required<CustomizerService>> {
 	return customizer(services as object) as Required<CustomizerService>
 }
 
-export async function upload(file: Blob, filename?: string): Promise<Upload> {
-	return (await service()).upload(file, filename)
+/** A photo or a preview; with `dpi`, a print file, which the engine stamps with that resolution. */
+export async function upload(file: Blob, filename?: string, dpi?: number): Promise<Upload> {
+	const svc = await service()
+	return dpi ? svc.upload(file, filename, { dpi }) : svc.upload(file, filename)
 }
 
-export async function saveDesign(design: Parameters<Required<CustomizerService>['saveDesign']>[0]) {
+export async function saveDesign(design: DesignSave): Promise<SavedDesign> {
 	return (await service()).saveDesign(design)
 }
 
 export class ShopperError extends Error {}
 
+/** The engine's engraving refusals are written for the shopper (they name the line and the character). */
+const SAID_AS_IS = new Set(['engraving_too_long', 'engraving_character', 'engraving_empty'])
+
 export function shopperMessage(err: unknown, fallback: string, tooLarge = fallback): string {
 	if (err instanceof ShopperError) return err.message
-	const status = (err as { status?: unknown } | null)?.status
-	if (status === 413) return tooLarge
-	if (status === 429) return 'Too many tries in the last hour. Please wait a while and try again.'
+	const e = err as { status?: unknown; code?: unknown; message?: unknown } | null
+	if (typeof e?.code === 'string' && SAID_AS_IS.has(e.code) && typeof e.message === 'string' && e.message) return e.message
+	if (e?.code === 'design_charge_currency') return 'This design can be bought in the store’s own currency only. Switch the currency back and try again.'
+	if (e?.status === 413) return tooLarge
+	if (e?.status === 429) return 'Too many tries in the last hour. Please wait a while and try again.'
+	if (e?.status === 503) return 'The store is busy right now. Please try again in a moment.'
 	return fallback
 }
 
@@ -56,9 +76,10 @@ export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 const MAX_PHOTO_PIXELS = 12_000_000
 const UNREADABLE = 'This photo cannot be opened here. Choose a JPEG or PNG photo.'
 
-export const photoCap = (setup: CustomizerSetup) => {
-	const px = printPixels(setup.printSize)
-	return 2 * Math.max(px.width, px.height)
+/** Twice the largest print the setup makes: more pixels than that never reach paper. */
+export const photoCap = (setup: Pick<CustomizerSetup, 'sides'>) => {
+	const largest = Math.max(1000, ...setup.sides.map((s) => Math.max(s.printPx.width, s.printPx.height, ...Object.values(printPixels(s.printSize)))))
+	return 2 * largest
 }
 
 /**
@@ -111,11 +132,19 @@ function hasTransparency(ctx: CanvasRenderingContext2D, width: number, height: n
 
 const loadedFonts = new Set<string>()
 
+/**
+ * A theme font loads as the theme loads it; a print font (D630) by its family, at the one weight
+ * every face is drawn at.
+ */
+export const googleFamilyOf = (f: Font) =>
+	f.source !== 'print' && Object.hasOwn(FONTS, f.key) ? googleFamily(FONTS[f.key]) : `${f.family.replaceAll(' ', '+')}:wght@${FONT_WEIGHT}`
+
 /** A canvas draws words in a fallback face until the font has arrived, and would print them so. */
-export async function loadFonts(setup: CustomizerSetup): Promise<void> {
-	const google = setup.fonts
-		.filter((f) => Object.hasOwn(FONTS, f.key))
-		.map((f) => googleFamily(FONTS[f.key]))
+export async function loadFonts(setup: Pick<CustomizerSetup, 'fonts' | 'templates' | 'positions'>): Promise<void> {
+	const fonts = allFonts(setup)
+	const google = fonts
+		.filter((f) => f.source === 'print' || Object.hasOwn(FONTS, f.key))
+		.map(googleFamilyOf)
 		.filter((g) => !loadedFonts.has(g))
 	if (google.length) {
 		const link = document.createElement('link')
@@ -127,10 +156,10 @@ export async function loadFonts(setup: CustomizerSetup): Promise<void> {
 		})
 		google.forEach((g) => loadedFonts.add(g))
 	}
-	await Promise.all(setup.fonts.map((f) => document.fonts.load(`${FONT_WEIGHT} 32px "${f.family}"`).catch(() => [])))
+	await Promise.all(fonts.map((f) => document.fonts.load(`${FONT_WEIGHT} 32px "${f.family}"`).catch(() => [])))
 }
 
 /** A face's Devanagari and latin-ext subsets, which hold ₹, load only for words that use them. */
-export async function loadGlyphs(setup: CustomizerSetup, words: Pick<TextLayer, 'text' | 'font' | 'font_size'>[]): Promise<void> {
+export async function loadGlyphs(setup: { fonts: Font[] }, words: Pick<TextLayer, 'text' | 'font' | 'font_size'>[]): Promise<void> {
 	await Promise.all(words.map((w) => document.fonts.load(fontOf(w, setup), w.text).catch(() => [])))
 }

@@ -9,7 +9,7 @@
 	import { useProductState } from '$lib/core/composables/index.js'
 	import { formatPrice, SIGN_IN_FOR_PRICES } from '$lib/utils/price'
 	import { signInScreen } from '$lib/sign-in-first'
-	import { Check, HeartIcon, Palette, ShoppingBag } from '@lucide/svelte'
+	import { Check, HeartIcon, Palette, PenLine, ShoppingBag } from '@lucide/svelte'
 	import { fade, fly } from '$lib/motion'
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
 	import BackInStock from './back-in-stock.svelte'
@@ -79,7 +79,10 @@
 	const cartCount = $derived(productState.cartState?.cart?.lineItems?.length ?? 0)
 
 	const editor = getContext<EditorHandle | undefined>(EDITOR)
-	const designable = $derived(madeToDesign(page.data?.product) || !!editor?.hasSetup)
+	// Sold only made to a design: Design yours takes Add to bag's place. Sold plain too (D630): Add to
+	// bag stays, and Personalise beside it opens the same editor.
+	const personalisable = $derived(!!editor?.hasSetup && !editor.required && !madeToDesign(page.data?.product))
+	const designable = $derived(madeToDesign(page.data?.product) || (!!editor?.hasSetup && !personalisable))
 	let opening = $state(false)
 
 	async function design() {
@@ -475,6 +478,25 @@
 
 		{@render wishlistButton()}
 	</div>
+
+	{#if personalisable && !compact && !pricesHidden && !enquiryPlugin?.active}
+		<Button
+			variant="outline"
+			data-testid="personalise-button"
+			class="edp-personalise motion-press flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold md:h-10"
+			aria-haspopup="dialog"
+			aria-busy={opening}
+			disabled={outOfStock || opening}
+			onclick={design}
+		>
+			{#if opening}
+				<Spinner label="Opening the editor" />
+			{:else}
+				<PenLine class="h-4 w-4" aria-hidden="true" />
+			{/if}
+			<span>{editor?.engraves ? 'Engrave it' : 'Personalise'}</span>
+		</Button>
+	{/if}
 
 	{#if restockAlerts && outOfStock && !compact && !enquiryPlugin?.active}
 		<BackInStock {productId} variantId={variant?.id ?? null} label={variant?.title && variant.title !== 'default' ? variant.title : ''} />

@@ -84,8 +84,11 @@ export const load = async (event: any) => {
 		const editorOrigin = allowEditorFrame(event, layout, editor)
 		if (!data?.product) return data
 		const previewKey = layout?.preview ? preview : null
-		// An engine older than the flag leaves designable undefined: only false skips the setup read.
-		const customizer = data.product.designable === false ? null : await loadSetup(services as object, data.product.id)
+		// A product with an editor says customizable (D630); a connector or engine older than that flag
+		// says designable alone, and one older still says neither: only false skips the setup read.
+		const flags = data.product as { customizable?: boolean; designable?: boolean }
+		const canDesign = typeof flags.customizable === 'boolean' ? flags.customizable : flags.designable
+		const customizer = canDesign === false ? null : await loadSetup(services as object, data.product.id)
 		return {
 			...data,
 			product: withStringVariantIds(data.product),

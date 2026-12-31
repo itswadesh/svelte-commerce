@@ -1,25 +1,41 @@
 import {
 	addLayer,
+	applyTemplate,
 	canResize,
 	commit,
+	dropTemplate,
+	emptyDocument,
+	emptyDraft,
 	moveLayer,
 	normaliseRotation,
+	normaliseSetup,
 	redo,
 	removeLayer,
 	scaleLayer,
 	setBackground,
 	startHistory,
+	surfaceOf,
 	undo,
 	updateLayer,
 	type CustomizerSetup,
 	type DesignDocument,
-	type Layer
+	type Draft,
+	type Layer,
+	type Surface
 } from './document'
 import type { Pictures } from './draw'
 
+/**
+ * The shopper's design while they make it: every side's document under one history, so Undo
+ * steps back through edits on any side, and the side shown, whose document the stage and the
+ * tools work on as `doc`.
+ */
 export class Designer {
-	history = $state(startHistory())
-	live = $state<DesignDocument | null>(null)
+	readonly setup: CustomizerSetup
+	history = $state(startHistory<Draft>(emptyDraft()))
+	live = $state<Draft | null>(null)
+	side = $state('')
+	variantId = $state('')
 	selectedId = $state<string | null>(null)
 	redraws = $state(0)
 	lowResPhotos = $state<Record<string, { width: number; height: number }>>({})
@@ -27,10 +43,27 @@ export class Designer {
 	readonly photos = new Map<string, ImageBitmap>()
 	fontsReady: Promise<void> = Promise.resolve()
 
-	constructor(readonly setup: CustomizerSetup) {}
+	constructor(setup: Parameters<typeof normaliseSetup>[0] | CustomizerSetup) {
+		this.setup = normaliseSetup(setup)
+		this.side = this.setup.sides[0]?.key ?? ''
+	}
+
+	get draft(): Draft {
+		return this.live ?? this.history.present
+	}
 
 	get doc(): DesignDocument {
-		return this.live ?? this.history.present
+		return this.draft.sides[this.side] ?? EMPTY
+	}
+
+	/** The side shown, with the chosen variant's mockup and the template when it is on this side. */
+	get surface(): Surface | null {
+		const side = this.setup.sides.find((s) => s.key === this.side) ?? this.setup.sides[0]
+		return side ? surfaceOf(this.setup, side, this.variantId, this.draft.template) : null
+	}
+
+	get template() {
+		return this.setup.templates.find((t) => t.id === this.draft.template) ?? null
 	}
 
 	get selected(): Layer | undefined {
@@ -45,18 +78,34 @@ export class Designer {
 		return this.history.future.length > 0
 	}
 
-	apply(next: DesignDocument) {
+	private withSide(doc: DesignDocument): Draft {
+		return { ...this.draft, sides: { ...this.draft.sides, [this.side]: doc } }
+	}
+
+	private commitDraft(next: Draft) {
 		this.live = null
 		this.history = commit(this.history, next)
-		if (this.selectedId && !next.layers.some((l) => l.id === this.selectedId)) this.selectedId = null
+		if (this.selectedId && !this.doc.layers.some((l) => l.id === this.selectedId)) this.selectedId = null
+	}
+
+	apply(next: DesignDocument) {
+		this.commitDraft(this.withSide(next))
 	}
 
 	preview(next: DesignDocument) {
-		this.live = next
+		this.live = this.withSide(next)
 	}
 
 	endGesture() {
-		if (this.live) this.apply(this.live)
+		if (this.live) this.commitDraft(this.live)
+	}
+
+	/** Shows another side; an edit still in progress is kept as its own step first. */
+	showSide(key: string) {
+		if (key === this.side || !this.setup.sides.some((s) => s.key === key)) return
+		this.endGesture()
+		this.side = key
+		this.selectedId = null
 	}
 
 	add(layer: Layer) {
@@ -84,14 +133,38 @@ export class Designer {
 		this.apply(setBackground(this.doc, colour))
 	}
 
+	useTemplate(id: string | null) {
+		this.endGesture()
+		const t = this.setup.templates.find((x) => x.id === id)
+		if (!t) {
+			if (this.draft.template) this.commitDraft(dropTemplate(this.draft))
+			return
+		}
+		this.commitDraft(applyTemplate(this.draft, t))
+		this.side = t.side
+		this.selectedId = null
+	}
+
+	/** Undo and Redo land on the side they changed, so the shopper sees what came back or went. */
+	private follow(before: Draft) {
+		const after = this.history.present
+		const changed = this.setup.sides.find((s) => before.sides[s.key] !== after.sides[s.key])
+		if (changed && changed.key !== this.side) this.side = changed.key
+		if (this.selectedId && !this.doc.layers.some((l) => l.id === this.selectedId)) this.selectedId = null
+	}
+
 	undo() {
 		this.endGesture()
+		const before = this.history.present
 		this.history = undo(this.history)
+		this.follow(before)
 	}
 
 	redo() {
 		this.endGesture()
+		const before = this.history.present
 		this.history = redo(this.history)
+		this.follow(before)
 	}
 
 	resize(id: string, factor: number) {
@@ -109,14 +182,21 @@ export class Designer {
 		this.redraws++
 	}
 
+	private get allLayers(): Layer[] {
+		return Object.values(this.draft.sides).flatMap((d) => d.layers)
+	}
+
 	get missingPhoto(): boolean {
-		return this.doc.layers.some((l) => l.type === 'image' && !this.photos.has(l.upload_id))
+		return this.allLayers.some((l) => l.type === 'image' && !this.photos.has(l.upload_id))
 	}
 
 	prune() {
 		const { past, present, future } = this.history
 		const used = new Set(
-			[...past, present, ...future, this.live].flatMap((d) => d?.layers ?? []).flatMap((l) => (l.type === 'image' ? [l.upload_id] : []))
+			[...past, present, ...future, this.live]
+				.flatMap((d) => Object.values(d?.sides ?? {}))
+				.flatMap((d) => d.layers)
+				.flatMap((l) => (l.type === 'image' ? [l.upload_id] : []))
 		)
 		for (const [id, picture] of this.photos) {
 			if (used.has(id)) continue
@@ -130,3 +210,5 @@ export class Designer {
 		this.photos.clear()
 	}
 }
+
+const EMPTY: DesignDocument = Object.freeze(emptyDocument()) as DesignDocument

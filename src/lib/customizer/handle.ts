@@ -13,5 +13,9 @@ export function openEditor() {
 	else pushState('', { customizerOpen: true })
 }
 
-export type EditorHandle = { readonly hasSetup: boolean; reloadSetup: () => Promise<void> }
+/**
+ * What the buy box asks of the product's editor: whether there is one, and whether the product is
+ * sold only designed (`required`) or plain too, with "Personalise" beside Add to bag (D630).
+ */
+export type EditorHandle = { readonly hasSetup: boolean; readonly required: boolean; readonly engraves: boolean; reloadSetup: () => Promise<void> }
 export const EDITOR = Symbol('editor')
