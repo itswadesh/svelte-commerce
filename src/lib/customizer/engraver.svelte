@@ -1,8 +1,9 @@
 <script lang="ts">
 	// Engraving (D630): the words a line at a time, a font from chips that each show the words in it,
 	// and a place from the merchant's positions; drawn live on that position's own close-up photo,
-	// or at its anchor on the piece's 3D model where it has one. The engine's checks run as the
-	// shopper types, so a refused character or a line too long is said beside its field.
+	// or cut into the piece's 3D model at its anchor where it has one, the view turned to read them.
+	// The engine's checks run as the shopper types, so a refused character or a line too long is
+	// said beside its field.
 	import { untrack, type Component } from 'svelte'
 	import { page } from '$app/state'
 	import { Box as BoxIcon } from '@lucide/svelte'
@@ -79,12 +80,28 @@
 		view?.kind === 'model' && setup.positions.some((p) => p.anchor && view.model?.anchors?.some((a) => a.name === p.anchor)) ? view : null
 	)
 	let showing3d = $state(false)
+	// A phone without WebGL, or a model whose place the words cannot be laid on: the photo it is,
+	// and the button goes rather than failing the same way again.
+	let failed3d = $state(false)
 	let Viewer3D = $state<Component<any> | null>(null)
 	async function open3d() {
 		Viewer3D ??= (await import('$lib/components/product-3d/viewer-3d.svelte')).default
 		showing3d = true
 	}
-	const live3d = $derived(viewerEngravings(setup.positions, Object.fromEntries(setup.positions.map((p) => [p.key, p.key === position.key ? fields : (engraving.words[p.key] ?? [])]))))
+	function fail3d() {
+		showing3d = false
+		failed3d = true
+		announce('The 3D view could not open here, so your words are shown on the photo')
+	}
+	const live3d = $derived(
+		viewerEngravings(
+			setup.positions,
+			Object.fromEntries(setup.positions.map((p) => [p.key, p.key === position.key ? fields : (engraving.words[p.key] ?? [])])),
+			engraving.fonts
+		)
+	)
+	// The view turns to the place being engraved, where the model has it.
+	const focus3d = $derived(position.anchor && anchored?.model?.anchors?.some((a) => a.name === position.anchor) ? position.anchor : null)
 
 	let boxWidth = $state(0)
 	let boxHeight = $state(0)
@@ -149,7 +166,14 @@
 		<div class="relative flex min-h-0 flex-1" bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
 			{#if showing3d && Viewer3D && anchored}
 				<div class="absolute inset-0" in:fade>
-					<Viewer3D view={anchored} title={page.data?.product?.title ?? ''} engravings={live3d} onclose={() => (showing3d = false)} onfail={() => (showing3d = false)} />
+					<Viewer3D
+						view={anchored}
+						title={page.data?.product?.title ?? ''}
+						engravings={live3d}
+						focus={focus3d}
+						onclose={() => (showing3d = false)}
+						onfail={fail3d}
+					/>
 				</div>
 			{:else}
 				{#key position.key}
@@ -167,7 +191,7 @@
 				{/if}
 			{/if}
 			<!-- In 3D the viewer's own close button brings the photo back, clear of its zoom controls. -->
-			{#if anchored && !showing3d}
+			{#if anchored && !showing3d && !failed3d}
 				<button
 					type="button"
 					class="motion-press absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card/95 px-3.5 text-sm font-medium text-foreground shadow-z-1 hover:opacity-90"

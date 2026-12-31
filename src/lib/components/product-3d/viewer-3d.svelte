@@ -1,5 +1,5 @@
 <script lang="ts">
-	// `<Viewer3D view title engravings />`: a product's own 3D model or 360° photos on a stage the
+	// `<Viewer3D view title engravings focus />`: a product's own 3D model or 360° photos on a stage the
 	// shape of the gallery's picture. The stage code (three.js for a model) is fetched only now, when
 	// the shopper has asked for the view; the poster, or the product's first photo, shows meanwhile.
 	import { onMount, tick, type Component } from 'svelte'
@@ -14,14 +14,17 @@
 		view,
 		title,
 		engravings = [],
+		focus = null,
 		photo = '',
 		onclose,
 		onfail
 	}: {
 		view: ProductView
 		title: string
-		/** Text at the model's named anchors, from a plugin such as the customizer. */
+		/** Words cut into the model at its named anchors, from a plugin such as the customizer. */
 		engravings?: Engraving[]
+		/** The anchor to turn to and read, such as the place the shopper is engraving. */
+		focus?: string | null
 		/** The product's first photo, shown while the view loads when the merchant gave no poster. */
 		photo?: string
 		onclose?: () => void
@@ -111,6 +114,7 @@
 					url={view.model?.url}
 					anchors={view.model?.anchors ?? []}
 					{engravings}
+					{focus}
 					{reducedMotion}
 					onready={() => (ready = true)}
 					onerror={onfail}
