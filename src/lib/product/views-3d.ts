@@ -17,8 +17,22 @@ export type ProductView = {
 	poster: ViewPicture | null
 }
 
-/** Text drawn on the model at one of its named anchors. Supplied by a plugin such as the customizer. */
-export type Engraving = { anchor: string; text: string }
+/**
+ * Words engraved on the model at one of its named anchors, supplied by a plugin such as the
+ * customizer: cut into the surface there, in the face the shopper chose.
+ */
+export type Engraving = {
+	anchor: string
+	/** One entry a line, as the shopper typed them (a blank line between two is kept). */
+	lines: string[]
+	/** A family the page has already loaded, as the photo preview draws it; the 3D view waits for it. */
+	font?: { family: string; weight?: number }
+	/** The merchant's ink for the place, a #rrggbb colour: it tints the floor of the cut. */
+	ink?: string
+	align?: 'left' | 'center' | 'right'
+	/** The place's box on its close-up photo: only its shape, width over height, is used here. */
+	box?: { width: number; height: number }
+}
 
 const PLUGIN = 'product-3d'
 
@@ -53,13 +67,19 @@ export function pickView(views: readonly ProductView[] | null | undefined, varia
 	return (id !== null && views.find((v) => v.variantId === id)) || views.find((v) => v.variantId === null) || null
 }
 
-/** Each engraving whose anchor the model has, with that anchor; one naming an anchor it lacks is left out. */
+/**
+ * Each engraving with words whose anchor the model has, with that anchor; one naming an anchor it
+ * lacks, or with nothing but blank lines, is left out, and so is a second one at the same anchor.
+ */
 export function placeEngravings(anchors: readonly ViewAnchor[] | null | undefined, engravings: readonly Engraving[] | null | undefined) {
 	if (!anchors?.length || !engravings?.length) return []
 	const byName = new Map(anchors.map((a) => [a.name, a]))
-	return engravings.flatMap((e, i) => {
+	const seen = new Set<string>()
+	return engravings.flatMap((e) => {
 		const anchor = byName.get(e?.anchor)
-		return anchor && e.text?.trim() ? [{ key: `${i}-${anchor.name}`, text: e.text, anchor }] : []
+		if (!anchor || seen.has(anchor.name) || !Array.isArray(e.lines) || !e.lines.some((l) => l?.trim())) return []
+		seen.add(anchor.name)
+		return [{ key: anchor.name, engraving: e, anchor }]
 	})
 }
 

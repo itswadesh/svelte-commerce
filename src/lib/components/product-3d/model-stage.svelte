@@ -23,12 +23,16 @@
 	import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 	import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 	import { base } from '$app/paths'
-	import { placeEngravings, type Engraving, type ViewAnchor } from '$lib/product/views-3d'
+	import type { Engraving, ViewAnchor } from '$lib/product/views-3d'
+	import { easeInOutCubic, focusPose, poseAt, samePose, turnDuration, type Pose } from './engrave/camera'
+	import { aspectOf, EngravingLayer, focusOf, type Raster } from './engrave/layer'
+	import { drawMask, type TextContext } from './engrave/layout'
 
 	let {
 		url,
 		anchors = [],
 		engravings = [],
+		focus = null,
 		reducedMotion = false,
 		onready,
 		onerror,
@@ -38,6 +42,8 @@
 		url: string
 		anchors?: ViewAnchor[]
 		engravings?: Engraving[]
+		/** The anchor to turn to and read: the place the shopper is engraving. */
+		focus?: string | null
 		reducedMotion?: boolean
 		onready?: () => void
 		onerror?: (err: unknown) => void
@@ -46,24 +52,31 @@
 	} = $props()
 
 	let host: HTMLDivElement
-	const placed = $derived(placeEngravings(anchors, engravings))
-	let labels: HTMLElement[] = $state([])
-	// New or changed engravings are placed on the next frame.
-	$effect(() => {
-		void placed
-		dirty = true
-	})
+	// The places engraved and the one the camera has turned to, for a test to wait on.
+	let drawnAt = $state('')
+	let focusedAt = $state('')
 
 	// Set once the model is up; the arrow keys, the zoom buttons and Reset go through these.
 	let controls: OrbitControls | null = null
 	let home: { position: Vector3; target: Vector3 } | null = null
 	let dirty = true
+	// New words, a new font or a new place are drawn on the next frame, however fast the keys come.
+	let redraw = true
+	let tween: { from: Pose; to: Pose; start: number; duration: number; anchor: string } | null = null
+	$effect(() => {
+		void JSON.stringify(engravings)
+		void focus
+		redraw = true
+	})
 
 	const TURN = MathUtils.degToRad(15)
 	const ZOOM = 1.25
+	// The width of the viewer's button column and its margin, in CSS pixels (viewer-3d.svelte).
+	const CONTROLS = 64
 
 	export function turn(x: number, y: number) {
 		if (!controls) return
+		tween = null
 		controls.autoRotate = false
 		controls.rotateLeft(x * TURN)
 		controls.rotateUp(y * TURN)
@@ -72,6 +85,7 @@
 
 	export function zoom(direction: 1 | -1) {
 		if (!controls) return
+		tween = null
 		if (direction > 0) controls.dollyOut(ZOOM)
 		else controls.dollyIn(ZOOM)
 		dirty = true
@@ -79,6 +93,7 @@
 
 	export function reset() {
 		if (!controls || !home) return
+		tween = null
 		controls.object.position.copy(home.position)
 		controls.target.copy(home.target)
 		dirty = true
@@ -118,12 +133,18 @@
 		// Inertia and the slow turn are movement the shopper did not ask for: off under reduced motion.
 		orbit.enableDamping = !reducedMotion
 		orbit.dampingFactor = 0.08
-		orbit.autoRotate = !reducedMotion
+		// With words to read the view turns to them instead.
+		orbit.autoRotate = !reducedMotion && !focus && !engravings.length
 		orbit.autoRotateSpeed = 1.5
+		let dragging = false
 		orbit.addEventListener('start', () => {
 			orbit.autoRotate = false
+			dragging = true
+			// The shopper's hand wins over a turn already under way.
+			tween = null
 			oninteract?.()
 		})
+		orbit.addEventListener('end', () => (dragging = false))
 		// A finger dragged up or down still scrolls the page; across, it turns the piece, and two
 		// fingers pinch to zoom.
 		canvas.style.touchAction = 'pan-y'
@@ -157,26 +178,93 @@
 		const loader = new GLTFLoader(manager).setDRACOLoader(draco).setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder)
 
 		let model: Object3D | null = null
-		const worldAnchor = new Vector3()
-		const toCamera = new Vector3()
-		const normal = new Vector3()
+		let layer: EngravingLayer | null = null
+		let drawing = false
 
-		function placeLabels() {
-			if (!model || !labels.length) return
+		// The words are drawn into a canvas in the face the page has loaded for the photo preview,
+		// then read back as the mask the cut's textures are made from.
+		const canvas2d = document.createElement('canvas')
+		const raster: Raster = (spec) =>
+			drawMask(
+				spec,
+				(w, h) => {
+					canvas2d.width = w
+					canvas2d.height = h
+					const ctx = canvas2d.getContext('2d', { willReadFrequently: true })
+					if (!ctx) throw new Error('No 2D canvas to draw the engraving in')
+					return ctx as TextContext
+				},
+				document.fonts
+			)
+
+		function draw() {
+			if (!layer || drawing) return
+			redraw = false
+			drawing = true
+			const list = $state.snapshot(engravings) as Engraving[]
+			const aimAt = focus ?? list.find((e) => anchors.some((a) => a.name === e.anchor))?.anchor ?? null
+			layer.update(list, anchors).then(
+				() => {
+					drawing = false
+					if (gone || !layer) return
+					drawnAt = [...layer.places.values()].filter((p) => p.mesh?.visible).map((p) => p.anchor).join(' ')
+					dirty = true
+					if (aimAt) aim(aimAt, list)
+				},
+				(err) => {
+					drawing = false
+					if (!gone) onerror?.(err)
+				}
+			)
+		}
+
+		// Turns the view to read the words at an anchor: once when 3D opens, and again as the
+		// shopper types or picks a place, unless it is already there.
+		function aim(name: string, list: Engraving[]) {
+			const anchor = anchors.find((a) => a.name === name)
+			if (!anchor || !layer || !controls || dragging) return
+			const place = layer.place(anchor, aspectOf(list.find((e) => e.anchor === name)?.box))
+			if (!place) return onerror?.(new Error(`The model has no surface at its anchor "${name}"`))
+			// The words clear of the zoom buttons down the right, and centred, so clear of the left too.
 			const w = host.clientWidth
-			const h = host.clientHeight
-			placed.forEach((p, i) => {
-				const el = labels[i]
-				if (!el) return
-				worldAnchor.fromArray(p.anchor.position).applyMatrix4(model!.matrixWorld)
-				normal.fromArray(p.anchor.normal).transformDirection(model!.matrixWorld)
-				toCamera.copy(camera.position).sub(worldAnchor)
-				const facing = normal.dot(toCamera) >= 0
-				worldAnchor.project(camera)
-				el.style.transform = `translate(${((worldAnchor.x + 1) / 2) * w}px, ${((1 - worldAnchor.y) / 2) * h}px) translate(-50%, -50%)`
-				// The far side of the piece shows its engraving faintly rather than through the metal.
-				el.style.opacity = facing ? '1' : '0.25'
-			})
+			const fillX = w > 0 ? Math.min(0.85, Math.max(0.5, (w - 2 * CONTROLS) / w)) : 0.85
+			const to = focusPose(focusOf(place), camera, camera.position, 0.85, fillX)
+			const from = { position: camera.position.clone(), target: orbit.target.clone() }
+			// Close enough to read the words, with room to look closer still.
+			orbit.minDistance = Math.min(orbit.minDistance, to.distance * 0.4)
+			orbit.autoRotate = false
+			if (samePose(from, to)) {
+				focusedAt = name
+				return
+			}
+			const duration = turnDuration(from, to, reducedMotion)
+			if (!duration) {
+				// Reduced motion: there at once.
+				camera.position.copy(to.position)
+				orbit.target.copy(to.target)
+				orbit.update()
+				dirty = true
+				focusedAt = name
+				return
+			}
+			focusedAt = ''
+			tween = { from, to, start: performance.now(), duration, anchor: name }
+		}
+
+		const step: Pose = { position: new Vector3(), target: new Vector3() }
+		function turning(now: number) {
+			if (!tween) return false
+			const t = Math.min(1, (now - tween.start) / tween.duration)
+			poseAt(tween.from, tween.to, easeInOutCubic(t), step)
+			camera.position.copy(step.position)
+			orbit.target.copy(step.target)
+			camera.lookAt(step.target)
+			if (t >= 1) {
+				focusedAt = tween.anchor
+				tween = null
+				orbit.update()
+			}
+			return true
 		}
 
 		loader.load(
@@ -203,6 +291,14 @@
 				orbit.update()
 				home = { position: camera.position.clone(), target: center.clone() }
 				controls = orbit
+				const pixels = Math.max(host.clientWidth, host.clientHeight) * Math.min(window.devicePixelRatio || 1, 2)
+				layer = new EngravingLayer(model, {
+					raster,
+					// Sharp at the size the words are read at; a phone's stage needs no more than 1024.
+					textureSize: Math.min(renderer.capabilities.maxTextureSize, pixels > 1100 ? 2048 : 1024),
+					anisotropy: renderer.capabilities.getMaxAnisotropy()
+				})
+				redraw = true
 				dirty = true
 				onready?.()
 			},
@@ -214,13 +310,20 @@
 			}
 		)
 
-		renderer.setAnimationLoop(() => {
+		// A face, or a subset of it such as Devanagari, arriving later draws the words again.
+		const fontsLoaded = () => {
+			layer?.forgetDrawn()
+			redraw = true
+		}
+		document.fonts?.addEventListener?.('loadingdone', fontsLoaded)
+
+		renderer.setAnimationLoop((now) => {
+			if (redraw) draw()
 			// update() is true while the piece is still turning (inertia, the slow turn): draw only then.
-			const moved = orbit.update()
+			const moved = turning(now ?? performance.now()) || orbit.update()
 			if (!moved && !dirty) return
 			dirty = false
 			renderer.render(scene, camera)
-			placeLabels()
 		})
 
 		const lost = (e: Event) => {
@@ -237,7 +340,11 @@
 			observer.disconnect()
 			host.removeEventListener('wheel', wheel, { capture: true })
 			canvas.removeEventListener('webglcontextlost', lost)
+			document.fonts?.removeEventListener?.('loadingdone', fontsLoaded)
 			orbit.dispose()
+			layer?.dispose()
+			layer = null
+			canvas2d.width = canvas2d.height = 0
 			if (model) dispose(model)
 			environment.dispose()
 			pmrem.dispose()
@@ -264,13 +371,5 @@
 	}
 </script>
 
-<div bind:this={host} class="absolute inset-0">
-	{#each placed as p, i (p.key)}
-		<!-- A minimal label at the model's named anchor; the customizer may draw its own. -->
-		<span
-			bind:this={labels[i]}
-			class="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-sm bg-background/85 px-1.5 py-0.5 text-xs font-medium text-foreground shadow-sm"
-			data-engraving={p.anchor.name}>{p.text}</span
-		>
-	{/each}
-</div>
+<!-- The words are cut into the model itself; the customizer says them in words beside it. -->
+<div bind:this={host} class="absolute inset-0" data-engraved={drawnAt} data-focused={focusedAt}></div>

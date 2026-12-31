@@ -182,9 +182,26 @@ describe('engraved words, checked as the engine checks them', () => {
 		expect(textProblem('😀', { family: 'Poppins', subsets: [] }, true)).toBe('')
 	})
 
-	it('hands the 3D viewer each engraved position that has an anchor', () => {
-		expect(viewerEngravings([band, tag], { inside: [' Asha ', 'Ravi'], tag: ['Hi'] })).toEqual([{ anchor: 'band-inner', text: 'Asha\nRavi' }])
+	it('hands the 3D viewer each engraved position that has an anchor, its lines kept apart', () => {
+		expect(viewerEngravings([band, tag], { inside: [' Asha ', 'Ravi'], tag: ['Hi'] })).toEqual([
+			{
+				anchor: 'band-inner',
+				lines: ['Asha', 'Ravi'],
+				font: { family: 'Great Vibes', weight: 400 },
+				ink: '#c9a227',
+				align: 'center',
+				box: { width: 840, height: 160 }
+			}
+		])
 		expect(viewerEngravings([band], { inside: ['', ' '] })).toEqual([])
+	})
+
+	it('gives the 3D viewer the font the shopper picked, and a blank line between two words', () => {
+		const [e] = viewerEngravings([band], { inside: ['', 'Ravi', ' '] }, { inside: 'cinzel' })
+		expect(e.lines).toEqual(['', 'Ravi'])
+		expect(e.font).toEqual({ family: 'Cinzel', weight: 400 })
+		// A font key the place no longer offers falls back to its first.
+		expect(viewerEngravings([band], { inside: ['A'] }, { inside: 'gone' })[0].font?.family).toBe('Great Vibes')
 	})
 })
 

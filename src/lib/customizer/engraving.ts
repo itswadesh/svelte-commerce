@@ -5,7 +5,9 @@
  * trims, length in code points, no control or format character (ZWJ and ZWNJ only in a font with
  * the Devanagari subset), and nothing outside the chosen font's Google Fonts subsets.
  */
+import type { Engraving as Engraving3D } from '$lib/product/views-3d'
 import type { Font, Position } from './document'
+import { FONT_WEIGHT } from './draw'
 
 type Range = readonly [number, number]
 
@@ -140,10 +142,36 @@ export function fieldMessage(err: LineError, position: Pick<Position, 'label' | 
 	return said.charAt(0).toUpperCase() + said.slice(1)
 }
 
-/** What the 3D viewer draws at each anchor: the trimmed lines of each engraved position that has one. */
-export function viewerEngravings(positions: readonly Pick<Position, 'key' | 'anchor'>[], words: Record<string, string[]>): { anchor: string; text: string }[] {
+/** The lines as the engine keeps them: each trimmed, the empty ones after the last words dropped. */
+export function keptLines(fields: readonly string[]): string[] {
+	const lines = fields.map(trimLine)
+	while (lines.length && !lines[lines.length - 1]) lines.pop()
+	return lines
+}
+
+/**
+ * What the 3D viewer cuts at each anchor: each engraved position that has one, its lines as the
+ * engine keeps them (a blank line between two stays), in the font the shopper chose for it and
+ * the merchant's ink, with the shape of its box.
+ */
+export function viewerEngravings(
+	positions: readonly Pick<Position, 'key' | 'anchor' | 'fonts' | 'ink' | 'align' | 'box'>[],
+	words: Record<string, readonly string[]>,
+	fonts: Record<string, string> = {}
+): Engraving3D[] {
 	return positions.flatMap((p) => {
-		const lines = (words[p.key] ?? []).map(trimLine).filter(Boolean)
-		return p.anchor && lines.length ? [{ anchor: p.anchor, text: lines.join('\n') }] : []
+		const lines = keptLines(words[p.key] ?? [])
+		if (!p.anchor || !lines.length) return []
+		const font = p.fonts.find((f) => f.key === fonts[p.key]) ?? p.fonts[0]
+		return [
+			{
+				anchor: p.anchor,
+				lines,
+				font: font ? { family: font.family, weight: FONT_WEIGHT } : undefined,
+				ink: p.ink,
+				align: p.align,
+				box: { width: p.box.width, height: p.box.height }
+			}
+		]
 	})
 }

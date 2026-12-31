@@ -98,18 +98,21 @@ describe('placeEngravings', () => {
 	const anchors = model.model!.anchors
 
 	it('puts each engraving on the anchor of its name', () => {
-		expect(placeEngravings(anchors, [{ anchor: 'inside', text: 'A & R' }])).toEqual([{ key: '0-inside', text: 'A & R', anchor: anchors[0] }])
+		const e = { anchor: 'inside', lines: ['Asha', 'Ravi'], font: { family: 'Great Vibes' } }
+		expect(placeEngravings(anchors, [e])).toEqual([{ key: 'inside', engraving: e, anchor: anchors[0] }])
 	})
 
-	it('ignores one whose anchor the model lacks, and empty text', () => {
+	it('ignores one whose anchor the model lacks, blank lines, and a second at the same anchor', () => {
 		expect(
 			placeEngravings(anchors, [
-				{ anchor: 'front', text: 'A' },
-				{ anchor: 'inside', text: '  ' }
+				{ anchor: 'front', lines: ['A'] },
+				{ anchor: 'inside', lines: ['  ', ''] }
 			])
 		).toEqual([])
-		expect(placeEngravings([], [{ anchor: 'inside', text: 'A' }])).toEqual([])
+		expect(placeEngravings([], [{ anchor: 'inside', lines: ['A'] }])).toEqual([])
 		expect(placeEngravings(anchors, undefined)).toEqual([])
+		const first = { anchor: 'inside', lines: ['A'] }
+		expect(placeEngravings(anchors, [first, { anchor: 'inside', lines: ['B'] }]).map((p) => p.engraving)).toEqual([first])
 	})
 })
 
