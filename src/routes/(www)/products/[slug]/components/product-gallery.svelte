@@ -34,7 +34,9 @@
 	// `corner`: controls drawn on the swiped picture itself, so they keep to its corners on a phone,
 	// where the picture runs past the page's margins and the dots sit under it.
 	/** `focus` is a picture to turn to when it changes: a chosen pack's photo, which leads `images`. */
-	let { images = [], corner, focus = '' }: { images?: string[]; corner?: Snippet; focus?: string } = $props()
+	// `stage`: drawn in the main picture's own box (the first one, in the grid), for a view that
+	// takes the picture's place, such as the product's 3D or 360° view.
+	let { images = [], corner, focus = '', stage }: { images?: string[]; corner?: Snippet; focus?: string; stage?: Snippet } = $props()
 
 	// The store's own words for a picture, when it wrote some.
 	const pictureAlt = (img: string, index: number) =>
@@ -267,19 +269,28 @@
 {#if options.pdp_gallery === 'grid' && gridShown.current}
 	<div class="edp-gallery-grid hidden grid-cols-2 gap-2 lg:grid">
 		{#each images.filter((img: string) => !getYoutubeId(img) && !isVideoURL(img)) as img, index (img)}
-			<button type="button" class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle} onclick={() => showCarousel(img)}>
-				<span class="sr-only">View picture {index + 1} full screen</span>
-				<LazyImg
-					src={img}
-					alt={pictureAlt(img, index)}
-					class="h-full w-full"
-					sizes={gridSizes}
-					priority={index === 0}
-				/>
-				{#if index === 0}
+			{#snippet gridPicture()}
+				<LazyImg src={img} alt={pictureAlt(img, index)} class="h-full w-full" sizes={gridSizes} priority={index === 0} />
+			{/snippet}
+			{#if index === 0 && stage}
+				<!-- The same cell, holding the stage beside the picture: a stage cannot sit inside a button. -->
+				<div class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle}>
+					{@render gridPicture()}
+					<button type="button" class="absolute inset-0" onclick={() => showCarousel(img)}>
+						<span class="sr-only">View picture {index + 1} full screen</span>
+					</button>
 					{@render overlays()}
-				{/if}
-			</button>
+					{@render stage()}
+				</div>
+			{:else}
+				<button type="button" class="edp-gallery__frame relative overflow-hidden rounded-radius" style={frameStyle} onclick={() => showCarousel(img)}>
+					<span class="sr-only">View picture {index + 1} full screen</span>
+					{@render gridPicture()}
+					{#if index === 0}
+						{@render overlays()}
+					{/if}
+				</button>
+			{/if}
 		{/each}
 	</div>
 {/if}
@@ -437,6 +448,10 @@
 			</Carousel.Content>
 			{@render overlays()}
 			{@render corner?.()}
+			{#if stage}
+				<!-- The picture's own box: the carousel less the space kept under the picture from sm. -->
+				<div class="pointer-events-none absolute inset-x-0 bottom-0 top-0 sm:bottom-5">{@render stage()}</div>
+			{/if}
 			</div>
 			<div class="hidden sm:block">
 				<Carousel.Previous class="-left-4 size-7 [&>svg]:size-3.5" />
