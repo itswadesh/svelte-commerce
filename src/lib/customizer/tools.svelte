@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowUp, Circle, Heart, ImageUp, Palette, Square, Star, Trash2 } from '@lucide/svelte'
+	import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowUp, Ban, Circle, Heart, ImageUp, LayoutTemplate, Palette, Square, Star, Trash2 } from '@lucide/svelte'
 	import { Button } from '$lib/components/ui/button'
 	import { Textarea } from '$lib/components/ui/textarea'
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import { fade, slide } from '$lib/motion'
 	import {
 		centredBox,
-		coverBox,
 		layerId,
 		layerLabel,
 		SHAPE_NAMES,
@@ -17,15 +16,19 @@
 		type ShapeLayer,
 		type TextLayer
 	} from './document'
-	import { textBox } from './draw'
-	import { loadGlyphs, photoCap, preparePhoto, shopperMessage, upload } from './service'
+	import { slotFontSize, textBox } from './draw'
+	import { countChars, textProblem } from './engraving'
+	import { addPhotoFile } from './photos'
+	import { radioTab, roveRadios } from './radio'
+	import { loadGlyphs } from './service'
 	import type { Designer } from './designer.svelte'
 
 	type Props = { designer: Designer; panel: Panel; announce: (message: string) => void }
 	let { designer, panel, announce }: Props = $props()
 
 	const setup = $derived(designer.setup)
-	const area = $derived(setup.printArea)
+	const surface = $derived(designer.surface!)
+	const area = $derived(surface.printArea)
 	const selected = $derived(designer.selected)
 	const selectedText = $derived(selected?.type === 'text' ? selected : undefined)
 	const selectedShape = $derived(selected?.type === 'shape' ? selected : undefined)
@@ -33,7 +36,19 @@
 	let measurer: CanvasRenderingContext2D | undefined
 	const measure = (layer: Pick<TextLayer, 'text' | 'font' | 'font_size'>) => {
 		measurer ??= document.createElement('canvas').getContext('2d')!
-		return textBox(measurer, layer, setup)
+		return textBox(measurer, layer, surface)
+	}
+
+	// The template's box the selected words fill, if any: its font, colour and size, at most its characters.
+	const box = $derived(selectedText?.slot ? surface.template?.textSlots.find((s) => s.id === selectedText.slot) : undefined)
+	const wordsFont = (key: string) => surface.fonts.find((f) => f.key === key)
+	let wordsError = $state('')
+
+	function checkWords(text: string, fontKey: string, most: number) {
+		const font = wordsFont(fontKey)
+		if (countChars(text) > most) return `These words are ${countChars(text)} characters; they take ${most}.`
+		const problem = setup.version === 2 && font ? textProblem(text, font, true) : ''
+		return problem ? problem.charAt(0).toUpperCase() + problem.slice(1) + '.' : ''
 	}
 
 	let fileInput = $state<HTMLInputElement>()
@@ -47,34 +62,9 @@
 		if (!file) return
 		uploading = true
 		uploadError = ''
-		try {
-			const { blob, picture } = await preparePhoto(file, photoCap(setup))
-			const sent = await upload(blob, blob.type === 'image/png' ? 'photo.png' : 'photo.jpg').catch((err) => {
-				picture.close()
-				throw err
-			})
-			designer.addPhoto(sent.uploadId, picture)
-			if (Math.min(sent.width, sent.height) < setup.minPhotoPx) {
-				designer.lowResPhotos = { ...designer.lowResPhotos, [sent.uploadId]: { width: sent.width, height: sent.height } }
-			}
-			designer.add({
-				id: layerId('image'),
-				type: 'image',
-				upload_id: sent.uploadId,
-				rotation: 0,
-				opacity: 1,
-				...coverBox(area, sent.width, sent.height)
-			})
-			announce('Photo added')
-		} catch (err) {
-			uploadError = shopperMessage(
-				err,
-				'Your photo could not be uploaded. Please try again.',
-				'This photo is too large to upload. Choose a smaller one.'
-			)
-		} finally {
-			uploading = false
-		}
+		uploadError = await addPhotoFile(designer, file)
+		if (!uploadError) announce('Photo added')
+		uploading = false
 	}
 
 	let draft = $state('')
@@ -91,11 +81,13 @@
 		const submitted = draft
 		const text = submitted.trim()
 		if (!text || addingWords) return
+		wordsError = checkWords(text, currentFont, 200)
+		if (wordsError) return
 		addingWords = true
 		try {
 			await designer.fontsReady
 			const words = { text, font: currentFont, font_size: Math.round(area.height / 14) }
-			await loadGlyphs(setup, [words])
+			await loadGlyphs(surface, [words])
 			const box = measure(words)
 			const fitted = Math.min(1, (area.width * 0.9) / box.width)
 			const font_size = words.font_size * fitted
@@ -120,6 +112,16 @@
 
 	function rewriteKeepingCentre(layer: TextLayer, patch: Partial<TextLayer>, live = false) {
 		const next = { ...layer, ...patch }
+		const slot = layer.slot ? surface.template?.textSlots.find((s) => s.id === layer.slot) : undefined
+		if (slot) {
+			// Words in a box keep the box and its size, smaller only where they would overflow it.
+			measurer ??= document.createElement('canvas').getContext('2d')!
+			const font_size = slotFontSize(measurer, next, slot, slot.fontSize, surface)
+			const fitted = { ...patch, font_size, x: slot.x, y: slot.y, width: slot.width, height: slot.height }
+			if (live) designer.updateLive(layer.id, fitted)
+			else designer.update(layer.id, fitted)
+			return
+		}
 		const size = measure(next)
 		const resized = { ...patch, x: layer.x + (layer.width - size.width) / 2, y: layer.y + (layer.height - size.height) / 2, ...size }
 		if (live) designer.updateLive(layer.id, resized)
@@ -135,6 +137,12 @@
 	function setAlign(value: Align) {
 		align = value
 		if (selectedText) designer.update(selectedText.id, { align: value })
+	}
+
+	function pickTemplate(id: string | null) {
+		designer.useTemplate(id)
+		const t = setup.templates.find((x) => x.id === id)
+		announce(t ? `${t.name} template on the ${t.side === surface.key ? surface.label.toLowerCase() : t.side}` : 'Template removed')
 	}
 
 	function addShape(shape: ShapeKind) {
@@ -218,18 +226,29 @@
 		{/if}
 	{:else if panel === 'text'}
 		<h3 class="text-sm font-semibold text-foreground">{selectedText ? 'Edit words' : 'Words'}</h3>
+		{@const most = box?.maxChars ?? 200}
+		{@const typed = selectedText?.text ?? draft}
 		<label class="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
-			Your words
+			<span class="flex items-baseline justify-between gap-2">
+				<span>{box ? 'Words in this box' : 'Your words'}</span>
+				{#if box}
+					<span class="tabular-nums font-normal {countChars(typed) > most ? 'text-destructive' : 'text-muted-foreground'}" data-testid="customizer-words-count"
+						>{countChars(typed)}/{most}</span
+					>
+				{/if}
+			</span>
 			{#if selectedText}
 				<Textarea
 					rows={2}
-					maxlength={200}
 					value={selectedText.text}
+					aria-invalid={!!wordsError}
+					aria-describedby={wordsError ? 'cz-words-error' : undefined}
 					oninput={(e) => {
 						const text = e.currentTarget.value
-						if (!text.trim()) return
+						wordsError = checkWords(text, selectedText.font, most)
+						if (!text.trim() || wordsError) return
 						rewriteKeepingCentre(selectedText, { text }, true)
-						editedGlyphs = loadGlyphs(setup, [{ ...selectedText, text }]).then(() => {
+						editedGlyphs = loadGlyphs(surface, [{ ...selectedText, text }]).then(() => {
 							if (selectedText?.text === text) rewriteKeepingCentre(selectedText, {}, true)
 						})
 					}}
@@ -237,9 +256,22 @@
 					class="text-base font-normal md:text-sm"
 				/>
 			{:else}
-				<Textarea rows={2} maxlength={200} bind:value={draft} class="text-base font-normal md:text-sm" />
+				<Textarea
+					rows={2}
+					bind:value={draft}
+					aria-invalid={!!wordsError}
+					aria-describedby={wordsError ? 'cz-words-error' : undefined}
+					oninput={() => (wordsError = checkWords(draft.trim(), currentFont, 200))}
+					class="text-base font-normal md:text-sm"
+				/>
 			{/if}
 		</label>
+		{#if wordsError}
+			<p id="cz-words-error" class="text-sm text-destructive" role="alert" transition:slide data-testid="customizer-words-error">{wordsError}</p>
+		{/if}
+		{#if box}
+			<p class="text-xs text-muted-foreground">In {box.font.family}, as the template sets it.</p>
+		{:else}
 		<label class="flex flex-col gap-1.5 text-xs font-semibold text-foreground">
 			Font
 			<select
@@ -248,8 +280,9 @@
 				onchange={async (e) => {
 					font = e.currentTarget.value
 					await designer.fontsReady
-					if (selectedText) await loadGlyphs(setup, [{ ...selectedText, font }])
+					if (selectedText) await loadGlyphs(surface, [{ ...selectedText, font }])
 					if (selectedText) rewriteKeepingCentre(selectedText, { font })
+					wordsError = checkWords(selectedText?.text ?? draft.trim(), font, 200)
 				}}
 			>
 				{#each setup.fonts as f (f.key)}
@@ -257,6 +290,7 @@
 				{/each}
 			</select>
 		</label>
+		{/if}
 		{@render swatches(currentColour, setColour, 'Colour')}
 		<div class="flex items-center gap-2" role="group" aria-label="Alignment">
 			{#each ALIGNS as a (a.value)}
@@ -275,7 +309,7 @@
 			{/each}
 		</div>
 		{#if !selectedText}
-			<Button class="h-11 w-full gap-2 font-semibold md:h-10" disabled={!draft.trim() || addingWords} aria-busy={addingWords} onclick={addWords}>
+			<Button class="h-11 w-full gap-2 font-semibold md:h-10" disabled={!draft.trim() || addingWords || !!wordsError} aria-busy={addingWords} onclick={addWords}>
 				{#key addingWords}
 					<span class="inline-flex items-center gap-2" in:fade>
 						{#if addingWords}
@@ -323,6 +357,38 @@
 				</button>
 			{/each}
 		</div>
+	{:else if panel === 'templates'}
+		<h3 class="text-sm font-semibold text-foreground">Templates</h3>
+		<p class="text-sm text-muted-foreground">Pick one, add your photo to its boxes and change its words.</p>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Templates" tabindex="-1" onkeydown={roveRadios}>
+			{#each setup.templates as t, i (t.id)}
+				{@const on = designer.draft.template === t.id}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={on}
+					tabindex={radioTab(on, i, !!designer.draft.template)}
+					class="cz-template motion-press flex min-h-11 flex-col items-center gap-1.5 rounded-md border p-2 text-xs font-medium text-foreground transition-colors hover:bg-muted {on
+						? 'border-primary ring-1 ring-primary'
+						: ''}"
+					data-testid="customizer-template"
+					onclick={() => pickTemplate(t.id)}
+				>
+					{#if t.frame}
+						<img src={t.frame.url} alt="" width={t.frame.width} height={t.frame.height} class="aspect-[4/5] w-full rounded-sm bg-muted object-contain" loading="lazy" />
+					{:else}
+						<LayoutTemplate class="size-8 text-muted-foreground" aria-hidden="true" />
+					{/if}
+					<span class="truncate">{t.name}</span>
+				</button>
+			{/each}
+		</div>
+		{#if designer.draft.template}
+			<Button variant="outline" class="h-11 gap-2 md:h-10" onclick={() => pickTemplate(null)}>
+				<Ban aria-hidden="true" />
+				No template
+			</Button>
+		{/if}
 	{:else if panel === 'layers'}
 		<h3 class="text-sm font-semibold text-foreground">Layers</h3>
 		{#if layersTopFirst.length}

@@ -25,6 +25,12 @@
 		get hasSetup() {
 			return !!customizer
 		},
+		get required() {
+			return customizer?.required ?? true
+		},
+		get engraves() {
+			return customizer?.mode === 'engrave'
+		},
 		reloadSetup: async () => {
 			retried = await loadSetup(services as object, data.product?.id)
 		}

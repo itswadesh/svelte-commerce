@@ -9,7 +9,7 @@
 	import Spinner from '$lib/components/common/spinner.svelte'
 	import { fireGTagEvent } from '$lib/core/utils/index.js'
 	import { formatPrice } from '$lib/utils/price'
-	import { linePicture } from '$lib/customizer/line'
+	import { lineDesignCharge, linePicture } from '$lib/customizer/line'
 	import { shipsFromLabel } from '$lib/utils/ships-from'
 	import LineOrderFile from '$lib/components/order-files/line-order-file.svelte'
 	import { page } from '$app/state'
@@ -41,6 +41,7 @@
 
 	let totalPrice = $derived((cartProduct?.price || 0) * (cartProduct?.qty || 0))
 	const picture = $derived(linePicture(cartProduct))
+	const designCharge = $derived(lineDesignCharge(cartProduct))
 	const currencyCode = $derived(page?.data?.store?.currency?.code)
 	// A product sold in a minimum (D436) steps down only as far as the rest of the bag allows, and a
 	// variant with its own minimum (D592) no further than that.
@@ -165,7 +166,9 @@
 				{/if}
 				<LinePack line={cartProduct} class="mt-0.5" />
 				{#if picture.designed}
-					<p class="mt-0.5 text-xs font-medium text-foreground">Your design</p>
+					<p class="mt-0.5 text-xs font-medium text-foreground" data-testid="line-design">
+						Your design{#if designCharge}<span class="ml-1 font-normal text-muted-foreground">· includes {formatPrice(designCharge, currencyCode)} personalisation</span>{/if}
+					</p>
 				{/if}
 				{#if shipsFromLabel(cartProduct)}
 					<p class="mt-0.5 text-xs font-medium text-foreground">{shipsFromLabel(cartProduct)}</p>

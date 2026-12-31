@@ -7,6 +7,7 @@ import {
 	layerLabel,
 	moveLayer,
 	normaliseRotation,
+	normaliseSetup,
 	printPixels,
 	printCoverScale,
 	layerId,
@@ -25,7 +26,8 @@ import { ShopperError, shopperMessage } from '$lib/customizer/service'
 
 const area = { x: 40, y: 40, width: 520, height: 1120, radius: 90 }
 
-const setup: CustomizerSetup = {
+// The first shape, as a connector before 0.133.0 sends it: read as one side, front.
+const setup: CustomizerSetup = normaliseSetup({
 	productId: '1',
 	mockup: { url: '/backend/media/mockup.png', width: 600, height: 1200 },
 	overlayUrl: null,
@@ -36,7 +38,7 @@ const setup: CustomizerSetup = {
 	stickers: [],
 	minPhotoPx: 1000,
 	consent: 'Your photo is used only to print your order.'
-}
+})
 
 const shape = (id: string, x = 0): Layer => ({
 	id,
@@ -249,8 +251,8 @@ describe('canvas sizes', () => {
 	})
 
 	it('draws the preview at most 2000 pixels on its longer side', () => {
-		expect(previewView({ ...setup, mockup: { url: '/m.png', width: 4000, height: 8000 } })).toEqual({ kind: 'mockup', scale: 0.25 })
-		expect(previewView(setup)).toEqual({ kind: 'mockup', scale: 1 })
+		expect(previewView({ mockup: { url: '/m.png', width: 4000, height: 8000 } })).toEqual({ kind: 'mockup', scale: 0.25 })
+		expect(previewView(setup.sides[0])).toEqual({ kind: 'mockup', scale: 1 })
 	})
 })
 
