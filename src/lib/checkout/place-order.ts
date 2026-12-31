@@ -36,7 +36,7 @@ export const STRIPE = 'STRIPE'
 export function offerStoreMethods(paymentModule: PaymentModule) {
 	if (paymentModule.loadingForPaymentMethods) return
 	offerWhatsApp(paymentModule)
-	offerEngineMethod(paymentModule, 'upi', UPI, 'Pay from any UPI app with a QR code or a tap, then enter the UPI reference.', '/payment/upi.svg')
+	offerEngineMethod(paymentModule, 'upi', UPI, 'Pay the store from your UPI app: scan a QR code or pay its UPI ID, then enter the UPI reference.', '/payment/upi.svg')
 	offerEngineMethod(paymentModule, 'stripe', STRIPE, "Pay by card, Apple Pay or Google Pay on Stripe's checkout page.", '/payment/card.svg')
 	if (canPayByBraintree()) offerEngineMethod(paymentModule, 'braintree', BRAINTREE, 'Pay by credit or debit card on this page.', '/payment/card.svg')
 	if (paymentModule.cartState?.cart?.pickup) {
