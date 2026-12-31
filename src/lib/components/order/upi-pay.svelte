@@ -193,7 +193,10 @@
 {/snippet}
 
 {#if order?.upi}
-	<section class="rounded-md border border-border bg-background p-3 text-left sm:p-6" aria-labelledby="upi-pay" data-testid="upi-pay">
+	<!-- The panel lays itself out by its own width, not the screen's: on My orders it sits in the
+	     narrow right column at desktop widths, where the QR beside the UPI ID left the ID's box a
+	     few pixels wide and pushed its Copy buttons past the page's edge. -->
+	<section class="upi-pay rounded-md border border-border bg-background p-3 text-left sm:p-6" aria-labelledby="upi-pay" data-testid="upi-pay">
 		<h2 id="upi-pay" class="mb-1 text-lg font-semibold text-foreground">Pay {amount} by UPI</h2>
 		<p class="mb-4 text-sm text-muted-foreground">
 			Pay {amount} to {payee} from your UPI app: scan the QR code, or pay the UPI ID by hand. Then enter the 12-digit UPI reference below so the store can
@@ -211,7 +214,7 @@
 			</div>
 		{/if}
 
-		<div class="flex flex-col items-center gap-5 md:flex-row md:items-start">
+		<div class="upi-pay__split flex flex-col items-center gap-5">
 			<!-- Absent only if the engine could not draw it; the UPI ID and amount still pay. -->
 			{#if order.upi.qrSvg}
 				<div class="flex shrink-0 flex-col items-center gap-2">
@@ -285,7 +288,7 @@
 				<p id="upi-reference-help" class="mb-2 text-xs text-muted-foreground">
 					Google Pay calls it the UPI transaction ID, PhonePe the UTR, and Paytm the UPI Ref. No.
 				</p>
-				<div class="flex flex-col gap-2 sm:max-w-md sm:flex-row">
+				<div class="upi-pay__reference flex flex-col gap-2">
 					<Input
 						id="upi-reference"
 						name="upi-reference"
@@ -314,3 +317,23 @@
 		{/if}
 	</section>
 {/if}
+
+<style>
+	.upi-pay {
+		container-type: inline-size;
+	}
+	/* The QR (14rem) and the gap beside a UPI ID box of about 16rem, room for an ID and its Copy button. */
+	@container (min-width: 31rem) {
+		.upi-pay__split {
+			flex-direction: row;
+			align-items: flex-start;
+		}
+	}
+	/* The reference and its button side by side once the field still shows its whole example. */
+	@container (min-width: 24rem) {
+		.upi-pay__reference {
+			flex-direction: row;
+			max-width: 28rem;
+		}
+	}
+</style>
