@@ -112,7 +112,9 @@ const config = {
 				'img-src': ['self', 'data:', 'blob:', 'https:'],
 				'media-src': ['self', 'blob:', 'https:'],
 				'font-src': ['self', 'data:', 'https:'],
-				'connect-src': ['self', 'https:', 'wss:'],
+				// blob: and data: for a product's 3D model (src/lib/components/product-3d): three.js
+				// fetches a GLB's own textures from blob: addresses, and a .gltf's buffers are data: URIs.
+				'connect-src': ['self', 'https:', 'wss:', 'blob:', 'data:'],
 				'frame-src': ['self', 'https:'],
 				'worker-src': ['self', 'blob:'],
 				'manifest-src': ['self'],

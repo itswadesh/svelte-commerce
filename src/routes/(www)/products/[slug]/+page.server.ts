@@ -14,6 +14,7 @@ import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
 import { loadSetup } from '$lib/customizer/service'
 import { restockAlertsOn, storeOffers, takesCashOnDelivery } from '$lib/product/store-facts'
 import { otherColours } from '$lib/product/colour'
+import { loadProductViews } from '$lib/product/views-3d'
 
 /**
  * Variant ids as strings, so selecting a variant works at all.
@@ -68,7 +69,10 @@ export const load = async (event: any) => {
 		storeOffers(services as object),
 		// Separate products linked as this one's other colours (GoCommerce D473): links in the first
 		// paint, so a crawler follows them too.
-		otherColours(services as object, event.params.slug)
+		otherColours(services as object, event.params.slug),
+		// The product's own 3D model or 360° photos (GoCommerce ext/product-3d): only the list of
+		// views, never the files, which wait until a shopper asks for the view.
+		loadProductViews(services as object, event.params.slug)
 	])
 	reads.catch(() => {})
 	// The secure-catalogue gate waits on the layouts; the product requests above need not wait with it.
@@ -76,13 +80,25 @@ export const load = async (event: any) => {
 	// them this whole load, on the server.
 	await wwwProductsSlugLoadServer({ ...event, parent: () => event.untrack(() => event.parent()) })
 	try {
-		const [data, layout, cod, restockAlerts, offers, colours] = await reads
+		const [data, layout, cod, restockAlerts, offers, colours, views3d] = await reads
 		const editorOrigin = allowEditorFrame(event, layout, editor)
 		if (!data?.product) return data
 		const previewKey = layout?.preview ? preview : null
 		// An engine older than the flag leaves designable undefined: only false skips the setup read.
 		const customizer = data.product.designable === false ? null : await loadSetup(services as object, data.product.id)
-		return { ...data, product: withStringVariantIds(data.product), layout, editorOrigin, previewKey, customizer, cod, restockAlerts, offers, colours }
+		return {
+			...data,
+			product: withStringVariantIds(data.product),
+			layout,
+			editorOrigin,
+			previewKey,
+			customizer,
+			cod,
+			restockAlerts,
+			offers,
+			colours,
+			views3d
+		}
 	} catch (e) {
 		const reportedMissing = (isRedirect(e) && e.location === '/') || (isHttpError(e) && e.status === 404)
 		if (reportedMissing) {

@@ -10,6 +10,8 @@
 	import ProductCard from '$lib/components/product-catalogue/product-card.svelte'
 	import { getImageCDNUrl } from '$lib/core/utils/image-cdn'
 	import { chosenPack, packGallery, packPhotosOf } from '$lib/product/packs.svelte'
+	import Product3dLauncher from '$lib/components/product-3d/product-3d-launcher.svelte'
+	import type { ProductView } from '$lib/product/views-3d'
 
 	const productState = useProductState()
 	// Each choice shows only its own pictures: a chosen pack with a photo shows that photo alone, and
@@ -36,6 +38,13 @@
 	// auto-sized image), and imagesrcset/imagesizes are the srcset and sizes it emits. LazyImg emits a
 	// srcset only through an active image CDN; without one, href alone matches its plain src.
 	const videoURLRegex = /mp4$|webm$/
+	// The product's own 3D model or 360° photos (GoCommerce ext/product-3d), read with the page; none
+	// while the store has the plugin off.
+	const views3d = $derived<ProductView[]>(Array.isArray(page.data?.views3d) ? page.data.views3d : [])
+	const firstPhoto = $derived.by(() => {
+		const first = galleryImages.find((img) => !videoURLRegex.test(img) && !/youtube\.com|youtu\.be/.test(img))
+		return first ? getImageCDNUrl(first, 1280, 0) : ''
+	})
 	const lcpImage = $derived.by(() => {
 		const first = singleImages[0]
 		if (!first || videoURLRegex.test(first) || /youtube\.com|youtu\.be/.test(first)) return null
@@ -54,6 +63,15 @@
 	{/if}
 </svelte:head>
 
+{#snippet viewStage()}
+	<Product3dLauncher
+		views={views3d}
+		variantId={productState.selectedVariant?.id ?? null}
+		title={page.data?.product?.title || page.data?.product?.name || ''}
+		photo={firstPhoto}
+	/>
+{/snippet}
+
 <div class="relative">
 	{#if page?.data?.store?.plugins?.socialSharingButtons}
 		<div
@@ -64,7 +82,7 @@
 	{/if}
 	{#if productState.productImagesArray?.length > 0}
 		<div class="relative">
-			<ProductGallery images={galleryImages} focus={pack?.image?.trim() || ''}>
+			<ProductGallery images={galleryImages} focus={pack?.image?.trim() || ''} stage={views3d.length ? viewStage : undefined}>
 				{#snippet corner()}
 					{#if productState.productsOfSameCategory?.length}
 						<!-- Phones only: 12px in from the picture's bottom corner, level with the rating
