@@ -5,7 +5,9 @@ import { test, expect, type Page } from '@playwright/test'
 // the bag drawer, with the rest of the bag still in it; with no size picked it asks for one first.
 //
 // It changes the store it is pointed at (two products, the published product page template and the
-// published theme settings), so it only runs against a local or CI engine. Run it like the members flow:
+// published theme settings), so it only runs against a local or CI engine, and in the config's
+// one-at-a-time project with pdp-single-cta.spec.ts, which switches the same bar. Run it like the
+// members flow:
 //   MEMBERS_FLOW_STORE=http://127.0.0.1:4173 MEMBERS_FLOW_ENGINE=http://127.0.0.1:8090 bunx playwright test tests/buy-now.spec.ts
 const STORE = process.env.MEMBERS_FLOW_STORE ?? 'http://127.0.0.1:4173'
 const ENGINE = process.env.MEMBERS_FLOW_ENGINE ?? 'http://127.0.0.1:8090'
@@ -45,18 +47,28 @@ async function setStickyBuy(on: boolean) {
 	await admin('POST', '/api/admin/x/layouts/home/publish', { version: saved.version })
 }
 
-// The storefront keeps a published template for a while, and a page a browser asks for (text/html,
-// html-cache.ts) for up to half a minute more. The page's data says which one it has: whether the
-// server drew the button depends on the phone's bar too.
-async function waitForBuyNow(present: boolean) {
-	const page = () => fetch(`${STORE}/products/${TEE}`, { headers: { accept: 'text/html' } })
-	await expect
-		.poll(async () => /buy_now:(true|false)/.exec(await (await page()).text())?.[1], {
-			timeout: 90_000,
-			intervals: [3000]
-		})
-		.toBe(String(present))
+// The storefront keeps a published template and the theme settings for a while, and a page a
+// browser asks for (text/html, html-cache.ts) for up to half a minute more: a first visit's copy
+// apart from the copy for a visit carrying the store cookie that first one set. So each wait reads
+// the page's data as both would get it. The server's own drawing is no guide: whether it drew the
+// button depends on the phone's bar too.
+async function waitForPage(read: (html: string) => string | undefined, want: string) {
+	const url = `${STORE}/products/${TEE}`
+	// A page the cache does not answer (not text/html) sets the store cookie afresh.
+	const store = /litekart_store_id=[^;]*/.exec((await fetch(url)).headers.get('set-cookie') ?? '')?.[0]
+	const visits: Record<string, string>[] = [{ accept: 'text/html' }, ...(store ? [{ accept: 'text/html', cookie: store }] : [])]
+	const seen = async () => {
+		const values = await Promise.all(visits.map(async (headers) => read(await (await fetch(url, { headers })).text())))
+		return values.every((value) => value === values[0]) ? values[0] : `mixed: ${values.join(', ')}`
+	}
+	await expect.poll(seen, { timeout: 90_000, intervals: [3000] }).toBe(want)
 }
+
+// A store that never saved its product page has no switch at all, which reads as off.
+const waitForBuyNow = (present: boolean) => waitForPage((html) => /buy_now:(true|false)/.exec(html)?.[1] ?? 'false', String(present))
+
+// pdp-single-cta.spec.ts switches the bar off and back on; its last word may still be cached.
+const waitForStickyBar = () => waitForPage((html) => /pdp_sticky_buy:(true|false)/.exec(html)?.[1], 'true')
 
 const buyNow = (page: Page) => page.locator('[data-testid="buy-now-button"], [data-testid="sticky-buy-now-button"]').filter({ visible: true })
 const addToBag = (page: Page) =>
@@ -103,6 +115,7 @@ test.describe('Buy now', () => {
 		await admin('PATCH', '/api/admin/plugins/sign-in-to-shop', { enabled: false })
 		await setStickyBuy(true)
 		await setBuyNow(false)
+		await waitForStickyBar()
 		await waitForBuyNow(false)
 	})
 
