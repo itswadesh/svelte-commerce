@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// Specs that switch a store-wide setting another of them reads: both switch the phone's bar
+// (pdp_sticky_buy) on and off. Side by side, one turns it off under the other, so they share a
+// project that runs one test at a time, however many workers the run has.
+const ONE_AT_A_TIME = ['**/pdp-single-cta.spec.ts', '**/buy-now.spec.ts']
+
 export default defineConfig({
 	testDir: './tests',
 	// *.test.ts are vitest's (bun run test).
@@ -21,7 +26,14 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'chromium',
-			use: { ...devices['Desktop Chrome'] }
+			use: { ...devices['Desktop Chrome'] },
+			testIgnore: ONE_AT_A_TIME
+		},
+		{
+			name: 'chromium-one-at-a-time',
+			use: { ...devices['Desktop Chrome'] },
+			testMatch: ONE_AT_A_TIME,
+			workers: 1
 		}
 	]
 	// Disable webServer to avoid permission issues
