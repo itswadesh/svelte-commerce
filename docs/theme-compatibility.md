@@ -66,6 +66,12 @@ Facts behind the columns:
 - **Plugins and sections.** No layout theme removes a plugin or a section; they restyle shared hooks (`.bottom-bar`,
   `.announce-strip`, `site-brand`, `head-*`, `foot-*`). The only plugin behaviour a theme changes is through its
   `options` column (Market Day turns the phone bar on).
+- **Buy now.** The product page's Buy now button (GoCommerce ext/layouts, the Product section's `buy_now`, off by
+  default) carries `edp-atc` as well as its own `edp-buynow`, so each theme's Add to bag rules give it their height,
+  corners and type with no rule of its own; the component takes the fill away and draws it as the outline, under Add
+  to bag in the buy box and beside it in the phone bar (in the bar's own text colour on a dark bar). Garnet has one
+  rule for it (`.edp-buybox .edp-buynow`, the wishlist square's height). Walked on every listed theme at 360, 390
+  and 1440 px (T181).
 - **Checkout.** Every layout theme styles the checkout steps (svelte-commerce #605, then the others), and since
   T125 Aurum and Garden Bazaar do too, along with the order confirmation, failed payment, status and lookup pages.
 - **NotFound.** Every layout theme exports `NotFound` (the shared `ThemeNotFound.svelte`, except Heirloom's own).

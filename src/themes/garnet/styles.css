@@ -1711,6 +1711,11 @@
 	letter-spacing: var(--gn-track);
 	text-transform: uppercase;
 }
+/* Buy now under it as tall as the row the wishlist square sets (the shared button rule above holds
+   edp-atc itself to 3.125rem). */
+[data-layout='garnet'] .edp-buybox .edp-buynow {
+	min-height: 3.5rem;
+}
 [data-layout='garnet'] .edp-wish {
 	min-width: 3.5rem;
 	min-height: 3.5rem;
