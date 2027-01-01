@@ -9,7 +9,7 @@
 	import { useProductState } from '$lib/core/composables/index.js'
 	import { formatPrice, SIGN_IN_FOR_PRICES } from '$lib/utils/price'
 	import { signInScreen } from '$lib/sign-in-first'
-	import { Check, HeartIcon, Palette, PenLine, ShoppingBag } from '@lucide/svelte'
+	import { Check, HeartIcon, Palette, PenLine, ShoppingBag, Zap } from '@lucide/svelte'
 	import { fade, fly } from '$lib/motion'
 	import EnquiryModal from '$lib/core/components/plugins/enquiry-modal.svelte'
 	import BackInStock from './back-in-stock.svelte'
@@ -31,13 +31,17 @@
 	import { quantityPricesFor, slabFor } from '$lib/product/quantity-prices'
 	import MixQuantity from './mix-quantity.svelte'
 	import { clearMix, mixCount, mixLines, mixQty } from '$lib/product/mix-picks.svelte'
+	import { cartDrawerHold } from '$lib/components/nav/cart-drawer-hold.svelte'
+	import { BUY_NOW_CHECKOUT } from '$lib/product/buy-now'
 
 	/**
 	 * `compact` is the sticky mobile bar: CTA only, no secondary link, no wishlist.
 	 * `hideCta` drops the Add to bag button (the sticky bar is showing it); the wishlist stays from sm up.
 	 * On a phone the title section carries the one heart, so the row's own is always hidden there.
+	 * `buyNow` is the shop's Buy now switch (lib/product/buy-now.ts): a second button that adds the
+	 * same line and goes straight to checkout.
 	 */
-	const { showWishlist = true, compact = false, hideCta = false } = $props()
+	const { showWishlist = true, compact = false, hideCta = false, buyNow = false } = $props()
 
 	const productState = useProductState()
 	const wishlistTap = useWishlistTap()
@@ -84,6 +88,25 @@
 	const personalisable = $derived(!!editor?.hasSetup && !editor.required && !madeToDesign(page.data?.product))
 	const designable = $derived(madeToDesign(page.data?.product) || (!!editor?.hasSetup && !personalisable))
 	let opening = $state(false)
+
+	// Buy now buys what Add to bag would add, so it stands only where Add to bag does: not for a guest
+	// of a members-only shop (Sign in takes the place), an enquiry-only shop, or a product that must be
+	// designed first (Design yours adds the design itself).
+	const offerBuyNow = $derived(buyNow && !pricesHidden && !enquiryPlugin?.active && !designable)
+	// From the press until checkout has opened: the add, the add-ons and the navigation.
+	let buying = $state(false)
+	// In the phone's bar the two share the row, and the price would not fit beside both labels.
+	const splitBar = $derived(compact && offerBuyNow)
+	// Most themes make Add to bag taller than the row (a min-height on edp-atc), so it hung over
+	// whatever came next; with Buy now next, the row takes Add to bag's height instead. A grid, so the
+	// buttons' h-full still resolve against it. Without Buy now the row is exactly as it was.
+	const buyRow = $derived(
+		splitBar
+			? 'grid min-h-11 grid-cols-2 gap-2 md:min-h-10'
+			: offerBuyNow
+				? 'grid min-h-11 grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto gap-2 md:min-h-10'
+				: 'flex h-11 items-center gap-2 md:h-10'
+	)
 
 	async function design() {
 		if (!editor?.hasSetup) {
@@ -134,11 +157,16 @@
 	const SUCCESS_MS = 2200
 	let justAdded = $state(false)
 	// Which face the add button shows; keyed so each change crossfades instead of swapping.
-	const atcState = $derived(productState.isAdding ? 'adding' : justAdded ? 'added' : outOfStock ? 'oos' : 'idle')
+	// Add to bag's own add. A Buy now add shows on Buy now alone; Add to bag only waits for it.
+	const adding = $derived(productState.isAdding && !buying)
+	const atcState = $derived(adding ? 'adding' : justAdded ? 'added' : outOfStock ? 'oos' : 'idle')
 	let wishToggled = $state(false)
 	let resetTimer: ReturnType<typeof setTimeout> | undefined
 
 	$effect(() => () => clearTimeout(resetTimer))
+
+	// Which button opened the size sheet, so the pick finishes what the shopper pressed.
+	let afterSize: 'bag' | 'buy' = 'bag'
 
 	// The size the sheet's pill names, then the add the shopper asked for in the first place.
 	function pickSize(choice: (typeof sizes)[number]) {
@@ -146,6 +174,10 @@
 		productState.selectedVariant = choice.variant
 		goto(`?variant_id=${choice.variant.id}`, { replaceState: true, noScroll: true, keepFocus: true })
 		sizeSheetOpen = false
+		if (afterSize === 'buy') {
+			buyNowAndCheckout()
+			return
+		}
 		// The bag panel opens from this size button, gone once the sheet closes, so the bag is told
 		// which Add to bag to hand focus back to.
 		atcButton?.setAttribute('data-bag-return', '')
@@ -227,18 +259,18 @@
 		return true
 	}
 
-	async function addToBag() {
-		if (mix.length && mixUnits < minQty) return
-		if (askSize) {
-			sizeSheetOpen = true
-			return
-		}
+	/**
+	 * Puts the chosen line in the bag, with everything that rides on it: add-ons, an order file, a
+	 * rental's dates and a booking's slot. Add to bag and Buy now both go through it, so each is held
+	 * to the same checks. False when the line did not go in; the reason is already on screen.
+	 */
+	async function addLine(): Promise<boolean> {
 		// A product booked by time goes into the bag with its slot (GoCommerce D463).
 		const bookable = isBookable(page.data?.product)
 		if (bookable && !pickFor(productId)) {
 			toast.error('Choose a date and time first')
 			document.getElementById('booking-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-			return
+			return false
 		}
 		// Core's cart store catches a failed add itself (it shows the error toast) and
 		// handleAddToCart still resolves true, so the store's own flag is the success signal:
@@ -252,7 +284,7 @@
 			if (problem) {
 				toast.error(problem)
 				document.getElementById('rental-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-				return
+				return false
 			}
 		}
 		const cartState = productState.cartState
@@ -261,7 +293,7 @@
 		if (!added || !cartState?.showCheckout) {
 			// handleAddToCart raises its desktop "Added to bag" card whenever it resolves true.
 			productState.showAddToCartMessage = false
-			return
+			return false
 		}
 
 		await addPicks(productId, productState.cartState)
@@ -276,6 +308,17 @@
 			const lineVariant = productState.selectedVariant?.id ?? page.data?.product?.variants?.[0]?.id
 			if (lineVariant) await holdBooking(productId, lineVariant, (cartState?.cart as { id?: string } | undefined)?.id)
 		}
+		return true
+	}
+
+	async function addToBag() {
+		if (mix.length && mixUnits < minQty) return
+		if (askSize) {
+			afterSize = 'bag'
+			sizeSheetOpen = true
+			return
+		}
+		if (!(await addLine())) return
 
 		justAdded = true
 		clearTimeout(resetTimer)
@@ -296,6 +339,34 @@
 					}
 				}
 			})
+		}
+	}
+
+	/**
+	 * Buy now: the same line Add to bag would add, then checkout's first step instead of the bag. The
+	 * rest of the bag stays in it and is in the checkout's summary: the engine checks out the whole
+	 * bag. Sign-in is checkout's to ask for, as from the bag (a store with guest checkout off sends a
+	 * guest to sign in and back). add_to_cart fires from the add as it does for Add to bag, and
+	 * begin_checkout from the address step.
+	 */
+	async function buyNowAndCheckout() {
+		if (buying || (mix.length && mixUnits < minQty)) return
+		if (askSize) {
+			afterSize = 'buy'
+			sizeSheetOpen = true
+			return
+		}
+		buying = true
+		// The bag drawer opens itself on every add (cart-sidebar.svelte); Buy now goes past it.
+		cartDrawerHold.count++
+		try {
+			if (!(await addLine())) return
+			// No "Added to bag" card on the way out.
+			productState.showAddToCartMessage = false
+			await goto(BUY_NOW_CHECKOUT)
+		} finally {
+			cartDrawerHold.count--
+			buying = false
 		}
 	}
 </script>
@@ -326,10 +397,37 @@
 	{/if}
 {/snippet}
 
+<!-- The quieter of the two. It wears the theme's own Add to bag (`edp-atc`: its height, corners, type
+     and press, on every theme) and `edp-buynow` turns that into its outline. Held to Add to bag's own
+     disabled states; pending from the press until checkout opens. `size` is its height: the bar's
+     row, or whatever the theme makes Add to bag (h-auto, stretched by the row under it). -->
+{#snippet buyNowButton(size: string)}
+	<Button
+		variant="outline"
+		data-testid={compact ? 'sticky-buy-now-button' : 'buy-now-button'}
+		class="edp-atc edp-buynow flex w-full items-center justify-center gap-2 text-sm font-semibold {size} {splitBar ? 'px-3' : ''}"
+		size="lg"
+		aria-busy={buying}
+		disabled={buying || productState.isAdding || outOfStock || (mix.length > 0 && mixUnits < minQty)}
+		onclick={buyNowAndCheckout}
+	>
+		{#key buying}
+			<span class="inline-flex items-center gap-2" in:fade>
+				{#if buying}
+					<Spinner label="Going to checkout" />
+				{:else}
+					<Zap class="h-4 w-4" aria-hidden="true" />
+				{/if}
+				<span>Buy now</span>
+			</span>
+		{/key}
+	</Button>
+{/snippet}
+
 <!-- Adding to the bag also opens the cart drawer, which shows the same line item with the same
      "View bag" affordance. Two confirmations of one action, stacked on top of each other, so this
      card stands down whenever the drawer is the thing on screen. -->
-{#if productState.showAddToCartMessage && !productState.cartState?.isOpen && !compact}
+{#if productState.showAddToCartMessage && !productState.cartState?.isOpen && !compact && !buying}
 	<div
 		in:fly={{ x: 24 }}
 		out:fade
@@ -397,7 +495,7 @@
 	{:else if (minQty > 1 || slabs.length) && !compact && !enquiryPlugin?.active && !designable}
 		<MinQuantity bind:qty={productState.qty} min={minQty} title={page.data?.product?.title ?? ''} packs={!!pack} />
 	{/if}
-	<div class="flex h-11 items-center gap-2 md:h-10" class:hidden={hideCta && !(showWishlist && productState.wishlistPluginEnabled)} class:max-sm:hidden={hideCta}>
+	<div class={buyRow} class:hidden={hideCta && !(showWishlist && productState.wishlistPluginEnabled)} class:max-sm:hidden={hideCta}>
 		{#if !hideCta}
 		<div class="h-full flex-1">
 			{#if pricesHidden}
@@ -443,17 +541,17 @@
 				<Button
 					data-testid={compact ? 'sticky-add-to-cart-button' : 'add-to-cart-button'}
 					bind:ref={atcButton}
-					class="edp-atc flex h-full w-full items-center justify-center gap-2 text-sm font-semibold {justAdded
+					class="edp-atc flex h-full w-full items-center justify-center gap-2 text-sm font-semibold {splitBar ? 'px-3' : ''} {justAdded
 						? 'bg-success text-success-foreground hover:bg-success'
 						: ''}"
 					size="lg"
-					aria-busy={productState.isAdding}
-					disabled={productState.isAdding || outOfStock || (mix.length > 0 && mixUnits < minQty)}
+					aria-busy={adding}
+					disabled={buying || productState.isAdding || outOfStock || (mix.length > 0 && mixUnits < minQty)}
 					onclick={addToBag}
 				>
 					{#key atcState}
 						<span class="inline-flex items-center gap-2" in:fade>
-							{#if productState.isAdding}
+							{#if adding}
 								<Spinner label="Adding to bag" />
 								<span>Adding…</span>
 							{:else if justAdded}
@@ -464,7 +562,7 @@
 							{:else}
 								<ShoppingBag class="h-4 w-4" aria-hidden="true" />
 								<span>Add to bag</span>
-								{#if buttonPrice}
+								{#if buttonPrice && !splitBar}
 									<span class="tabular-nums" aria-hidden="true">· {buttonPrice}</span>
 									<span class="sr-only">for {buttonPrice}</span>
 								{/if}
@@ -474,10 +572,19 @@
 				</Button>
 			{/if}
 		</div>
+		{#if splitBar}
+			<div class="h-full flex-1">{@render buyNowButton('h-full')}</div>
+		{/if}
 		{/if}
 
 		{@render wishlistButton()}
 	</div>
+
+	<!-- Under Add to bag rather than beside it, so a long price never squeezes either label: the
+	     phone's bar, which has no price to fit, puts the two side by side instead. -->
+	{#if offerBuyNow && !compact && !hideCta}
+		<div class="flex min-h-11 md:min-h-10">{@render buyNowButton('h-auto')}</div>
+	{/if}
 
 	{#if personalisable && !compact && !pricesHidden && !enquiryPlugin?.active}
 		<Button
@@ -567,9 +674,56 @@
 		background: var(--ed-surface) !important;
 	}
 
+	/* Buy now is Add to bag's outline on every theme. It carries edp-atc, so each theme's Add to bag
+	   rules give it their height, corners, type and press; these take the fill away. !important
+	   because a theme writes its Add to bag fill at a specificity no one rule here could match for
+	   every theme. A theme's own !important border (Playground's ink) still wins, as it should. */
+	:global(.edp-atc.edp-buynow) {
+		background: hsl(var(--background)) !important;
+		color: hsl(var(--foreground)) !important;
+		border: 1px solid hsl(var(--foreground)) !important;
+	}
+
+	:global(.edp-atc.edp-buynow:hover:not(:disabled)) {
+		background: hsl(var(--muted)) !important;
+	}
+
+	/* In the phone's bar it is an outline on the bar itself, in the bar's own text colour, as each
+	   theme draws the bar's wishlist button: on a dark bar (Circuit, Garnet, Heirloom, Runway) it stays
+	   light rather than a second filled button beside Add to bag. */
+	:global(.edp-mobilebar .edp-atc.edp-buynow) {
+		background: transparent !important;
+		color: inherit !important;
+		border-color: currentColor !important;
+	}
+
+	:global(.edp-mobilebar .edp-atc.edp-buynow:hover:not(:disabled)) {
+		background: color-mix(in srgb, currentColor 10%, transparent) !important;
+	}
+
+	/* Feedback where a theme gives Add to bag none of its own; a theme's own press wins. */
+	:global(.edp-buynow) {
+		transition:
+			transform var(--motion-fast) var(--motion-ease),
+			background-color var(--motion-fast) var(--motion-ease),
+			color var(--motion-fast) var(--motion-ease),
+			border-color var(--motion-fast) var(--motion-ease),
+			opacity var(--motion-fast) var(--motion-ease);
+	}
+
+	:global(.edp-buynow:hover:not(:disabled)) {
+		transform: translateY(-1px);
+	}
+
+	:global(.edp-buynow:active:not(:disabled)) {
+		transform: scale(0.97);
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		:global([data-theme='default'] .edp-atc:hover:not(:disabled)),
-		:global([data-theme='default'] .edp-atc:active:not(:disabled)) {
+		:global([data-theme='default'] .edp-atc:active:not(:disabled)),
+		:global(.edp-buynow:hover:not(:disabled)),
+		:global(.edp-buynow:active:not(:disabled)) {
 			transform: none;
 		}
 	}

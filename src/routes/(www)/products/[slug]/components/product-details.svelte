@@ -57,6 +57,7 @@
 	import PageComposer from '$lib/composer/PageComposer.svelte'
 	import { LAYOUT_DEPENDENCY } from '$lib/composer/editor-bridge.js'
 	import { rememberPreview } from '$lib/composer/page-layout.js'
+	import { buyNowOn, templateBuyNow } from '$lib/product/buy-now'
 	import { text, type ComposerLayout, type ComposerSection } from '$lib/composer/helpers.js'
 	import { themeOptions } from '$lib/composer/theme-options.js'
 	import { sizeChoice, sizeOf, sizeOptionOf, withoutSize } from '$lib/product/size-choice.svelte'
@@ -465,8 +466,9 @@
 {/snippet}
 
 <!-- The page's core: the gallery and the buy box. With a template it is one section among the
-     shop's, wherever the shop put it; without one it opens the page as it always has. -->
-{#snippet core()}
+     shop's, wherever the shop put it; without one it opens the page as it always has. `buyNow` is
+     its Product section's switch, as the panel is editing it when the page is framed there. -->
+{#snippet core(buyNow = false)}
 	{#if !data?.product && !productState.isLoading}
 		<div class="flex h-80 flex-col items-center justify-center gap-3">
 			<h2 class="page-heading edp-empty-title">Product not found</h2>
@@ -532,7 +534,7 @@
 				{/if}
 
 				<!-- On a phone with the sticky bar showing, the bar carries Add to bag: one button at a time. -->
-				<ProductCartAndWishlistButtons hideCta={showStickyBar} />
+				<ProductCartAndWishlistButtons hideCta={showStickyBar} {buyNow} />
 
 				<!-- Milk or a tiffin on chosen days (GoCommerce D579). The flag keeps every other product
 				     page from asking the engine. -->
@@ -641,10 +643,10 @@
 	{/if}
 {/snippet}
 
-{#snippet mainProduct()}
+{#snippet mainProduct(section: ComposerSection)}
 	{@render breadcrumbs()}
 	<div class="page-width intra-gap edp-root flex flex-col">
-		{@render core()}
+		{@render core(buyNowOn(section.settings))}
 		<ShowcaseVideos place={data?.product?.id ? { product: data.product.id } : null} />
 	</div>
 {/snippet}
@@ -695,14 +697,16 @@
 
 <!-- Mobile purchase bar. Fixed, not sticky: stuck to the last flow element it rendered mid-screen
      on short pages and left the viewport entirely at the foot of the page, which is exactly where
-     a shopper who has read the description reaches for it. -->
+     a shopper who has read the description reaches for it. Its Buy now is read from the template as
+     loaded, outside the composer: in the panel's frame a flipped switch reaches it once the draft has
+     saved itself, a moment after the in-flow button. -->
 {#if showStickyBar}
 	<div
 		bind:this={stickyBarEl}
 		transition:fly={{ y: 24, duration: prefersReducedMotion.current ? 0 : 200 }}
 		class="edp-mobilebar fixed inset-x-0 bottom-[var(--bottom-bar-space,0px)] z-sticky border-t bg-background px-4 pb-[max(0.75rem,calc(env(safe-area-inset-bottom,0px)-var(--bottom-bar-space,0px)))] pt-3 shadow-z-2 sm:hidden"
 	>
-		<ProductCartAndWishlistButtons showWishlist={false} compact />
+		<ProductCartAndWishlistButtons showWishlist={false} compact buyNow={templateBuyNow(template)} />
 	</div>
 {/if}
 
