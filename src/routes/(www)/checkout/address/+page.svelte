@@ -39,6 +39,7 @@
 	import { PaymentModule } from '$lib/core/composables/index.js'
 	import { LiveQuote } from '$lib/checkout/quote.svelte'
 	import { offerStoreMethods, placeOrder } from '$lib/checkout/place-order'
+	import { keepMethodsFresh } from '$lib/checkout/method-list'
 	import { clearCheckoutProblem } from '$lib/checkout/problem.svelte'
 	import Payment from '../payment/payment.svelte'
 	import { fly, slide } from '$lib/motion'
@@ -54,6 +55,7 @@
 	const pay = onePage ? new PaymentModule() : null
 	const quote = pay ? new LiveQuote(pay) : null
 	if (pay) $effect(() => offerStoreMethods(pay))
+	if (pay) $effect(() => keepMethodsFresh(pay))
 	// A failed attempt's notice (checkout-problem.svelte) belongs to this visit only.
 	$effect(() => clearCheckoutProblem)
 	const cartState = addressModule.cartState
