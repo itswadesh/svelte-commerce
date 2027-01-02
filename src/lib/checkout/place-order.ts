@@ -8,6 +8,8 @@ import type { LiveQuote } from '$lib/checkout/quote.svelte'
 import { keepTableOnCart } from '$lib/order/table'
 import { checkoutMetadata } from '$lib/checkout/metadata'
 import { BRAINTREE, canPayByBraintree, cardPayment, openCardSession } from '$lib/checkout/braintree.svelte'
+import { METHOD_UNAVAILABLE, refreshMethods } from '$lib/checkout/method-list'
+import { checkoutProblem } from '$lib/checkout/problem.svelte'
 
 // What placing an order needs from core's PaymentModule. Shared by the payment step and the
 // one-page checkout (GoCommerce D328), so the two layouts place an order the same way.
@@ -96,6 +98,17 @@ async function holdDeliveryOnly(pm: PaymentModule, pickup: boolean) {
 // success path the reset is harmless: the flow has either navigated away or handed off to the
 // gateway's own modal, which is the active UI at that point.
 export async function placeOrder(paymentModule: PaymentModule, quote: LiveQuote) {
+	try {
+		await attempt(paymentModule, quote)
+	} finally {
+		// 422 payment_method_unavailable: the gateway would not take this total or country. The engine's
+		// sentence is already in the notice (engine-error.ts); the list is asked again so the method
+		// that cannot be paid is no longer offered.
+		if (checkoutProblem.code === METHOD_UNAVAILABLE) await refreshMethods(paymentModule)
+	}
+}
+
+async function attempt(paymentModule: PaymentModule, quote: LiveQuote) {
 	quote.expectShownTotal(paymentModule.cartState.cart?.id)
 	await attachCreator(paymentModule.cartState.cart?.id)
 	await keepTableOnCart(paymentModule.cartState.cart?.id, (args) => (cartService as any).updateCart2(args))

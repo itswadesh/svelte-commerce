@@ -4,6 +4,7 @@
 	import Payment from './payment.svelte'
 	import Review from './review.svelte'
 	import { offerStoreMethods, placeOrder } from '$lib/checkout/place-order'
+	import { keepMethodsFresh, METHOD_UNAVAILABLE } from '$lib/checkout/method-list'
 	import { PROVIDER_REFUSED } from '$lib/checkout/engine-error'
 	import { checkoutProblem, clearCheckoutProblem } from '$lib/checkout/problem.svelte'
 	import { Button } from '$lib/components/ui/button/index.js'
@@ -15,14 +16,18 @@
 
 	$effect(() => offerStoreMethods(paymentModule))
 
+	// A coupon or a shipping choice moves the total; the engine's list is for the total it was asked at.
+	$effect(() => keepMethodsFresh(paymentModule))
+
 	// A notice from an attempt on an earlier visit is not this visit's.
 	$effect(() => clearCheckoutProblem)
 
-	// A refused payment method (engine-error.ts) is answered by choosing another, so the shopper is
-	// taken back to the list, where the notice sits above it.
+	// A refused payment method (engine-error.ts), or one the gateway will not take for this total or
+	// country (payment_method_unavailable, its list already asked again), is answered by choosing
+	// another, so the shopper is taken back to the list, where the notice sits above it.
 	async function submit() {
 		await placeOrder(paymentModule, quote)
-		if (checkoutProblem.code === PROVIDER_REFUSED) showReview = false
+		if (checkoutProblem.code === PROVIDER_REFUSED || checkoutProblem.code === METHOD_UNAVAILABLE) showReview = false
 	}
 
 	// The module's cart type is loose; this asks only what the empty state needs.
